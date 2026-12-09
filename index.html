@@ -55,18 +55,24 @@ button,input{font:inherit;color:inherit}
     <span class="cnt" title="Картки"><svg viewBox="0 0 20 26" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="23" rx="2" fill="none" stroke="#f0a558" stroke-width="2"/><circle cx="10" cy="11" r="3.5" fill="#f0a558"/></svg><b id="nCards">0</b><i id="nTotal">/ 11</i></span>
     <span class="cnt" title="Іскри"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 2 L13 11 L19 13 L13 15 L10 24 L7 15 L1 13 L7 11 Z" fill="#72e2d2"/></svg><b id="nSparks">0</b></span>
     <span class="cnt idle" id="cOrb" title="Закляття «Сяйво»" hidden><kbd>X</kbd><small>Сяйво</small></span>
+    <span class="cnt idle" id="cShield" title="Закляття «Щит»" hidden><kbd>C</kbd><small>Щит</small></span>
   </div>
   <div id="zone"></div>
+  <div id="duel" hidden><b id="duelName"></b><span id="duelPips"></span></div>
   <div id="toast" role="status"></div>
   <div id="prompt"></div>
 </div>
 <div id="reveal" hidden><img id="revImg" alt=""><div><small>Нова картка</small><h3 id="revName"></h3><p id="revLore"></p></div></div>
 
 <style>
-#cOrb{transition:opacity .3s}
-#cOrb.idle{opacity:.5}
-#cOrb kbd{font:inherit;font-size:1.05rem;border:1px solid var(--mist);border-radius:3px;padding:0 7px}
-#cOrb small{font-family:var(--body);font-size:.95rem;color:var(--moon)}
+#cOrb,#cShield{transition:opacity .3s}
+#cOrb.idle,#cShield.idle{opacity:.5}
+#cOrb kbd,#cShield kbd{font:inherit;font-size:1.05rem;border:1px solid var(--mist);border-radius:3px;padding:0 7px}
+#cOrb small,#cShield small{font-family:var(--body);font-size:.95rem;color:var(--moon)}
+#duel{position:absolute;left:18px;top:58px;display:flex;align-items:center;gap:12px;padding:6px 16px;background:rgba(5,7,13,.6);border:1px solid rgba(240,165,88,.45);border-radius:3px;font-family:var(--display);font-size:1.15rem;white-space:nowrap}
+#duelPips{display:flex;gap:6px}
+#duelPips i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ember)}
+#duelPips i.on{background:var(--ember);box-shadow:0 0 10px var(--ember)}
 #fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .45s}
 #fade.on{opacity:1}
 #talk{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);box-sizing:border-box;width:min(680px,calc(100% - 32px));padding:14px 20px 14px;background:rgba(5,7,13,.88);border:1px solid rgba(114,226,210,.45);border-radius:4px;cursor:pointer}
@@ -110,6 +116,7 @@ button,input{font:inherit;color:inherit}
       <li><b>W A S D</b> або стрілки: рух і поворот, <b>Q E</b>: крок убік</li>
       <li><b>Пробіл</b> або клік: закляття «Іскра»</li>
       <li><b>X</b>: закляття «Сяйво», коли вивчиш його в Класі заклять</li>
+      <li><b>C</b> або правий клік: закляття «Щит», коли вивчиш його в Дуельному клубі</li>
       <li><b>Тягни тачпадом</b>: оглянутись, двома пальцями: ближче й далі</li>
       <li><b>Esc</b> або <b>P</b>: пауза</li>
       <li><b>Геймпад</b>: лівий стік рухає, <b>A</b>: закляття, <b>Start</b>: пауза</li>
@@ -243,7 +250,49 @@ const EN={
   "Дзвін відгукнувся в криниці. Над нею щось зависло.": "The bell echoed in the well. Something hovers above it.",
   "Криниця мовчить. На стовпі поруч висить дзвін.": "The well is silent. A bell hangs on the post beside it.",
   "Дуельний клуб": "Duelling Club",
-  "«Дуельний клуб». Замкнено: суперники ще не зібралися.": "The Duelling Club. Locked: the opponents have not gathered yet.",
+  "«Дуельний клуб». Суперники зібралися: торкни двері Іскрою.": "The Duelling Club. The opponents have gathered: touch the door with the Spark.",
+  "Панас Відсіч": "Panas Rebuff",
+  "Навчив щит казати «ні» так ввічливо, що закляття самі просили вибачення.": "Taught the shield to say “no” so politely that spells apologised on their own.",
+  "Ганна Відлуння": "Hanna Echo",
+  "Відбивала закляття так точно, що вони поверталися з листівкою.": "Returned spells so precisely that they came back with a postcard.",
+  "Мирон Ясний": "Myron the Clear",
+  "Вигравав дуелі, не підвищуючи голосу. Суперники потім дякували.": "Won duels without raising his voice. His opponents thanked him afterwards.",
+  "Цього закляття ти ще не знаєш. Його вчать у Дуельному клубі.": "You do not know this spell yet. It is taught at the Duelling Club.",
+  "Дуель на паузі: ": "Duel paused: ",
+  " зачекає. Рахунок на місці.": " will wait. The score stays.",
+  "Спершу Щит. Майстер Відсіч покаже.": "Shield first. Master Rebuff will show you.",
+  ": до бою!": ": en garde!",
+  "Манекен закрився. Бий Іскрою, коли він світиться золотом: одразу після кидка.": "The mannequin is guarding. Strike with the Spark when it glows gold, right after it throws.",
+  " вклонився ще раз. Реванш за тобою.": " bows once more. The rematch is yours.",
+  "Відсіч: «Тисни C, коли куля вже за два кроки від тебе. Ніхто не поспішає.»": "Rebuff: “Press C when the bolt is two steps away. Nobody is in a hurry.”",
+  "Чистий блок!": "Clean block!",
+  "Відсіч: «": "Rebuff: “",
+  "Іскрою в майстра? Сміливо. Зараховано за нахабство.": "A Spark at the master? Bold. Points for cheek.",
+  "Щит любить спокійні руки. Дихай.": "The Shield likes calm hands. Breathe.",
+  "Манекени не ображаються. Вони взагалі мало що відчувають, крім поваги.": "The mannequins do not take offence. They feel very little apart from respect.",
+  "Справжній дуелянт кланяється двічі: перед боєм і після чаю.": "A true duellist bows twice: before the duel and after tea.",
+  "Програти в нас не можна. Я пробував, не вийшло.": "You cannot lose here. I tried, it did not work.",
+  "Відбито: ": "Returned: ",
+  " із 3.": " of 3.",
+  "Три з трьох! Щит твій: C, правий клік або дотик двома пальцями, на геймпаді B.": "Three out of three! The Shield is yours: C, right click or a two-finger tap, B on a gamepad.",
+  "Тепер манекени. Іскра в манекена кидає йому виклик. Відбий його закляття Щитом, і воно влучить у нього ж.": "Now the mannequins. A Spark at a mannequin challenges it. Return its spell with the Shield, and the spell hits it instead.",
+  "А щойно манекен кинув, він на мить відкритий і світиться золотом. Тоді бий Іскрою. Влучань манекенів я не рахую: вони й так соромляться.": "And right after a mannequin throws, it is open for a moment and glows gold. Strike with the Spark then. I do not count the mannequins' hits: they are shy enough as it is.",
+  "О, новенький! Заходь, не бійся: у нашому клубі ще ніхто не програв. Правила не дозволяють.": "Oh, a new face! Come in, no fear: nobody has ever lost in our club. The rules do not allow it.",
+  "Я Панас Відсіч. Сорок років відбиваю чужі закляття і досі не втомився казати їм «ні».": "I am Panas Rebuff. Forty years of returning other people's spells, and I still enjoy telling them “no”.",
+  "Сьогодні вчимо Щит. Він нічого не ламає: просто повертає закляття тому, хто його кинув.": "Today we learn the Shield. It breaks nothing: it simply sends a spell back to whoever cast it.",
+  "Я кидатиму пір’їнки. Коли пір’їнка близько, тисни C, правий клік або B на геймпаді. Схибиш, полоскоче, та й годі.": "I will throw feathers. When a feather is close, press C, right click, or B on a gamepad. Miss, and it tickles. That is all.",
+  "Солом’яний манекен": "Straw mannequin",
+  "Мідний учень": "Copper apprentice",
+  "Срібний вартовий": "Silver warden",
+  "Мідний учень дрімає, поки ти не переможеш Солом’яного манекена.": "The copper apprentice dozes until you beat the straw mannequin.",
+  "Срібний вартовий чекає, поки ти переможеш Мідного учня.": "The silver warden waits until you beat the copper apprentice.",
+  "Солом’яний манекен вклонився. Мідний учень прокинувся.": "The straw mannequin bows. The copper apprentice wakes up.",
+  "Мідний учень вклонився. Між доріжками щось засвітилось.": "The copper apprentice bows. Something is glowing between the pistes.",
+  "Срібний вартовий вклонився! Таке бачу раз на десять років, і то коли протру окуляри.": "The silver warden bowed! I see that once a decade, and only after cleaning my glasses.",
+  "Чистих блоків: ": "Clean blocks: ",
+  ". Найдовша серія відбитих поспіль: ": ". Longest run of returns in a row: ",
+  "Відтепер ти член клубу. Кубок світить для тебе, а манекени завжди раді реваншу.": "From now on you are a club member. The cup shines for you, and the mannequins are always glad of a rematch.",
+  "Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.": "Step up to a piste and touch a mannequin with the Spark to challenge it.",
   "Гобелен": "Tapestry",
   "Гобелен згорнувся. За ним прохід.": "The tapestry rolled up. There is a passage behind it.",
   "Гобелен колишеться, хоча вікон тут немає.": "The tapestry sways, though there are no windows here.",
@@ -321,9 +370,9 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
   if(LANG!=='en') return; document.title='Castle Sutin';
   const first=(el,t)=>{ for(const n of el.childNodes){ if(n.nodeType===3&&n.nodeValue.trim()){ n.nodeValue=t; return; } } };
   for(const [sel,mode,t] of [
-    ['#cOrb small','t','Radiance'],['#reveal small','t','New card'],['#talk small','t','Space: next'],['#rune h4','t','The Radiance rune'],
+    ['#cOrb small','t','Radiance'],['#cShield small','t','Shield'],['#reveal small','t','New card'],['#talk small','t','Space: next'],['#rune h4','t','The Radiance rune'],
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
-    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
+    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
     ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMode','f','Controls '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
@@ -360,7 +409,7 @@ function resize(){ const w=window.innerWidth||1,h=window.innerHeight||1; rendere
 window.addEventListener('resize',resize); resize();
 
 /* ================= level grid ================= */
-const CS=2, GW=75, GH=31;
+const CS=2, GW=75, GH=48;
 const ZN={WALL:0,CORW:1,HALL:2,GAL:3,LIB:4,YARD:5,BRAZ:6,STORE:7,SECRET:8,CORE:9};
 const ZONE={
   1:{name:'Західний коридор',ceil:4.6,floor:'flag'},
@@ -378,7 +427,8 @@ const ZONE={
   13:{name:'Сад нетель',ceil:7.5,floor:'grass',amb:.24},
   14:{name:'Місячна галерея',ceil:9,floor:'dark',amb:.2},
   15:{name:'Зоряна зала',ceil:7,floor:'marble',open:true,amb:.6},
-  16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22}
+  16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22},
+  17:{name:'Дуельний клуб',ceil:8,floor:'wood',amb:.7}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -406,6 +456,8 @@ rect(67,7,67,8,16); rect(63,1,71,6,15);
 /* secrets of the old castle that only Сяйво shows: a niche behind the hall gallery and a room behind the courtyard's west wall */
 rect(21,9,21,9,ZN.GAL,PIT); rect(20,6,22,8,ZN.SECRET,3);
 rect(2,25,2,25,ZN.SECRET); rect(0,24,1,26,ZN.SECRET);
+/* duel club (zone 17): south of the wing, far from every other torch */
+rect(52,35,68,45,17);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -572,6 +624,12 @@ const Snd=(function(){
     note:sf((t,m,v)=>{ box(m,t,v||.12,sfxG); }),
     reveal:sf((t,n)=>{ const sc=[76,80,83,85,88,92,95], m=sc[(n||0)%sc.length]; box(m,t,.13,sfxG); box(m+7,t+.09,.07,sfxG); }),
     ghost:sf(t=>{ noise({f:400,to:1800,q:1.2,t,dur:.9,a:.5,rel:.8,vol:.06,dest:sfxG}); [61,68,73,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
+    shield:sf(t=>{ noise({f:900,to:3200,q:1.8,t,dur:.12,a:.01,rel:.2,vol:.1,dest:sfxG}); tone({type:'triangle',f:mtof(81),to:mtof(88),t,dur:.1,rel:.35,vol:.07,dest:sfxG}); }),
+    block:sf((t,perfect)=>{ const m=perfect?92:85; box(m,t,.16,sfxG); box(m+7,t+.06,.09,sfxG); if(perfect) box(m+12,t+.13,.07,sfxG); noise({f:3800,q:1,t,dur:.03,rel:.18,vol:.08,dest:sfxG}); }),
+    puff:sf(t=>{ noise({type:'lowpass',f:1400,to:400,q:.7,t,dur:.12,a:.01,rel:.25,vol:.07,dest:sfxG}); tone({f:mtof(76),t:t+.05,dur:.02,rel:.3,vol:.03,dest:sfxG}); }),
+    charge:sf(t=>{ tone({type:'triangle',f:330,to:660,t,dur:.45,a:.08,rel:.08,vol:.028,dest:sfxG}); }),
+    touch:sf((t,n)=>{ const sc=[73,76,80,83,85,88,92], m=sc[((n||1)-1)%sc.length]; box(m,t,.15,sfxG); box(m+12,t+.08,.06,sfxG); for(let i=0;i<3;i++) tone({f:1500+Math.random()*1800,t:t+i*.03,dur:.02,rel:.25,vol:.04,dest:sfxG}); }),
+    ping:sf(t=>{ tone({type:'triangle',f:1760,to:1320,t,dur:.05,rel:.22,vol:.05,dest:sfxG}); }),
     blip:sf(t=>{ tone({type:'triangle',f:520+Math.random()*120,t,dur:.02,rel:.05,vol:.035,dest:sfxG}); }),
     ui:sf(t=>{ tone({f:mtof(85),t,dur:.015,rel:.12,vol:.05,dest:sfxG}); })
   };
@@ -666,7 +724,10 @@ const CARDS=[
   {n:9,name:'Северина Імла',lore:'Викладає світло з того боку завіси. Двійок не ставить.',icon:'ghost',hue:185},
   {n:10,name:'Нестор Мостовий',lore:'Будував мости з місячного сяйва. Удень ними не ходять.',icon:'bridge',hue:210},
   {n:11,name:'Зоряна Нічниця',lore:'Полічила всі зорі над замком і одну додала від себе.',icon:'moon',hue:250},
-  {n:12,name:'Ярема Тихосвіт',lore:'Носив світло в кишені й позичав його кожному, хто боявся темряви.',icon:'sun',hue:55}
+  {n:12,name:'Ярема Тихосвіт',lore:'Носив світло в кишені й позичав його кожному, хто боявся темряви.',icon:'sun',hue:55},
+  {n:13,name:'Панас Відсіч',lore:'Навчив щит казати «ні» так ввічливо, що закляття самі просили вибачення.',icon:'shield',hue:20},
+  {n:14,name:'Ганна Відлуння',lore:'Відбивала закляття так точно, що вони поверталися з листівкою.',icon:'echo',hue:300},
+  {n:15,name:'Мирон Ясний',lore:'Вигравав дуелі, не підвищуючи голосу. Суперники потім дякували.',icon:'cup',hue:42}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -680,6 +741,9 @@ const ICON={
   bridge(g){ g.beginPath(); g.moveTo(-48,26); g.quadraticCurveTo(0,-40,48,26); g.stroke(); g.beginPath(); g.moveTo(-48,26); g.lineTo(48,26); for(const x of [-24,0,24]){ g.moveTo(x,26); g.lineTo(x,x===0?-6:6); } g.stroke(); g.beginPath(); g.arc(30,-36,8,0,TAU); g.fill(); },
   moon(g){ g.beginPath(); g.arc(-6,0,40,.9,TAU-.9); g.quadraticCurveTo(-8,0,-6+40*Math.cos(.9),40*Math.sin(.9)); g.closePath(); g.stroke(); for(const [x,y,r] of [[34,-8,4.5],[44,16,3],[26,26,2.5]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } },
   sun(g){ g.beginPath(); g.arc(0,0,20,0,TAU); g.fill(); for(let i=0;i<12;i++){ const a=i/12*TAU, r0=30, r1=i%2?44:52; g.beginPath(); g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0); g.lineTo(Math.cos(a)*r1,Math.sin(a)*r1); g.stroke(); } },
+  shield(g){ g.beginPath(); g.moveTo(-36,-44); g.lineTo(36,-44); g.lineTo(36,0); g.quadraticCurveTo(34,36,0,52); g.quadraticCurveTo(-34,36,-36,0); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,-30); g.lineTo(0,34); g.moveTo(-22,-8); g.lineTo(22,-8); g.stroke(); },
+  echo(g){ g.beginPath(); g.arc(-26,0,8,0,TAU); g.fill(); for(let k=0;k<3;k++){ g.beginPath(); g.arc(-26,0,22+k*18,-.75,.75); g.stroke(); } g.beginPath(); g.moveTo(44,-26); g.lineTo(26,-36); g.moveTo(44,-26); g.lineTo(38,-8); g.stroke(); },
+  cup(g){ g.beginPath(); g.moveTo(-30,-44); g.lineTo(30,-44); g.quadraticCurveTo(30,8,0,12); g.quadraticCurveTo(-30,8,-30,-44); g.closePath(); g.stroke(); g.beginPath(); g.arc(-34,-26,12,Math.PI*.5,Math.PI*1.5); g.stroke(); g.beginPath(); g.arc(34,-26,12,-Math.PI*.5,Math.PI*.5); g.stroke(); g.beginPath(); g.moveTo(0,12); g.lineTo(0,34); g.moveTo(-22,44); g.lineTo(22,44); g.lineTo(14,34); g.lineTo(-14,34); g.closePath(); g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 for(const c of CARDS){ c.tex=ctex(256,366,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'hsl('+c.hue+',42%,22%)'); gr.addColorStop(1,'hsl('+c.hue+',50%,8%)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -792,7 +856,7 @@ addTree(4,26,1.25); addTree(11,25,1.05); addTree(4,20,.9);
 /* ================= populate: east corridor, study ================= */
 for(const t of [[31,16,'N'],[36,16,'S'],[29,16,'S']]) addTorch(t[0],t[1],t[2]);
 addBanner(36,16,'N'); addBanner(31,16,'S'); addBanner(27,16,'S');
-addLockedDoor(37,16,'E','Дуельний клуб','«Дуельний клуб». Замкнено: суперники ще не зібралися.');
+addPortalDoor(37,16,'E','Дуельний клуб',()=>warp(P(53,40).x,P(53,40).z,Math.PI/2),'«Дуельний клуб». Суперники зібралися: торкни двері Іскрою.');
 (function tapestry(){ const cell=idx(28,15), geo=new T.PlaneGeometry(CS,4.4); geo.translate(0,-2.2,0);
   const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:texTapestry,side:T.DoubleSide})); m.position.set(57,4.5,16*CS-.04); scene.add(m); box(CS+.2,.08,.08,matIron,57,4.52,16*CS-.06); solid[cell]=3;
   const it=addIt({name:'Гобелен',pos:new T.Vector3(57,1.7,16*CS+.1),range:6.5,cell,onHit(){ trigger('tap'); }});
@@ -1027,6 +1091,150 @@ hints.push({x:P(3,25).x,z:P(3,25).z,r:2,text:'Ця стіна холодна, н
 spawnCard(12,P(0,25).x,1.25,P(0,25).z);
 [[20,7],[21,7],[22,7]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= duel club: закляття «Щит», майстер Панас Відсіч і три манекени ================= */
+/* Щит: a short moment of guard. A foe's bolt that meets it flies back into the foe and counts as a touch.
+   Foes never score against the hero: their bolts that get through just burst into harmless sparks. */
+const shield={t:0,cool:0,since:9}, club={drill:false,drillN:0,introOn:false,missRow:0,perfect:0,blocks:0,streak:0,best:0,pingHint:false};
+const shieldM=new T.MeshBasicMaterial({map:texRing,color:0x9fe8ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+const shieldMesh=new T.Mesh(new T.CircleGeometry(.8,28),shieldM), shieldGl=glow(0x9fe8ff,2.4,0); scene.add(shieldMesh,shieldGl);
+function raiseShield(){ if(state!=='play') return; if(!mech.shieldLearn.done&&!club.drill){ toast('Цього закляття ти ще не знаєш. Його вчать у Дуельному клубі.'); return; }
+  if(shield.cool>0) return; shield.t=.6; shield.cool=.75; shield.since=0; hero.castT=.22; Snd.shield(); $('cShield').classList.remove('idle'); }
+updaters.push((t,dt)=>{ shield.since+=dt; if(state==='play'){ if(shield.t>0){ shield.t-=dt; if(shield.t<=0) $('cShield').classList.add('idle'); } if(shield.cool>0) shield.cool-=dt; }
+  const k=shield.t>0?Math.min(1,shield.t/.15)*Math.min(1,(.6-shield.t)/.06+.3):0, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw);
+  shieldMesh.position.set(hero.x+fx*.62,hero.y+1.2,hero.z+fz*.62); shieldMesh.rotation.set(0,hero.yaw,0); shieldMesh.material.rotation=t*2; shieldM.opacity=k*.85; shieldMesh.visible=k>0;
+  shieldGl.position.copy(shieldMesh.position); shieldGl.material.opacity=k*.35; });
+
+/* --- figures: the master and the mannequins, built like the teacher from a few primitives --- */
+function figure(o){ const g=new T.Group(); scene.add(g); const up=new T.Group(); up.position.y=.9; g.add(up);
+  const mb=L({color:o.body,flatShading:true}), mh=L({color:o.head,flatShading:true,emissive:o.emissive||0x000000});
+  if(o.robe){ const r=new T.Mesh(new T.ConeGeometry(.5,1.5,9,1,true),new T.MeshLambertMaterial({color:o.body,flatShading:true,side:T.DoubleSide})); r.position.y=.75; g.add(r); cyl(.18,.28,.5,8,mb,0,.3,0,up); }
+  else { cyl(.42,.48,.12,10,matIron,0,.06,0,g); cyl(.05,.05,.9,6,matIron,0,.5,0,g); cyl(.2,.26,.75,8,mb,0,.3,0,up); }
+  const head=new T.Mesh(new T.SphereGeometry(.19,10,8),mh); head.position.y=.86; up.add(head);
+  if(o.hat){ cyl(.36,.36,.03,12,L({color:o.hat}),0,1.02,0,up); const h=new T.Mesh(new T.ConeGeometry(.22,.4,8),L({color:o.hat})); h.position.y=1.22; up.add(h); }
+  if(o.beard){ const b=new T.Mesh(new T.ConeGeometry(.13,.3,7),L({color:0xe8e4dc})); b.position.set(0,.66,.12); b.rotation.x=Math.PI; up.add(b); }
+  const eyeM=new T.MeshBasicMaterial({color:o.eye||0x222222}); for(const sx of [-.065,.065]){ const e=new T.Mesh(new T.SphereGeometry(.026,6,5),eyeM); e.position.set(sx,.88,.17); up.add(e); }
+  const arm=new T.Group(); arm.position.set(-.27,.55,0); up.add(arm); cyl(.055,.05,.5,6,mb,0,-.25,0,arm);
+  const wand=cyl(.014,.02,.36,5,L({color:0xcdb48a}),0,-.52,.17,arm); wand.rotation.x=Math.PI/2;
+  const tip=new T.Object3D(); tip.position.set(0,-.52,.36); arm.add(tip); const tipGl=glow(o.bolt||0xffc070,.4,0); tip.add(tipGl);
+  const openGl=glow(0xffd27a,2.6,0); openGl.position.y=1.5; g.add(openGl);
+  return {g,up,arm,tip,tipGl,openGl,eyeM}; }
+
+/* --- foes: wait, charge (the wand glows), throw, then a short open moment when the Spark lands --- */
+const foes=[], foeBolts=[];
+function addFoe(o){ const p=P(o.cx,o.cz), F=figure(o), f=Object.assign({x:p.x,z:p.z,yaw:-Math.PI/2,fig:F,touches:0,state:'idle',t:0,left:0,active:false,slow:1,flinch:0,bow:0},o);
+  F.g.position.set(f.x,0,f.z); F.g.rotation.y=f.yaw; foes.push(f);
+  f.chest=()=>({x:F.g.position.x,y:1.55,z:F.g.position.z});
+  if(!o.drill){ circles.push({x:p.x,z:p.z,r:.55});
+    f.it=addIt({name:o.name,pos:new T.Vector3(p.x,1.5,p.z),range:18,cone:.8,cell:idx(o.cx,o.cz),onHit(d,b){ foeHit(f,b); }}); f.it.foe=f; }
+  return f; }
+function moveFig(f,cx,cz,yaw){ const p=P(cx,cz); f.x=p.x; f.z=p.z; f.yaw=yaw; f.fig.g.position.set(p.x,0,p.z); f.fig.g.rotation.y=yaw; }
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function startFoe(f){ for(const o of foes) if(o!==f&&o.active) pauseFoe(o,true); f.active=true; f.state='wait'; f.t=1.3; club.missRow=0; duelHud(f); }
+function pauseFoe(f,quiet){ if(f.drill) club.drill=false; /* a drill that is walked away from ends; it starts again inside the hall */ f.active=false; f.state='idle'; clearBolts(f); duelHud(null); if(!quiet&&!f.drill) toast(tr('Дуель на паузі: ')+tr(f.name)+tr(' зачекає. Рахунок на місці.')); }
+function clearBolts(f){ for(let i=foeBolts.length-1;i>=0;i--){ const b=foeBolts[i]; if(b.owner!==f) continue; scene.remove(b.s,b.c); foeBolts.splice(i,1); } }
+function throwBolt(f){ f.fig.g.updateMatrixWorld(true); const o=f.fig.tip.getWorldPosition(new T.Vector3());
+  const b={x:o.x,y:o.y,z:o.z,owner:f,back:false,speed:f.r.speed/f.slow,s:glow(f.bolt,.95,.95),c:glow(0xffffff,.3,1),life:0}; scene.add(b.s,b.c); foeBolts.push(b);
+  burst(o.x,o.y,o.z,f.bolt,8,1.4,.3,0); Snd.cast(); }
+function foeHit(f,b){ if(f.locked&&f.locked()){ Snd.deny(); toast(f.lockMsg); return; }
+  if(!mech.shieldLearn.done){ Snd.deny(); toast('Спершу Щит. Майстер Відсіч покаже.'); return; }
+  if(!f.active){ startFoe(f); f.flinch=.6; Snd.ping(); toast(tr(f.name)+tr(': до бою!')); return; }
+  if(b&&b.open) touchFoe(f);
+  else { Snd.ping(); const c=f.chest(); burst(c.x,c.y,c.z,0x9fc4ff,14,2,.4,0); if(!club.pingHint){ club.pingHint=true; toast('Манекен закрився. Бий Іскрою, коли він світиться золотом: одразу після кидка.',5600); } } }
+function touchFoe(f){ f.touches++; f.flinch=1; const c=f.chest(); Snd.touch(f.touches); burst(c.x,c.y,c.z,0xffd27a,26,3,.7,0); duelHud(f);
+  if(f.touches>=f.need) winFoe(f); }
+function winFoe(f){ f.active=false; f.state='idle'; f.touches=0; clearBolts(f); f.bow=1; setTimeout(()=>duelHud(null),1600);
+  if(!trigger(f.mech)){ Snd.secret(); toast(tr(f.name)+tr(' вклонився ще раз. Реванш за тобою.')); } }
+function duelHud(f){ const el=$('duel'); if(!f){ el.hidden=true; return; } el.hidden=false; $('duelName').textContent=tr(f.name); const pips=$('duelPips'); pips.textContent='';
+  for(let i=0;i<f.need;i++){ const s=document.createElement('i'); if(i<f.touches) s.className='on'; pips.append(s); } }
+function foeTick(f,dt){ if(!f.active) return;
+  const dx=hero.x-f.x, dz=hero.z-f.z; if(dx*dx+dz*dz>26*26||zone[idx(cellOf(hero.x),cellOf(hero.z))]!==17){ pauseFoe(f); return; }
+  f.t-=dt; if(f.t>0) return; const r=f.r;
+  if(f.state==='wait'){ f.state='charge'; f.t=r.charge*f.slow; Snd.charge(); }
+  else if(f.state==='charge'){ f.state='throw'; f.left=r.n[0]+Math.floor(Math.random()*(r.n[1]-r.n[0]+1)); f.t=0; }
+  else if(f.state==='throw'){ throwBolt(f); f.left--; f.t=r.gap*f.slow; if(f.left<=0){ f.state='open'; f.t=r.open*f.slow; } }
+  else { f.state='wait'; f.t=rnd(r.wait[0],r.wait[1])*f.slow; } }
+function boltMiss(b){ const f=b.owner; Snd.puff(); burst(hero.x,hero.y+1.2,hero.z,0xffe6b0,16,1.6,.6,1.5); club.streak=0; club.missRow++;
+  if(club.missRow>=3){ club.missRow=0; f.slow=Math.min(1.7,f.slow*1.2); toast('Відсіч: «Тисни C, коли куля вже за два кроки від тебе. Ніхто не поспішає.»',5600); } }
+function boltBlock(b){ const perfect=shield.since<.3; b.back=true; b.speed=16; b.s.material.color.setHex(0x72e2d2); club.blocks++; club.streak++; club.best=Math.max(club.best,club.streak); club.missRow=0; if(perfect) club.perfect++;
+  Snd.block(perfect); burst(b.x,b.y,b.z,perfect?0xffffff:0x9fe8ff,perfect?34:18,perfect?3.4:2.2,.6,0); if(perfect) toast('Чистий блок!',1400); }
+function boltBack(b){ const f=b.owner; if(f.drill) return drillCatch(f); touchFoe(f); }
+function updFoeBolts(dt){ const hy=hero.y+1.2;
+  for(let i=foeBolts.length-1;i>=0;i--){ const b=foeBolts[i]; b.life+=dt; let done=false;
+    const c=b.back?b.owner.chest():{x:hero.x,y:hy,z:hero.z}, vx=c.x-b.x, vy=c.y-b.y, vz=c.z-b.z, d=Math.sqrt(vx*vx+vy*vy+vz*vz), step=b.speed*dt;
+    if(!b.back&&shield.t>0&&d<1.5) boltBlock(b);
+    else if(d<=step+.35){ if(b.back) boltBack(b); else boltMiss(b); done=true; }
+    else { b.x+=vx/d*step; b.y+=vy/d*step; b.z+=vz/d*step; }
+    if(b.life>12) done=true;
+    if(done){ scene.remove(b.s,b.c); foeBolts.splice(i,1); continue; }
+    b.s.position.set(b.x,b.y,b.z); b.c.position.set(b.x,b.y,b.z); spawnP(b.x,b.y,b.z,(Math.random()-.5)*.6,(Math.random()-.5)*.6,(Math.random()-.5)*.6,.32,b.back?0x72e2d2:b.owner.bolt,0); } }
+updaters.push((t,dt)=>{ if(state==='play'){ for(const f of foes) foeTick(f,dt); updFoeBolts(dt); }
+  for(const f of foes){ const F=f.fig, charging=f.active&&f.state==='charge', open=f.active&&f.state==='open';
+    F.arm.rotation.x=damp(F.arm.rotation.x,charging||f.state==='throw'?-1.5:-.15,10,dt);
+    F.tipGl.material.opacity=damp(F.tipGl.material.opacity,charging?1:f.active?.35:0,8,dt); F.tipGl.scale.setScalar(.3+(charging?(1-f.t/(f.r.charge*f.slow))*.9:0));
+    F.openGl.material.opacity=damp(F.openGl.material.opacity,open?.55+.15*Math.sin(t*14):0,12,dt);
+    if(f.flinch>0) f.flinch=Math.max(0,f.flinch-dt*2.5); if(f.bow>0) f.bow=Math.max(0,f.bow-dt*.45);
+    F.up.rotation.x=f.flinch*-.35+Math.sin(Math.min(1,f.bow)*Math.PI)*.75; F.g.position.y=f.drill?0:Math.sin(t*1.7+f.x)*.03;
+    if(f.eye) F.eyeM.color.setHex(f.locked&&f.locked()?0x222222:f.eye); } });
+
+/* --- the club hall --- */
+for(const c of [55,60,65]){ addTorch(c,35,'N',{y:3.2}); addTorch(c,45,'S',{y:3.2}); }
+addChandelier(58,40,6.2); addChandelier(64,40,6.2);
+for(const z of [37,43]) addBanner(68,z,'E',null,{top:6.4,h:3,w:1.2});
+addWindow(52,37,'W',2,6.6); addWindow(52,43,'W',2,6.6);
+addPortalDoor(52,40,'W','До коридору',()=>warp(P(36,16).x,P(36,16).z,-Math.PI/2));
+const matPiste=new T.MeshLambertMaterial({color:0x3b2a4f}), matLine=new T.MeshBasicMaterial({color:0xc9a24a});
+for(const r of [37,40,43]){ const p=P(61,r); const m=new T.Mesh(new T.PlaneGeometry(18,1.5),matPiste); m.rotation.x=-Math.PI/2; m.position.set(p.x,.015,p.z); scene.add(m);
+  for(const s of [-.78,.78]){ const l=new T.Mesh(new T.PlaneGeometry(18,.06),matLine); l.rotation.x=-Math.PI/2; l.position.set(p.x,.02,p.z+s); scene.add(l); }
+  const mp=P(57,r), mk=new T.Mesh(new T.PlaneGeometry(1.3,1.3),new T.MeshBasicMaterial({map:texRing,color:0x72e2d2,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false})); mk.rotation.x=-Math.PI/2; mk.position.set(mp.x,.03,mp.z); scene.add(mk); }
+for(const c of [[54,36],[56,36],[54,44],[56,44]]){ const p=P(c[0],c[1]); box(1.9,.45,.6,matDarkWood,p.x,.45,p.z+(c[1]<40?-.5:.5)); for(const sx of [-.8,.8]) box(.1,.45,.5,matDarkWood,p.x+sx,.22,p.z+(c[1]<40?-.5:.5)); circles.push({x:p.x-.5,z:p.z+(c[1]<40?-.5:.5),r:.45},{x:p.x+.5,z:p.z+(c[1]<40?-.5:.5),r:.45}); }
+const cup=(function(){ const p=P(67,40); cyl(.5,.62,1,10,matStone,p.x,.5,p.z); circles.push({x:p.x,z:p.z,r:.75});
+  const g=new T.Group(); g.position.set(p.x,1,p.z); scene.add(g); cyl(.07,.2,.08,10,matGold,0,.04,0,g); cyl(.05,.05,.3,6,matGold,0,.2,0,g); const bowl=new T.Mesh(new T.CylinderGeometry(.3,.12,.42,12,1,true),new T.MeshLambertMaterial({color:0xd2a94c,emissive:0x2a1c04,side:T.DoubleSide})); bowl.position.y=.55; g.add(bowl);
+  const gl=glow(0xffd27a,2.2,0); gl.position.set(p.x,1.9,p.z); scene.add(gl);
+  const lc={x:p.x,y:2.4,z:p.z,color:0xffc060,power:1.6,dist:12,lit:false,ph:2,spr:null,base:1}; lightsC.push(lc);
+  updaters.push(t=>{ if(lc.lit) g.rotation.y=t*.4; });
+  return {p,gl,lc}; })();
+
+/* --- the master: Панас Відсіч. He runs the drill with slow feathers, then watches from the corner --- */
+const host=addFoe({name:'Панас Відсіч',cx:63,cz:40,drill:true,robe:true,body:0x6a2a2a,head:0xe6c2a0,hat:0x2a2030,beard:true,bolt:0xffffff,need:3,
+  r:{wait:[1.7,2.3],charge:1.1,n:[1,1],gap:.5,open:.6,speed:4.5}});
+const hostSpot=[54,37,Math.PI*.75];   // his corner after the drill; until then he waits on the middle piste
+const HLINES=['Іскрою в майстра? Сміливо. Зараховано за нахабство.','Щит любить спокійні руки. Дихай.','Манекени не ображаються. Вони взагалі мало що відчувають, крім поваги.','Справжній дуелянт кланяється двічі: перед боєм і після чаю.','Програти в нас не можна. Я пробував, не вийшло.']; let hl=0;
+const hostIt=addIt({name:'Панас Відсіч',pos:new T.Vector3(0,1.6,0),range:8,cell:-1,enabled:false,onHit(){ Snd.ghost(); toast(tr('Відсіч: «')+tr(HLINES[(hl++)%HLINES.length])+tr('»'),5600); }});
+function hostToCorner(){ moveFig(host,hostSpot[0],hostSpot[1],hostSpot[2]); hostIt.pos.set(host.x,1.6,host.z); hostIt.enabled=true; circles.push({x:host.x,z:host.z,r:.55}); }
+function startDrill(){ club.drill=true; club.drillN=0; moveFig(host,63,40,-Math.PI/2); host.active=true; host.state='wait'; host.t=1.6; $('cShield').hidden=false; duelHud(host); host.touches=0; }
+function drillCatch(f){ club.drillN++; f.touches=club.drillN; f.flinch=.5; Snd.touch(club.drillN); const c=f.chest(); burst(c.x,c.y,c.z,0xffffff,20,2.4,.6,0); duelHud(f);
+  if(club.drillN<3){ toast(tr('Відбито: ')+club.drillN+tr(' із 3.'),1800); return; }
+  f.active=false; f.state='idle'; clearBolts(f); club.drill=false; setTimeout(()=>duelHud(null),1200); trigger('shieldLearn');
+  setTimeout(()=>{ if(state!=='play') return; say('Панас Відсіч',['Три з трьох! Щит твій: C, правий клік або дотик двома пальцями, на геймпаді B.','Тепер манекени. Іскра в манекена кидає йому виклик. Відбий його закляття Щитом, і воно влучить у нього ж.','А щойно манекен кинув, він на мить відкритий і світиться золотом. Тоді бий Іскрою. Влучань манекенів я не рахую: вони й так соромляться.']); },900); }
+defMech('clubIntro',()=>{});
+defMech('shieldLearn',inst=>{ $('cShield').hidden=false; $('cShield').classList.add('idle'); hostToCorner(); host.active=false;
+  if(!inst){ Snd.card(); burst(hero.x,hero.y+1.2,hero.z,0x9fe8ff,40,3,1,0); }
+  spawnCard(13,P(59,40).x,1.25,P(59,40).z,{rise:inst?0:1}); });
+function startIntro(){ club.introOn=true; state='warp'; reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false;
+  setTimeout(()=>{ Snd.ghost(); burst(host.x,1.5,host.z,0xffd27a,30,2.4,.9,0);
+    say('Панас Відсіч',['О, новенький! Заходь, не бійся: у нашому клубі ще ніхто не програв. Правила не дозволяють.','Я Панас Відсіч. Сорок років відбиваю чужі закляття і досі не втомився казати їм «ні».','Сьогодні вчимо Щит. Він нічого не ламає: просто повертає закляття тому, хто його кинув.','Я кидатиму пір’їнки. Коли пір’їнка близько, тисни C, правий клік або B на геймпаді. Схибиш, полоскоче, та й годі.'],
+      ()=>{ trigger('clubIntro'); warp(P(57,40).x,P(57,40).z,Math.PI/2,()=>{ club.introOn=false; startDrill(); }); }); },700); }
+updaters.push(()=>{ if(state!=='play'||mech.shieldLearn.done||club.introOn||club.drill) return; if(zone[idx(cellOf(hero.x),cellOf(hero.z))]!==17) return;
+  if(!mech.clubIntro.done) startIntro(); else startDrill(); });
+
+/* --- three mannequins, one per piste --- */
+const foe1=addFoe({name:'Солом’яний манекен',cx:65,cz:37,mech:'duel1',body:0xc8a25a,head:0xd8b870,eye:0xffb35a,bolt:0xffb35a,need:3,
+  r:{wait:[2,2.6],charge:1,n:[1,1],gap:.5,open:1.5,speed:6}});
+const foe2=addFoe({name:'Мідний учень',cx:65,cz:40,mech:'duel2',body:0xb5653a,head:0xc98058,emissive:0x1a0800,eye:0xff7a4a,bolt:0xff7a4a,need:4,
+  r:{wait:[1.7,2.3],charge:.85,n:[2,2],gap:.5,open:1.3,speed:7.5},locked:()=>!mech.duel1.done,lockMsg:'Мідний учень дрімає, поки ти не переможеш Солом’яного манекена.'});
+const foe3=addFoe({name:'Срібний вартовий',cx:65,cz:43,mech:'duel3',body:0xb8c4d8,head:0xdfe6f2,emissive:0x101828,eye:0xbfd4ff,bolt:0xbfd4ff,need:5,
+  r:{wait:[1.1,2.2],charge:.7,n:[1,3],gap:.55,open:1.2,speed:9},locked:()=>!mech.duel2.done,lockMsg:'Срібний вартовий чекає, поки ти переможеш Мідного учня.'});
+host.touches=0;
+defMech('duel1',inst=>{ foe1.bow=inst?0:1; if(inst) return; Snd.secret(); toast('Солом’яний манекен вклонився. Мідний учень прокинувся.'); giveSparks(5,foe1.x,1.6,foe1.z); });
+defMech('duel2',inst=>{ if(!inst){ Snd.secret(); toast('Мідний учень вклонився. Між доріжками щось засвітилось.'); } spawnCard(14,P(60,41).x,1.25,P(60,41).z,{rise:inst?0:1}); });
+defMech('duel3',inst=>{ cup.lc.lit=true; cup.gl.material.opacity=.7; spawnCard(15,cup.p.x,2.6,cup.p.z,{r:1.9,rise:inst?0:1.2}); if(inst) return;
+  Snd.card(); for(let k=0;k<5;k++) setTimeout(()=>burst(cup.p.x+(Math.random()-.5)*6,3+Math.random()*3,cup.p.z+(Math.random()-.5)*6,0xffd27a,36,3.6,1.4,1),k*240);
+  setTimeout(()=>{ if(state!=='play') return; const lines=['Срібний вартовий вклонився! Таке бачу раз на десять років, і то коли протру окуляри.'];
+    if(club.blocks) lines.push(tr('Чистих блоків: ')+club.perfect+tr('. Найдовша серія відбитих поспіль: ')+club.best+'.');
+    lines.push('Відтепер ти член клубу. Кубок світить для тебе, а манекени завжди раді реваншу.'); say('Панас Відсіч',lines); },1900); });
+hints.push({x:P(55,40).x,z:P(55,40).z,r:3,text:'Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.',unless:'duel1'});
+[[54,39],[54,41],[60,36],[62,36],[60,44],[62,44],[67,36],[67,44]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -1088,7 +1296,7 @@ function updCamera(dt,orbiting){ const tx=hero.x, ty=hero.y+1.5, tz=hero.z, yaw=
 const keys=Object.create(null); let state='title', pad={lx:0,ly:0,rx:0,ry:0,prev:{}}, padSeen=false;
 const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1};
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
-  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); } }
+  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyC') raiseShield(); } }
   else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if(!$('cardsPanel').hidden&&c==='Escape'){ showCards(false); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
   else if(state==='talk'){ if(c==='Space'||c==='Enter'||c==='KeyF'){ e.preventDefault(); if(!e.repeat) talkNext(); } }
   else if(state==='rune'){ const d=RKEY[c]; if(d){ e.preventDefault(); if(!e.repeat) runeKey(d); } }
@@ -1097,7 +1305,7 @@ window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 window.addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play') setPaused(true); Snd.suspend(); } else Snd.resume(); });
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{ if(state!=='play') return; canvas.focus(); drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
+canvas.addEventListener('pointerdown',e=>{ if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
 canvas.addEventListener('pointermove',e=>{ if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
   if(drag.moved>6){ if(S.mode==='classic') cam.off=clamp(cam.off-dx*.006,-2.6,2.6); else cam.yaw-=dx*.006; cam.pitch=clamp(cam.pitch+dy*.004,.04,.95); cam.manual=1.2; } });
 function endDrag(){ if(!drag) return; const quick=performance.now()-drag.t<320&&drag.moved<7; drag=null; if(quick&&state==='play') cast(); }
@@ -1113,8 +1321,8 @@ function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.ge
   const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed), edge=i=>{ const v=b(i), was=pad.prev[i]; pad.prev[i]=v; return v&&!was; };
   const up=edge(12)|| (pad.ly>.6&&!pad.prev.su), dn=edge(13)||(pad.ly<-.6&&!pad.prev.sd), lf=edge(14)||(pad.lx<-.6&&!pad.prev.sl), rt=edge(15)||(pad.lx>.6&&!pad.prev.sr);
   pad.prev.su=pad.ly>.6; pad.prev.sd=pad.ly<-.6; pad.prev.sl=pad.lx<-.6; pad.prev.sr=pad.lx>.6;
-  const A=edge(0), B=edge(1), X=edge(2), RT=edge(7), ST=edge(9);
-  if(state==='play'){ if(A||X||RT) cast(); if(edge(3)||edge(4)) castOrb(); if(ST) setPaused(true); }
+  const A=edge(0), B=edge(1), X=edge(2), RB=edge(5), RT=edge(7), ST=edge(9);
+  if(state==='play'){ if(A||X||RT) cast(); if(edge(3)||edge(4)) castOrb(); if(B||RB) raiseShield(); if(ST) setPaused(true); }
   else if(state==='talk'){ if(A) talkNext(); }
   else if(state==='rune'){ if(up) runeKey('U'); if(dn) runeKey('D'); if(lf) runeKey('L'); if(rt) runeKey('R'); }
   else if(state==='pause'){ if(up) menuMove(-1); if(dn) menuMove(1); const el=document.activeElement;
@@ -1131,10 +1339,10 @@ function findTarget(){ let best=null, bs=1e9; const fx=Math.sin(hero.yaw), fz=Ma
 function cast(){ if(state!=='play'||hero.cool>0) return; hero.cool=.48; hero.castT=.34; Snd.cast();
   const tg=target; if(tg) hero.aim=Math.atan2(tg.pos.x-hero.x,tg.pos.z-hero.z);
   const yaw=tg?hero.aim:hero.yaw, o=wandTip();
-  const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,s:glow(0x8ff0e0,1,.95),c:glow(0xffffff,.36,1)}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,0x8ff0e0,8,1.6,.3,0); }
+  const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,s:glow(0x8ff0e0,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,0x8ff0e0,8,1.6,.3,0); }
 function updBolts(dt){ let lit=null;
   for(let i=bolts.length-1;i>=0;i--){ const b=bolts[i], step=17*dt; let done=false;
-    if(b.tg){ const vx=b.tg.pos.x-b.x, vy=b.tg.pos.y-b.y, vz=b.tg.pos.z-b.z, d=Math.sqrt(vx*vx+vy*vy+vz*vz); if(d<=step+.2){ b.x=b.tg.pos.x; b.y=b.tg.pos.y; b.z=b.tg.pos.z; burst(b.x,b.y,b.z,0x8ff0e0,22,3.4,.6,0); Snd.hit(); const ddx=b.tg.pos.x-b.fx, ddz=b.tg.pos.z-b.fz; if(b.tg.enabled) b.tg.onHit({x:ddx,z:ddz}); done=true; } else { b.dx=vx/d; b.dy=vy/d; b.dz=vz/d; } }
+    if(b.tg){ const vx=b.tg.pos.x-b.x, vy=b.tg.pos.y-b.y, vz=b.tg.pos.z-b.z, d=Math.sqrt(vx*vx+vy*vy+vz*vz); if(d<=step+.2){ b.x=b.tg.pos.x; b.y=b.tg.pos.y; b.z=b.tg.pos.z; burst(b.x,b.y,b.z,0x8ff0e0,22,3.4,.6,0); Snd.hit(); const ddx=b.tg.pos.x-b.fx, ddz=b.tg.pos.z-b.fz; if(b.tg.enabled) b.tg.onHit({x:ddx,z:ddz},b); done=true; } else { b.dx=vx/d; b.dy=vy/d; b.dz=vz/d; } }
     if(!done){ b.x+=b.dx*step; b.y+=b.dy*step; b.z+=b.dz*step; b.dist+=step; if(!b.tg&&(b.dist>15||sightBlocked(b.x,b.y,b.z))){ burst(b.x-b.dx*.2,b.y,b.z-b.dz*.2,0x8ff0e0,14,2.4,.45,0); Snd.fizz(); done=true; } else if(b.dist>40) done=true; }
     if(done){ scene.remove(b.s,b.c); bolts.splice(i,1); continue; }
     b.s.position.set(b.x,b.y,b.z); b.c.position.set(b.x,b.y,b.z); spawnP(b.x,b.y,b.z,(Math.random()-.5)*.8,(Math.random()-.5)*.8,(Math.random()-.5)*.8,.38,0x72e2d2,0); lit=b; }
@@ -1250,7 +1458,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

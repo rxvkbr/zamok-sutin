@@ -217,6 +217,73 @@ async function radianceCastle() {
   check('картка 12: кімната за стіною дворика', await hasCard(12));
 }
 
+
+// ---------- Дуельний клуб: Щит, вправа майстра й три манекени ----------
+/** Стан дуелі для тесту: найближча чужа куля, стан манекена, чи можна пустити Іскру. */
+const duelInfo = i => g(i => { const G = window.__g, f = G.foes[i], h = G.hero; let near = 99;
+  for (const b of G.foeBolts) { if (b.back) continue; const d = Math.hypot(b.x - h.x, b.y - h.y - 1.2, b.z - h.z); near = Math.min(near, d); }
+  return { near, st: f.state, active: f.active, touches: f.touches, cool: h.cool, shieldCool: G.shield.cool, state: G.state }; }, i);
+/** Грати дуель справжніми клавішами: C, коли куля близько, Пробіл, коли манекен відкритий. */
+async function duel(i, until, sec = 90) {
+  const t0 = await g(() => window.__g.time);
+  while ((await g(() => window.__g.time)) < t0 + sec) {
+    if (await has(until)) return true;
+    const d = await duelInfo(i);
+    if (d.state === 'talk') { await talkThrough(); continue; }
+    if (d.near < 3.2 && d.shieldCool <= 0) await page.keyboard.press('KeyC');
+    else if (d.st === 'open' && d.cool <= 0 && i > 0) await page.keyboard.press('Space');
+    await page.waitForTimeout(20);
+  }
+  return has(until);
+}
+async function club() {
+  await tp(36, 16, E); await cast('Дуельний клуб');
+  check('майстер клубу заговорив', await waitState('talk', 15));
+  check('герой у Дуельному клубі', (await zoneNow()) === 17);
+  await snap('17-club-talk');
+  await page.keyboard.press('KeyC'); await page.waitForTimeout(100);
+  await talkThrough(); await waitState('play', 5); await gw(1.0);
+  // вправа: майстер кидає пір'їнки; промах лише лоскоче
+  const s0 = await g(() => window.__g.S.sparks);
+  for (let k = 0; k < 400; k++) { const d = await duelInfo(0); if (d.near < 1.0) break; await page.waitForTimeout(20); }
+  await gw(0.6);
+  check('промах нічого не забирає', (await g(() => window.__g.S.sparks)) === s0 && !(await has('shieldLearn')));
+  check('вправа почалася з першого промаху', await duel(0, 'shieldLearn', 60));
+  await snap('18-club-drill');
+  await gw(1.2); await talkThrough(); await waitState('play', 3);
+  await tp(57, 40, E); await hold('KeyW', 0.8);
+  check('картка 13: Панас Відсіч', await hasCard(13));
+  // замкнений манекен не карає, лише пояснює
+  await tp(57, 40, E); await cast('Мідний учень');
+  check('Мідний учень спершу дрімає', !(await g(() => window.__g.foes[2].active)));
+  // 1. Солом'яний манекен
+  await tp(57, 37, E); await cast('Солом’яний манекен');
+  check('виклик приймається', await g(() => window.__g.foes[1].active));
+  await gw(2.0); await snap('19-duel');
+  check('перемога над Солом’яним манекеном', await duel(1, 'duel1'));
+  // 2. Мідний учень
+  await gw(1.5); await tp(57, 40, E); await cast('Мідний учень');
+  check('перемога над Мідним учнем', await duel(2, 'duel2'));
+  await gw(1.5); await tp(60, 42, N); await hold('KeyW', 0.4);
+  check('картка 14: Мідний учень', await hasCard(14));
+  // відхід посеред дуелі: пауза, рахунок на місці
+  await tp(57, 43, E); await cast('Срібний вартовий'); await gw(0.5);
+  await g(() => { window.__g.foes[3].touches = 2; });
+  await tp(53, 40, W); await gw(0.5);
+  await tp(36, 16, W); await gw(0.6);
+  check('відхід ставить дуель на паузу', !(await g(() => window.__g.foes[3].active)) && (await g(() => window.__g.foes[3].touches)) === 2);
+  await tp(57, 43, E); await cast('Срібний вартовий');
+  check('після паузи рахунок той самий', (await g(() => window.__g.foes[3].touches)) === 2);
+  check('перемога над Срібним вартовим', await duel(3, 'duel3'));
+  check('майстер каже фінальне слово', await waitState('talk', 8));
+  await snap('20-club-cup');
+  await talkThrough(); await waitState('play', 3);
+  await tp(66, 40, E); await gw(1.5); await hold('KeyW', 0.5);
+  check('картка 15: кубок клубу', await hasCard(15));
+  await tp(53, 40, W); await cast('До коридору'); await waitState('play', 5); await gw(0.5);
+  check('двері клубу повертають до коридору', (await zoneNow()) === 9);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -247,6 +314,7 @@ try {
   await castle();
   await lesson();
   await radianceCastle();
+  await club();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
