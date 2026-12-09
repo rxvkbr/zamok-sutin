@@ -192,12 +192,29 @@ async function lesson() {
   check('зоряні жаровні горять', await has('r5done'));
   await snap('13-stars');
   await talkThrough(); await waitState('play', 3);
-  await tp(67, 5, N); await gw(1.5); await hold('KeyW', 0.4);
+  await tp(67, 5, N); await gw(1.5); await hold('KeyW', 0.8);   // the dais stops the hero right next to the card
   check('картка 11: Зоряна зала', await hasCard(11));
   check('у меню паузи з’явилась заліковка', await g(() => !document.getElementById('bookNote').hidden));
   await tp(65, 4, W); await cast('До замку');
   await waitState('play', 5); await gw(0.5);
   check('двері повертають до замку', (await zoneNow()) === 1);
+}
+
+// ---------- «Сяйво» в старому замку ----------
+async function radianceCastle() {
+  await tp(3, 9, W); await orbOn();
+  check('Сяйво проявило напис у бібліотеці', await has('lite:libw'));
+  await snap('15-lib-writing');
+  const s0 = await g(() => window.__g.S.sparks);
+  await tp(21, 10, N); await orbOn();
+  check('Сяйво проявило міст за галереєю', await has('lite:b21_9'));
+  await hold('KeyW', 1.6); await gw(0.5); await snap('16-niche');
+  check('міст веде в нішу на висоті галереї', (await hz()) < 18 && Math.abs((await g(() => window.__g.hero.y)) - 3) < 0.1, 'z=' + (await hz()).toFixed(1));
+  check('у ніші три іскри', (await g(() => window.__g.S.sparks)) - s0 >= 3);
+  await orbOff(); await tp(3, 25, W); await hold('KeyW', 0.6);
+  check('без світла стіна дворика не пускає', (await hx()) > 5.4);
+  await orbOn(); await gw(2.4); await hold('KeyW', 1.3);
+  check('картка 12: кімната за стіною дворика', await hasCard(12));
 }
 
 // ---------- пауза і збереження ----------
@@ -229,6 +246,7 @@ async function pauseAndSave() {
 try {
   await castle();
   await lesson();
+  await radianceCastle();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
