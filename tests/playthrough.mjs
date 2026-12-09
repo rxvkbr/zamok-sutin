@@ -27,7 +27,7 @@ const browser = await chromium.launch({
   ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chromium' }),
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
 });
-const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+const page = await browser.newPage({ viewport: { width: 640, height: 360 }, locale: 'uk-UA' });   // гра обирає мову за мовою браузера
 const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|fonts\.g/.test(m.text())) errors.push('console: ' + m.text()); });
@@ -211,7 +211,19 @@ async function pauseAndSave() {
   await gw(5.5);                                   // автозбереження раз на 5 с
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
+  // перемикач мови: стартовий екран, перезавантаження, англійські тексти, поступ на місці
+  check('з українським браузером гра українською', (await g(() => window.__g.lang)) === 'uk');
+  await page.click('#btnLang'); await page.waitForTimeout(1500);
+  check('перемикач вмикає англійську', (await g(() => window.__g.lang)) === 'en' && (await page.textContent('#start h1')) === 'Sutin');
+  check('англійською поступ на місці', (await cards()) === before);
   await page.click('#btnStart'); await gw(0.5);
+  await tp(4, 16, E); await tp(36, 16, E); await gw(0.4);
+  check('підказка цілі англійською', /Spark/.test(await page.textContent('#prompt')) && /Duelling Club/.test(await page.textContent('#prompt')), await page.textContent('#prompt'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  check('меню паузи англійською', (await page.textContent('#pause h2')) === 'Paused');
+  await page.click('#mCards'); await page.waitForTimeout(300); await snap('14-english');
+  check('картки англійською', (await page.textContent('#cardsGrid figure b')) === 'Lukian the Shadowless');
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
 }
 
 try {

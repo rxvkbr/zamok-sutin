@@ -97,6 +97,8 @@ button,input{font:inherit;color:inherit}
 .go{align-self:flex-start;margin-top:8px;padding:12px 26px;font-family:var(--display);font-size:1.4rem;letter-spacing:.05em;background:transparent;border:1px solid var(--ember);color:var(--ember);border-radius:3px;cursor:pointer;transition:background .2s,color .2s}
 .go:hover,.go:focus-visible{background:var(--ember);color:var(--ink)}
 .note{margin:0;color:var(--mist);font-size:.88rem}
+.lang{align-self:flex-start;padding:2px 0;background:none;border:0;border-bottom:1px solid var(--mist);color:var(--mist);font-size:.98rem;cursor:pointer}
+.lang:hover,.lang:focus-visible{color:var(--moon);border-bottom-color:var(--rune)}
 </style>
 <div id="start" class="veil">
   <div class="col">
@@ -113,6 +115,7 @@ button,input{font:inherit;color:inherit}
       <li><b>Геймпад</b>: лівий стік рухає, <b>A</b>: закляття, <b>Start</b>: пауза</li>
     </ul>
     <button id="btnStart" class="go" type="button">Увійти до замку</button>
+    <button id="btnLang" class="lang" type="button">English</button>
     <p class="note">Зі звуком. Музика чекає в меню паузи.</p>
   </div>
 </div>
@@ -144,6 +147,7 @@ button,input{font:inherit;color:inherit}
       <button id="mResume" type="button">Продовжити</button>
       <button id="mCards" type="button">Картки <span id="mCardsN">0 / 11</span></button>
       <button id="mMode" type="button">Керування <span id="mModeV">класичне</span></button>
+      <button id="mLang" type="button">Мова <span id="mLangV">українська</span></button>
       <label class="row" for="vMusic">Музика <input id="vMusic" type="range" min="0" max="100" step="5" value="80"></label>
       <label class="row" for="vSfx">Звуки <input id="vSfx" type="range" min="0" max="100" step="5" value="80"></label>
       <button id="mFull" type="button">На весь екран</button>
@@ -164,7 +168,161 @@ button,input{font:inherit;color:inherit}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-function fatal(msg){ const f=$('fatal'); f.textContent=msg; f.hidden=false; $('start').hidden=true; }
+/* ================= language ================= */
+/* Source strings are Ukrainian. EN maps each one to English, and tr() translates at the points where text reaches the screen
+   (toast, zone title, dialogue, signs, cards). A new Ukrainian string needs a line in EN, or English players see it untranslated.
+   The choice lives in localStorage under sutin.lang; switching reloads the page because signs and cards are drawn once on canvas. */
+const LANG=(function(){ const pick=v=>v==='en'||v==='uk'?v:null; let st=null; try{ st=pick(localStorage.getItem('sutin.lang')); }catch(e){}
+  return st||pick((location.hash||'').slice(1))||(/^uk/i.test(navigator.language||'')?'uk':'en'); })();
+const EN={
+  "Не вдалося завантажити 3D-бібліотеку. Перевір інтернет і онови сторінку.": "Could not load the 3D library. Check your connection and reload the page.",
+  "Браузер не дав увімкнути WebGL, тож 3D-гра не запуститься. Спробуй інший браузер або ввімкни апаратне прискорення.": "The browser would not start WebGL, so the 3D game cannot run. Try another browser or turn on hardware acceleration.",
+  "Західний коридор": "West Corridor",
+  "Головний хол": "Great Hall",
+  "Галерея": "Gallery",
+  "Бібліотека": "Library",
+  "Дворик": "Courtyard",
+  "Зала жаровень": "Hall of Braziers",
+  "Комора": "Storeroom",
+  "Тайник": "Secret Nook",
+  "Східний коридор": "East Corridor",
+  "Клас заклять": "Spell Class",
+  "Темний поріг": "The Dark Threshold",
+  "Зала письмен": "Hall of Writings",
+  "Сад нетель": "Moth Garden",
+  "Місячна галерея": "Moonlit Gallery",
+  "Зоряна зала": "Star Hall",
+  "Крило випробувань": "Trial Wing",
+  "Скриня": "Chest",
+  "Лук'ян Безтінь": "Lukian the Shadowless",
+  "Продав власну тінь за довічний бібліотечний абонемент.": "Sold his own shadow for a lifetime library card.",
+  "Соломія Вітрогон": "Solomiia Windherd",
+  "Приручила протяги північної вежі й навчила їх зачиняти двері.": "Tamed the draughts of the north tower and taught them to shut doors.",
+  "Савка Дзвонар": "Savka the Bellman",
+  "Його дзвін чують лише ті, хто спізнюється.": "Only those who are running late can hear his bell.",
+  "Гнат Попільний": "Hnat Ashen",
+  "Варив чорнило з грозового попелу. Двічі лишався без брів.": "Brewed ink from storm ash. Lost his eyebrows twice.",
+  "Мар'яна Зореока": "Mariana Stareye",
+  "Накреслила мапу неба й заблукала у власних примітках.": "Drew a map of the sky and got lost in her own footnotes.",
+  "Тихін Ключник": "Tykhin the Keykeeper",
+  "Знав кожні двері замку, крім тих, що за спиною.": "Knew every door in the castle except the one behind him.",
+  "Орина Сутінкова": "Oryna of the Dusk",
+  "Засновниця школи. Запалила перший ліхтар у тумані.": "Founder of the school. Lit the first lantern in the fog.",
+  "Одарка Жарина": "Odarka Ember",
+  "Першою наповнила Чашу іскор. Відтоді чаша не гасне.": "The first to fill the Bowl of Sparks. It has not gone out since.",
+  "Северина Імла": "Severyna Imla",
+  "Викладає світло з того боку завіси. Двійок не ставить.": "Teaches light from the far side of the veil. Never fails a student.",
+  "Нестор Мостовий": "Nestor Bridgewright",
+  "Будував мости з місячного сяйва. Удень ними не ходять.": "Built bridges out of moonlight. Nobody walks them by day.",
+  "Зоряна Нічниця": "Zoriana Nightling",
+  "Полічила всі зорі над замком і одну додала від себе.": "Counted every star above the castle and added one of her own.",
+  "Усі картки зібрано. Більше в цій версії замку немає.": "All cards found. That is everything in this version of the castle.",
+  "Головна брама": "Main Gate",
+  "Брама зачинена на ніч. Замок не випускає до ранку.": "The gate is shut for the night. The castle lets no one out before morning.",
+  "Ліхтар статуї": "Statue's lantern",
+  "Ліхтар засновниці спалахнув. Щось піднялося з-під постаменту.": "The founder's lantern flared. Something rose from under the pedestal.",
+  "Статуя засновниці тримає згаслий ліхтар.": "The founder's statue holds a dark lantern.",
+  "Чаша іскор. Принеси сюди 30 іскор.": "The Bowl of Sparks. Bring 30 sparks here.",
+  "Чаша іскор переповнилась. У холі з’явилася картка.": "The Bowl of Sparks is overflowing. A card has appeared in the hall.",
+  "«Клас заклять». Двері вже не замкнені: торкни їх Іскрою.": "The Spell Class. The door is no longer locked: touch it with a Spark.",
+  "Мерехтлива стіна": "Shimmering wall",
+  "Стіна розтанула. За нею тайник.": "The wall melted away. There is a nook behind it.",
+  "Ця стіна ледь мерехтить. Спробуй Іскру.": "This wall shimmers faintly. Try a Spark.",
+  "Руна": "Rune",
+  "Десь у бібліотеці зрушила книжкова шафа.": "Somewhere in the library a bookcase has moved.",
+  "Ця шафа вмурована в стіну. За нею тягне протягом.": "This bookcase is set into the wall. A draught comes from behind it.",
+  "У скрині шість іскор.": "Six sparks in the chest.",
+  "Дзвін": "Bell",
+  "Дзвін відгукнувся в криниці. Над нею щось зависло.": "The bell echoed in the well. Something hovers above it.",
+  "Криниця мовчить. На стовпі поруч висить дзвін.": "The well is silent. A bell hangs on the post beside it.",
+  "Дуельний клуб": "Duelling Club",
+  "«Дуельний клуб». Замкнено: суперники ще не зібралися.": "The Duelling Club. Locked: the opponents have not gathered yet.",
+  "Гобелен": "Tapestry",
+  "Гобелен згорнувся. За ним прохід.": "The tapestry rolled up. There is a passage behind it.",
+  "Гобелен колишеться, хоча вікон тут немає.": "The tapestry sways, though there are no windows here.",
+  "Жаровня": "Brazier",
+  "Жаровня горить: ": "Brazier lit: ",
+  " із 4.": " of 4.",
+  "Усі чотири жаровні горять. Ґрати в північній стіні піднялися.": "All four braziers are burning. The grate in the north wall has risen.",
+  "У залі темно. Чотири жаровні чекають вогню.": "The hall is dark. Four braziers are waiting for fire.",
+  "Кам’яна брила": "Stone block",
+  "Брила впирається. Спробуй штовхнути з іншого боку.": "The block will not budge. Try pushing from another side.",
+  "Руна повернення": "Rune of return",
+  "Брила повернулася на місце.": "The block is back in its place.",
+  "Плита з руною. На неї треба поставити щось важке.": "A slab with a rune. Something heavy belongs on it.",
+  "Плита клацнула. Ґрати комори піднялися.": "The slab clicked. The storeroom grate has risen.",
+  "У скрині лежала картка.": "There was a card in the chest.",
+  "Цього закляття ти ще не знаєш. Його вчать у Класі заклять.": "You do not know this spell yet. It is taught in the Spell Class.",
+  "Дивись, як її креслить Імла.": "Watch Imla draw it.",
+  "Чудово. Тепер з пам’яті. Якщо зачекаєш, підказка з’явиться сама.": "Lovely. Now from memory. Wait a moment and a hint will appear.",
+  "Сяйво твоє.": "Radiance is yours.",
+  "Тепер ти: стрілки, WASD або стік. Схибиш, вогник зачекає.": "Your turn: arrow keys, WASD or the stick. Miss, and the light will wait.",
+  "Іскра проходить крізь мене. Лоскотно. Дякую, що завітав.": "The Spark goes right through me. It tickles. Thank you for coming.",
+  "Ти сьогодні уважніший за половину моїх учнів за двісті років.": "You are more attentive today than half my students in two hundred years.",
+  "Світло не поспішає. І ти не поспішай.": "Light is never in a hurry. Neither should you be.",
+  "Якщо десь темно, це не помилка. Це запрошення.": "If it is dark somewhere, that is no mistake. It is an invitation.",
+  "Я не ставлю двійок. Я ставлю свічки.": "I do not give failing grades. I give candles.",
+  "Імла: «": "Imla: “",
+  "Двері там,": "The door is where",
+  "де найтемніше": "it is darkest",
+  "До коридору": "To the corridor",
+  "У стіні класу проявилися двері до крила випробувань.": "A door to the Trial Wing has appeared in the classroom wall.",
+  "А, ось і ти. Сідати не обов’язково: на моїх заняттях ще ніхто не всидів.": "Ah, there you are. No need to sit: nobody has ever sat still in my classes.",
+  "Я Северина Імла, викладаю світло. Так, привид викладає світло. Я чула всі жарти.": "I am Severyna Imla, and I teach light. Yes, a ghost teaches light. I have heard all the jokes.",
+  "Сьогоднішнє закляття зветься Сяйво. Воно нікого не штовхає й нічого не ламає. Воно показує те, що ховається.": "Today's spell is called Radiance. It pushes no one and breaks nothing. It shows what is hiding.",
+  "Дивись на руну, потім повтори її за вогником. Схибиш, він зачекає. Двійок тут не ставлять.": "Watch the rune, then repeat it after the light. Miss, and it will wait. Nobody fails here.",
+  "Гарно. Сяйво тепер твоє: клавіша X, на геймпаді Y.": "Good. Radiance is yours now: the X key, or Y on a gamepad.",
+  "Воно показує те, що ховається, і показане вже не зникає. Спробуй просто тут.": "It shows what is hiding, and what it shows stays shown. Try it right here.",
+  "Десь у цій стіні є двері до крила випробувань. Оцінок там не буде. Буде цікаво.": "Somewhere in this wall is a door to the Trial Wing. No grades there. It will be interesting.",
+  "Імла: «Провалля тільки здається порожнім. Сяйво: клавіша X.»": "Imla: “The pit only looks empty. Radiance: the X key.”",
+  "Руна: око": "Rune: eye",
+  "Руна: зоря": "Rune: star",
+  "Руна: місяць": "Rune: moon",
+  "Імла: «Не та. Нічого, руни не ображаються. Засвіти й пошукай підказку на стіні.»": "Imla: “Not that one. Never mind, runes do not take offence. Light up and look for a hint on the wall.”",
+  "Місячна руна прокинулась. Ґрати піднялися.": "The moon rune woke. The grate has risen.",
+  "Буди ту, що росте й тане": "Wake the one that waxes and wanes",
+  "Три руни на стіні. Котра з них?": "Three runes on the wall. Which one?",
+  "Нетлі тіні тікають від світла просто в ліхтарі.": "Shadow moths flee the light, straight into the lanterns.",
+  "У стіні саду проявилися двері.": "A door has appeared in the garden wall.",
+  "Зоряна жаровня": "Star brazier",
+  "Зоряна жаровня горить: ": "Star brazier lit: ",
+  "Заліковка. Сяйво: зараховано з сяйвом.": "Report card. Radiance: passed, with radiance.",
+  "Схованку в саду не знаходили років сто. Ти знайшов.": "Nobody had found the nook in the garden for a hundred years. You did.",
+  "До острова в галереї доходить один із десяти. Ти з них.": "One in ten reaches the island in the gallery. You are one of them.",
+  "Ти пройшов крило по-своєму, і це теж відповідь.": "You went through the wing your own way, and that is an answer too.",
+  "Чотири зорі з чотирьох. Небо тепер трохи твоє.": "Four stars out of four. The sky is a little bit yours now.",
+  "Заліковку? Гаразд, якщо наполягаєш: зараховано з сяйвом.": "A grade? Very well, if you insist: passed, with radiance.",
+  "Оцінка умовна, світло справжнє. Двері ліворуч виведуть тебе до замку.": "The grade is nominal, the light is real. The door on your left leads back to the castle.",
+  "До замку": "To the castle",
+  "Звук вимкнено.": "Sound off.",
+  "Звук увімкнено.": "Sound on.",
+  "Геймпад підключено: хрестовина й A працюють у меню.": "Gamepad connected: the D-pad and A work in the menu.",
+  "Картка: ": "Card: ",
+  ". Ще не знайдено.": ". Not found yet.",
+  "класичне": "classic",
+  "відносно камери": "camera-relative",
+  "Сторінка не дозволила повний екран.": "The page would not allow full screen.",
+  "Іскра сама знаходить ціль: підійди й натисни Пробіл, коли з’явиться позначка.": "The Spark finds its own target: walk up and press Space when the marker appears.",
+  "<kbd>Пробіл</kbd> Іскра → ": "<kbd>Space</kbd> Spark → ",
+  "Повернутися до замку": "Return to the castle",
+  "»": "”"
+  };
+const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
+function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{ location.hash=l; }catch(e){} location.reload(); }
+(function applyLang(){ document.documentElement.lang=LANG; $('btnLang').textContent=LANG==='en'?'Українською':'English'; $('mLangV').textContent=LANG==='en'?'English':'українська';
+  $('btnLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en')); $('mLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en'));
+  if(LANG!=='en') return; document.title='Castle Sutin';
+  const first=(el,t)=>{ for(const n of el.childNodes){ if(n.nodeType===3&&n.nodeValue.trim()){ n.nodeValue=t; return; } } };
+  for(const [sel,mode,t] of [
+    ['#cOrb small','t','Radiance'],['#reveal small','t','New card'],['#talk small','t','Space: next'],['#rune h4','t','The Radiance rune'],
+    ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
+    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
+    ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
+    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMode','f','Controls '],['#mLang','f','Language '],
+    ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
+    ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards']
+  ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
+function fatal(msg){ const f=$('fatal'); f.textContent=tr(msg); f.hidden=false; $('start').hidden=true; }
 if(!window.THREE){ fatal('Не вдалося завантажити 3D-бібліотеку. Перевір інтернет і онови сторінку.'); return; }
 const T=THREE;
 if(T.ColorManagement&&'legacyMode' in T.ColorManagement) T.ColorManagement.legacyMode=false;
@@ -272,7 +430,7 @@ function emblem(g,cx,cy,s,col){ g.strokeStyle=col; g.fillStyle=col; g.lineWidth=
 const texBanner=ctex(128,256,(g,w,h)=>{ g.clearRect(0,0,w,h); g.beginPath(); g.moveTo(4,0); g.lineTo(w-4,0); g.lineTo(w-4,h-4); g.lineTo(w/2,h-40); g.lineTo(4,h-4); g.closePath(); g.fillStyle='#2b1d47'; g.fill(); g.lineWidth=5; g.strokeStyle='#c9a24a'; g.stroke(); emblem(g,w/2,96,70,'#e2bf6a'); },false);
 const texTapestry=ctex(128,256,(g,w,h)=>{ g.fillStyle='#173a40'; g.fillRect(0,0,w,h); g.fillStyle='#0f2a30'; for(let y=0;y<h;y+=6) g.fillRect(0,y,w,1.5); g.fillStyle='#c9a24a'; g.fillRect(0,0,w,8); g.fillRect(0,h-22,w,5); g.fillStyle='#0b1c22'; g.fillRect(48,96,32,120); g.beginPath(); g.moveTo(42,96); g.lineTo(64,56); g.lineTo(86,96); g.closePath(); g.fill(); g.fillStyle='#f0d48a'; g.fillRect(60,120,8,12); g.fillRect(60,160,8,12); g.beginPath(); g.arc(98,44,13,0,TAU); g.fill(); g.fillStyle='#173a40'; g.beginPath(); g.arc(104,40,12,0,TAU); g.fill(); for(let x=6;x<w;x+=12){ g.fillStyle='#c9a24a'; g.fillRect(x,h-14,3,14); } },false);
 const texDoor=ctex(256,512,(g,w,h)=>{ g.clearRect(0,0,w,h); g.beginPath(); g.moveTo(8,h); g.lineTo(8,150); g.quadraticCurveTo(8,12,128,8); g.quadraticCurveTo(248,12,248,150); g.lineTo(248,h); g.closePath(); g.fillStyle='#3a2616'; g.fill(); g.save(); g.clip(); for(let x=8;x<w;x+=30){ g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(x,0,2,h); g.fillStyle='rgba(255,220,170,.05)'; g.fillRect(x+3,0,8,h); } g.fillStyle='#15171d'; for(const y of [170,320,460]){ g.fillRect(0,y,w,16); } g.fillRect(124,0,8,h); g.restore(); g.lineWidth=12; g.strokeStyle='#15171d'; g.stroke(); g.fillStyle='#c9a24a'; g.beginPath(); g.arc(110,330,8,0,TAU); g.arc(146,330,8,0,TAU); g.fill(); },false);
-function signTex(text){ return ctex(512,128,(g,w,h)=>{ g.fillStyle='#22170e'; g.fillRect(0,0,w,h); g.lineWidth=8; g.strokeStyle='#c9a24a'; g.strokeRect(6,6,w-12,h-12); g.fillStyle='#ecd9a8'; g.font='bold 54px Georgia, "Times New Roman", serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,h/2+3); },false); }
+function signTex(text){ return ctex(512,128,(g,w,h)=>{ g.fillStyle='#22170e'; g.fillRect(0,0,w,h); g.lineWidth=8; g.strokeStyle='#c9a24a'; g.strokeRect(6,6,w-12,h-12); g.fillStyle='#ecd9a8'; const t=tr(text); let fs=54; g.textAlign='center'; g.textBaseline='middle'; do{ g.font='bold '+fs+'px Georgia, "Times New Roman", serif'; fs-=4; }while(g.measureText(t).width>w-64&&fs>26); g.fillText(t,w/2,h/2+3); },false); }
 const texRug=ctex(64,256,(g,w,h)=>{ g.fillStyle='#3a1f4f'; g.fillRect(0,0,w,h); g.fillStyle='#c9a24a'; g.fillRect(5,0,3,h); g.fillRect(w-8,0,3,h); g.strokeStyle='rgba(226,191,106,.55)'; g.lineWidth=2; for(let y=16;y<h;y+=32){ g.beginPath(); g.moveTo(32,y-10); g.lineTo(44,y); g.lineTo(32,y+10); g.lineTo(20,y); g.closePath(); g.stroke(); } });
 const texBlock=ctex(128,128,(g,w,h)=>{ g.fillStyle='#6d7286'; g.fillRect(0,0,w,h); speck(g,w,h,500,.25); g.strokeStyle='#23262e'; g.lineWidth=6; g.strokeRect(3,3,w-6,h-6); g.strokeStyle='#8ff0e0'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(64,30); g.lineTo(64,98); g.moveTo(30,64); g.lineTo(98,64); g.moveTo(64,30); g.lineTo(54,42); g.moveTo(64,30); g.lineTo(74,42); g.moveTo(64,98); g.lineTo(54,86); g.moveTo(64,98); g.lineTo(74,86); g.moveTo(30,64); g.lineTo(42,54); g.moveTo(30,64); g.lineTo(42,74); g.moveTo(98,64); g.lineTo(86,54); g.moveTo(98,64); g.lineTo(86,74); g.stroke(); },false);
 const texSky=ctex(16,256,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#03040a'); gr.addColorStop(.45,'#0a1024'); gr.addColorStop(.52,'#1a2444'); gr.addColorStop(.6,'#0a0e1c'); gr.addColorStop(1,'#04050a'); g.fillStyle=gr; g.fillRect(0,0,w,h); },false);
@@ -517,7 +675,7 @@ for(const c of CARDS){ c.tex=ctex(256,366,(g,w,h)=>{ const gr=g.createLinearGrad
     g.fillStyle='rgba(0,0,0,.28)'; g.beginPath(); g.arc(128,150,86,0,TAU); g.fill(); g.strokeStyle='rgba(216,178,90,.6)'; g.lineWidth=2; g.stroke();
     g.save(); g.translate(128,150); g.strokeStyle='#f6dfa6'; g.fillStyle='#f6dfa6'; g.lineWidth=5; g.lineCap='round'; g.lineJoin='round'; ICON[c.icon](g); g.restore();
     g.fillStyle='#d8b25a'; g.font='italic 22px Georgia, serif'; g.textAlign='left'; g.fillText('№ '+c.n,28,46);
-    g.fillStyle='#f3ead4'; g.font='bold 27px Georgia, "Times New Roman", serif'; g.textAlign='center'; const parts=c.name.split(' '); g.fillText(parts[0],128,290); g.fillText(parts[1]||'',128,322); },false);
+    g.fillStyle='#f3ead4'; g.font='bold 27px Georgia, "Times New Roman", serif'; g.textAlign='center'; const parts=tr(c.name).split(' '); g.fillText(parts[0],128,290); g.fillText(parts.slice(1).join(' '),128,322); },false);
   c.url=c.tex.userData.canvas.toDataURL('image/png'); }
 const texCardBack=ctex(128,183,(g,w,h)=>{ g.fillStyle='#1d1530'; g.fillRect(0,0,w,h); g.strokeStyle='#d8b25a'; g.lineWidth=4; g.strokeRect(5,5,w-10,h-10); emblem(g,w/2,h/2,64,'#d8b25a'); },false);
 const cardEnts={};
@@ -642,7 +800,7 @@ const gateH=addGate(34,5); let brazLit=0;
   const lc={x:p.x,y:2.2,z:p.z,color:0xffa040,power:2.0,dist:13,lit:false,ph:k*3.1,spr:fl,core,base:1.7}; lightsC.push(lc);
   circles.push({x:p.x,z:p.z,r:.5});
   const it=addIt({name:'Жаровня',pos:new T.Vector3(p.x,1.3,p.z),range:11,cell:idx(c[0],c[1]),onHit(){ trigger('braz'+k); }});
-  defMech('braz'+k,inst=>{ it.enabled=false; lc.lit=true; brazLit++; if(!inst){ Snd.ignite(); burst(p.x,1.5,p.z,0xff9a3c,26,2.6,.8,-2); if(brazLit<4) toast('Жаровня горить: '+brazLit+' із 4.'); }
+  defMech('braz'+k,inst=>{ it.enabled=false; lc.lit=true; brazLit++; if(!inst){ Snd.ignite(); burst(p.x,1.5,p.z,0xff9a3c,26,2.6,.8,-2); if(brazLit<4) toast(tr('Жаровня горить: ')+brazLit+tr(' із 4.')); }
     if(brazLit>=4) (inst?trigger('gateH',true):setTimeout(()=>trigger('gateH'),600)); }); });
 defMech('gateH',inst=>{ if(!inst){ Snd.secret(); toast('Усі чотири жаровні горять. Ґрати в північній стіні піднялися.'); } openGate(gateH,inst); });
 spawnCard(4,P(34,4).x,1.25,P(34,4).z);
@@ -697,7 +855,7 @@ function warp(x,z,yaw,after){ if(state!=='play') return; state='warp'; reticle.v
 
 /* --- dialogue: a typewriter box; Space, click or pad A moves on --- */
 const talk={q:[],i:0,shown:0,full:'',done:null,acc:0};
-function say(who,lines,done){ talk.q=lines; talk.i=0; talk.done=done||null; state='talk'; revealT=0; $('reveal').hidden=true; toastT=0; $('toast').classList.remove('on'); reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false; $('talkWho').textContent=who; $('talk').hidden=false; talkLine(); }
+function say(who,lines,done){ talk.q=lines.map(tr); talk.i=0; talk.done=done||null; state='talk'; revealT=0; $('reveal').hidden=true; toastT=0; $('toast').classList.remove('on'); reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false; $('talkWho').textContent=tr(who); $('talk').hidden=false; talkLine(); }
 function talkLine(){ talk.full=talk.q[talk.i]; talk.shown=0; talk.acc=0; $('talkText').textContent=''; }
 function talkNext(){ if(state!=='talk') return; if(talk.shown<talk.full.length){ talk.shown=talk.full.length; $('talkText').textContent=talk.full; return; }
   talk.i++; if(talk.i<talk.q.length){ talkLine(); Snd.ui(); return; }
@@ -711,12 +869,12 @@ const RKEY={ArrowRight:'R',KeyD:'R',ArrowLeft:'L',KeyA:'L',ArrowUp:'U',KeyW:'U',
 const RP=(function(){ const pts=[[2,2]]; for(const d of RUNE){ const p=pts[pts.length-1]; pts.push([p[0]+RDIR[d][0],p[1]+RDIR[d][1]]); } return pts.map(p=>[180+(p[0]-2.5)*70,180+(p[1]-2)*70]); })();
 const rune={phase:0,i:0,t:0,idle:0,shake:0,done:null};
 const rg=$('runeCv').getContext('2d');
-function runeStart(done){ rune.phase=0; rune.i=0; rune.t=0; rune.idle=0; rune.shake=0; rune.done=done; state='rune'; $('rune').hidden=false; $('runeMsg').textContent='Дивись, як її креслить Імла.'; }
+function runeStart(done){ rune.phase=0; rune.i=0; rune.t=0; rune.idle=0; rune.shake=0; rune.done=done; state='rune'; $('rune').hidden=false; $('runeMsg').textContent=tr('Дивись, як її креслить Імла.'); }
 function runeKey(d){ if(state!=='rune'||rune.phase===0||rune.phase===3) return;
   if(d!==RUNE[rune.i]){ rune.shake=.3; Snd.blip(); return; }
   Snd.note(RNOTE[rune.i],.16); rune.i++; rune.idle=0; if(rune.i<RUNE.length) return;
-  if(rune.phase===1){ rune.phase=2; rune.i=0; rune.t=0; Snd.reveal(3); $('runeMsg').textContent='Чудово. Тепер з пам’яті. Якщо зачекаєш, підказка з’явиться сама.'; }
-  else { rune.phase=3; rune.t=0; Snd.card(); $('runeMsg').textContent='Сяйво твоє.'; } }
+  if(rune.phase===1){ rune.phase=2; rune.i=0; rune.t=0; Snd.reveal(3); $('runeMsg').textContent=tr('Чудово. Тепер з пам’яті. Якщо зачекаєш, підказка з’явиться сама.'); }
+  else { rune.phase=3; rune.t=0; Snd.card(); $('runeMsg').textContent=tr('Сяйво твоє.'); } }
 function runeDraw(t){ const g=rg, done=rune.phase===3?RUNE.length:rune.i; g.clearRect(0,0,360,360); g.lineCap='round'; g.lineJoin='round';
   g.fillStyle='rgba(147,166,189,.28)'; for(let x=0;x<=5;x++)for(let y=0;y<=4;y++){ g.beginPath(); g.arc(180+(x-2.5)*70,180+(y-2)*70,2,0,TAU); g.fill(); }
   if(done>0){ g.shadowColor='#72e2d2'; g.shadowBlur=rune.phase===3?26+Math.sin(t*8)*8:14; g.strokeStyle=rune.phase===3?'#eafffb':'#72e2d2'; g.lineWidth=8; g.beginPath(); g.moveTo(RP[0][0],RP[0][1]); for(let i=1;i<=done;i++) g.lineTo(RP[i][0],RP[i][1]); g.stroke(); g.shadowBlur=0; }
@@ -726,7 +884,7 @@ function runeDraw(t){ const g=rg, done=rune.phase===3?RUNE.length:rune.i; g.clea
   const bp=RP[Math.min(done,RUNE.length)], sx=rune.shake>0?Math.sin(t*60)*5:0; g.shadowColor='#fff'; g.shadowBlur=18; g.fillStyle='#fff'; g.beginPath(); g.arc(bp[0]+sx,bp[1],9+Math.sin(t*6)*1.5,0,TAU); g.fill(); g.shadowBlur=0; }
 updaters.push((t,dt)=>{ if(state!=='rune') return; rune.t+=dt; rune.idle+=dt; if(rune.shake>0) rune.shake-=dt;
   if(rune.phase===0){ const n=Math.min(RUNE.length,Math.floor(rune.t/.42)); if(n>rune.i){ Snd.note(RNOTE[rune.i],.12); rune.i=n; }
-    if(rune.t>RUNE.length*.42+.9){ rune.phase=1; rune.i=0; rune.idle=0; $('runeMsg').textContent='Тепер ти: стрілки, WASD або стік. Схибиш, вогник зачекає.'; } }
+    if(rune.t>RUNE.length*.42+.9){ rune.phase=1; rune.i=0; rune.idle=0; $('runeMsg').textContent=tr('Тепер ти: стрілки, WASD або стік. Схибиш, вогник зачекає.'); } }
   else if(rune.phase===3&&rune.t>1.6){ $('rune').hidden=true; state='play'; canvas.focus(); const d=rune.done; rune.done=null; if(d) d(); return; }
   runeDraw(t); });
 
@@ -742,14 +900,14 @@ const teacher=(function(){ const g=new T.Group(); g.visible=false; scene.add(g);
   const eyeM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}); for(const sx of [-.07,.07]){ const e=new T.Mesh(new T.SphereGeometry(.025,6,5),eyeM); e.position.set(sx,2.17,.18); g.add(e); }
   const gl=glow(0x8fe8e0,2.8,0); gl.position.y=1.5; g.add(gl);
   const lc={x:0,y:2,z:0,color:0x8fe8e0,power:1.1,dist:9,lit:false,ph:1,spr:null,base:1}; lightsC.push(lc);
-  const it=addIt({name:'Северина Імла',pos:new T.Vector3(0,1.6,0),range:7,cell:-1,enabled:false,onHit(){ Snd.ghost(); toast('Імла: «'+TLINES[(tl++)%TLINES.length]+'»',5600); }});
+  const it=addIt({name:'Северина Імла',pos:new T.Vector3(0,1.6,0),range:7,cell:-1,enabled:false,onHit(){ Snd.ghost(); toast(tr('Імла: «')+tr(TLINES[(tl++)%TLINES.length])+tr('»'),5600); }});
   let base=0,k=0,want=0;
   updaters.push((t,dt)=>{ k=damp(k,want,3,dt); g.visible=k>.02; m.opacity=.42*k; eyeM.opacity=k; gl.material.opacity=.32*k; g.position.y=base+.12+Math.sin(t*1.4)*.07; });
   return {show(x,z,yaw){ g.position.set(x,0,z); base=0; g.rotation.y=yaw; want=1; lc.x=x; lc.z=z; lc.lit=true; it.pos.set(x,1.6,z); it.enabled=true; },
           hide(){ want=0; lc.lit=false; it.enabled=false; }}; })();
 
 /* --- building blocks of the wing --- */
-function chalk(lines,extra){ return (g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='#bff4ec'; g.strokeStyle='#bff4ec'; g.textAlign='center'; g.textBaseline='middle'; g.font='italic 42px Georgia, "Times New Roman", serif'; lines.forEach((s,i)=>g.fillText(s,w/2,(extra?h*.72:h/2)+(i-(lines.length-1)/2)*54)); if(extra) extra(g,w,h); }; }
+function chalk(lines,extra){ return (g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='#bff4ec'; g.strokeStyle='#bff4ec'; g.textAlign='center'; g.textBaseline='middle'; const tl=lines.map(tr); let fs=42; do{ g.font='italic '+fs+'px Georgia, "Times New Roman", serif'; fs-=2; }while(Math.max(...tl.map(x=>g.measureText(x).width))>w-36&&fs>22); tl.forEach((s,i)=>g.fillText(s,w/2,(extra?h*.72:h/2)+(i-(tl.length-1)/2)*54)); if(extra) extra(g,w,h); }; }
 function addWriting(id,cx,cz,d,w,h,y,draw){ const f=wallFace(cx,cz,d), mat=new T.MeshBasicMaterial({map:ctex(512,256,draw,false),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});
   const m=new T.Mesh(new T.PlaneGeometry(w,h),mat); m.position.set(f.x+f.nx*.08,y,f.z+f.nz*.08); m.rotation.y=f.rot; scene.add(m);
   addLite(id,f.x+f.nx,f.z+f.nz,inst=>{ if(!inst) burst(f.x+f.nx*.3,y,f.z+f.nz*.3,0x9fe8e0,24,1.6,.9,0); tween(1.2,k=>{ mat.opacity=k*.95; },null,inst); }); }
@@ -837,9 +995,9 @@ let r5lit=0; const dais=P(67,3); cyl(.5,.62,.5,10,matStone,dais.x,.25,dais.z); c
   const lc={x:p.x,y:2.2,z:p.z,color:0x9fc4ff,power:1.9,dist:13,lit:false,ph:k*2.3,spr:fl,core,base:1.7}; lightsC.push(lc);
   const it=addIt({name:'Зоряна жаровня',pos:new T.Vector3(p.x,1.3,p.z),range:11,cell:idx(c[0],c[1]),enabled:false,onHit(){ trigger('r5b'+k); }});
   addLite('lite:z'+k,p.x,p.z,inst=>{ g.visible=true; circles.push({x:p.x,z:p.z,r:.5}); it.enabled=!mech['r5b'+k].done; if(!inst) burst(p.x,1.2,p.z,0x9fc4ff,26,2.2,.9,0); });
-  defMech('r5b'+k,inst=>{ it.enabled=false; lc.lit=true; r5lit++; if(!inst){ Snd.ignite(); burst(p.x,1.6,p.z,0x9fc4ff,30,2.8,.9,-2); if(r5lit<4) toast('Зоряна жаровня горить: '+r5lit+' із 4.'); }
+  defMech('r5b'+k,inst=>{ it.enabled=false; lc.lit=true; r5lit++; if(!inst){ Snd.ignite(); burst(p.x,1.6,p.z,0x9fc4ff,30,2.8,.9,-2); if(r5lit<4) toast(tr('Зоряна жаровня горить: ')+r5lit+tr(' із 4.')); }
     if(r5lit>=4){ if(inst) trigger('r5done',true); else setTimeout(()=>trigger('r5done'),700); } }); });
-defMech('r5done',inst=>{ spawnCard(11,dais.x,1.9,dais.z,{r:1.9,rise:inst?0:1.2}); teacher.show(P(67,1).x,P(67,1).z+.4,0); $('bookNote').hidden=false; $('bookNote').textContent='Заліковка. Сяйво: зараховано з сяйвом.';
+defMech('r5done',inst=>{ spawnCard(11,dais.x,1.9,dais.z,{r:1.9,rise:inst?0:1.2}); teacher.show(P(67,1).x,P(67,1).z+.4,0); $('bookNote').hidden=false; $('bookNote').textContent=tr('Заліковка. Сяйво: зараховано з сяйвом.');
   if(inst) return; Snd.card(); for(let k=0;k<6;k++) setTimeout(()=>burst(dais.x+(Math.random()-.5)*8,3+Math.random()*3,dais.z+(Math.random()-.5)*5,0xdfe8ff,40,4,1.6,1),k*260);
   setTimeout(()=>{ if(state!=='play') return; const found=[]; if(S.cards.has(9)) found.push('Схованку в саду не знаходили років сто. Ти знайшов.'); if(S.cards.has(10)) found.push('До острова в галереї доходить один із десяти. Ти з них.'); if(!found.length) found.push('Ти пройшов крило по-своєму, і це теж відповідь.');
     say('Северина Імла',['Чотири зорі з чотирьох. Небо тепер трохи твоє.',...found,'Заліковку? Гаразд, якщо наполягаєш: зараховано з сяйвом.','Оцінка умовна, світло справжнє. Двері ліворуч виведуть тебе до замку.']); },1900); });
@@ -929,7 +1087,7 @@ canvas.addEventListener('click',()=>{ if(state==='talk') talkNext(); });
 const dz_=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82;
 function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.getGamepads():[]; for(const g of l){ if(g&&g.connected&&g.buttons.length){ gp=g; break; } } }catch(e){ gp=null; }
   if(!gp){ pad.lx=pad.ly=pad.rx=pad.ry=0; return; }
-  if(!padSeen){ padSeen=true; $('padNote').textContent='Геймпад підключено: хрестовина й A працюють у меню.'; }
+  if(!padSeen){ padSeen=true; $('padNote').textContent=tr('Геймпад підключено: хрестовина й A працюють у меню.'); }
   pad.lx=dz_(gp.axes[0]||0); pad.ly=-dz_(gp.axes[1]||0); pad.rx=dz_(gp.axes[2]||0); pad.ry=dz_(gp.axes[3]||0);
   const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed), edge=i=>{ const v=b(i), was=pad.prev[i]; pad.prev[i]=v; return v&&!was; };
   const up=edge(12)|| (pad.ly>.6&&!pad.prev.su), dn=edge(13)||(pad.ly<-.6&&!pad.prev.sd), lf=edge(14)||(pad.lx<-.6&&!pad.prev.sl), rt=edge(15)||(pad.lx>.6&&!pad.prev.sr);
@@ -963,11 +1121,11 @@ function updBolts(dt){ let lit=null;
 
 /* ================= HUD ================= */
 let toastT=0, zoneT=0, revealT=0, lastZone=0;
-function toast(text,ms){ const el=$('toast'); el.textContent=text; el.classList.add('on'); toastT=(ms||4200)/1000; }
-function showZone(name){ const el=$('zone'); el.textContent=name; el.classList.add('on'); zoneT=2.6; }
-function showReveal(c){ $('revImg').src=c.url; $('revImg').alt='Картка: '+c.name; $('revName').textContent=c.name; $('revLore').textContent=c.lore; const r=$('reveal'); r.hidden=true; void r.offsetWidth; r.hidden=false; revealT=6.5; }
+function toast(text,ms){ const el=$('toast'); el.textContent=tr(text); el.classList.add('on'); toastT=(ms||4200)/1000; }
+function showZone(name){ const el=$('zone'); el.textContent=tr(name); el.classList.add('on'); zoneT=2.6; }
+function showReveal(c){ $('revImg').src=c.url; $('revImg').alt=tr('Картка: ')+tr(c.name); $('revName').textContent=tr(c.name); $('revLore').textContent=tr(c.lore); const r=$('reveal'); r.hidden=true; void r.offsetWidth; r.hidden=false; revealT=6.5; }
 function updHud(){ $('nCards').textContent=S.cards.size; $('nTotal').textContent='/ '+CARDS.length; $('nSparks').textContent=S.sparks; $('mCardsN').textContent=S.cards.size+' / '+CARDS.length; }
-function buildCardsGrid(){ const g=$('cardsGrid'); g.textContent=''; for(const c of CARDS){ const f=document.createElement('figure'); f.className='cd'; if(S.cards.has(c.n)){ const im=document.createElement('img'); im.src=c.url; im.alt=c.name; const b=document.createElement('b'); b.textContent=c.name; const s=document.createElement('span'); s.textContent=c.lore; f.append(im,b,s); } else { const q=document.createElement('div'); q.className='q'; q.textContent='?'; const s=document.createElement('span'); s.textContent='№ '+c.n+'. Ще не знайдено.'; f.append(q,s); } g.append(f); } }
+function buildCardsGrid(){ const g=$('cardsGrid'); g.textContent=''; for(const c of CARDS){ const f=document.createElement('figure'); f.className='cd'; if(S.cards.has(c.n)){ const im=document.createElement('img'); im.src=c.url; im.alt=tr(c.name); const b=document.createElement('b'); b.textContent=tr(c.name); const s=document.createElement('span'); s.textContent=tr(c.lore); f.append(im,b,s); } else { const q=document.createElement('div'); q.className='q'; q.textContent='?'; const s=document.createElement('span'); s.textContent='№ '+c.n+tr('. Ще не знайдено.'); f.append(q,s); } g.append(f); } }
 
 /* ================= menus ================= */
 function menuItems(){ return Array.from($('pause').querySelectorAll('button,input')).filter(el=>el.offsetParent!==null); }
@@ -977,7 +1135,7 @@ function setPaused(on){ if(on&&state!=='play') return; if(!on&&state!=='pause') 
   if(on){ cam.orbit=0; revealT=0; $('reveal').hidden=true; $('confirm').hidden=true; showCards(false); updHud(); Snd.menu(true); $('mResume').focus(); } else { Snd.menu(false); canvas.focus(); } }
 $('mResume').addEventListener('click',()=>setPaused(false));
 $('mCards').addEventListener('click',()=>showCards($('cardsPanel').hidden));
-function modeLabel(){ $('mModeV').textContent=S.mode==='classic'?'класичне':'відносно камери'; }
+function modeLabel(){ $('mModeV').textContent=tr(S.mode==='classic'?'класичне':'відносно камери'); }
 $('mMode').addEventListener('click',()=>{ S.mode=S.mode==='classic'?'relative':'classic'; if(S.mode==='relative'){ cam.yaw+=cam.off; cam.off=0; } modeLabel(); Snd.ui(); save(); });
 $('vMusic').addEventListener('input',e=>{ Snd.setVol('music',e.target.value/100); save(); });
 $('vSfx').addEventListener('input',e=>{ Snd.setVol('sfx',e.target.value/100); Snd.ui(); save(); });
@@ -997,9 +1155,9 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     (d.cards||[]).forEach(n=>{ S.cards.add(n); const e=cardEnts[n]; if(e){ scene.remove(e.g); delete cardEnts[n]; } });
     (d.sparkIds||[]).forEach(id=>{ const e=sparkList[id]; if(e) takeSpark(e,true); });
     S.sparks=d.sparks|0;
-    const tr=d.trig||[]; if(!tr.includes('gateG')&&d.block) block.restore(d.block);
-    tr.forEach(id=>trigger(id,true));
-    if(tr.includes('gateG')) block.restore([35,23]);
+    const trg=d.trig||[]; if(!trg.includes('gateG')&&d.block) block.restore(d.block);
+    trg.forEach(id=>trigger(id,true));
+    if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
     if(typeof d.sfx==='number'){ Snd.vol.sfx=d.sfx; $('vSfx').value=Math.round(d.sfx*100); }
@@ -1011,17 +1169,17 @@ function applySave(d){ if(!d||typeof d!=='object') return;
 /* ================= frame ================= */
 const clock=new T.Clock(); let time=0, hintT=0; const hintSeen=new Set();
 function updPlay(dt){
-  let mv=0,tr=0,st=0; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; if(keys.KeyA||keys.ArrowLeft) tr+=1; if(keys.KeyD||keys.ArrowRight) tr-=1; if(keys.KeyE) st+=1; if(keys.KeyQ) st-=1;
+  let mv=0,trn=0,st=0; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; if(keys.KeyA||keys.ArrowLeft) trn+=1; if(keys.KeyD||keys.ArrowRight) trn-=1; if(keys.KeyE) st+=1; if(keys.KeyQ) st-=1;
   let vx=0, vz=0, moving=false;
   if(hero.aim!=null){ hero.yaw+=angDiff(hero.yaw,hero.aim)*Math.min(1,16*dt); if(hero.castT<=0) hero.aim=null; }
   if(S.mode==='classic'){
-    const turn=clamp(tr-pad.lx-pad.rx*.9,-1,1), fwd=clamp(mv+pad.ly,-1,1);
+    const turn=clamp(trn-pad.lx-pad.rx*.9,-1,1), fwd=clamp(mv+pad.ly,-1,1);
     hero.yaw+=turn*2.7*dt; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), sp=fwd>0?5:2.5;
     vx=fx*fwd*sp-fz*st*3.2; vz=fz*fwd*sp+fx*st*3.2; moving=Math.abs(fwd)>.05||st!==0;
     cam.yaw+=angDiff(cam.yaw,hero.yaw)*Math.min(1,7*dt);
     if(cam.manual>0) cam.manual-=dt; else if(moving||turn) cam.off=damp(cam.off,0,3,dt);
   } else {
-    const ix=clamp(-tr+pad.lx,-1,1), iy=clamp(mv+pad.ly,-1,1), mag=Math.min(1,Math.hypot(ix,iy));
+    const ix=clamp(-trn+pad.lx,-1,1), iy=clamp(mv+pad.ly,-1,1), mag=Math.min(1,Math.hypot(ix,iy));
     cam.yaw+=(-pad.rx*2.3+(keys.KeyQ?1.9:0)-(keys.KeyE?1.9:0))*dt; if(pad.rx||keys.KeyQ||keys.KeyE) cam.manual=.9;
     cam.pitch=clamp(cam.pitch+pad.ry*1.2*dt,.04,.95);
     if(mag>.12){ const cf=Math.sin(cam.yaw), cz=Math.cos(cam.yaw), wx=cf*iy-cz*ix, wz=cz*iy+cf*ix, want=Math.atan2(wx,wz); if(hero.aim==null) hero.yaw+=angDiff(hero.yaw,want)*Math.min(1,11*dt); vx=wx/Math.hypot(wx,wz)*mag*5; vz=wz/Math.hypot(wx,wz)*mag*5; moving=true;
@@ -1035,7 +1193,7 @@ function updPlay(dt){
   if(hero.cool>0) hero.cool-=dt; if(hero.castT>0) hero.castT-=dt;
   // target + prompt
   target=findTarget(); const pr=$('prompt');
-  if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; if(pr.dataset.n!==target.name){ pr.dataset.n=target.name; pr.innerHTML='<kbd>Пробіл</kbd> Іскра → '; pr.append(target.name); } pr.classList.add('on'); }
+  if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; if(pr.dataset.n!==target.name){ pr.dataset.n=target.name; pr.innerHTML=tr('<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
   else { reticle.visible=false; pr.classList.remove('on'); }
   // pickups
   for(const e of sparkList){ if(e.gone) continue; const dx=hero.x-e.s.position.x, dz=hero.z-e.s.position.z, d2=dx*dx+dz*dz, dy=Math.abs(hero.y+.95-e.y); if(dy<1.6&&d2<5.3){ const d=Math.sqrt(d2)||1, k=Math.min(1,9*dt/d); e.s.position.x+=dx*k; e.s.position.z+=dz*k; if(d2<.75) takeSpark(e); } }
@@ -1069,9 +1227,9 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
-  applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent='Повернутися до замку';
+  applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
