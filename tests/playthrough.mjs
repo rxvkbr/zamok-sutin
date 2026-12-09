@@ -301,6 +301,39 @@ async function masks() {
   check('картка 17: усі маски замовкли', await hasCard(17));
 }
 
+
+// ---------- Оранжерея: співочі квіти й латаття ----------
+const FL = { 'Біла квітка': [8, 41], 'Жовта квітка': [9, 43], 'Рожева квітка': [11, 44], 'Синя квітка': [13, 43], 'Фіалкова квітка': [14, 41] };
+const FLN = Object.keys(FL);
+/** Стати в (11, 39) обличчям до квітки й торкнути її Іскрою. */
+const hitFlower = async k => { const [cx, cz] = FL[FLN[k]], yaw = Math.atan2(cx - 11, cz - 39); await tp(11, 39, yaw); await cast(FLN[k]); };
+async function garden() {
+  await tp(6, 26, S); await cast('Оранжерея'); await waitState('play', 5); await gw(0.5);
+  check('герой в Оранжереї', (await zoneNow()) === 18);
+  await snap('22-greenhouse');
+  await hitFlower(0);
+  check('квітка без пісні лише підказує', !(await has('song1')));
+  const songs = [[0, 2, 4], [4, 2, 3, 1], [0, 1, 2, 4, 3]];
+  await tp(11, 39, N); await cast('Співоча квітка'); await gw(0.7 + 3 * 0.62 + 0.4);
+  await hitFlower(1);                                      // хибна нота: квітка хихикає й співає знову
+  check('хибна нота нічого не забирає', !(await has('song1')));
+  await gw(1.3 + 3 * 0.62 + 0.5);
+  for (let r = 0; r < 3; r++) {
+    for (const k of songs[r]) await hitFlower(k);
+    check('куплет ' + (r + 1) + ' заспівано', await has('song' + (r + 1)));
+    if (r < 2) await gw(2.4 + songs[r + 1].length * 0.62 + 0.5);
+  }
+  await gw(1.5); await tp(11, 39, S); await hold('KeyW', 0.3);
+  check('картка 18: співоча квітка', await hasCard(18));
+  // ставок: без Сяйва не пройти, з ним латаття тримає
+  await orbOff(); await tp(14, 41, E); await hold('KeyW', 0.6);
+  check('у ставок не можна ступити', (await hx()) < 30, 'x=' + (await hx()).toFixed(1));
+  await orbOn(); await snap('23-lilies'); await hold('KeyW', 2.2);
+  check('картка 19: острів на ставку', await hasCard(19));
+  await tp(6, 38, N); await cast('До дворика'); await waitState('play', 5); await gw(0.5);
+  check('двері оранжереї ведуть у дворик', (await zoneNow()) === 5);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -333,6 +366,7 @@ try {
   await radianceCastle();
   await club();
   await masks();
+  await garden();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);

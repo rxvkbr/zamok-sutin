@@ -294,6 +294,27 @@ const EN={
   "Відтепер ти член клубу. Кубок світить для тебе, а манекени завжди раді реваншу.": "From now on you are a club member. The cup shines for you, and the mannequins are always glad of a rematch.",
   "Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.": "Step up to a piste and touch a mannequin with the Spark to challenge it.",
   "Кам’яна маска": "Stone mask",
+  "Оранжерея": "Greenhouse",
+  "«Оранжерея». Двері пахнуть м’ятою й нічною росою.": "The Greenhouse. The door smells of mint and night dew.",
+  "До дворика": "To the courtyard",
+  "Біла квітка": "White flower",
+  "Жовта квітка": "Yellow flower",
+  "Рожева квітка": "Pink flower",
+  "Синя квітка": "Blue flower",
+  "Фіалкова квітка": "Violet flower",
+  "Співоча квітка": "Singing flower",
+  "Співоча квітка задоволено мугикає. Пісня вже твоя.": "The singing flower hums contentedly. The song is yours now.",
+  "Спершу послухай Співочу квітку: торкни її Іскрою.": "Listen to the singing flower first: touch it with the Spark.",
+  "Квітка хихикнула. Нічого, послухай ще раз.": "The flower giggled. No matter, listen once more.",
+  "Перший куплет! Квіти засяяли. Далі довша пісня.": "First verse! The flowers are glowing. A longer song comes next.",
+  "Другий куплет! Лишився останній, найдовший.": "Second verse! Only the last and longest is left.",
+  "Пісню доспівано. Оранжерея цвіте для тебе.": "The song is sung. The greenhouse blooms for you.",
+  "Велика квітка ледь чутно мугикає. Торкни її Іскрою й послухай.": "The big flower hums under its breath. Touch it with the Spark and listen.",
+  "Ставок темний і тихий. Латаття ховається від усього, крім Сяйва.": "The pond is dark and still. The lilies hide from everything but the Radiance.",
+  "Килина Росинка": "Kylyna Dewdrop",
+  "Співала квітам колискові. Квіти досі підспівують, коли думають, що ніхто не чує.": "Sang lullabies to flowers. They still hum along when they think nobody is listening.",
+  "Лука Латаття": "Luka Lilypad",
+  "Ходив ставком по лататтю, бо мости вважав надто гучними.": "Crossed the pond on lily pads, because he found bridges too loud.",
   "Маска мовчить. Своє вона вже сказала.": "The mask is silent. It has said its piece.",
   "Маска не боїться Іскри. Поверни їй її ж закляття Щитом.": "The mask is not afraid of the Spark. Return its own spell with the Shield.",
   "Кам’яна маска спить. Її будить лише той, хто знає Щит.": "The stone mask sleeps. Only someone who knows the Shield can wake it.",
@@ -441,7 +462,8 @@ const ZONE={
   14:{name:'Місячна галерея',ceil:9,floor:'dark',amb:.2},
   15:{name:'Зоряна зала',ceil:7,floor:'marble',open:true,amb:.6},
   16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22},
-  17:{name:'Дуельний клуб',ceil:8,floor:'wood',amb:.7}
+  17:{name:'Дуельний клуб',ceil:8,floor:'wood',amb:.7},
+  18:{name:'Оранжерея',ceil:7,floor:'grass',open:true,amb:.55}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -471,6 +493,8 @@ rect(21,9,21,9,ZN.GAL,PIT); rect(20,6,22,8,ZN.SECRET,3);
 rect(2,25,2,25,ZN.SECRET); rect(0,24,1,26,ZN.SECRET);
 /* duel club (zone 17): south of the wing, far from every other torch */
 rect(52,35,68,45,17);
+/* greenhouse (zone 18): south of the courtyard; a pond with an island in its east part */
+rect(2,37,20,46,18); rect(15,38,19,45,18,-.8); rect(19,40,20,42,18);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -742,7 +766,9 @@ const CARDS=[
   {n:14,name:'Ганна Відлуння',lore:'Відбивала закляття так точно, що вони поверталися з листівкою.',icon:'echo',hue:300},
   {n:15,name:'Мирон Ясний',lore:'Вигравав дуелі, не підвищуючи голосу. Суперники потім дякували.',icon:'cup',hue:42},
   {n:16,name:'Яким Камінний',lore:'Розмовляв зі стінами. Деякі відповідали, одна досі сперечається.',icon:'mask',hue:240},
-  {n:17,name:'Леся Тиша',lore:'Навчила маски замку мовчати й лише зрідка, для порядку, плюватися.',icon:'hush',hue:280}
+  {n:17,name:'Леся Тиша',lore:'Навчила маски замку мовчати й лише зрідка, для порядку, плюватися.',icon:'hush',hue:280},
+  {n:18,name:'Килина Росинка',lore:'Співала квітам колискові. Квіти досі підспівують, коли думають, що ніхто не чує.',icon:'flower',hue:320},
+  {n:19,name:'Лука Латаття',lore:'Ходив ставком по лататтю, бо мости вважав надто гучними.',icon:'lily',hue:150}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -761,6 +787,8 @@ const ICON={
   cup(g){ g.beginPath(); g.moveTo(-30,-44); g.lineTo(30,-44); g.quadraticCurveTo(30,8,0,12); g.quadraticCurveTo(-30,8,-30,-44); g.closePath(); g.stroke(); g.beginPath(); g.arc(-34,-26,12,Math.PI*.5,Math.PI*1.5); g.stroke(); g.beginPath(); g.arc(34,-26,12,-Math.PI*.5,Math.PI*.5); g.stroke(); g.beginPath(); g.moveTo(0,12); g.lineTo(0,34); g.moveTo(-22,44); g.lineTo(22,44); g.lineTo(14,34); g.lineTo(-14,34); g.closePath(); g.stroke(); },
   mask(g){ g.beginPath(); g.ellipse(0,0,36,48,0,0,TAU); g.stroke(); for(const sx of [-15,15]){ g.beginPath(); g.ellipse(sx,-10,8,5,0,0,TAU); g.fill(); } g.beginPath(); g.arc(0,22,9,0,TAU); g.stroke(); g.beginPath(); g.moveTo(0,-2); g.lineTo(0,10); g.stroke(); },
   hush(g){ g.beginPath(); g.moveTo(-40,0); g.quadraticCurveTo(0,30,40,0); g.stroke(); for(const x of [-26,-9,9,26]){ g.beginPath(); g.moveTo(x,x*x/90+10); g.lineTo(x*1.15,x*x/90+24); g.stroke(); } g.beginPath(); g.arc(0,-30,6,0,TAU); g.fill(); g.beginPath(); g.arc(-22,-24,4,0,TAU); g.fill(); g.beginPath(); g.arc(22,-24,4,0,TAU); g.fill(); },
+  flower(g){ for(let i=0;i<6;i++){ const a=i/6*TAU; g.beginPath(); g.ellipse(Math.cos(a)*24,Math.sin(a)*24-6,13,8,a,0,TAU); g.stroke(); } g.beginPath(); g.arc(0,-6,9,0,TAU); g.fill(); g.beginPath(); g.moveTo(0,20); g.quadraticCurveTo(6,40,0,54); g.stroke(); },
+  lily(g){ g.beginPath(); g.ellipse(0,26,44,14,0,.35,TAU-.1); g.lineTo(0,26); g.closePath(); g.stroke(); for(const a of [-.5,0,.5]){ g.beginPath(); g.moveTo(0,14); g.quadraticCurveTo(Math.sin(a)*40,-20,Math.sin(a)*18,-34); g.quadraticCurveTo(Math.sin(a)*6,-10,0,14); g.stroke(); } },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 for(const c of CARDS){ c.tex=ctex(256,366,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'hsl('+c.hue+',42%,22%)'); gr.addColorStop(1,'hsl('+c.hue+',50%,8%)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -1279,6 +1307,67 @@ defMech('mask1',inst=>{ maskOpen(MASKS[1],inst); if(!inst){ toast('Маска т
 defMech('mask2',inst=>{ maskOpen(MASKS[2],inst); const f=MASKS[2]; if(!inst) toast('Маска тріснула. З її рота випала картка.'); spawnCard(16,P(31,20).x,1.25,P(31,20).z,{rise:inst?0:1}); });
 defMech('masksAll',inst=>{ if(!inst){ Snd.card(); toast('Усі три маски замовкли. У холі щось тихо засвітилось.',5600); } spawnCard(17,P(20,19).x,1.25,P(20,19).z,{rise:inst?0:1}); });
 for(const f of MASKS) hints.push({x:f.x,z:f.z,r:4,text:'Кам’яна маска на стіні. Очі в неї порожні, але уважні.',unless:f.mech});
+
+
+/* ================= greenhouse: Оранжерея за двориком, співочі квіти й латаття ================= */
+addPortalDoor(6,27,'S','Оранжерея',()=>warp(P(6,38).x,P(6,38).z,0),'«Оранжерея». Двері пахнуть м’ятою й нічною росою.');
+addPortalDoor(6,37,'N','До дворика',()=>warp(P(6,26).x,P(6,26).z,Math.PI));
+for(const c of [[2,40,'W'],[2,44,'W'],[20,38,'E'],[20,45,'E']]) addTorch(c[0],c[1],c[2],{y:2.4,color:0xffc070});
+for(const x of [9,13,17]) addWindow(x,46,'S',1.2,6);
+addLantern(4,39,true); addLantern(4,45,true); addLantern(14,38,true); addLantern(14,46,true);
+addTree(3,46,.95); addTree(20,37,.9); addTree(2,37,.8);
+const matPot=L({color:0x8a4a2a,flatShading:true}), matLeaf=L({color:0x2f6a3a,flatShading:true});
+for(const c of [[3,41],[3,43],[8,46],[13,37],[17,37],[16,46]]){ const p=P(c[0],c[1]); cyl(.35,.25,.55,8,matPot,p.x,.27,p.z); const b=new T.Mesh(new T.SphereGeometry(.5,7,5),matLeaf); b.position.set(p.x,.95,p.z); b.scale.y=1.2; scene.add(b); circles.push({x:p.x,z:p.z,r:.45}); }
+const gFlies=(function(){ const n=26, seed=[], a=new Float32Array(n*3); for(let i=0;i<n;i++) seed.push([6+R()*34,.5+R()*2.6,76+R()*16,R()*6,.3+R()*.5]); const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xffd6f0,size:.14,map:texGlow,blending:T.AdditiveBlending,depthWrite:false,transparent:true})); p.frustumCulled=false; scene.add(p);
+  updaters.push(t=>{ for(let i=0;i<n;i++){ const s=seed[i]; a[i*3]=s[0]+Math.sin(t*s[4]+s[3])*1.4; a[i*3+1]=s[1]+Math.sin(t*s[4]*1.7+s[3]*2)*.5; a[i*3+2]=s[2]+Math.cos(t*s[4]*.8+s[3])*1.4; } g.attributes.position.needsUpdate=true; }); })();
+
+/* --- singing flowers: the big flower sings a motif, the hero answers by touching the small ones with the Spark.
+   A wrong note costs nothing: the flower giggles and sings again. Three rounds: 3, 4 and 5 notes. --- */
+const FLOWERS=[['Біла квітка',8,41,0xf4f0ff,72],['Жовта квітка',9,43,0xffe070,74],['Рожева квітка',11,44,0xff8fc8,76],['Синя квітка',13,43,0x7fb0ff,79],['Фіалкова квітка',14,41,0xc49bff,81]];
+const SONGS=[[0,2,4],[4,2,3,1],[0,1,2,4,3]];
+const song={round:0,input:[],busy:false,heard:false};
+const flowers=FLOWERS.map(([name,cx,cz,color,note],k)=>{ const p=P(cx,cz); cyl(.04,.05,1.1,5,matLeaf,p.x,.55,p.z);
+  const head=new T.Group(); head.position.set(p.x,1.2,p.z); scene.add(head); const pm=L({color,flatShading:true,emissive:0x000000});
+  for(let i=0;i<5;i++){ const pe=new T.Mesh(new T.SphereGeometry(.16,6,4),pm); const a=i/5*TAU; pe.position.set(Math.cos(a)*.15,0,Math.sin(a)*.15); pe.scale.set(1,.35,1); head.add(pe); }
+  const gl=glow(color,1.2,.15); gl.position.set(p.x,1.25,p.z); scene.add(gl); circles.push({x:p.x,z:p.z,r:.3});
+  const f={name,note,color,head,gl,pm,k:0,p};
+  f.it=addIt({name,pos:new T.Vector3(p.x,1.2,p.z),range:12,cone:.9,cell:idx(cx,cz),onHit(){ flowerHit(f,k); }});
+  return f; });
+function flowerSing(f){ f.k=1; Snd.note(f.note,.16); burst(f.p.x,1.3,f.p.z,f.color,12,1.4,.6,0); }
+updaters.push((t,dt)=>{ for(const f of flowers){ if(f.k>0) f.k=Math.max(0,f.k-dt*1.6); const s=1+f.k*.5+(mech.song3&&mech.song3.done?Math.sin(t*2+f.note)*.06:0); f.head.scale.setScalar(s); f.gl.material.opacity=.15+f.k*.8+(mech.song3&&mech.song3.done?.25:0); f.pm.emissive.setHex(f.k>.1?f.color:0x000000); f.pm.emissiveIntensity=f.k*.6; } });
+const singer=(function(){ const p=P(11,37), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g);
+  cyl(.5,.38,.7,10,matPot,0,.35,0,g); cyl(.07,.09,1.6,6,matLeaf,0,1.3,0,g);
+  const pm=L({color:0xffb0d8,flatShading:true,emissive:0x220814}), head=new T.Group(); head.position.y=2.2; g.add(head);
+  for(let i=0;i<7;i++){ const pe=new T.Mesh(new T.SphereGeometry(.3,7,5),pm); const a=i/7*TAU; pe.position.set(Math.cos(a)*.3,0,Math.sin(a)*.3); pe.scale.set(1,.3,1); head.add(pe); }
+  const gl=glow(0xffb0d8,2.2,.3); gl.position.set(p.x,2.2,p.z); scene.add(gl); circles.push({x:p.x,z:p.z,r:.6});
+  let k=0; updaters.push((t,dt)=>{ k=Math.max(0,k-dt*1.4); head.rotation.y=t*.3; head.scale.setScalar(1+k*.25); gl.material.opacity=.3+k*.6; });
+  const it=addIt({name:'Співоча квітка',pos:new T.Vector3(p.x,2.1,p.z),range:12,cone:.8,cell:idx(11,37),onHit(){ if(mech.song3.done){ Snd.ghost(); toast('Співоча квітка задоволено мугикає. Пісня вже твоя.'); return; } singRound(); }});
+  return {p,pulse(){ k=1; },it}; })();
+function singRound(){ if(song.busy) return; song.busy=true; song.heard=true; song.input=[]; const m=SONGS[song.round]; singer.pulse(); Snd.ghost();
+  m.forEach((i,n)=>setTimeout(()=>{ flowerSing(flowers[i]); singer.pulse(); },700+n*620));
+  setTimeout(()=>{ song.busy=false; },700+m.length*620); }
+function flowerHit(f,k){ flowerSing(f); if(mech.song3.done) return;
+  if(song.busy) return; const m=SONGS[song.round]; if(!song.input.length&&!song.heard){ toast('Спершу послухай Співочу квітку: торкни її Іскрою.'); return; }
+  song.input.push(k); const i=song.input.length-1;
+  if(m[i]!==k){ song.input=[]; Snd.fizz(); toast('Квітка хихикнула. Нічого, послухай ще раз.',2600); setTimeout(singRound,1100); return; }
+  if(song.input.length===m.length){ song.round++; song.input=[]; trigger('song'+song.round); if(song.round<3) setTimeout(singRound,2200); } }
+defMech('song1',inst=>{ if(inst){ song.round=Math.max(song.round,1); return; } Snd.secret(); toast('Перший куплет! Квіти засяяли. Далі довша пісня.'); giveSparks(4,singer.p.x,2,singer.p.z); });
+defMech('song2',inst=>{ if(inst){ song.round=Math.max(song.round,2); return; } Snd.secret(); toast('Другий куплет! Лишився останній, найдовший.'); giveSparks(4,singer.p.x,2,singer.p.z); });
+defMech('song3',inst=>{ song.round=3; singer.it.enabled=true; if(!inst){ Snd.card(); toast('Пісню доспівано. Оранжерея цвіте для тебе.',5200); for(let k=0;k<5;k++) setTimeout(()=>flowerSing(flowers[k]),300+k*200); }
+  spawnCard(18,P(11,40).x,1.25,P(11,40).z,{rise:inst?0:1}); });
+hints.push({x:P(11,39).x,z:P(11,39).z,r:3,text:'Велика квітка ледь чутно мугикає. Торкни її Іскрою й послухай.',unless:'song3'});
+
+/* --- the pond: night lilies show up only in the Сяйво light and carry the hero to the island --- */
+const water=new T.Mesh(new T.PlaneGeometry(5*CS,8*CS),new T.MeshBasicMaterial({color:0x1a3a5a,transparent:true,opacity:.75})); water.rotation.x=-Math.PI/2; water.position.set(17.5*CS,-.3,42*CS); scene.add(water);
+updaters.push(t=>{ water.material.opacity=.7+Math.sin(t*.8)*.05; });
+function addLily(cx,cz){ const p=P(cx,cz), i=idx(cx,cz), g=new T.Group(); g.position.set(p.x,-.22,p.z); g.visible=false; scene.add(g);
+  const pad=new T.Mesh(new T.CylinderGeometry(.95,.95,.06,14,1,false,.3,TAU-.5),L({color:0x3f8a4a,flatShading:true})); g.add(pad);
+  const fl=glow(0xffb0e0,.9,.9); fl.position.set(.3,.25,-.2); g.add(fl);
+  addLite('lite:l'+cx+'_'+cz,p.x,p.z,inst=>{ baseH[i]=-.2; g.visible=true; if(!inst){ burst(p.x,0,p.z,0xffb0e0,18,1.8,.8,-1); tween(.5,k=>{ g.scale.setScalar(.4+.6*ease(k)); },null,false); } }); }
+for(let x=15;x<=18;x++) addLily(x,41);
+spawnCard(19,P(20,41).x,1.25,P(20,41).z);
+hints.push({x:P(14,41).x,z:P(14,41).z,r:2.4,text:'Ставок темний і тихий. Латаття ховається від усього, крім Сяйва.',unless:'lite:l15_41'});
+[[4,38],[8,38],[16,38],[18,38],[4,44],[7,45],[19,40],[19,42]].forEach(c=>addSpark(c[0],c[1]));
 
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
