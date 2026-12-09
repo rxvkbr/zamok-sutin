@@ -374,6 +374,14 @@ async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
   await page.click('#mCards'); await page.waitForTimeout(300); await snap('05-pause');
+  check('у галереї кожна знайдена картка жива', (await page.locator('#cardsGrid canvas').count()) === (await g(() => window.__g.S.cards.size)));
+  const px = () => page.evaluate(() => { const c = document.querySelector('#cardsGrid canvas'); return c.toDataURL().length + ':' + c.getContext('2d').getImageData(0, 0, 256, 366).data.reduce((a, v, i) => (a + v * (i % 97)) % 1000003, 0); });
+  const f1 = await px(); await page.waitForTimeout(700); const f2 = await px();
+  check('картки в галереї рухаються', f1 !== f2);
+  await page.click('#cardsGrid .lc'); await page.waitForTimeout(500); await snap('28-card-view');
+  check('картку можна розглянути зблизька', await page.isVisible('#cardView'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('Esc закриває перегляд, галерея лишається', !(await page.isVisible('#cardView')) && (await page.isVisible('#cardsPanel')));
   await page.click('#mMap'); await page.waitForTimeout(400); await snap('24-map');
   check('мапа відкривається замість карток', (await page.isVisible('#mapCanvas, #mapCv')) && !(await page.isVisible('#cardsPanel')));
   const seenN = await g(() => { let n = 0; for (const b of window.__g.seen) for (let k = 0; k < 8; k++) n += (b >> k) & 1; return n; });
