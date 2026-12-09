@@ -53,8 +53,9 @@ const hasCard = async n => (await cards()).split(',').includes(String(n));
 await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
 await page.waitForTimeout(1200);
 if (await page.isVisible('#fatal')) { console.error('WebGL недоступний у цьому браузері: ' + await page.textContent('#fatal')); await browser.close(); process.exit(2); }
-await g(() => { try { localStorage.clear(); } catch (e) {} });
+await g(() => { try { localStorage.clear(); localStorage.setItem('sutin.castle.v1', JSON.stringify({cards:[],sparks:0,sparkIds:[],trig:[],block:null,mode:'classic',music:.8,sfx:.8,hero:[41,37,Math.PI]})); } catch (e) {} });
 await page.reload(); await page.waitForTimeout(1200);
+check('старе збереження без мапи завантажується', (await g(() => window.__g.mapCells.size)) === 0);
 await snap('00-title');
 await page.click('#btnStart');
 await gw(0.5);
@@ -204,13 +205,24 @@ async function lesson() {
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
+  await page.click('#mMap'); await page.waitForTimeout(300);
+  const mapBefore = await g(() => { const G=window.__g, cx=Math.floor(G.hero.x/2), cz=Math.floor(G.hero.z/2), save=JSON.parse(localStorage.getItem('sutin.castle.v1')||'null');
+    return {open:!document.getElementById('mapPanel').hidden,cell:G.idx(cx,cz),neighbor:G.idx(cx+1,cz),cells:[...G.mapCells],saved:save&&save.map}; });
+  check('мапа відкривається', mapBefore.open && (await g(() => window.__g.state)) === 'pause');
+  check('мапа показує відвідані клітинки', mapBefore.cells.includes(mapBefore.cell) && mapBefore.cells.includes(mapBefore.neighbor), 'клітинок: '+mapBefore.cells.length);
+  check('мапа записана в збереження', !!mapBefore.saved && Array.isArray(mapBefore.saved.cells) && mapBefore.saved.cells.length===mapBefore.cells.length);
+  await snap('05-map');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  check('Esc закриває мапу, не знімаючи паузу', (await g(() => window.__g.state)) === 'pause' && await page.isHidden('#mapPanel'));
   await page.click('#mCards'); await page.waitForTimeout(300); await snap('05-pause');
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc повертає в гру', (await g(() => window.__g.state)) === 'play');
   const before = await cards();
+  const mapStored = await g(() => JSON.parse(localStorage.getItem('sutin.castle.v1')||'null').map);
   await gw(5.5);                                   // автозбереження раз на 5 с
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
+  check('мапа пережила перезавантаження', !!mapStored && (await g(() => [...window.__g.mapCells].sort((a,b)=>a-b).join(','))) === mapStored.cells.slice().sort((a,b)=>a-b).join(','));
   // перемикач мови: стартовий екран, перезавантаження, англійські тексти, поступ на місці
   check('з українським браузером гра українською', (await g(() => window.__g.lang)) === 'uk');
   await page.click('#btnLang'); await page.waitForTimeout(1500);
@@ -221,6 +233,9 @@ async function pauseAndSave() {
   check('підказка цілі англійською', /Spark/.test(await page.textContent('#prompt')) && /Duelling Club/.test(await page.textContent('#prompt')), await page.textContent('#prompt'));
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   check('меню паузи англійською', (await page.textContent('#pause h2')) === 'Paused');
+  await page.click('#mMap'); await page.waitForTimeout(200);
+  check('мапа англійською', (await page.textContent('#mapPanel h3')) === 'Castle map' && (await page.textContent('#mapClose')) === 'Close map' && /You/.test(await page.textContent('.mapLegend')));
+  await page.keyboard.press('Escape');
   await page.click('#mCards'); await page.waitForTimeout(300); await snap('14-english');
   check('картки англійською', (await page.textContent('#cardsGrid figure b')) === 'Lukian the Shadowless');
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
