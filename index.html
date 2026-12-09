@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Замок Сутінь</title>
-<meta name="claude:search" content="Замок Сутінь: чернетка 3D-гри в браузері. Керуєш учнем у каптурі від третьої особи, ходиш нічним магічним замком, пускаєш закляття «Іскра», відкриваєш тайники за стінами й збираєш вісім карток чаклунів. Темні кам'яні зали, смолоскипи, місячне світло, меню паузи з моторошною музикою. Пригодницька гра про школу магії, дослідження замку, low-poly.">
+<meta name="claude:search" content="Замок Сутінь: чернетка 3D-гри в браузері. Керуєш учнем у каптурі від третьої особи, ходиш нічним магічним замком, пускаєш закляття «Іскра», відкриваєш тайники за стінами, збираєш картки чаклунів і вчиш закляття «Сяйво» на уроці в привида-вчительки. Темні кам'яні зали, смолоскипи, місячне світло, меню паузи з моторошною музикою. Пригодницька гра про школу магії, дослідження замку, low-poly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Kurale&display=swap" rel="stylesheet">
@@ -52,14 +52,36 @@ button,input{font:inherit;color:inherit}
 </style>
 <div id="hud" hidden>
   <div class="counts">
-    <span class="cnt" title="Картки"><svg viewBox="0 0 20 26" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="23" rx="2" fill="none" stroke="#f0a558" stroke-width="2"/><circle cx="10" cy="11" r="3.5" fill="#f0a558"/></svg><b id="nCards">0</b><i>/ 8</i></span>
+    <span class="cnt" title="Картки"><svg viewBox="0 0 20 26" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="23" rx="2" fill="none" stroke="#f0a558" stroke-width="2"/><circle cx="10" cy="11" r="3.5" fill="#f0a558"/></svg><b id="nCards">0</b><i id="nTotal">/ 11</i></span>
     <span class="cnt" title="Іскри"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 2 L13 11 L19 13 L13 15 L10 24 L7 15 L1 13 L7 11 Z" fill="#72e2d2"/></svg><b id="nSparks">0</b></span>
+    <span class="cnt idle" id="cOrb" title="Закляття «Сяйво»" hidden><kbd>X</kbd><small>Сяйво</small></span>
   </div>
   <div id="zone"></div>
   <div id="toast" role="status"></div>
   <div id="prompt"></div>
 </div>
 <div id="reveal" hidden><img id="revImg" alt=""><div><small>Нова картка</small><h3 id="revName"></h3><p id="revLore"></p></div></div>
+
+<style>
+#cOrb{transition:opacity .3s}
+#cOrb.idle{opacity:.5}
+#cOrb kbd{font:inherit;font-size:1.05rem;border:1px solid var(--mist);border-radius:3px;padding:0 7px}
+#cOrb small{font-family:var(--body);font-size:.95rem;color:var(--moon)}
+#fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .45s}
+#fade.on{opacity:1}
+#talk{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);box-sizing:border-box;width:min(680px,calc(100% - 32px));padding:14px 20px 14px;background:rgba(5,7,13,.88);border:1px solid rgba(114,226,210,.45);border-radius:4px;cursor:pointer}
+#talk h4{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.05em;color:var(--rune)}
+#talk p{margin:0;min-height:3.9em;font-size:1.15rem;line-height:1.3}
+#talk small{display:block;margin-top:4px;text-align:right;color:var(--mist)}
+#rune{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,7,13,.5)}
+#rune .panel{display:grid;gap:10px;justify-items:center;padding:18px 22px;background:rgba(5,7,13,.84);border:1px solid rgba(114,226,210,.45);border-radius:6px;max-width:calc(100% - 32px);box-sizing:border-box}
+#rune h4{margin:0;font-family:var(--display);font-weight:400;font-size:1.6rem;letter-spacing:.06em}
+#rune p{margin:0;max-width:340px;color:var(--mist);text-align:center;min-height:2.6em;line-height:1.3}
+#runeCv{width:min(320px,70vw);height:auto;aspect-ratio:1}
+</style>
+<div id="talk" hidden><h4 id="talkWho"></h4><p id="talkText"></p><small>Пробіл: далі</small></div>
+<div id="rune" hidden><div class="panel"><h4>Руна «Сяйво»</h4><canvas id="runeCv" width="360" height="360"></canvas><p id="runeMsg"></p></div></div>
+<div id="fade"></div>
 
 <style>
 .veil{position:fixed;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,rgba(5,7,13,.93) 0,rgba(5,7,13,.78) 420px,rgba(5,7,13,.25) 100%);overflow:auto}
@@ -81,10 +103,11 @@ button,input{font:inherit;color:inherit}
     <p class="kick">Чернетка для проби</p>
     <h1>Сутінь</h1>
     <div class="rule"></div>
-    <p class="lead">Нічний замок школи магії. Знайди вісім карток чаклунів, схованих у тайниках.</p>
+    <p class="lead">Нічний замок школи магії. Знайди картки чаклунів, сховані в тайниках, і зазирни на урок до Класу заклять.</p>
     <ul class="keys">
       <li><b>W A S D</b> або стрілки: рух і поворот, <b>Q E</b>: крок убік</li>
       <li><b>Пробіл</b> або клік: закляття «Іскра»</li>
+      <li><b>X</b>: закляття «Сяйво», коли вивчиш його в Класі заклять</li>
       <li><b>Тягни тачпадом</b>: оглянутись, двома пальцями: ближче й далі</li>
       <li><b>Esc</b> або <b>P</b>: пауза</li>
       <li><b>Геймпад</b>: лівий стік рухає, <b>A</b>: закляття, <b>Start</b>: пауза</li>
@@ -119,7 +142,7 @@ button,input{font:inherit;color:inherit}
     <div class="rule"></div>
     <nav id="menu" aria-label="Меню паузи">
       <button id="mResume" type="button">Продовжити</button>
-      <button id="mCards" type="button">Картки <span id="mCardsN">0 / 8</span></button>
+      <button id="mCards" type="button">Картки <span id="mCardsN">0 / 11</span></button>
       <button id="mMode" type="button">Керування <span id="mModeV">класичне</span></button>
       <label class="row" for="vMusic">Музика <input id="vMusic" type="range" min="0" max="100" step="5" value="80"></label>
       <label class="row" for="vSfx">Звуки <input id="vSfx" type="range" min="0" max="100" step="5" value="80"></label>
@@ -128,6 +151,7 @@ button,input{font:inherit;color:inherit}
     </nav>
     <div id="confirm" hidden>Стерти весь поступ? <button id="mYes" type="button">Так, стерти</button><button id="mNo" type="button">Ні</button></div>
     <p class="note" id="padNote">Стрілки й Enter працюють і тут. M вимикає звук.</p>
+    <p class="note" id="bookNote" hidden></p>
   </div>
   <div id="cardsPanel" hidden>
     <h3>Картки чаклунів</h3>
@@ -171,7 +195,7 @@ function resize(){ const w=window.innerWidth||1,h=window.innerHeight||1; rendere
 window.addEventListener('resize',resize); resize();
 
 /* ================= level grid ================= */
-const CS=2, GW=41, GH=31;
+const CS=2, GW=75, GH=31;
 const ZN={WALL:0,CORW:1,HALL:2,GAL:3,LIB:4,YARD:5,BRAZ:6,STORE:7,SECRET:8,CORE:9};
 const ZONE={
   1:{name:'Західний коридор',ceil:4.6,floor:'flag'},
@@ -182,7 +206,14 @@ const ZONE={
   6:{name:'Зала жаровень',ceil:7.5,floor:'dark'},
   7:{name:'Комора',ceil:5,floor:'flag'},
   8:{name:'Тайник',ceil:6.4,floor:'dark'},
-  9:{name:'Східний коридор',ceil:4.6,floor:'flag'}
+  9:{name:'Східний коридор',ceil:4.6,floor:'flag'},
+  10:{name:'Клас заклять',ceil:6.5,floor:'wood',amb:.3},
+  11:{name:'Темний поріг',ceil:7,floor:'dark',amb:.22},
+  12:{name:'Зала письмен',ceil:6,floor:'flag',amb:.22},
+  13:{name:'Сад нетель',ceil:7.5,floor:'grass',amb:.24},
+  14:{name:'Місячна галерея',ceil:9,floor:'dark',amb:.2},
+  15:{name:'Зоряна зала',ceil:7,floor:'marble',open:true,amb:.6},
+  16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -198,6 +229,15 @@ rect(12,13,12,15,ZN.SECRET);
 rect(28,14,28,15,ZN.SECRET); rect(27,11,29,13,ZN.SECRET);
 rect(31,6,38,13,ZN.BRAZ); rect(34,4,34,5,ZN.SECRET);
 rect(30,19,37,25,ZN.STORE); rect(33,26,33,26,ZN.SECRET); rect(32,27,34,28,ZN.SECRET);
+/* lesson wing (zones 10-16): stands 24 m east of the castle so castle torches do not shine through.
+   A pit is just a walkable-zone cell with baseH = PIT: the step-height rule keeps the hero out. */
+const PIT=-7;
+rect(52,4,60,10,10); rect(56,11,56,12,16);
+rect(53,13,59,19,11); rect(53,15,59,17,11,PIT); rect(56,20,56,21,16);
+rect(52,22,60,27,12); rect(61,24,62,24,16);
+rect(63,20,70,27,13); rect(71,25,72,25,16); rect(67,18,67,19,16);
+rect(62,9,72,17,14,PIT); rect(65,17,69,17,14); rect(66,14,68,14,14); rect(68,11,69,11,14); rect(63,13,63,14,14); rect(71,11,71,11,14); rect(62,9,72,9,14);
+rect(67,7,67,8,16); rect(63,1,71,6,15);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -257,11 +297,11 @@ class Batch{ constructor(){ this.p=[]; this.n=[]; this.uv=[]; this.c=[]; this.i=
   mesh(mat){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(this.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3)); g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2)); g.setAttribute('color',new T.Float32BufferAttribute(this.c,3)); g.setIndex(this.i); const m=new T.Mesh(g,mat); scene.add(m); return m; } }
 (function buildLevel(){
   const wallB=new Batch(), ceilB=new Batch(), floorB={};
-  const shade=y=>clamp(1.06-y*.068,.3,1);
+  const shade=y=>y<0?clamp(1+y*.14,.06,1):clamp(1.06-y*.068,.3,1);
   for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){
     const i=idx(x,z), zn=zone[i]; if(!zn) continue;
     const zi=ZONE[zn], x0=x*CS,x1=x0+CS,z0=z*CS,z1=z0+CS,h=baseH[i],top=zi.ceil;
-    if(!ramps[i]){ const s=.84+R()*.16; (floorB[zi.floor]||(floorB[zi.floor]=new Batch())).quad([x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],[0,1,0],[[x0/2,z1/2],[x1/2,z1/2],[x1/2,z0/2],[x0/2,z0/2]],[s,s,s,s]); }
+    if(!ramps[i]){ const s=h<0?.08:.84+R()*.16; (floorB[zi.floor]||(floorB[zi.floor]=new Batch())).quad([x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],[0,1,0],[[x0/2,z1/2],[x1/2,z1/2],[x1/2,z0/2],[x0/2,z0/2]],[s,s,s,s]); }
     if(!zi.open){ const s=.5+R()*.12; ceilB.quad([x0,top,z0],[x1,top,z0],[x1,top,z1],[x0,top,z1],[0,-1,0],[[x0/2,z0/2],[x1/2,z0/2],[x1/2,z1/2],[x0/2,z1/2]],[s,s,s,s]); }
     for(const [d,dx,dz] of DIRS){
       const f=wallFace(x,z,d), rx=f.nz, rz=-f.nx;
@@ -278,8 +318,8 @@ class Batch{ constructor(){ this.p=[]; this.n=[]; this.uv=[]; this.c=[]; this.i=
 })();
 
 /* ================= lights ================= */
-scene.add(new T.AmbientLight(0x3a4662,.8));
-scene.add(new T.HemisphereLight(0x566a9c,0x1c1612,.4));
+const ambL=new T.AmbientLight(0x3a4662,.8); scene.add(ambL);
+const hemiL=new T.HemisphereLight(0x566a9c,0x1c1612,.4); scene.add(hemiL); let ambK=1;
 const moonDir=new T.DirectionalLight(0x8aa2e0,.42); moonDir.position.set(.5,1,.35); scene.add(moonDir);
 const heroLight=new T.PointLight(0xbcd4ff,.8,9,1.3); scene.add(heroLight);
 const spellLight=new T.PointLight(0x7fead8,0,10,1.4); scene.add(spellLight);
@@ -361,6 +401,10 @@ const Snd=(function(){
     deny:sf(t=>{ tone({type:'triangle',f:150,to:105,t,dur:.14,rel:.18,vol:.16,dest:sfxG}); noise({type:'lowpass',f:240,t,dur:.04,rel:.12,vol:.14,dest:sfxG}); }),
     dissolve:sf(t=>{ noise({f:3000,to:420,q:1.6,t,dur:.9,a:.05,rel:.4,vol:.1,dest:sfxG}); tone({f:880,to:220,t,dur:.9,rel:.3,vol:.05,dest:sfxG}); }),
     slide:sf(t=>{ noise({type:'lowpass',f:420,q:.7,t,dur:.3,a:.03,rel:.12,vol:.2,dest:sfxG}); }),
+    note:sf((t,m,v)=>{ box(m,t,v||.12,sfxG); }),
+    reveal:sf((t,n)=>{ const sc=[76,80,83,85,88,92,95], m=sc[(n||0)%sc.length]; box(m,t,.13,sfxG); box(m+7,t+.09,.07,sfxG); }),
+    ghost:sf(t=>{ noise({f:400,to:1800,q:1.2,t,dur:.9,a:.5,rel:.8,vol:.06,dest:sfxG}); [61,68,73,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
+    blip:sf(t=>{ tone({type:'triangle',f:520+Math.random()*120,t,dur:.02,rel:.05,vol:.035,dest:sfxG}); }),
     ui:sf(t=>{ tone({f:mtof(85),t,dur:.015,rel:.12,vol:.05,dest:sfxG}); })
   };
 })();
@@ -411,11 +455,11 @@ function addSigil(cx,cz,d,color,y){ const f=wallFace(cx,cz,d), mat=new T.MeshBas
   return {mat,gl,pos:new T.Vector3(f.x+f.nx*.15,f.h+(y||1.7),f.z+f.nz*.15),cell:idx(cx,cz)}; }
 function addPillar(cx,cz){ const p=P(cx,cz), top=topOf(zone[idx(cx,cz)]); cyl(.4,.45,top,10,matPillar,p.x,top/2,p.z); box(1.15,.45,1.15,matStone,p.x,.22,p.z); box(1.1,.4,1.1,matStone,p.x,top-.2,p.z); circles.push({x:p.x,z:p.z,r:.6}); }
 function addShelf(cx,cz){ const p=P(cx,cz); const m=new T.Mesh(new T.BoxGeometry(1.92,4.2,1.92),[matBooks,matBooks,matDarkWood,matDarkWood,matBooks,matBooks]); m.position.set(p.x,2.1,p.z); scene.add(m); solid[idx(cx,cz)]=3; }
-function addTable(cx,cz,candle){ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,p.h,p.z); scene.add(g);
+function addTable(cx,cz,candle){ let lc=null; const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,p.h,p.z); scene.add(g);
   box(1.5,.08,.95,matDarkWood,0,.82,0,g); for(const sx of [-.65,.65]) for(const sz of [-.38,.38]) box(.08,.8,.08,matDarkWood,sx,.4,sz,g);
   box(.34,.07,.26,L({color:0x6b2a2a}),.35,.9,.1,g).rotation.y=.4; box(.3,.06,.24,L({color:0x2d4b62}),.38,.965,.08,g).rotation.y=-.2;
-  if(candle!==false){ cyl(.04,.04,.24,6,L({color:0xe8dcc0}),-.4,.98,-.1,g); const s=glow(0xffb866,.55,.95); s.position.set(p.x-.4,p.h+1.2,p.z-.1); scene.add(s); lightsC.push({x:p.x-.4,y:p.h+1.5,z:p.z-.1,color:0xffa860,power:.8,dist:8,lit:true,ph:Math.random()*20,spr:s,base:.55}); }
-  circles.push({x:p.x,z:p.z,r:.82}); }
+  if(candle!==false){ cyl(.04,.04,.24,6,L({color:0xe8dcc0}),-.4,.98,-.1,g); const s=glow(0xffb866,.55,.95); s.position.set(p.x-.4,p.h+1.2,p.z-.1); scene.add(s); lc={x:p.x-.4,y:p.h+1.5,z:p.z-.1,color:0xffa860,power:.8,dist:8,lit:true,ph:Math.random()*20,spr:s,base:.55}; lightsC.push(lc); }
+  circles.push({x:p.x,z:p.z,r:.82}); return lc; }
 function addCrate(cx,cz,s){ const p=P(cx,cz); s=s||1.25; const m=box(s,s,s,matWood,p.x,s/2,p.z); m.rotation.y=R()*.5-.25; solid[idx(cx,cz)]|=1; }
 function addBarrel(cx,cz){ const p=P(cx,cz); cyl(.42,.42,1.1,10,matWood,p.x,.55,p.z); for(const y of [.25,.85]){ const r=new T.Mesh(new T.TorusGeometry(.43,.03,5,12),matIron); r.rotation.x=Math.PI/2; r.position.set(p.x,y,p.z); scene.add(r); } circles.push({x:p.x,z:p.z,r:.5}); }
 function addTree(cx,cz,s){ const p=P(cx,cz); s=s||1; const bark=L({color:0x2a2018,flatShading:true}), pine=L({color:0x163a30,flatShading:true}); cyl(.1*s,.2*s,1.6*s,6,bark,p.x,.8*s,p.z);
@@ -429,6 +473,11 @@ function addLockedDoor(cx,cz,d,label,msg){ const f=wallFace(cx,cz,d);
   const s=new T.Mesh(new T.PlaneGeometry(1.7,.42),new T.MeshLambertMaterial({map:signTex(label),emissive:0x221a10})); s.position.set(f.x+f.nx*.05,f.h+3.75,f.z+f.nz*.05); s.rotation.y=f.rot; scene.add(s);
   addIt({name:label,pos:new T.Vector3(f.x+f.nx*.2,f.h+1.6,f.z+f.nz*.2),range:5,cell:idx(cx,cz),onHit(){ Snd.deny(); toast(msg); }});
   hints.push({x:f.x+f.nx,z:f.z+f.nz,r:2.6,text:msg}); }
+function addPortalDoor(cx,cz,d,label,go,hint){ const f=wallFace(cx,cz,d);
+  const m=new T.Mesh(new T.PlaneGeometry(1.8,3.3),matDoor); m.position.set(f.x+f.nx*.03,f.h+1.65,f.z+f.nz*.03); m.rotation.y=f.rot; scene.add(m);
+  const s=new T.Mesh(new T.PlaneGeometry(1.7,.42),new T.MeshLambertMaterial({map:signTex(label),emissive:0x221a10})); s.position.set(f.x+f.nx*.05,f.h+3.75,f.z+f.nz*.05); s.rotation.y=f.rot; scene.add(s);
+  addIt({name:label,pos:new T.Vector3(f.x+f.nx*.2,f.h+1.6,f.z+f.nz*.2),range:5.5,cell:idx(cx,cz),onHit(){ go(); }});
+  if(hint) hints.push({x:f.x+f.nx,z:f.z+f.nz,r:2.6,text:hint}); }
 function addChest(cx,cz,rot,id,onOpen){ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,p.h,p.z); g.rotation.y=rot; scene.add(g);
   box(.95,.5,.62,matWood,0,.25,0,g); box(.99,.07,.66,matIron,0,.48,0,g); box(.12,.16,.04,matGold,0,.36,.32,g);
   const lid=new T.Group(); lid.position.set(0,.52,-.31); g.add(lid); box(.95,.2,.62,matWood,0,.1,.31,lid); box(.99,.05,.66,matIron,0,.2,.31,lid);
@@ -445,7 +494,10 @@ const CARDS=[
   {n:5,name:"Мар'яна Зореока",lore:'Накреслила мапу неба й заблукала у власних примітках.',icon:'stars',hue:228},
   {n:6,name:'Тихін Ключник',lore:'Знав кожні двері замку, крім тих, що за спиною.',icon:'key',hue:150},
   {n:7,name:'Орина Сутінкова',lore:'Засновниця школи. Запалила перший ліхтар у тумані.',icon:'lantern',hue:35},
-  {n:8,name:'Одарка Жарина',lore:'Першою наповнила Чашу іскор. Відтоді чаша не гасне.',icon:'bowl',hue:330}
+  {n:8,name:'Одарка Жарина',lore:'Першою наповнила Чашу іскор. Відтоді чаша не гасне.',icon:'bowl',hue:330},
+  {n:9,name:'Северина Імла',lore:'Викладає світло з того боку завіси. Двійок не ставить.',icon:'ghost',hue:185},
+  {n:10,name:'Нестор Мостовий',lore:'Будував мости з місячного сяйва. Удень ними не ходять.',icon:'bridge',hue:210},
+  {n:11,name:'Зоряна Нічниця',lore:'Полічила всі зорі над замком і одну додала від себе.',icon:'moon',hue:250}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -455,6 +507,9 @@ const ICON={
   stars(g){ const pts=[[-40,-30],[-12,-44],[14,-18],[42,-34],[30,14],[-4,30],[-34,10]]; g.lineWidth=2.5; g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke(); for(const p of pts){ g.beginPath(); g.moveTo(p[0],p[1]-9); g.lineTo(p[0]+3,p[1]-3); g.lineTo(p[0]+9,p[1]); g.lineTo(p[0]+3,p[1]+3); g.lineTo(p[0],p[1]+9); g.lineTo(p[0]-3,p[1]+3); g.lineTo(p[0]-9,p[1]); g.lineTo(p[0]-3,p[1]-3); g.closePath(); g.fill(); } },
   key(g){ g.beginPath(); g.arc(-28,0,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-11,0); g.lineTo(46,0); g.moveTo(30,0); g.lineTo(30,18); g.moveTo(42,0); g.lineTo(42,13); g.stroke(); },
   lantern(g){ g.beginPath(); g.rect(-22,-22,44,56); g.stroke(); g.beginPath(); g.arc(0,-24,17,Math.PI,TAU); g.stroke(); g.beginPath(); g.moveTo(-28,36); g.lineTo(28,36); g.stroke(); g.beginPath(); g.arc(0,8,11,0,TAU); g.fill(); },
+  ghost(g){ g.beginPath(); g.moveTo(-30,46); g.lineTo(-30,-10); g.quadraticCurveTo(-30,-48,0,-48); g.quadraticCurveTo(30,-48,30,-10); g.lineTo(30,46); g.lineTo(15,34); g.lineTo(0,46); g.lineTo(-15,34); g.closePath(); g.stroke(); g.beginPath(); g.arc(-11,-14,5,0,TAU); g.fill(); g.beginPath(); g.arc(11,-14,5,0,TAU); g.fill(); },
+  bridge(g){ g.beginPath(); g.moveTo(-48,26); g.quadraticCurveTo(0,-40,48,26); g.stroke(); g.beginPath(); g.moveTo(-48,26); g.lineTo(48,26); for(const x of [-24,0,24]){ g.moveTo(x,26); g.lineTo(x,x===0?-6:6); } g.stroke(); g.beginPath(); g.arc(30,-36,8,0,TAU); g.fill(); },
+  moon(g){ g.beginPath(); g.arc(-6,0,40,.9,TAU-.9); g.quadraticCurveTo(-8,0,-6+40*Math.cos(.9),40*Math.sin(.9)); g.closePath(); g.stroke(); for(const [x,y,r] of [[34,-8,4.5],[44,16,3],[26,26,2.5]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 for(const c of CARDS){ c.tex=ctex(256,366,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'hsl('+c.hue+',42%,22%)'); gr.addColorStop(1,'hsl('+c.hue+',50%,8%)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -472,7 +527,7 @@ function spawnCard(n,x,y,z,o){ if(S.cards.has(n)||cardEnts[n]) return; o=o||{}; 
   const e={n,g,m,x,z,y0:y,r:o.r||1.05,rise:o.rise?0:1,ph:Math.random()*6}; if(o.rise) g.position.y=y-o.rise; e.riseFrom=o.rise||0; cardEnts[n]=e; pickups.push({card:e}); }
 function collectCard(e){ S.cards.add(e.n); scene.remove(e.g); delete cardEnts[e.n]; const c=CARDS[e.n-1]; Snd.card(); burst(e.x,e.g.position.y,e.z,0xffd27a,40,3.6,1.1,2.5);
   showReveal(c); updHud(); save();
-  if(S.cards.size===8) setTimeout(()=>toast('Усі вісім карток зібрано. Це весь шматок замку в чернетці.',9000),4800); }
+  if(S.cards.size===CARDS.length) setTimeout(()=>toast('Усі картки зібрано. Більше в цій версії замку немає.',9000),4800); }
 
 /* ================= sparks ================= */
 const sparkList=[];
@@ -520,7 +575,7 @@ spawnCard(1,P(24,11).x,3+1.25,P(24,11).z);
 /* ================= populate: west corridor, alcove ================= */
 for(const t of [[10,16,'N'],[5,16,'S'],[13,16,'S']]) addTorch(t[0],t[1],t[2]);
 addBanner(7,16,'N'); addBanner(9,16,'S');
-addLockedDoor(4,16,'W','Клас заклять','«Клас заклять». Замкнено: заняття ще не почалися.');
+addPortalDoor(4,16,'W','Клас заклять',()=>warp(P(59,7).x,P(59,7).z,-Math.PI/2),'«Клас заклять». Двері вже не замкнені: торкни їх Іскрою.');
 (function illusory(){ const cell=idx(12,15), mat=new T.MeshLambertMaterial({map:texStone,color:0xc4d2ff,transparent:true,opacity:1,emissive:0x0a1420});
   const m=box(CS,4.6,.6,mat,25,2.3,16*CS-.3); solid[cell]=3; { const uv=m.geometry.attributes.uv; for(let i=0;i<uv.count;i++){ uv.setXY(i,uv.getX(i)+.5,uv.getY(i)*2.3); } }
   const pts=[]; for(let i=0;i<10;i++){ const s=glow(0x8ff0e0,.16,.0); s.position.set(24.1+R()*1.8,.4+R()*3.6,16*CS+.04); s.userData.ph=R()*6; scene.add(s); pts.push(s); }
@@ -618,6 +673,181 @@ addChest(33,28,Math.PI,'chestVault',(inst,p)=>{ if(!inst) toast('У скрині
  [6,7],[9,9],[2,7],[6,11],[7,11],[4,5],[10,5],[2,9],[6,22],[8,22],[6,24],[8,24],[3,19],[12,27],[3,27],[11,22],[29,16],[32,16],[36,16],
  [27,13],[29,13],[34,9],[35,9],[34,10],[35,10],[31,6],[38,13],[30,25],[37,23],[34,21],[36,24],[32,27],[34,27]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= lesson: Клас заклять і закляття «Сяйво» ================= */
+/* Сяйво: a light orb over the hero for 16 s. Everything registered in `lites` within its radius is revealed for good. */
+const lites=[]; let revealN=0;
+function addLite(id,x,z,fn,r){ defMech(id,fn); lites.push({id,x,z,r2:(r||7)*(r||7)}); }
+const orb={t:0,spr:glow(0xcfe6ff,2.6,0),core:glow(0xffffff,.5,0),light:new T.PointLight(0xcfe2ff,0,18,1.2)};
+scene.add(orb.spr,orb.core,orb.light);
+function castOrb(){ if(state!=='play') return; if(!mech.learn.done){ toast('Цього закляття ти ще не знаєш. Його вчать у Класі заклять.'); return; }
+  orb.t=16; revealN=0; hero.castT=.34; Snd.cast(); Snd.note(85,.1); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
+updaters.push((t,dt)=>{
+  const k=orb.t>0?Math.min(1,orb.t/2)*Math.min(1,(16-orb.t)*4+.2):0;
+  if(orb.t>0&&state==='play'){ orb.t-=dt; if(orb.t<=0){ orb.t=0; $('cOrb').classList.add('idle'); } }
+  const ox=hero.x-Math.sin(hero.yaw)*.25, oy=hero.y+2.55+Math.sin(t*2.1)*.08, oz=hero.z-Math.cos(hero.yaw)*.25;
+  orb.spr.position.set(ox,oy,oz); orb.core.position.set(ox,oy,oz); orb.light.position.set(ox,oy,oz);
+  orb.spr.material.opacity=k*.85; orb.core.material.opacity=k; orb.light.intensity=k*2.1;
+  if(orb.t>0&&state==='play'){ for(const l of lites){ if(mech[l.id].done) continue; const dx=l.x-hero.x, dz=l.z-hero.z; if(dx*dx+dz*dz<l.r2){ Snd.reveal(revealN++); trigger(l.id); } } }
+});
+
+/* --- doors between the castle and the wing: fade out, move the hero, fade in --- */
+function warp(x,z,yaw,after){ if(state!=='play') return; state='warp'; reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false; $('fade').classList.add('on'); Snd.slide();
+  setTimeout(()=>{ hero.x=x; hero.z=z; hero.y=heightAt(x,z); hero.yaw=yaw; hero.aim=null; cam.yaw=yaw; cam.off=0; cam.dist=1; lastZone=0;
+    setTimeout(()=>{ $('fade').classList.remove('on'); state='play'; save(); if(after) after(); },260); },480); }
+
+/* --- dialogue: a typewriter box; Space, click or pad A moves on --- */
+const talk={q:[],i:0,shown:0,full:'',done:null,acc:0};
+function say(who,lines,done){ talk.q=lines; talk.i=0; talk.done=done||null; state='talk'; revealT=0; $('reveal').hidden=true; toastT=0; $('toast').classList.remove('on'); reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false; $('talkWho').textContent=who; $('talk').hidden=false; talkLine(); }
+function talkLine(){ talk.full=talk.q[talk.i]; talk.shown=0; talk.acc=0; $('talkText').textContent=''; }
+function talkNext(){ if(state!=='talk') return; if(talk.shown<talk.full.length){ talk.shown=talk.full.length; $('talkText').textContent=talk.full; return; }
+  talk.i++; if(talk.i<talk.q.length){ talkLine(); Snd.ui(); return; }
+  $('talk').hidden=true; state='play'; canvas.focus(); const d=talk.done; talk.done=null; if(d) d(); }
+$('talk').addEventListener('click',talkNext);
+updaters.push((t,dt)=>{ if(state!=='talk'||talk.shown>=talk.full.length) return; talk.acc+=dt*44; const n=Math.min(talk.full.length,Math.floor(talk.acc)); if(n>talk.shown){ if(n%3===0) Snd.blip(); talk.shown=n; $('talkText').textContent=talk.full.slice(0,n); } });
+
+/* --- rune: nine unit strokes, a spiral unwinding from a point. Phases: 0 demo, 1 with hints, 2 from memory, 3 flourish --- */
+const RUNE=['R','U','L','L','D','D','R','R','R'], RDIR={R:[1,0],L:[-1,0],U:[0,-1],D:[0,1]}, RNOTE=[73,76,78,80,83,85,88,90,92];
+const RKEY={ArrowRight:'R',KeyD:'R',ArrowLeft:'L',KeyA:'L',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D'};
+const RP=(function(){ const pts=[[2,2]]; for(const d of RUNE){ const p=pts[pts.length-1]; pts.push([p[0]+RDIR[d][0],p[1]+RDIR[d][1]]); } return pts.map(p=>[180+(p[0]-2.5)*70,180+(p[1]-2)*70]); })();
+const rune={phase:0,i:0,t:0,idle:0,shake:0,done:null};
+const rg=$('runeCv').getContext('2d');
+function runeStart(done){ rune.phase=0; rune.i=0; rune.t=0; rune.idle=0; rune.shake=0; rune.done=done; state='rune'; $('rune').hidden=false; $('runeMsg').textContent='Дивись, як її креслить Імла.'; }
+function runeKey(d){ if(state!=='rune'||rune.phase===0||rune.phase===3) return;
+  if(d!==RUNE[rune.i]){ rune.shake=.3; Snd.blip(); return; }
+  Snd.note(RNOTE[rune.i],.16); rune.i++; rune.idle=0; if(rune.i<RUNE.length) return;
+  if(rune.phase===1){ rune.phase=2; rune.i=0; rune.t=0; Snd.reveal(3); $('runeMsg').textContent='Чудово. Тепер з пам’яті. Якщо зачекаєш, підказка з’явиться сама.'; }
+  else { rune.phase=3; rune.t=0; Snd.card(); $('runeMsg').textContent='Сяйво твоє.'; } }
+function runeDraw(t){ const g=rg, done=rune.phase===3?RUNE.length:rune.i; g.clearRect(0,0,360,360); g.lineCap='round'; g.lineJoin='round';
+  g.fillStyle='rgba(147,166,189,.28)'; for(let x=0;x<=5;x++)for(let y=0;y<=4;y++){ g.beginPath(); g.arc(180+(x-2.5)*70,180+(y-2)*70,2,0,TAU); g.fill(); }
+  if(done>0){ g.shadowColor='#72e2d2'; g.shadowBlur=rune.phase===3?26+Math.sin(t*8)*8:14; g.strokeStyle=rune.phase===3?'#eafffb':'#72e2d2'; g.lineWidth=8; g.beginPath(); g.moveTo(RP[0][0],RP[0][1]); for(let i=1;i<=done;i++) g.lineTo(RP[i][0],RP[i][1]); g.stroke(); g.shadowBlur=0; }
+  if((rune.phase===1||(rune.phase===2&&rune.idle>1.6))&&done<RUNE.length){ const a=RP[done], b=RP[done+1], an=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    g.setLineDash([6,9]); g.strokeStyle='rgba(228,236,247,.6)'; g.lineWidth=4; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); g.setLineDash([]);
+    g.fillStyle='rgba(228,236,247,.85)'; g.beginPath(); g.moveTo(b[0],b[1]); g.lineTo(b[0]-15*Math.cos(an-.5),b[1]-15*Math.sin(an-.5)); g.lineTo(b[0]-15*Math.cos(an+.5),b[1]-15*Math.sin(an+.5)); g.closePath(); g.fill(); }
+  const bp=RP[Math.min(done,RUNE.length)], sx=rune.shake>0?Math.sin(t*60)*5:0; g.shadowColor='#fff'; g.shadowBlur=18; g.fillStyle='#fff'; g.beginPath(); g.arc(bp[0]+sx,bp[1],9+Math.sin(t*6)*1.5,0,TAU); g.fill(); g.shadowBlur=0; }
+updaters.push((t,dt)=>{ if(state!=='rune') return; rune.t+=dt; rune.idle+=dt; if(rune.shake>0) rune.shake-=dt;
+  if(rune.phase===0){ const n=Math.min(RUNE.length,Math.floor(rune.t/.42)); if(n>rune.i){ Snd.note(RNOTE[rune.i],.12); rune.i=n; }
+    if(rune.t>RUNE.length*.42+.9){ rune.phase=1; rune.i=0; rune.idle=0; $('runeMsg').textContent='Тепер ти: стрілки, WASD або стік. Схибиш, вогник зачекає.'; } }
+  else if(rune.phase===3&&rune.t>1.6){ $('rune').hidden=true; state='play'; canvas.focus(); const d=rune.done; rune.done=null; if(d) d(); return; }
+  runeDraw(t); });
+
+/* --- the teacher: Северина Імла, a ghost who teaches light --- */
+const TLINES=['Іскра проходить крізь мене. Лоскотно. Дякую, що завітав.','Ти сьогодні уважніший за половину моїх учнів за двісті років.','Світло не поспішає. І ти не поспішай.','Якщо десь темно, це не помилка. Це запрошення.','Я не ставлю двійок. Я ставлю свічки.']; let tl=0;
+const teacher=(function(){ const g=new T.Group(); g.visible=false; scene.add(g);
+  const m=new T.MeshBasicMaterial({color:0x9fe8e0,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
+  const robe=new T.Mesh(new T.ConeGeometry(.5,1.7,10,1,true),m); robe.position.y=.95; g.add(robe);
+  const sh=new T.Mesh(new T.CylinderGeometry(.16,.3,.45,8),m); sh.position.y=1.75; g.add(sh);
+  const head=new T.Mesh(new T.SphereGeometry(.2,10,8),m); head.position.y=2.15; g.add(head);
+  const brim=new T.Mesh(new T.CylinderGeometry(.42,.42,.03,12),m); brim.position.y=2.3; g.add(brim);
+  const hat=new T.Mesh(new T.ConeGeometry(.28,.55,8),m); hat.position.y=2.58; g.add(hat);
+  const eyeM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}); for(const sx of [-.07,.07]){ const e=new T.Mesh(new T.SphereGeometry(.025,6,5),eyeM); e.position.set(sx,2.17,.18); g.add(e); }
+  const gl=glow(0x8fe8e0,2.8,0); gl.position.y=1.5; g.add(gl);
+  const lc={x:0,y:2,z:0,color:0x8fe8e0,power:1.1,dist:9,lit:false,ph:1,spr:null,base:1}; lightsC.push(lc);
+  const it=addIt({name:'Северина Імла',pos:new T.Vector3(0,1.6,0),range:7,cell:-1,enabled:false,onHit(){ Snd.ghost(); toast('Імла: «'+TLINES[(tl++)%TLINES.length]+'»',5600); }});
+  let base=0,k=0,want=0;
+  updaters.push((t,dt)=>{ k=damp(k,want,3,dt); g.visible=k>.02; m.opacity=.42*k; eyeM.opacity=k; gl.material.opacity=.32*k; g.position.y=base+.12+Math.sin(t*1.4)*.07; });
+  return {show(x,z,yaw){ g.position.set(x,0,z); base=0; g.rotation.y=yaw; want=1; lc.x=x; lc.z=z; lc.lit=true; it.pos.set(x,1.6,z); it.enabled=true; },
+          hide(){ want=0; lc.lit=false; it.enabled=false; }}; })();
+
+/* --- building blocks of the wing --- */
+function chalk(lines,extra){ return (g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='#bff4ec'; g.strokeStyle='#bff4ec'; g.textAlign='center'; g.textBaseline='middle'; g.font='italic 42px Georgia, "Times New Roman", serif'; lines.forEach((s,i)=>g.fillText(s,w/2,(extra?h*.72:h/2)+(i-(lines.length-1)/2)*54)); if(extra) extra(g,w,h); }; }
+function addWriting(id,cx,cz,d,w,h,y,draw){ const f=wallFace(cx,cz,d), mat=new T.MeshBasicMaterial({map:ctex(512,256,draw,false),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),mat); m.position.set(f.x+f.nx*.08,y,f.z+f.nz*.08); m.rotation.y=f.rot; scene.add(m);
+  addLite(id,f.x+f.nx,f.z+f.nz,inst=>{ if(!inst) burst(f.x+f.nx*.3,y,f.z+f.nz*.3,0x9fe8e0,24,1.6,.9,0); tween(1.2,k=>{ mat.opacity=k*.95; },null,inst); }); }
+function addMoonDoor(id,cx,cz,axis,height,msg){ const p=P(cx,cz), i=idx(cx,cz), mat=new T.MeshLambertMaterial({map:texStone,transparent:true,opacity:1});
+  const m=box(axis==='x'?.7:CS,height,axis==='x'?CS:.7,mat,p.x,height/2,p.z); { const uv=m.geometry.attributes.uv; for(let k=0;k<uv.count;k++) uv.setY(k,uv.getY(k)*height/2); }
+  const rm=new T.MeshBasicMaterial({map:texRune,color:0x9fc4ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}), marks=[];
+  for(const s of [-1,1]){ const r=new T.Mesh(new T.PlaneGeometry(1.5,1.5),rm); r.position.set(p.x+(axis==='x'?s*.37:0),1.7,p.z+(axis==='x'?0:s*.37)); if(axis==='x') r.rotation.y=Math.PI/2; scene.add(r); marks.push(r); }
+  solid[i]=3;
+  addLite(id,p.x,p.z,inst=>{ if(!inst){ Snd.secret(); burst(p.x,1.7,p.z,0x9fc4ff,50,2.6,1.2,0); if(msg) toast(msg); }
+    tween(.7,k=>{ rm.opacity=k; },()=>{ tween(1.1,k=>{ mat.opacity=1-k; rm.opacity=1-k; },()=>{ m.visible=false; marks.forEach(r=>r.visible=false); solid[i]=0; },inst); },inst); },6); }
+const matBridge=new T.MeshBasicMaterial({color:0x7fb0ff,transparent:true,opacity:.5,depthWrite:false});
+function addBridge(cx,cz){ const p=P(cx,cz), i=idx(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); g.visible=false; scene.add(g);
+  box(1.92,.12,1.92,matBridge,0,-.07,0,g);
+  const r=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({map:texRune,color:0xcfe2ff,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false})); r.rotation.x=-Math.PI/2; r.position.y=.01; g.add(r);
+  addLite('lite:b'+cx+'_'+cz,p.x,p.z,inst=>{ baseH[i]=0; g.visible=true; if(!inst){ burst(p.x,.3,p.z,0x9fc4ff,22,2,.8,-1); tween(.5,k=>{ g.scale.setScalar(.6+.4*ease(k)); },null,false); } }); }
+function addLantern(cx,cz,lit){ const p=P(cx,cz); cyl(.05,.07,2.3,6,matIron,p.x,1.15,p.z); box(.26,.34,.26,matIron,p.x,2.45,p.z);
+  const s=glow(0xffc070,1.1,.95), c=glow(0xfff0c8,.4,1); s.position.set(p.x,2.45,p.z); c.position.set(p.x,2.45,p.z); scene.add(s,c);
+  const lc={x:p.x,y:2.6,z:p.z,color:0xffb060,power:1.5,dist:11,lit:!!lit,ph:Math.random()*20,spr:s,core:c,base:1.1}; lightsC.push(lc); circles.push({x:p.x,z:p.z,r:.22}); return lc; }
+function addHedge(cx,cz){ const p=P(cx,cz); box(CS,1.7,1.2,L({color:0x1c4030,flatShading:true}),p.x,.85,p.z); solid[idx(cx,cz)]|=1; }
+function addMoths(id,cx,cz,lanterns,msg){ const p=P(cx,cz), i=idx(cx,cz), n=46, a=new Float32Array(n*3), seed=[];
+  for(let k=0;k<n;k++) seed.push([Math.random()*TAU,.3+Math.random()*.75,.4+Math.random()*2.2,1+Math.random()*2,Math.random()*TAU]);
+  const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(a,3));
+  const pts=new T.Points(geo,new T.PointsMaterial({color:0x8a66e0,size:.22,map:texGlow,transparent:true,depthWrite:false,blending:T.AdditiveBlending})); pts.frustumCulled=false; scene.add(pts);
+  solid[i]|=1; let fly=0;
+  updaters.push((t,dt)=>{ if(!pts.visible) return; if(fly>0) fly=Math.min(1,fly+dt*.8);
+    for(let k=0;k<n;k++){ const s=seed[k], ang=s[0]+t*s[3]*.7, sx=p.x+Math.cos(ang)*s[1], sy=s[2]+Math.sin(t*s[3]+s[4])*.25, sz=p.z+Math.sin(ang)*s[1];
+      if(fly>0){ const q=lanterns[k%lanterns.length], e=ease(fly); a[k*3]=lerp(sx,q.x,e); a[k*3+1]=lerp(sy,q.y-.1,e)+Math.sin(e*Math.PI)*1.2; a[k*3+2]=lerp(sz,q.z,e); } else { a[k*3]=sx; a[k*3+1]=sy; a[k*3+2]=sz; } }
+    geo.attributes.position.needsUpdate=true; if(fly>=1) pts.visible=false; });
+  addLite(id,p.x,p.z,inst=>{ solid[i]&=~1; if(inst){ pts.visible=false; lanterns.forEach(l=>{ l.lit=true; }); return; }
+    fly=.001; Snd.dissolve(); if(msg) toast(msg); lanterns.forEach((l,k)=>setTimeout(()=>{ l.lit=true; Snd.note(80+k*5,.14); burst(l.x,l.y,l.z,0xffc070,16,1.8,.7,0); },900+k*260)); },5.5); }
+function symTex(kind){ return ctex(128,128,g=>{ g.strokeStyle='#fff'; g.fillStyle='#fff'; g.lineWidth=6; g.lineCap='round'; g.lineJoin='round'; g.beginPath(); g.arc(64,64,54,0,TAU); g.stroke(); g.translate(64,64);
+  if(kind==='moon'){ g.beginPath(); g.arc(-4,0,30,.9,TAU-.9); g.quadraticCurveTo(-6,0,-4+30*Math.cos(.9),30*Math.sin(.9)); g.closePath(); g.fill(); }
+  else if(kind==='star'){ g.beginPath(); for(let i=0;i<10;i++){ const r=i%2?13:32, an=i/10*TAU-Math.PI/2; g.lineTo(Math.cos(an)*r,Math.sin(an)*r); } g.closePath(); g.fill(); }
+  else { g.beginPath(); g.moveTo(-34,0); g.quadraticCurveTo(0,-30,34,0); g.quadraticCurveTo(0,30,-34,0); g.stroke(); g.beginPath(); g.arc(0,0,10,0,TAU); g.fill(); } },false); }
+
+/* --- classroom (zone 10) --- */
+const classCandles=[]; for(const c of [[55,5],[57,5],[59,5],[55,9],[57,9],[59,9]]){ const lc=addTable(c[0],c[1]); lc.lit=false; classCandles.push(lc); }
+for(const x of [54,56,58]) addWindow(x,4,'N',1.6,5.6);
+(function board(){ const f=wallFace(52,7,'W'); box(.04,2.1,3.7,matDarkWood,f.x+.02,2.4,f.z); const b=new T.Mesh(new T.PlaneGeometry(3.5,1.9),L({color:0x14201d})); b.position.set(f.x+.05,2.4,f.z); b.rotation.y=f.rot; scene.add(b); })();
+addWriting('lite:board',52,7,'W',3.3,1.65,2.4,chalk(['Двері там,','де найтемніше']));
+addPortalDoor(60,7,'E','До коридору',()=>warp(P(5,16).x,P(5,16).z,Math.PI/2));
+addMoonDoor('lite:d0',56,11,'z',4.6,'У стіні класу проявилися двері до крила випробувань.');
+defMech('learn',()=>{ ZONE[10].amb=.95; classCandles.forEach(l=>{ l.lit=true; }); teacher.show(P(53,7).x+.3,P(53,7).z,Math.PI/2); $('cOrb').hidden=false; });
+let ritualOn=false;
+function startRitual(){ if(ritualOn) return; ritualOn=true; state='warp'; reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false;
+  classCandles.forEach((l,k)=>setTimeout(()=>{ l.lit=true; Snd.note([73,76,80,83,85,88][k],.14); burst(l.x,l.y-.2,l.z,0xffc070,10,1.2,.6,0); },500+k*330));
+  setTimeout(()=>{ ZONE[10].amb=.8; teacher.show(P(53,7).x+.3,P(53,7).z,Math.PI/2); Snd.ghost(); },2800);
+  setTimeout(()=>{ say('Северина Імла',['А, ось і ти. Сідати не обов’язково: на моїх заняттях ще ніхто не всидів.','Я Северина Імла, викладаю світло. Так, привид викладає світло. Я чула всі жарти.','Сьогоднішнє закляття зветься Сяйво. Воно нікого не штовхає й нічого не ламає. Воно показує те, що ховається.','Дивись на руну, потім повтори її за вогником. Схибиш, він зачекає. Двійок тут не ставлять.'],
+    ()=>runeStart(()=>{ trigger('learn'); say('Северина Імла',['Гарно. Сяйво тепер твоє: клавіша X, на геймпаді Y.','Воно показує те, що ховається, і показане вже не зникає. Спробуй просто тут.','Десь у цій стіні є двері до крила випробувань. Оцінок там не буде. Буде цікаво.']); })); },4000); }
+updaters.push(()=>{ if(state==='play'&&!ritualOn&&!mech.learn.done&&zone[idx(cellOf(hero.x),cellOf(hero.z))]===10) startRitual(); });
+
+/* --- 1. Темний поріг (zone 11): a hidden bridge over the pit --- */
+addTorch(54,13,'N'); addTorch(58,19,'S');
+for(const z of [15,16,17]) addBridge(56,z);
+hints.push({x:P(56,14).x,z:P(56,14).z,r:2.2,text:'Імла: «Провалля тільки здається порожнім. Сяйво: клавіша X.»',unless:'lite:b56_15'});
+
+/* --- 2. Зала письмен (zone 12): the light shows which of three runes to wake --- */
+const gateR2=addGate(61,24); gateR2.g.rotation.y=Math.PI/2; const r2=[];
+[['eye',54,'Руна: око'],['star',56,'Руна: зоря'],['moon',58,'Руна: місяць']].forEach(([kind,cx,name])=>{ const f=wallFace(cx,27,'S'), mat=new T.MeshBasicMaterial({map:symTex(kind),color:0xffb054,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false});
+  const m=new T.Mesh(new T.PlaneGeometry(1.15,1.15),mat); m.position.set(f.x,1.8,f.z-.04); m.rotation.y=f.rot; scene.add(m);
+  const it=addIt({name,pos:new T.Vector3(f.x,1.8,f.z-.15),range:9,cell:idx(cx,27),onHit(){ if(kind==='moon') trigger('r2gate'); else { Snd.deny(); toast('Імла: «Не та. Нічого, руни не ображаються. Засвіти й пошукай підказку на стіні.»',5600); } }});
+  r2.push({it,mat,kind}); });
+defMech('r2gate',inst=>{ for(const s of r2){ s.it.enabled=false; if(s.kind==='moon') s.mat.color.setHex(0x72e2d2); } if(!inst){ Snd.secret(); toast('Місячна руна прокинулась. Ґрати піднялися.'); } openGate(gateR2,inst); });
+addWriting('lite:w2',52,24,'W',3.6,1.8,2.3,chalk(['Буди ту, що росте й тане'],(g,w)=>{ g.lineWidth=4; for(let k=0;k<5;k++){ const x=w/2+(k-2)*74, ph=[.15,.5,1,.5,.15][k]; g.beginPath(); g.arc(x,62,26,0,TAU); g.stroke(); g.save(); g.beginPath(); g.arc(x,62,26,0,TAU); g.clip(); g.fillRect(k<2?x-26:x+26-52*ph,36,52*ph,52); g.restore(); } }));
+hints.push({x:P(56,24).x,z:P(56,24).z,r:3,text:'Три руни на стіні. Котра з них?',unless:'r2gate'});
+
+/* --- 3. Сад нетель (zone 13): shadow moths flee the light into lanterns; a moon door hides a nook --- */
+for(let x=63;x<=70;x++) if(x!==67) addHedge(x,22);
+addTree(64,26,.9); addTree(69,27,1); addTree(65,20,.8); addTree(70,20,.9);
+addMoths('lite:mA',67,22,[addLantern(66,23,false),addLantern(68,23,false)],'Нетлі тіні тікають від світла просто в ліхтарі.');
+addMoths('lite:mB',70,25,[addLantern(69,24,false),addLantern(69,26,false)]);
+addMoonDoor('lite:d3',71,25,'x',4.6,'У стіні саду проявилися двері.');
+spawnCard(9,P(72,25).x,1.25,P(72,25).z);
+
+/* --- 4. Місячна галерея (zone 14): bridges between islets, a main way and two side branches --- */
+addLantern(65,17,true); addLantern(69,17,true); addLantern(63,9,true); addLantern(71,9,true);
+[[67,16],[67,15],[68,13],[68,12],[69,10],[65,14],[64,14],[70,11]].forEach(c=>addBridge(c[0],c[1]));
+spawnCard(10,P(63,13).x,1.25,P(63,13).z);
+
+/* --- 5. Зоряна зала (zone 15): four hidden braziers under the open sky, then the teacher's word --- */
+let r5lit=0; const dais=P(67,3); cyl(.5,.62,.5,10,matStone,dais.x,.25,dais.z); circles.push({x:dais.x,z:dais.z,r:.75});
+[[64,2],[70,2],[64,5],[70,5]].forEach((c,k)=>{ const p=P(c[0],c[1]), g=new T.Group(); g.position.set(p.x,0,p.z); g.visible=false; scene.add(g);
+  cyl(.46,.26,.3,8,matIron,0,1.02,0,g); cyl(.07,.22,.9,6,matIron,0,.45,0,g); cyl(.38,.38,.06,8,L({color:0x17130f}),0,1.15,0,g);
+  const fl=glow(0x9fc4ff,1.7,.95), core=glow(0xffffff,.6,1); fl.position.set(p.x,1.75,p.z); core.position.set(p.x,1.5,p.z); scene.add(fl,core);
+  const lc={x:p.x,y:2.2,z:p.z,color:0x9fc4ff,power:1.9,dist:13,lit:false,ph:k*2.3,spr:fl,core,base:1.7}; lightsC.push(lc);
+  const it=addIt({name:'Зоряна жаровня',pos:new T.Vector3(p.x,1.3,p.z),range:11,cell:idx(c[0],c[1]),enabled:false,onHit(){ trigger('r5b'+k); }});
+  addLite('lite:z'+k,p.x,p.z,inst=>{ g.visible=true; circles.push({x:p.x,z:p.z,r:.5}); it.enabled=!mech['r5b'+k].done; if(!inst) burst(p.x,1.2,p.z,0x9fc4ff,26,2.2,.9,0); });
+  defMech('r5b'+k,inst=>{ it.enabled=false; lc.lit=true; r5lit++; if(!inst){ Snd.ignite(); burst(p.x,1.6,p.z,0x9fc4ff,30,2.8,.9,-2); if(r5lit<4) toast('Зоряна жаровня горить: '+r5lit+' із 4.'); }
+    if(r5lit>=4){ if(inst) trigger('r5done',true); else setTimeout(()=>trigger('r5done'),700); } }); });
+defMech('r5done',inst=>{ spawnCard(11,dais.x,1.9,dais.z,{r:1.9,rise:inst?0:1.2}); teacher.show(P(67,1).x,P(67,1).z+.4,0); $('bookNote').hidden=false; $('bookNote').textContent='Заліковка. Сяйво: зараховано з сяйвом.';
+  if(inst) return; Snd.card(); for(let k=0;k<6;k++) setTimeout(()=>burst(dais.x+(Math.random()-.5)*8,3+Math.random()*3,dais.z+(Math.random()-.5)*5,0xdfe8ff,40,4,1.6,1),k*260);
+  setTimeout(()=>{ if(state!=='play') return; const found=[]; if(S.cards.has(9)) found.push('Схованку в саду не знаходили років сто. Ти знайшов.'); if(S.cards.has(10)) found.push('До острова в галереї доходить один із десяти. Ти з них.'); if(!found.length) found.push('Ти пройшов крило по-своєму, і це теж відповідь.');
+    say('Северина Імла',['Чотири зорі з чотирьох. Небо тепер трохи твоє.',...found,'Заліковку? Гаразд, якщо наполягаєш: зараховано з сяйвом.','Оцінка умовна, світло справжнє. Двері ліворуч виведуть тебе до замку.']); },1900); });
+addPortalDoor(63,4,'W','До замку',()=>warp(P(5,16).x,P(5,16).z,Math.PI/2));
+
+/* sparks of the wing come after the castle's so that saved spark ids of old saves keep pointing at the same sparks */
+[[54,18],[56,18],[58,18],[53,26],[59,23],[64,25],[66,26],[68,24],[65,21],[69,21],[71,11],[68,11],[62,9],[72,9],[65,3],[69,3],[67,5]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -679,8 +909,10 @@ function updCamera(dt,orbiting){ const tx=hero.x, ty=hero.y+1.5, tz=hero.z, yaw=
 const keys=Object.create(null); let state='title', pad={lx:0,ly:0,rx:0,ry:0,prev:{}}, padSeen=false;
 const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1};
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
-  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); } }
+  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); } }
   else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if(!$('cardsPanel').hidden&&c==='Escape'){ showCards(false); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
+  else if(state==='talk'){ if(c==='Space'||c==='Enter'||c==='KeyF'){ e.preventDefault(); if(!e.repeat) talkNext(); } }
+  else if(state==='rune'){ const d=RKEY[c]; if(d){ e.preventDefault(); if(!e.repeat) runeKey(d); } }
   else if(state==='title'){ if(c==='Enter'&&document.activeElement!==$('btnStart')) $('btnStart').focus(); } });
 window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 window.addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
@@ -693,6 +925,7 @@ function endDrag(){ if(!drag) return; const quick=performance.now()-drag.t<320&&
 canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',()=>{ drag=null; });
 canvas.addEventListener('wheel',e=>{ if(state!=='play') return; e.preventDefault(); cam.want=clamp(cam.want+e.deltaY*.006,2.8,8.5); },{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('click',()=>{ if(state==='talk') talkNext(); });
 const dz_=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82;
 function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.getGamepads():[]; for(const g of l){ if(g&&g.connected&&g.buttons.length){ gp=g; break; } } }catch(e){ gp=null; }
   if(!gp){ pad.lx=pad.ly=pad.rx=pad.ry=0; return; }
@@ -702,7 +935,9 @@ function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.ge
   const up=edge(12)|| (pad.ly>.6&&!pad.prev.su), dn=edge(13)||(pad.ly<-.6&&!pad.prev.sd), lf=edge(14)||(pad.lx<-.6&&!pad.prev.sl), rt=edge(15)||(pad.lx>.6&&!pad.prev.sr);
   pad.prev.su=pad.ly>.6; pad.prev.sd=pad.ly<-.6; pad.prev.sl=pad.lx<-.6; pad.prev.sr=pad.lx>.6;
   const A=edge(0), B=edge(1), X=edge(2), RT=edge(7), ST=edge(9);
-  if(state==='play'){ if(A||X||RT) cast(); if(ST) setPaused(true); }
+  if(state==='play'){ if(A||X||RT) cast(); if(edge(3)||edge(4)) castOrb(); if(ST) setPaused(true); }
+  else if(state==='talk'){ if(A) talkNext(); }
+  else if(state==='rune'){ if(up) runeKey('U'); if(dn) runeKey('D'); if(lf) runeKey('L'); if(rt) runeKey('R'); }
   else if(state==='pause'){ if(up) menuMove(-1); if(dn) menuMove(1); const el=document.activeElement;
     if((lf||rt)&&el&&el.type==='range'){ el.value=clamp(+el.value+(rt?5:-5),0,100); el.dispatchEvent(new Event('input')); }
     if(A&&el&&el.tagName==='BUTTON') el.click(); if(B||ST){ if(!$('cardsPanel').hidden&&B) showCards(false); else setPaused(false); } }
@@ -731,7 +966,7 @@ let toastT=0, zoneT=0, revealT=0, lastZone=0;
 function toast(text,ms){ const el=$('toast'); el.textContent=text; el.classList.add('on'); toastT=(ms||4200)/1000; }
 function showZone(name){ const el=$('zone'); el.textContent=name; el.classList.add('on'); zoneT=2.6; }
 function showReveal(c){ $('revImg').src=c.url; $('revImg').alt='Картка: '+c.name; $('revName').textContent=c.name; $('revLore').textContent=c.lore; const r=$('reveal'); r.hidden=true; void r.offsetWidth; r.hidden=false; revealT=6.5; }
-function updHud(){ $('nCards').textContent=S.cards.size; $('nSparks').textContent=S.sparks; $('mCardsN').textContent=S.cards.size+' / 8'; }
+function updHud(){ $('nCards').textContent=S.cards.size; $('nTotal').textContent='/ '+CARDS.length; $('nSparks').textContent=S.sparks; $('mCardsN').textContent=S.cards.size+' / '+CARDS.length; }
 function buildCardsGrid(){ const g=$('cardsGrid'); g.textContent=''; for(const c of CARDS){ const f=document.createElement('figure'); f.className='cd'; if(S.cards.has(c.n)){ const im=document.createElement('img'); im.src=c.url; im.alt=c.name; const b=document.createElement('b'); b.textContent=c.name; const s=document.createElement('span'); s.textContent=c.lore; f.append(im,b,s); } else { const q=document.createElement('div'); q.className='q'; q.textContent='?'; const s=document.createElement('span'); s.textContent='№ '+c.n+'. Ще не знайдено.'; f.append(q,s); } g.append(f); } }
 
 /* ================= menus ================= */
@@ -817,14 +1052,15 @@ function animHero(dt){ const k=clamp(hero.speed/5,0,1), s=Math.sin(hero.phase), 
   P_.sh.position.set(hero.x,heightAt(hero.x,hero.z)+.025,hero.z); P_.sh.visible=hg.visible; }
 function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta(),.05); time+=dt;
   pollPad();
-  if(state==='play') updPlay(dt); else { cam.orbit+=dt*(state==='pause'?.07:.09); hero.speed=damp(hero.speed,0,8,dt); }
+  if(state==='play') updPlay(dt); else { if(state==='pause'||state==='title') cam.orbit+=dt*(state==='pause'?.07:.09); hero.speed=damp(hero.speed,0,8,dt); }
   for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; tw.t+=dt; const k=Math.min(1,tw.t/tw.dur); tw.fn(k); if(k>=1){ tweens.splice(i,1); if(tw.done) tw.done(); } }
   for(const u of updaters) u(time,dt);
   for(const e of sparkList){ if(e.gone) continue; e.s.position.y=e.y+Math.sin(time*2.2+e.ph)*.12; e.c.position.copy(e.s.position); const s=.46+Math.sin(time*5+e.ph)*.07; e.s.scale.set(s,s,1); }
   for(const n in cardEnts){ const e=cardEnts[n]; if(e.rise<1){ e.rise=Math.min(1,e.rise+dt*.7); } e.g.position.y=e.y0-e.riseFrom*(1-ease(e.rise))+Math.sin(time*1.6+e.ph)*.1; e.m.rotation.y=time*1.3+e.ph; }
   if(state==='play') updBolts(dt); updP(dt); animHero(dt); updLights(time,hero.x,hero.z);
+  { const zi=ZONE[zone[idx(cellOf(hero.x),cellOf(hero.z))]]; ambK=damp(ambK,(zi&&zi.amb)||1,2.5,dt); ambL.intensity=.8*ambK; hemiL.intensity=.4*ambK; moonDir.intensity=.42*ambK; heroLight.intensity=.8*(.4+.6*ambK); }
   heroLight.position.set(hero.x+Math.sin(hero.yaw)*.4,hero.y+2.1,hero.z+Math.cos(hero.yaw)*.4);
-  updCamera(dt,state!=='play'); sky.position.copy(camera.position); stars.position.copy(camera.position); moon.position.set(camera.position.x-70,camera.position.y+120,camera.position.z+120);
+  updCamera(dt,state==='pause'||state==='title'); sky.position.copy(camera.position); stars.position.copy(camera.position); moon.position.set(camera.position.x-70,camera.position.y+120,camera.position.z+120);
   dust(time,hero.x,hero.y,hero.z); flies(time);
   if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.remove('on'); }
   if(zoneT>0){ zoneT-=dt; if(zoneT<=0) $('zone').classList.remove('on'); }
@@ -835,7 +1071,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent='Повернутися до замку';
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={get time(){return time;},hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark};
+window.__g={get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

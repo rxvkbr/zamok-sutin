@@ -109,6 +109,97 @@ async function castle() {
   check('картка 8: чаша іскор', await hasCard(8));
 }
 
+// ---------- урок: Клас заклять і крило випробувань ----------
+const state = () => g(() => window.__g.state);
+const waitState = async (want, sec = 12) => { for (let i = 0; i < sec * 10; i++) { if ((await state()) === want) return true; await page.waitForTimeout(100); } return false; };
+const zoneNow = () => g(() => { const G = window.__g; return G.zone[G.idx(Math.floor(G.hero.x / 2), Math.floor(G.hero.z / 2))]; });
+const talkThrough = async () => { for (let i = 0; i < 80 && (await state()) === 'talk'; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(120); } };
+/** Запалити Сяйво (X). */
+const orbOn = async () => { await page.keyboard.press('KeyX'); await gw(0.4); };
+/** Погасити Сяйво, щоб наступна перевірка йшла в темряві. */
+const orbOff = async () => { await g(() => { window.__g.orb.t = 0.01; }); await gw(0.2); };
+const hx = () => g(() => window.__g.hero.x), hz = () => g(() => window.__g.hero.z);
+const RUNE_KEY = { R: 'ArrowRight', L: 'ArrowLeft', U: 'ArrowUp', D: 'ArrowDown' };
+
+async function lesson() {
+  // двері в західному коридорі ведуть до класу; ритуал початку стартує сам
+  await tp(6, 16, W); await cast('Клас заклять');
+  check('вчителька заговорила', await waitState('talk', 15));
+  check('герой у Класі заклять', (await zoneNow()) === 10);
+  await snap('06-class-talk');
+  await talkThrough();
+  check('почалося вивчення руни', await waitState('rune', 5));
+  await gw(5.2);                                     // Імла креслить руну сама
+  await snap('07-rune');
+  const first = await g(() => window.__g.runeNext);
+  await page.keyboard.press(first === 'U' ? 'ArrowDown' : 'ArrowUp'); await page.waitForTimeout(150);
+  check('помилка в руні нічого не коштує', (await g(() => window.__g.runeNext)) === first);
+  for (let i = 0; i < 40; i++) { const k = await g(() => window.__g.runeNext); if (!k) { if ((await state()) !== 'rune') break; await page.waitForTimeout(120); continue; } await page.keyboard.press(RUNE_KEY[k]); await page.waitForTimeout(90); }
+  check('руну пройдено, Імла говорить далі', await waitState('talk', 12));
+  await talkThrough(); await waitState('play', 3);
+  check('Сяйво вивчено', await has('learn'));
+
+  // клас: напис на дошці й місячні двері
+  await tp(54, 7, W); await orbOn();
+  check('Сяйво горить', (await g(() => window.__g.orb.t)) > 10);
+  check('світло проявило напис на дошці', await has('lite:board'));
+  await tp(56, 9, S); await gw(0.3);
+  check('світло проявило двері до крила', await has('lite:d0'));
+  await gw(2.2); await snap('08-class-door'); await orbOff(); await hold('KeyW', 1.6);
+  check('герой у Темному порозі', (await zoneNow()) === 11);
+
+  // 1. Темний поріг: без мосту не пройти, з мостом пройти
+  await hold('KeyW', 1.0);
+  check('у провалля не можна ступити', (await hz()) < 30, 'z=' + (await hz()).toFixed(1));
+  await orbOn(); await snap('09-bridge'); await hold('KeyW', 2.6);
+  check('міст через провалля тримає', (await hz()) > 37, 'z=' + (await hz()).toFixed(1));
+
+  // 2. Зала письмен: хибна руна не карає, напис називає правильну
+  await tp(56, 24, S); await cast('Руна: зоря'); await gw(0.5);
+  check('хибна руна не відчиняє й не карає', !(await has('r2gate')));
+  await tp(53, 24, W); await orbOn();
+  check('світло проявило підказку', await has('lite:w2'));
+  await snap('10-writing');
+  await tp(58, 25, S); await cast('Руна: місяць'); await gw(2.6);
+  check('місячна руна підняла ґрати', await has('r2gate'));
+  await tp(60, 24, E); await hold('KeyW', 1.4);
+  check('герой у Саду нетель', (await zoneNow()) === 13);
+
+  // 3. Сад нетель: нетлі не пускають, світло їх розганяє; місячні двері ведуть до схованки
+  await orbOff(); await tp(67, 23, N); await hold('KeyW', 0.5);
+  check('нетлі тіні не пускають', (await hz()) > 46.3);
+  await orbOn(); await gw(1.6); await snap('11-moths'); await hold('KeyW', 1.2);
+  check('після світла прохід вільний', (await hz()) < 44);
+  await tp(69, 25, E); await orbOn(); await gw(2.4); await hold('KeyW', 1.3);
+  check('картка 9: схованка в саду', await hasCard(9));
+
+  // 4. Місячна галерея: головний шлях і бічна гілка
+  await tp(67, 17, N); await orbOn(); await hold('KeyW', 1.4); await snap('12-gallery');
+  check('перший міст веде на острівець', (await hz()) < 30.5, 'z=' + (await hz()).toFixed(1));
+  await tp(68, 14, N); await orbOn(); await hold('KeyW', 1.3);
+  check('другий міст веде далі', (await hz()) < 24.2);
+  await tp(69, 11, N); await orbOn(); await hold('KeyW', 0.9);
+  check('герой на дальньому виступі', (await hz()) < 20);
+  await tp(66, 14, W); await orbOn(); await hold('KeyW', 1.3);
+  await tp(63, 14, N); await hold('KeyW', 0.5);
+  check('картка 10: острів у галереї', await hasCard(10));
+
+  // 5. Зоряна зала: чотири приховані жаровні, слово вчительки, двері до замку
+  await tp(65, 3, W); await orbOn(); await tp(69, 3, E); await gw(0.4);
+  check('світло проявило чотири жаровні', (await has('lite:z0')) && (await has('lite:z1')) && (await has('lite:z2')) && (await has('lite:z3')));
+  for (const [cx, cz, yaw] of [[65, 2, W], [69, 2, E], [65, 5, W], [69, 5, E]]) { await tp(cx, cz, yaw); await cast('Зоряна жаровня'); }
+  check('Імла каже останнє слово', await waitState('talk', 10));
+  check('зоряні жаровні горять', await has('r5done'));
+  await snap('13-stars');
+  await talkThrough(); await waitState('play', 3);
+  await tp(67, 5, N); await gw(1.5); await hold('KeyW', 0.4);
+  check('картка 11: Зоряна зала', await hasCard(11));
+  check('у меню паузи з’явилась заліковка', await g(() => !document.getElementById('bookNote').hidden));
+  await tp(65, 4, W); await cast('До замку');
+  await waitState('play', 5); await gw(0.5);
+  check('двері повертають до замку', (await zoneNow()) === 1);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -125,6 +216,7 @@ async function pauseAndSave() {
 
 try {
   await castle();
+  await lesson();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
