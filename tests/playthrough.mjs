@@ -388,6 +388,22 @@ async function winter() {
   check('картка 22: під ялинкою', await hasCard(22));
 }
 
+
+// ---------- Лисичка-вогник Жарівка ----------
+async function foxFriend() {
+  await tp(6, 26, S); await cast('Оранжерея'); await waitState('play', 5); await gw(0.5);
+  await tp(5, 44, Math.atan2(-4, 2)); await cast('Сонна лисичка');
+  check('лисичка прокидається', await waitState('talk', 6)); await talkThrough(); await waitState('play', 3);
+  check('Жарівка йде з тобою', await g(() => window.__g.fox.awake));
+  await tp(10, 40, E); await hold('KeyW', 1.2); await gw(2.5);
+  const d = await g(() => Math.hypot(window.__g.fox.x - window.__g.hero.x, window.__g.fox.z - window.__g.hero.z));
+  check('Жарівка тримається поруч', d < 3, 'd=' + d.toFixed(1));
+  const fp = await g(() => [window.__g.fox.x, window.__g.fox.z, window.__g.hero.x, window.__g.hero.z]);
+  await g(y => { const G = window.__g; G.hero.yaw = y; G.cam.yaw = y; }, Math.atan2(fp[0] - fp[2], fp[1] - fp[3])); await gw(0.4);
+  await snap('31-fox'); await cast('Жарівка');
+  await tp(6, 38, N); await cast('До дворика'); await waitState('play', 5); await gw(0.5);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -446,6 +462,7 @@ try {
   await wardrobe();
   await observatory();
   await winter();
+  await foxFriend();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);

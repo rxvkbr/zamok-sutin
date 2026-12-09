@@ -330,6 +330,18 @@ const EN={
   "Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.": "Step up to a piste and touch a mannequin with the Spark to challenge it.",
   "Кам’яна маска": "Stone mask",
   "Оранжерея": "Greenhouse",
+  "Сонна лисичка": "Sleepy fox",
+  "Жарівка": "Ember",
+  "Лисичка-вогник": "Fire fox",
+  "Жарівка задоволено махає хвостом.": "Ember wags her tail happily.",
+  "Жарівка чхнула іскоркою.": "Ember sneezed out a spark.",
+  "Жарівка робить коло й сідає поруч.": "Ember runs a circle and sits down beside you.",
+  "Жарівка дивиться на тебе так, ніби ти щойно знайшов картку.": "Ember looks at you as if you had just found a card.",
+  "(Лисичка позіхає, потягується й уважно тебе обнюхує.)": "(The fox yawns, stretches and sniffs you carefully.)",
+  "(Вона пахне теплим попелом і м’ятою. Здається, вона вирішила піти з тобою.)": "(She smells of warm ash and mint. It seems she has decided to come with you.)",
+  "Тепер Жарівка ходитиме за тобою всюди й радітиме кожній знахідці. Торкни її Іскрою, якщо захочеш погладити.": "Now Ember will follow you everywhere and be glad of every find. Touch her with the Spark if you want to pet her.",
+  "У кутку хтось тихо сопе, згорнувшись клубочком.": "Something is snuffling quietly in the corner, curled up in a ball.",
+  "Лисичка Жарівка прокинулась": "Ember the fox woke up",
   "Східне крило": "East wing",
   "Зимова ніч": "Winter night",
   "Ліхтар засновниці спалахнув": "The founder's lantern is lit",
@@ -967,7 +979,7 @@ function spawnCard(n,x,y,z,o){ if(S.cards.has(n)||cardEnts[n]) return; o=o||{}; 
   const m=new T.Mesh(new T.BoxGeometry(.58,.83,.02),[edge,edge,edge,edge,new T.MeshBasicMaterial({map:c.tex}),new T.MeshBasicMaterial({map:texCardBack})]);
   const g=new T.Group(); g.position.set(x,y,z); g.add(m); const gl=glow(0xffc870,2.1,.5); g.add(gl); scene.add(g);
   const e={n,g,m,x,z,y0:y,r:o.r||1.05,rise:o.rise?0:1,ph:Math.random()*6}; if(o.rise) g.position.y=y-o.rise; e.riseFrom=o.rise||0; cardEnts[n]=e; pickups.push({card:e}); }
-function collectCard(e){ S.cards.add(e.n); scene.remove(e.g); delete cardEnts[e.n]; const c=CARDS[e.n-1]; Snd.card(); burst(e.x,e.g.position.y,e.z,0xffd27a,40,3.6,1.1,2.5);
+function collectCard(e){ S.cards.add(e.n); foxJoy(); scene.remove(e.g); delete cardEnts[e.n]; const c=CARDS[e.n-1]; Snd.card(); burst(e.x,e.g.position.y,e.z,0xffd27a,40,3.6,1.1,2.5);
   showReveal(c); updHud(); save();
   if(S.cards.size===CARDS.length) setTimeout(()=>toast('Усі картки зібрано. Більше в цій версії замку немає.',9000),4800); }
 
@@ -975,7 +987,7 @@ function collectCard(e){ S.cards.add(e.n); scene.remove(e.g); delete cardEnts[e.
 const sparkList=[];
 function addSpark(cx,cz){ const p=P(cx,cz), id=sparkList.length, s=glow(0x8ff0e0,.5,.95), c=glow(0xffffff,.16,1); s.position.set(p.x,p.h+.95,p.z); c.position.copy(s.position); scene.add(s,c);
   const e={id,s,c,x:p.x,z:p.z,y:p.h+.95,ph:R()*6,gone:false}; sparkList.push(e); return e; }
-function takeSpark(e,silent){ if(e.gone) return; e.gone=true; scene.remove(e.s,e.c); S.sparkIds.add(e.id); if(silent) return; S.sparks++; Snd.spark(S.sparks); burst(e.s.position.x,e.s.position.y,e.s.position.z,0x8ff0e0,8,1.8,.45,0); updHud(); checkBowl(); save(); }
+function takeSpark(e,silent){ if(e.gone) return; e.gone=true; scene.remove(e.s,e.c); S.sparkIds.add(e.id); if(silent) return; if(Math.random()<.35) foxJoy(); S.sparks++; Snd.spark(S.sparks); burst(e.s.position.x,e.s.position.y,e.s.position.z,0x8ff0e0,8,1.8,.45,0); updHud(); checkBowl(); save(); }
 function giveSparks(n,x,y,z){ for(let i=0;i<n;i++) setTimeout(()=>{ S.sparks++; Snd.spark(S.sparks); burst(x,y,z,0x8ff0e0,6,2.2,.5,0); updHud(); checkBowl(); save(); },260+i*110); }
 
 /* ================= populate: hall ================= */
@@ -1789,6 +1801,42 @@ function drawMap(t){ const W=750,H=480,k=W/GW; mg.clearRect(0,0,W,H);
 function showMap(on){ $('mapPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('diaryPanel').hidden=true; markSeen(); drawMap(time); } Snd.ui(); }
 updaters.push(t=>{ if(state==='play') markSeen(); else if(state==='pause'&&!$('mapPanel').hidden) drawMap(t); });
 
+/* ================= companion: лисичка-вогник Жарівка ================= */
+/* She sleeps curled up in a corner of the greenhouse. Once woken by the Spark she follows the hero everywhere
+   (she is a spirit and floats through walls), sits down when the hero stands still, and hops for joy at every find. */
+const fox=(function(){ const g=new T.Group(); scene.add(g); const body=new T.Group(); g.add(body);
+  const fur=new T.MeshLambertMaterial({color:0xff8a3a,emissive:0x401400,flatShading:true}), white=L({color:0xfff0e0,flatShading:true}), dark=L({color:0x2a1a14});
+  const torso=new T.Mesh(new T.SphereGeometry(.2,8,6),fur); torso.scale.set(1,.85,1.5); torso.position.y=.28; body.add(torso);
+  const head=new T.Group(); head.position.set(0,.45,.26); body.add(head); const hm=new T.Mesh(new T.SphereGeometry(.14,8,6),fur); head.add(hm);
+  const snout=new T.Mesh(new T.ConeGeometry(.07,.16,6),white); snout.rotation.x=Math.PI/2; snout.position.set(0,-.03,.15); head.add(snout);
+  for(const sx of [-.08,.08]){ const e=new T.Mesh(new T.ConeGeometry(.055,.15,4),fur); e.position.set(sx,.14,-.02); head.add(e); const ey=new T.Mesh(new T.SphereGeometry(.02,5,4),dark); ey.position.set(sx*.7,.03,.12); head.add(ey); }
+  const tail=new T.Group(); tail.position.set(0,.3,-.26); body.add(tail); const tm=new T.Mesh(new T.ConeGeometry(.09,.42,6),fur); tm.rotation.x=-2.1; tm.position.set(0,.06,-.16); tail.add(tm);
+  const tip=new T.Mesh(new T.SphereGeometry(.06,6,5),white); tip.position.set(0,.18,-.34); tail.add(tip);
+  for(const [sx,sz] of [[-.09,.15],[.09,.15],[-.09,-.15],[.09,-.15]]){ const l=cyl(.03,.03,.2,5,fur,sx,.1,sz,body); }
+  const gl=glow(0xffa050,1.1,.35); gl.position.y=.35; g.add(gl);
+  const p0=P(3,45); g.position.set(p0.x,0,p0.z); g.rotation.y=.8;
+  const f={g,body,head,tail,gl,awake:false,x:p0.x,z:p0.z,yaw:.8,idle:0,hop:0,spin:0,sleepT:0};
+  f.it=addIt({name:'Сонна лисичка',pos:new T.Vector3(p0.x,.5,p0.z),range:8,cell:idx(3,45),onHit(){ if(!f.awake) trigger('fox'); else pet(); }});
+  return f; })();
+function foxJoy(){ if(!fox.awake) return; fox.hop=1; burst(fox.x,.6,fox.z,0xffc070,10,1.4,.5,0); }
+function pet(){ fox.spin=1; Snd.note(88,.1); setTimeout(()=>Snd.note(92,.08),120); for(let i=0;i<3;i++) setTimeout(()=>burst(fox.x,.9+i*.2,fox.z,0xff9ad8,6,.8,.7,-.5),i*150); toast(['Жарівка задоволено махає хвостом.','Жарівка чхнула іскоркою.','Жарівка робить коло й сідає поруч.','Жарівка дивиться на тебе так, ніби ти щойно знайшов картку.'][(Math.random()*4)|0],2600); }
+defMech('fox',inst=>{ fox.awake=true; fox.it.name='Жарівка'; if(inst){ fox.x=hero.x-1; fox.z=hero.z-1; return; } Snd.ghost(); Snd.secret(); fox.hop=1; burst(fox.x,.5,fox.z,0xffa050,30,2,.8,0);
+  setTimeout(()=>say('Лисичка-вогник',['(Лисичка позіхає, потягується й уважно тебе обнюхує.)','(Вона пахне теплим попелом і м’ятою. Здається, вона вирішила піти з тобою.)','Тепер Жарівка ходитиме за тобою всюди й радітиме кожній знахідці. Торкни її Іскрою, якщо захочеш погладити.']),700); });
+updaters.push((t,dt)=>{ const F=fox;
+  if(!F.awake){ F.sleepT+=dt; F.body.position.y=Math.sin(t*1.2)*.01; F.body.scale.y=1+Math.sin(t*1.2)*.04; F.head.rotation.x=.5; F.tail.rotation.y=.9; if(Math.random()<dt*.25) spawnP(F.x+.1,.6,F.z,0,.4,0,1.6,0xbfd4ff,0); return; }
+  // she keeps about 1.4 m from the hero: only the hero's steps move her, not the turns
+  const dx=hero.x-F.x, dz=hero.z-F.z, d=Math.hypot(dx,dz)||1e-3; let moving=false;
+  if(d>14){ F.x=hero.x-Math.sin(hero.yaw)*1.4; F.z=hero.z-Math.cos(hero.yaw)*1.4; burst(F.x,.5,F.z,0xffa050,16,1.4,.5,0); }
+  else if(d>1.7||(F.chase&&d>1.4)){ F.chase=true; moving=true; const sp=Math.min((d-1.2)*3,7)*dt; F.x+=dx/d*sp; F.z+=dz/d*sp; F.yaw+=angDiff(F.yaw,Math.atan2(dx,dz))*Math.min(1,8*dt); }
+  else { F.chase=false; F.yaw+=angDiff(F.yaw,Math.atan2(dx,dz))*Math.min(1,3*dt); }
+  F.idle=moving?0:F.idle+dt;
+  if(F.hop>0) F.hop=Math.max(0,F.hop-dt*1.6); if(F.spin>0) F.spin=Math.max(0,F.spin-dt*1.2);
+  const hy=Math.max(0,heightAt(F.x,F.z)); F.g.position.set(F.x,hy+Math.abs(Math.sin(t*(moving?12:0)))*(moving?.06:0)+Math.sin(F.hop*Math.PI)*.45,F.z);
+  F.g.rotation.y=F.yaw+(1-F.spin)*0+F.spin*TAU; const sit=!moving&&F.idle>1.2;
+  F.body.rotation.x=damp(F.body.rotation.x,sit?-.35:0,6,dt); F.head.rotation.x=damp(F.head.rotation.x,sit?.35:0,6,dt); F.tail.rotation.y=Math.sin(t*(sit?2:6))*.5;
+  F.gl.material.opacity=.3+.1*Math.sin(t*3); F.it.enabled=F.idle>1.5&&!foes.some(o=>o.active); F.it.pos.set(F.x,hy+.5,F.z); F.it.cell=idx(cellOf(F.x),cellOf(F.z)); });
+hints.push({x:P(4,44).x,z:P(4,44).z,r:3,text:'У кутку хтось тихо сопе, згорнувшись клубочком.',unless:'fox'});
+
 /* ================= wardrobe: Дзеркало вбрань ================= */
 /* Sparks unlock cloak colours at thresholds; nothing is ever spent, so a colour once unlocked stays. The mirror in the hall cycles them. */
 const OUTFITS=[{name:'Морська хвиля',need:0,cloak:0x2a7482,trim:0xe0a040,wand:0x8ff0e0},{name:'Вишневий вечір',need:30,cloak:0x7a2a3a,trim:0xe0c070,wand:0xffb0c0},
@@ -1827,7 +1875,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Східне крило',[['tap','Гобелен і кабінет'],['chestStudy','Скриня в кабінеті'],['gateH','Чотири жаровні'],['gateG','Брила на плиті'],['chestVault','Сховище комори'],['mask2','Маска комори']]],
   ['Клас заклять',[['learn','Руна «Сяйва»'],['lite:b56_15','Міст через провалля'],['r2gate','Місячна руна'],['lite:d3','Схованка в саду'],['r5done','Чотири зоряні жаровні']]],
   ['Дуельний клуб',[['shieldLearn','«Щит» вивчено'],['duel1','Солом’яний манекен'],['duel2','Мідний учень'],['duel3','Срібний вартовий']]],
-  ['Оранжерея',[['song1','Перший куплет'],['song2','Другий куплет'],['song3','Пісню доспівано'],['lite:l15_41','Латаття на ставку']]],
+  ['Оранжерея',[['song1','Перший куплет'],['song2','Другий куплет'],['song3','Пісню доспівано'],['lite:l15_41','Латаття на ставку'],['fox','Лисичка Жарівка прокинулась']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
@@ -1933,7 +1981,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,foes,foeBolts,shield,club};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
