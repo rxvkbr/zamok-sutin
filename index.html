@@ -293,6 +293,19 @@ const EN={
   ". Найдовша серія відбитих поспіль: ": ". Longest run of returns in a row: ",
   "Відтепер ти член клубу. Кубок світить для тебе, а манекени завжди раді реваншу.": "From now on you are a club member. The cup shines for you, and the mannequins are always glad of a rematch.",
   "Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.": "Step up to a piste and touch a mannequin with the Spark to challenge it.",
+  "Кам’яна маска": "Stone mask",
+  "Маска мовчить. Своє вона вже сказала.": "The mask is silent. It has said its piece.",
+  "Маска не боїться Іскри. Поверни їй її ж закляття Щитом.": "The mask is not afraid of the Spark. Return its own spell with the Shield.",
+  "Кам’яна маска спить. Її будить лише той, хто знає Щит.": "The stone mask sleeps. Only someone who knows the Shield can wake it.",
+  "Кам’яна маска розплющила очі. Здається, вона хоче перевірити твій Щит.": "The stone mask opened its eyes. It seems to want to test your Shield.",
+  "Маска тріснула й видихнула іскри.": "The mask cracked and breathed out sparks.",
+  "Маска тріснула. З її рота випала картка.": "The mask cracked. A card fell out of its mouth.",
+  "Усі три маски замовкли. У холі щось тихо засвітилось.": "All three masks have gone quiet. Something is glowing softly in the hall.",
+  "Кам’яна маска на стіні. Очі в неї порожні, але уважні.": "A stone mask on the wall. Its eyes are empty, but watchful.",
+  "Яким Камінний": "Yakym Stoneheart",
+  "Розмовляв зі стінами. Деякі відповідали, одна досі сперечається.": "Talked to walls. Some answered, and one is still arguing.",
+  "Леся Тиша": "Lesia Hush",
+  "Навчила маски замку мовчати й лише зрідка, для порядку, плюватися.": "Taught the castle masks to keep quiet, and only now and then, for order's sake, to spit.",
   "Гобелен": "Tapestry",
   "Гобелен згорнувся. За ним прохід.": "The tapestry rolled up. There is a passage behind it.",
   "Гобелен колишеться, хоча вікон тут немає.": "The tapestry sways, though there are no windows here.",
@@ -727,7 +740,9 @@ const CARDS=[
   {n:12,name:'Ярема Тихосвіт',lore:'Носив світло в кишені й позичав його кожному, хто боявся темряви.',icon:'sun',hue:55},
   {n:13,name:'Панас Відсіч',lore:'Навчив щит казати «ні» так ввічливо, що закляття самі просили вибачення.',icon:'shield',hue:20},
   {n:14,name:'Ганна Відлуння',lore:'Відбивала закляття так точно, що вони поверталися з листівкою.',icon:'echo',hue:300},
-  {n:15,name:'Мирон Ясний',lore:'Вигравав дуелі, не підвищуючи голосу. Суперники потім дякували.',icon:'cup',hue:42}
+  {n:15,name:'Мирон Ясний',lore:'Вигравав дуелі, не підвищуючи голосу. Суперники потім дякували.',icon:'cup',hue:42},
+  {n:16,name:'Яким Камінний',lore:'Розмовляв зі стінами. Деякі відповідали, одна досі сперечається.',icon:'mask',hue:240},
+  {n:17,name:'Леся Тиша',lore:'Навчила маски замку мовчати й лише зрідка, для порядку, плюватися.',icon:'hush',hue:280}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -744,6 +759,8 @@ const ICON={
   shield(g){ g.beginPath(); g.moveTo(-36,-44); g.lineTo(36,-44); g.lineTo(36,0); g.quadraticCurveTo(34,36,0,52); g.quadraticCurveTo(-34,36,-36,0); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,-30); g.lineTo(0,34); g.moveTo(-22,-8); g.lineTo(22,-8); g.stroke(); },
   echo(g){ g.beginPath(); g.arc(-26,0,8,0,TAU); g.fill(); for(let k=0;k<3;k++){ g.beginPath(); g.arc(-26,0,22+k*18,-.75,.75); g.stroke(); } g.beginPath(); g.moveTo(44,-26); g.lineTo(26,-36); g.moveTo(44,-26); g.lineTo(38,-8); g.stroke(); },
   cup(g){ g.beginPath(); g.moveTo(-30,-44); g.lineTo(30,-44); g.quadraticCurveTo(30,8,0,12); g.quadraticCurveTo(-30,8,-30,-44); g.closePath(); g.stroke(); g.beginPath(); g.arc(-34,-26,12,Math.PI*.5,Math.PI*1.5); g.stroke(); g.beginPath(); g.arc(34,-26,12,-Math.PI*.5,Math.PI*.5); g.stroke(); g.beginPath(); g.moveTo(0,12); g.lineTo(0,34); g.moveTo(-22,44); g.lineTo(22,44); g.lineTo(14,34); g.lineTo(-14,34); g.closePath(); g.stroke(); },
+  mask(g){ g.beginPath(); g.ellipse(0,0,36,48,0,0,TAU); g.stroke(); for(const sx of [-15,15]){ g.beginPath(); g.ellipse(sx,-10,8,5,0,0,TAU); g.fill(); } g.beginPath(); g.arc(0,22,9,0,TAU); g.stroke(); g.beginPath(); g.moveTo(0,-2); g.lineTo(0,10); g.stroke(); },
+  hush(g){ g.beginPath(); g.moveTo(-40,0); g.quadraticCurveTo(0,30,40,0); g.stroke(); for(const x of [-26,-9,9,26]){ g.beginPath(); g.moveTo(x,x*x/90+10); g.lineTo(x*1.15,x*x/90+24); g.stroke(); } g.beginPath(); g.arc(0,-30,6,0,TAU); g.fill(); g.beginPath(); g.arc(-22,-24,4,0,TAU); g.fill(); g.beginPath(); g.arc(22,-24,4,0,TAU); g.fill(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 for(const c of CARDS){ c.tex=ctex(256,366,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'hsl('+c.hue+',42%,22%)'); gr.addColorStop(1,'hsl('+c.hue+',50%,8%)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -1121,12 +1138,23 @@ function figure(o){ const g=new T.Group(); scene.add(g); const up=new T.Group();
 
 /* --- foes: wait, charge (the wand glows), throw, then a short open moment when the Spark lands --- */
 const foes=[], foeBolts=[];
-function addFoe(o){ const p=P(o.cx,o.cz), F=figure(o), f=Object.assign({x:p.x,z:p.z,yaw:-Math.PI/2,fig:F,touches:0,state:'idle',t:0,left:0,active:false,slow:1,flinch:0,bow:0},o);
-  F.g.position.set(f.x,0,f.z); F.g.rotation.y=f.yaw; foes.push(f);
-  f.chest=()=>({x:F.g.position.x,y:1.55,z:F.g.position.z});
-  if(!o.drill){ circles.push({x:p.x,z:p.z,r:.55});
-    f.it=addIt({name:o.name,pos:new T.Vector3(p.x,1.5,p.z),range:18,cone:.8,cell:idx(o.cx,o.cz),onHit(d,b){ foeHit(f,b); }}); f.it.foe=f; }
+function addFoe(o){ const p=o.mask?{x:o.x,z:o.z}:P(o.cx,o.cz), F=o.mask?maskFig(o):figure(o), f=Object.assign({x:p.x,z:p.z,yaw:-Math.PI/2,fig:F,touches:0,state:'idle',t:0,left:0,active:false,slow:1,flinch:0,bow:0},o);
+  if(!o.mask){ F.g.position.set(f.x,0,f.z); F.g.rotation.y=f.yaw; } foes.push(f);
+  f.chest=()=>({x:F.g.position.x,y:o.mask?F.g.position.y:1.55,z:F.g.position.z});
+  if(!o.drill){ if(!o.mask) circles.push({x:p.x,z:p.z,r:.55});
+    f.it=addIt({name:o.name,pos:o.mask?new T.Vector3(o.x,o.y,o.z):new T.Vector3(p.x,1.5,p.z),range:o.mask?11:18,cone:.8,cell:idx(o.cx,o.cz),onHit(d,b){ foeHit(f,b); }}); f.it.foe=f; }
   return f; }
+/* a stone mask on a wall: (cx, cz, d) is the wall face as in addTorch. Its mouth throws, its eyes show whether it is awake */
+function maskFig(o){ const f=wallFace(o.cx,o.cz,o.d), y=f.h+2.4, g=new T.Group(); g.position.set(f.x+f.nx*.2,y,f.z+f.nz*.2); g.rotation.y=f.rot; g.scale.setScalar(1.6); scene.add(g);
+  o.x=f.x+f.nx*.3; o.z=f.z+f.nz*.3; o.y=y; o.yaw=f.rot;
+  const up=new T.Group(); g.add(up); const ms=L({color:0x8d93a2,flatShading:true});
+  const face=new T.Mesh(new T.SphereGeometry(.42,10,8,0,TAU,0,Math.PI*.62),ms); face.rotation.x=Math.PI/2; face.scale.set(1,.55,1.25); up.add(face);
+  box(.12,.32,.1,ms,0,.02,.38,up); box(.5,.06,.08,L({color:0x3a3d46}),0,.2,.33,up);
+  const eyeM=new T.MeshBasicMaterial({color:0x222222}); for(const sx of [-.15,.15]){ const e=new T.Mesh(new T.SphereGeometry(.055,6,5),eyeM); e.position.set(sx,.1,.36); up.add(e); }
+  const mouth=new T.Mesh(new T.TorusGeometry(.09,.03,5,10),L({color:0x2a2c33})); mouth.position.set(0,-.2,.36); up.add(mouth);
+  const arm=new T.Group(); up.add(arm); const tip=new T.Object3D(); tip.position.set(0,-.2,.5); up.add(tip); const tipGl=glow(o.bolt,.4,0); tip.add(tipGl);
+  const openGl=glow(0x72e2d2,1.6,0); up.add(openGl);
+  return {g,up,arm,tip,tipGl,openGl,eyeM}; }
 function moveFig(f,cx,cz,yaw){ const p=P(cx,cz); f.x=p.x; f.z=p.z; f.yaw=yaw; f.fig.g.position.set(p.x,0,p.z); f.fig.g.rotation.y=yaw; }
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function startFoe(f){ for(const o of foes) if(o!==f&&o.active) pauseFoe(o,true); f.active=true; f.state='wait'; f.t=1.3; club.missRow=0; duelHud(f); }
@@ -1137,9 +1165,11 @@ function throwBolt(f){ f.fig.g.updateMatrixWorld(true); const o=f.fig.tip.getWor
   burst(o.x,o.y,o.z,f.bolt,8,1.4,.3,0); Snd.cast(); }
 function foeHit(f,b){ if(f.locked&&f.locked()){ Snd.deny(); toast(f.lockMsg); return; }
   if(!mech.shieldLearn.done){ Snd.deny(); toast('Спершу Щит. Майстер Відсіч покаже.'); return; }
-  if(!f.active){ startFoe(f); f.flinch=.6; Snd.ping(); toast(tr(f.name)+tr(': до бою!')); return; }
+  if(f.mask&&mech[f.mech].done){ Snd.ping(); toast('Маска мовчить. Своє вона вже сказала.'); return; }
+  if(!f.active){ startFoe(f); f.flinch=.6; Snd.ping(); if(!f.mask) toast(tr(f.name)+tr(': до бою!')); return; }
   if(b&&b.open) touchFoe(f);
-  else { Snd.ping(); const c=f.chest(); burst(c.x,c.y,c.z,0x9fc4ff,14,2,.4,0); if(!club.pingHint){ club.pingHint=true; toast('Манекен закрився. Бий Іскрою, коли він світиться золотом: одразу після кидка.',5600); } } }
+  else { Snd.ping(); const c=f.chest(); burst(c.x,c.y,c.z,0x9fc4ff,14,2,.4,0); if(f.mask) toast('Маска не боїться Іскри. Поверни їй її ж закляття Щитом.',5200);
+    else if(!club.pingHint){ club.pingHint=true; toast('Манекен закрився. Бий Іскрою, коли він світиться золотом: одразу після кидка.',5600); } } }
 function touchFoe(f){ f.touches++; f.flinch=1; const c=f.chest(); Snd.touch(f.touches); burst(c.x,c.y,c.z,0xffd27a,26,3,.7,0); duelHud(f);
   if(f.touches>=f.need) winFoe(f); }
 function winFoe(f){ f.active=false; f.state='idle'; f.touches=0; clearBolts(f); f.bow=1; setTimeout(()=>duelHud(null),1600);
@@ -1147,7 +1177,8 @@ function winFoe(f){ f.active=false; f.state='idle'; f.touches=0; clearBolts(f); 
 function duelHud(f){ const el=$('duel'); if(!f){ el.hidden=true; return; } el.hidden=false; $('duelName').textContent=tr(f.name); const pips=$('duelPips'); pips.textContent='';
   for(let i=0;i<f.need;i++){ const s=document.createElement('i'); if(i<f.touches) s.className='on'; pips.append(s); } }
 function foeTick(f,dt){ if(!f.active) return;
-  const dx=hero.x-f.x, dz=hero.z-f.z; if(dx*dx+dz*dz>26*26||zone[idx(cellOf(hero.x),cellOf(hero.z))]!==17){ pauseFoe(f); return; }
+  const dx=hero.x-f.x, dz=hero.z-f.z; if(f.mask){ if(dx*dx+dz*dz>13*13){ pauseFoe(f,true); return; } }
+  else if(dx*dx+dz*dz>26*26||zone[idx(cellOf(hero.x),cellOf(hero.z))]!==17){ pauseFoe(f); return; }
   f.t-=dt; if(f.t>0) return; const r=f.r;
   if(f.state==='wait'){ f.state='charge'; f.t=r.charge*f.slow; Snd.charge(); }
   else if(f.state==='charge'){ f.state='throw'; f.left=r.n[0]+Math.floor(Math.random()*(r.n[1]-r.n[0]+1)); f.t=0; }
@@ -1171,9 +1202,9 @@ updaters.push((t,dt)=>{ if(state==='play'){ for(const f of foes) foeTick(f,dt); 
   for(const f of foes){ const F=f.fig, charging=f.active&&f.state==='charge', open=f.active&&f.state==='open';
     F.arm.rotation.x=damp(F.arm.rotation.x,charging||f.state==='throw'?-1.5:-.15,10,dt);
     F.tipGl.material.opacity=damp(F.tipGl.material.opacity,charging?1:f.active?.35:0,8,dt); F.tipGl.scale.setScalar(.3+(charging?(1-f.t/(f.r.charge*f.slow))*.9:0));
-    F.openGl.material.opacity=damp(F.openGl.material.opacity,open?.55+.15*Math.sin(t*14):0,12,dt);
+    F.openGl.material.opacity=damp(F.openGl.material.opacity,open?.55+.15*Math.sin(t*14):f.mask&&mech[f.mech].done?.25:0,f.mask?2:12,dt);
     if(f.flinch>0) f.flinch=Math.max(0,f.flinch-dt*2.5); if(f.bow>0) f.bow=Math.max(0,f.bow-dt*.45);
-    F.up.rotation.x=f.flinch*-.35+Math.sin(Math.min(1,f.bow)*Math.PI)*.75; F.g.position.y=f.drill?0:Math.sin(t*1.7+f.x)*.03;
+    F.up.rotation.x=f.flinch*-.35+Math.sin(Math.min(1,f.bow)*Math.PI)*(f.mask?.3:.75); if(!f.drill&&!f.mask) F.g.position.y=Math.sin(t*1.7+f.x)*.03;
     if(f.eye) F.eyeM.color.setHex(f.locked&&f.locked()?0x222222:f.eye); } });
 
 /* --- the club hall --- */
@@ -1234,6 +1265,20 @@ defMech('duel3',inst=>{ cup.lc.lit=true; cup.gl.material.opacity=.7; spawnCard(1
     lines.push('Відтепер ти член клубу. Кубок світить для тебе, а манекени завжди раді реваншу.'); say('Панас Відсіч',lines); },1900); });
 hints.push({x:P(55,40).x,z:P(55,40).z,r:3,text:'Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.',unless:'duel1'});
 [[54,39],[54,41],[60,36],[62,36],[60,44],[62,44],[67,36],[67,44]].forEach(c=>addSpark(c[0],c[1]));
+
+/* --- Щит in the old castle: three stone masks wake once the hero knows the Shield; a returned spell cracks them open --- */
+const MASKS=[[10,9,'E','mask0'],[12,25,'E','mask1'],[31,19,'N','mask2']].map(([cx,cz,d,id],k)=>addFoe({name:'Кам’яна маска',mask:true,cx,cz,d,mech:id,need:1,bolt:0xb89cff,eye:0xb89cff,
+  r:{wait:[2.2,2.8],charge:1,n:[1,1],gap:.5,open:0,speed:5},locked:()=>!mech.shieldLearn.done,lockMsg:'Кам’яна маска спить. Її будить лише той, хто знає Щит.'}));
+updaters.push(()=>{ if(state!=='play'||!mech.shieldLearn.done) return; for(const f of MASKS){ if(f.active||mech[f.mech].done) continue; const dx=hero.x-f.x, dz=hero.z-f.z;
+  if(dx*dx+dz*dz<81&&los(f.x,f.y,f.z,hero.x,hero.y+1.3,hero.z,f.it.cell)){ startFoe(f); f.t=.9; if(!club.maskHint){ club.maskHint=true; toast('Кам’яна маска розплющила очі. Здається, вона хоче перевірити твій Щит.',5200); } } } });
+let masksDone=0;
+function maskOpen(f,inst){ masksDone++; f.eye=0x72e2d2; f.it.enabled=false; if(!inst){ Snd.secret(); const c=f.chest(); burst(c.x,c.y,c.z,0xb89cff,40,3,1,1.5); }
+  if(masksDone>=3) (inst?trigger('masksAll',true):setTimeout(()=>trigger('masksAll'),1200)); }
+defMech('mask0',inst=>{ maskOpen(MASKS[0],inst); if(!inst){ toast('Маска тріснула й видихнула іскри.'); giveSparks(6,MASKS[0].x,MASKS[0].y,MASKS[0].z); } });
+defMech('mask1',inst=>{ maskOpen(MASKS[1],inst); if(!inst){ toast('Маска тріснула й видихнула іскри.'); giveSparks(6,MASKS[1].x,MASKS[1].y,MASKS[1].z); } });
+defMech('mask2',inst=>{ maskOpen(MASKS[2],inst); const f=MASKS[2]; if(!inst) toast('Маска тріснула. З її рота випала картка.'); spawnCard(16,P(31,20).x,1.25,P(31,20).z,{rise:inst?0:1}); });
+defMech('masksAll',inst=>{ if(!inst){ Snd.card(); toast('Усі три маски замовкли. У холі щось тихо засвітилось.',5600); } spawnCard(17,P(20,19).x,1.25,P(20,19).z,{rise:inst?0:1}); });
+for(const f of MASKS) hints.push({x:f.x,z:f.z,r:4,text:'Кам’яна маска на стіні. Очі в неї порожні, але уважні.',unless:f.mech});
 
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);

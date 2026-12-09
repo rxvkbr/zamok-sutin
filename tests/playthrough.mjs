@@ -284,6 +284,23 @@ async function club() {
   check('двері клубу повертають до коридору', (await zoneNow()) === 9);
 }
 
+
+// ---------- «Щит» у старому замку: три кам'яні маски ----------
+async function masks() {
+  // поки маска не відповіла, Іскра її не бере; Щит повертає її закляття
+  for (const [k, cx, cz, yaw] of [[4, 8, 9, E], [5, 10, 25, E], [6, 31, 21, N]]) {
+    await tp(cx, cz, yaw); await gw(0.4);
+    check('маска ' + (k - 3) + ' прокинулась', await g(k => window.__g.foes[k].active, k));
+    check('маску ' + (k - 3) + ' розбито Щитом', await duel(k, 'mask' + (k - 4), 40));
+    await gw(1.6);
+  }
+  await snap('21-mask');
+  await tp(31, 21, N); await hold('KeyW', 0.3);
+  check('картка 16: маска комори', await hasCard(16));
+  await gw(1.5); await tp(20, 17, S); await hold('KeyW', 0.75);
+  check('картка 17: усі маски замовкли', await hasCard(17));
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -315,6 +332,7 @@ try {
   await lesson();
   await radianceCastle();
   await club();
+  await masks();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
