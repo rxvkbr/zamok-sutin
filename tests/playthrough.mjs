@@ -369,6 +369,25 @@ async function observatory() {
   check('двері обсерваторії ведуть на галерею', (await zoneNow()) === 3);
 }
 
+
+// ---------- Зимова ніч: ялинка, сніг і сім паперових зірочок ----------
+async function winter() {
+  await tp(7, 25, W); await gw(0.6);
+  check('у дворику падає сніг', await g(() => window.__g.snowOn()));
+  await cast('Ялинка'); await gw(1.5);
+  check('ялинка засвітилась', await has('xmasTree'));
+  await snap('29-tree');
+  await orbOff();
+  await tp(37, 10, N); await gw(0.5);
+  check('схована зірочка без світла не дається', !(await has('ps4')));
+  for (const [cx, cz, hidden] of [[16, 19, 0], [9, 12, 0], [8, 15, 0], [36, 21, 0], [37, 10, 1], [10, 27, 1], [27, 12, 1]]) {
+    await tp(cx, cz, N); if (hidden) await orbOn(); await gw(0.6);
+  }
+  check('усі сім паперових зірочок', await has('psAll'));
+  await gw(1.5); await tp(6, 25, S); await hold('KeyW', 0.4);
+  check('картка 22: під ялинкою', await hasCard(22));
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -422,6 +441,7 @@ try {
   await garden();
   await wardrobe();
   await observatory();
+  await winter();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
