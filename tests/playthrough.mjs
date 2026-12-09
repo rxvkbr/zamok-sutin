@@ -192,7 +192,7 @@ async function lesson() {
   check('зоряні жаровні горять', await has('r5done'));
   await snap('13-stars');
   await talkThrough(); await waitState('play', 3);
-  await tp(67, 5, N); await gw(1.5); await hold('KeyW', 0.4);
+  await tp(67, 5, N); await gw(1.5); await hold('KeyW', 0.8);   // the dais stops the hero right next to the card
   check('картка 11: Зоряна зала', await hasCard(11));
   check('у меню паузи з’явилась заліковка', await g(() => !document.getElementById('bookNote').hidden));
   await tp(65, 4, W); await cast('До замку');
