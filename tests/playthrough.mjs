@@ -334,6 +334,16 @@ async function garden() {
   check('двері оранжереї ведуть у дворик', (await zoneNow()) === 5);
 }
 
+
+// ---------- Дзеркало вбрань ----------
+async function wardrobe() {
+  const sp = await g(() => window.__g.S.sparks);
+  check('іскор вистачає на друге вбрання', sp >= 30, 'іскор: ' + sp);
+  await tp(16, 15, W); await cast('Дзеркало вбрань');
+  check('дзеркало вдягає новий плащ', (await g(() => window.__g.S.outfit)) === 1 && (await g(() => window.__g.heroParts.cloakM.color.getHex())) === 0x7a2a3a);
+  await snap('25-wardrobe');
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -353,6 +363,7 @@ async function pauseAndSave() {
   await gw(5.5);                                   // автозбереження раз на 5 с
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
+  check('плащ пережив перезавантаження', (await g(() => window.__g.S.outfit)) === 1);
   check('мапа пережила перезавантаження', (await g(() => { let n = 0; for (const b of window.__g.seen) n += b ? 1 : 0; return n; })) > 50);
   // перемикач мови: стартовий екран, перезавантаження, англійські тексти, поступ на місці
   check('з українським браузером гра українською', (await g(() => window.__g.lang)) === 'uk');
@@ -376,6 +387,7 @@ try {
   await club();
   await masks();
   await garden();
+  await wardrobe();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
