@@ -175,6 +175,13 @@ const $=id=>document.getElementById(id);
 const LANG=(function(){ const pick=v=>v==='en'||v==='uk'?v:null; let st=null; try{ st=pick(localStorage.getItem('sutin.lang')); }catch(e){}
   return st||pick((location.hash||'').slice(1))||(/^uk/i.test(navigator.language||'')?'uk':'en'); })();
 const EN={
+  "Ярема Тихосвіт": "Yarema Quietlight",
+  "Носив світло в кишені й позичав його кожному, хто боявся темряви.": "Carried light in his pocket and lent it to anyone afraid of the dark.",
+  "Місяць ночує в дворику,": "The moon sleeps in the courtyard,",
+  "за західною стіною": "behind the western wall",
+  "З темряви за галереєю тягне протягом. Там щось є.": "A draught comes from the dark beyond the gallery. Something is there.",
+  "У західній стіні дворика проявилися двері.": "A door has appeared in the courtyard's west wall.",
+  "Ця стіна холодна, наче за нею ночує місяць.": "This wall is cold, as if the moon sleeps behind it.",
   "Не вдалося завантажити 3D-бібліотеку. Перевір інтернет і онови сторінку.": "Could not load the 3D library. Check your connection and reload the page.",
   "Браузер не дав увімкнути WebGL, тож 3D-гра не запуститься. Спробуй інший браузер або ввімкни апаратне прискорення.": "The browser would not start WebGL, so the 3D game cannot run. Try another browser or turn on hardware acceleration.",
   "Західний коридор": "West Corridor",
@@ -396,6 +403,9 @@ rect(52,22,60,27,12); rect(61,24,62,24,16);
 rect(63,20,70,27,13); rect(71,25,72,25,16); rect(67,18,67,19,16);
 rect(62,9,72,17,14,PIT); rect(65,17,69,17,14); rect(66,14,68,14,14); rect(68,11,69,11,14); rect(63,13,63,14,14); rect(71,11,71,11,14); rect(62,9,72,9,14);
 rect(67,7,67,8,16); rect(63,1,71,6,15);
+/* secrets of the old castle that only Сяйво shows: a niche behind the hall gallery and a room behind the courtyard's west wall */
+rect(21,9,21,9,ZN.GAL,PIT); rect(20,6,22,8,ZN.SECRET,3);
+rect(2,25,2,25,ZN.SECRET); rect(0,24,1,26,ZN.SECRET);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -655,7 +665,8 @@ const CARDS=[
   {n:8,name:'Одарка Жарина',lore:'Першою наповнила Чашу іскор. Відтоді чаша не гасне.',icon:'bowl',hue:330},
   {n:9,name:'Северина Імла',lore:'Викладає світло з того боку завіси. Двійок не ставить.',icon:'ghost',hue:185},
   {n:10,name:'Нестор Мостовий',lore:'Будував мости з місячного сяйва. Удень ними не ходять.',icon:'bridge',hue:210},
-  {n:11,name:'Зоряна Нічниця',lore:'Полічила всі зорі над замком і одну додала від себе.',icon:'moon',hue:250}
+  {n:11,name:'Зоряна Нічниця',lore:'Полічила всі зорі над замком і одну додала від себе.',icon:'moon',hue:250},
+  {n:12,name:'Ярема Тихосвіт',lore:'Носив світло в кишені й позичав його кожному, хто боявся темряви.',icon:'sun',hue:55}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -668,6 +679,7 @@ const ICON={
   ghost(g){ g.beginPath(); g.moveTo(-30,46); g.lineTo(-30,-10); g.quadraticCurveTo(-30,-48,0,-48); g.quadraticCurveTo(30,-48,30,-10); g.lineTo(30,46); g.lineTo(15,34); g.lineTo(0,46); g.lineTo(-15,34); g.closePath(); g.stroke(); g.beginPath(); g.arc(-11,-14,5,0,TAU); g.fill(); g.beginPath(); g.arc(11,-14,5,0,TAU); g.fill(); },
   bridge(g){ g.beginPath(); g.moveTo(-48,26); g.quadraticCurveTo(0,-40,48,26); g.stroke(); g.beginPath(); g.moveTo(-48,26); g.lineTo(48,26); for(const x of [-24,0,24]){ g.moveTo(x,26); g.lineTo(x,x===0?-6:6); } g.stroke(); g.beginPath(); g.arc(30,-36,8,0,TAU); g.fill(); },
   moon(g){ g.beginPath(); g.arc(-6,0,40,.9,TAU-.9); g.quadraticCurveTo(-8,0,-6+40*Math.cos(.9),40*Math.sin(.9)); g.closePath(); g.stroke(); for(const [x,y,r] of [[34,-8,4.5],[44,16,3],[26,26,2.5]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } },
+  sun(g){ g.beginPath(); g.arc(0,0,20,0,TAU); g.fill(); for(let i=0;i<12;i++){ const a=i/12*TAU, r0=30, r1=i%2?44:52; g.beginPath(); g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0); g.lineTo(Math.cos(a)*r1,Math.sin(a)*r1); g.stroke(); } },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 for(const c of CARDS){ c.tex=ctex(256,366,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'hsl('+c.hue+',42%,22%)'); gr.addColorStop(1,'hsl('+c.hue+',50%,8%)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -919,10 +931,10 @@ function addMoonDoor(id,cx,cz,axis,height,msg){ const p=P(cx,cz), i=idx(cx,cz), 
   addLite(id,p.x,p.z,inst=>{ if(!inst){ Snd.secret(); burst(p.x,1.7,p.z,0x9fc4ff,50,2.6,1.2,0); if(msg) toast(msg); }
     tween(.7,k=>{ rm.opacity=k; },()=>{ tween(1.1,k=>{ mat.opacity=1-k; rm.opacity=1-k; },()=>{ m.visible=false; marks.forEach(r=>r.visible=false); solid[i]=0; },inst); },inst); },6); }
 const matBridge=new T.MeshBasicMaterial({color:0x7fb0ff,transparent:true,opacity:.5,depthWrite:false});
-function addBridge(cx,cz){ const p=P(cx,cz), i=idx(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); g.visible=false; scene.add(g);
+function addBridge(cx,cz,h){ h=h||0; const p=P(cx,cz), i=idx(cx,cz), g=new T.Group(); g.position.set(p.x,h,p.z); g.visible=false; scene.add(g);
   box(1.92,.12,1.92,matBridge,0,-.07,0,g);
   const r=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({map:texRune,color:0xcfe2ff,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false})); r.rotation.x=-Math.PI/2; r.position.y=.01; g.add(r);
-  addLite('lite:b'+cx+'_'+cz,p.x,p.z,inst=>{ baseH[i]=0; g.visible=true; if(!inst){ burst(p.x,.3,p.z,0x9fc4ff,22,2,.8,-1); tween(.5,k=>{ g.scale.setScalar(.6+.4*ease(k)); },null,false); } }); }
+  addLite('lite:b'+cx+'_'+cz,p.x,p.z,inst=>{ baseH[i]=h; g.visible=true; if(!inst){ burst(p.x,h+.3,p.z,0x9fc4ff,22,2,.8,-1); tween(.5,k=>{ g.scale.setScalar(.6+.4*ease(k)); },null,false); } }); }
 function addLantern(cx,cz,lit){ const p=P(cx,cz); cyl(.05,.07,2.3,6,matIron,p.x,1.15,p.z); box(.26,.34,.26,matIron,p.x,2.45,p.z);
   const s=glow(0xffc070,1.1,.95), c=glow(0xfff0c8,.4,1); s.position.set(p.x,2.45,p.z); c.position.set(p.x,2.45,p.z); scene.add(s,c);
   const lc={x:p.x,y:2.6,z:p.z,color:0xffb060,power:1.5,dist:11,lit:!!lit,ph:Math.random()*20,spr:s,core:c,base:1.1}; lightsC.push(lc); circles.push({x:p.x,z:p.z,r:.22}); return lc; }
@@ -1005,6 +1017,15 @@ addPortalDoor(63,4,'W','До замку',()=>warp(P(5,16).x,P(5,16).z,Math.PI/2)
 
 /* sparks of the wing come after the castle's so that saved spark ids of old saves keep pointing at the same sparks */
 [[54,18],[56,18],[58,18],[53,26],[59,23],[64,25],[66,26],[68,24],[65,21],[69,21],[71,11],[68,11],[62,9],[72,9],[65,3],[69,3],[67,5]].forEach(c=>addSpark(c[0],c[1]));
+
+/* --- Сяйво in the old castle: three secrets that only the light shows --- */
+addWriting('lite:libw',2,9,'W',3.2,1.6,2.3,chalk(['Місяць ночує в дворику,','за західною стіною']));
+addBridge(21,9,3);
+hints.push({x:P(21,10).x,z:P(21,10).z,r:2,text:'З темряви за галереєю тягне протягом. Там щось є.',unless:'lite:b21_9'});
+addMoonDoor('lite:d4',2,25,'x',4.6,'У західній стіні дворика проявилися двері.');
+hints.push({x:P(3,25).x,z:P(3,25).z,r:2,text:'Ця стіна холодна, наче за нею ночує місяць.',unless:'lite:d4'});
+spawnCard(12,P(0,25).x,1.25,P(0,25).z);
+[[20,7],[21,7],[22,7]].forEach(c=>addSpark(c[0],c[1]));
 
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
