@@ -23,4 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # завантаження браузера інколи обривається: до трьох спроб
+      - run: |
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "спроба $i не вдалася"; sleep 15; done
+          exit 1
