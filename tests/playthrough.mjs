@@ -344,6 +344,31 @@ async function wardrobe() {
   await snap('25-wardrobe');
 }
 
+
+// ---------- Обсерваторія: карти в Сяйві, сузір'я з зоряних каменів, телескоп ----------
+/** Стати на дві клітинки ближче до телескопа від зорі k, обличчям до неї, і торкнути Іскрою. */
+const hitStar = async k => { const st = await g(k => { const s = window.__g.stars[k]; return [s.cx, s.cz, s.name]; }, k);
+  const dx = st[0] - 38, dz = st[1] - 42, L = Math.hypot(dx, dz), sx = Math.round(st[0] - dx / L * 2), sz = Math.round(st[1] - dz / L * 2);
+  await tp(sx, sz, Math.atan2(st[0] - sx, st[1] - sz)); await cast(st[2]); };
+async function observatory() {
+  await tp(24, 11, E); await cast('Обсерваторія'); await waitState('play', 5); await gw(0.5);
+  check('герой в Обсерваторії', (await zoneNow()) === 19);
+  await tp(38, 39, N); await orbOn(); await tp(44, 42, E); await gw(0.3); await tp(38, 46, S); await gw(0.3);
+  check('Сяйво проявило три карти', (await has('lite:ch1')) && (await has('lite:ch2')) && (await has('lite:ch3')));
+  await tp(38, 39, N); await gw(1.2); await snap('26-chart');
+  await hitStar(3);
+  check('хибна зоря нічого не забирає', !(await has('star1')));
+  const seqs = [[0, 3, 5, 1], [6, 2, 4, 1, 5], [2, 0, 4, 6, 3, 5]];
+  for (let c = 0; c < 3; c++) { for (const k of seqs[c]) await hitStar(k); check('сузір’я ' + (c + 1) + ' засвітилось', await has('star' + (c + 1))); await gw(1.0); }
+  await gw(1.8); await tp(38, 45, N); await snap('27-sky'); await hold('KeyW', 0.3);
+  check('картка 20: три сузір’я', await hasCard(20));
+  await tp(38, 44, N); await cast('Телескоп'); await gw(2.5);
+  await tp(37, 40, E); await hold('KeyW', 0.4);
+  check('картка 21: зорепад', await hasCard(21));
+  await tp(32, 42, W); await cast('До галереї'); await waitState('play', 5); await gw(0.5);
+  check('двері обсерваторії ведуть на галерею', (await zoneNow()) === 3);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -388,6 +413,7 @@ try {
   await masks();
   await garden();
   await wardrobe();
+  await observatory();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);

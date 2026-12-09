@@ -304,6 +304,32 @@ const EN={
   "Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.": "Step up to a piste and touch a mannequin with the Spark to challenge it.",
   "Кам’яна маска": "Stone mask",
   "Оранжерея": "Greenhouse",
+  "Обсерваторія": "Observatory",
+  "«Обсерваторія». З-за дверей тягне холодом і зорями.": "The Observatory. Cold air and starlight seep from behind the door.",
+  "До галереї": "To the gallery",
+  "Зоря Ясна": "Star Clear",
+  "Зоря Вечірня": "Star Evening",
+  "Зоря Колиска": "Star Cradle",
+  "Зоря Перо": "Star Feather",
+  "Зоря Іскрина": "Star Sparkling",
+  "Зоря Тиха": "Star Quiet",
+  "Зоря Далека": "Star Faraway",
+  "Ключ": "The Key",
+  "Човен": "The Boat",
+  "Лелека": "The Stork",
+  "Зорі розгубились. Нічого: почни з першої зорі сузір’я.": "The stars got muddled. No matter: start again from the constellation's first star.",
+  "Сузір’я «": "The constellation “",
+  "» засвітилось над дахом.": "” lights up above the roof.",
+  "На стінах ледь видно сріблясті риски. Сяйво покаже їх цілком.": "Faint silver lines on the walls. The Radiance will show them in full.",
+  "Карта показує дорогу від зорі до зорі. Почни з тієї, що в колі.": "A chart shows the way from star to star. Begin with the one in the circle.",
+  "Телескоп": "Telescope",
+  "У телескоп поки видно лише темряву. Засвіти три сузір’я.": "For now the telescope shows only darkness. Light up three constellations.",
+  "Три сузір’я з трьох. Тепер варто зазирнути в телескоп.": "Three constellations out of three. Now it is worth a look through the telescope.",
+  "Зорепад! Одна зоря впала просто біля телескопа.": "A meteor shower! One star fell right next to the telescope.",
+  "Тарас Зорелік": "Taras Starcounter",
+  "Рахував зорі на пальцях і щоразу збивався на найцікавішій.": "Counted the stars on his fingers and always lost count at the most interesting one.",
+  "Мирослава Зорепад": "Myroslava Starfall",
+  "Загадала стільки бажань, що зорі почали падати їй назустріч.": "Made so many wishes that the stars began falling to meet her.",
   "Морська хвиля": "Sea wave",
   "Вишневий вечір": "Cherry evening",
   "Глибока ніч": "Deep night",
@@ -485,7 +511,8 @@ const ZONE={
   15:{name:'Зоряна зала',ceil:7,floor:'marble',open:true,amb:.6},
   16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22},
   17:{name:'Дуельний клуб',ceil:8,floor:'wood',amb:.7},
-  18:{name:'Оранжерея',ceil:7,floor:'grass',open:true,amb:.55}
+  18:{name:'Оранжерея',ceil:7,floor:'grass',open:true,amb:.55},
+  19:{name:'Обсерваторія',ceil:9,floor:'marble',open:true,amb:.45}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -517,6 +544,8 @@ rect(2,25,2,25,ZN.SECRET); rect(0,24,1,26,ZN.SECRET);
 rect(52,35,68,45,17);
 /* greenhouse (zone 18): south of the courtyard; a pond with an island in its east part */
 rect(2,37,20,46,18); rect(15,38,19,45,18,-.8); rect(19,40,20,42,18);
+/* observatory (zone 19): open to the sky, south of the storeroom */
+rect(31,38,45,47,19);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -790,7 +819,9 @@ const CARDS=[
   {n:16,name:'Яким Камінний',lore:'Розмовляв зі стінами. Деякі відповідали, одна досі сперечається.',icon:'mask',hue:240},
   {n:17,name:'Леся Тиша',lore:'Навчила маски замку мовчати й лише зрідка, для порядку, плюватися.',icon:'hush',hue:280},
   {n:18,name:'Килина Росинка',lore:'Співала квітам колискові. Квіти досі підспівують, коли думають, що ніхто не чує.',icon:'flower',hue:320},
-  {n:19,name:'Лука Латаття',lore:'Ходив ставком по лататтю, бо мости вважав надто гучними.',icon:'lily',hue:150}
+  {n:19,name:'Лука Латаття',lore:'Ходив ставком по лататтю, бо мости вважав надто гучними.',icon:'lily',hue:150},
+  {n:20,name:'Тарас Зорелік',lore:'Рахував зорі на пальцях і щоразу збивався на найцікавішій.',icon:'scope',hue:220},
+  {n:21,name:'Мирослава Зорепад',lore:'Загадала стільки бажань, що зорі почали падати їй назустріч.',icon:'comet',hue:200}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -811,6 +842,8 @@ const ICON={
   hush(g){ g.beginPath(); g.moveTo(-40,0); g.quadraticCurveTo(0,30,40,0); g.stroke(); for(const x of [-26,-9,9,26]){ g.beginPath(); g.moveTo(x,x*x/90+10); g.lineTo(x*1.15,x*x/90+24); g.stroke(); } g.beginPath(); g.arc(0,-30,6,0,TAU); g.fill(); g.beginPath(); g.arc(-22,-24,4,0,TAU); g.fill(); g.beginPath(); g.arc(22,-24,4,0,TAU); g.fill(); },
   flower(g){ for(let i=0;i<6;i++){ const a=i/6*TAU; g.beginPath(); g.ellipse(Math.cos(a)*24,Math.sin(a)*24-6,13,8,a,0,TAU); g.stroke(); } g.beginPath(); g.arc(0,-6,9,0,TAU); g.fill(); g.beginPath(); g.moveTo(0,20); g.quadraticCurveTo(6,40,0,54); g.stroke(); },
   lily(g){ g.beginPath(); g.ellipse(0,26,44,14,0,.35,TAU-.1); g.lineTo(0,26); g.closePath(); g.stroke(); for(const a of [-.5,0,.5]){ g.beginPath(); g.moveTo(0,14); g.quadraticCurveTo(Math.sin(a)*40,-20,Math.sin(a)*18,-34); g.quadraticCurveTo(Math.sin(a)*6,-10,0,14); g.stroke(); } },
+  scope(g){ g.save(); g.rotate(-.6); g.beginPath(); g.rect(-50,-12,80,24); g.stroke(); g.beginPath(); g.rect(30,-16,16,32); g.stroke(); g.restore(); g.beginPath(); g.moveTo(0,8); g.lineTo(-22,50); g.moveTo(0,8); g.lineTo(22,50); g.moveTo(0,8); g.lineTo(0,50); g.stroke(); g.beginPath(); g.arc(40,-44,5,0,TAU); g.fill(); },
+  comet(g){ g.beginPath(); g.arc(24,-24,14,0,TAU); g.fill(); for(const [o,l] of [[-8,70],[0,84],[8,66]]){ g.beginPath(); g.moveTo(24-o,-24+o); g.lineTo(24-o-l*.7,-24+o+l*.7); g.stroke(); } },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 for(const c of CARDS){ c.tex=ctex(256,366,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'hsl('+c.hue+',42%,22%)'); gr.addColorStop(1,'hsl('+c.hue+',50%,8%)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -1391,6 +1424,61 @@ spawnCard(19,P(20,41).x,1.25,P(20,41).z);
 hints.push({x:P(14,41).x,z:P(14,41).z,r:2.4,text:'Ставок темний і тихий. Латаття ховається від усього, крім Сяйва.',unless:'lite:l15_41'});
 [[4,38],[8,38],[16,38],[18,38],[4,44],[7,45],[19,40],[19,42]].forEach(c=>addSpark(c[0],c[1]));
 
+
+/* ================= observatory: Обсерваторія, сузір'я й телескоп ================= */
+/* Seven star stones stand in a ring round the telescope. Three charts on the walls show up only in the Сяйво light;
+   each draws a constellation as a path through the stones. Touch the stones with the Spark in that order and the
+   constellation lights up in the sky. A wrong stone costs nothing: the stones simply wait for the first star again. */
+addPortalDoor(25,11,'E','Обсерваторія',()=>warp(P(32,42).x,P(32,42).z,Math.PI/2),'«Обсерваторія». З-за дверей тягне холодом і зорями.');
+addPortalDoor(31,42,'W','До галереї',()=>warp(P(24,11).x,P(24,11).z,-Math.PI/2));
+for(const c of [[31,39,'W'],[31,46,'W'],[45,39,'E'],[45,46,'E']]) addTorch(c[0],c[1],c[2],{y:2.2,color:0x9fc4ff,power:1.1,dist:8});
+const OBS={cx:38,cz:42};
+const STAR_N=['Зоря Ясна','Зоря Вечірня','Зоря Колиска','Зоря Перо','Зоря Іскрина','Зоря Тиха','Зоря Далека'];
+const starStones=STAR_N.map((name,k)=>{ const a=k/7*TAU-Math.PI/2, cx=OBS.cx+Math.round(Math.cos(a)*4), cz=OBS.cz+Math.round(Math.sin(a)*4), p=P(cx,cz);
+  cyl(.42,.55,.7,7,matStone,p.x,.35,p.z); circles.push({x:p.x,z:p.z,r:.6});
+  const gem=new T.Mesh(new T.OctahedronGeometry(.26),new T.MeshLambertMaterial({color:0xcfe2ff,emissive:0x101830,flatShading:true})); gem.position.set(p.x,1.15,p.z); scene.add(gem);
+  const gl=glow(0xcfe2ff,1.2,.2); gl.position.set(p.x,1.15,p.z); scene.add(gl);
+  const s={name,cx,cz,p,gem,gl,on:0,k};
+  s.it=addIt({name,pos:new T.Vector3(p.x,1.15,p.z),range:12,cone:.8,cell:idx(cx,cz),onHit(){ starHit(k); }});
+  return s; });
+updaters.push((t,dt)=>{ for(const s of starStones){ s.gem.rotation.y=t*.8+s.k; const want=s.on?1:0; s.gl.material.opacity=damp(s.gl.material.opacity,.2+want*.75,6,dt); s.gem.material.emissive.setHex(s.on?0x6080c0:0x101830); } });
+const CONST=[{name:'Ключ',id:'star1',seq:[0,3,5,1]},{name:'Човен',id:'star2',seq:[6,2,4,1,5]},{name:'Лелека',id:'star3',seq:[2,0,4,6,3,5]}];
+const starIn=[];
+function starHit(k){ const st=starStones[k]; burst(st.p.x,1.2,st.p.z,0xcfe2ff,12,1.6,.5,0);
+  const want=starIn.concat(k), cand=CONST.filter(c=>!mech[c.id].done&&want.every((v,i)=>c.seq[i]===v));
+  if(!cand.length){ for(const s of starStones) s.on=0; starIn.length=0; Snd.fizz(); toast('Зорі розгубились. Нічого: почни з першої зорі сузір’я.',3200); return; }
+  starIn.push(k); st.on=1; Snd.note(76+starIn.length*2,.13);
+  const c=cand.find(c=>c.seq.length===want.length); if(c){ starIn.length=0; setTimeout(()=>{ for(const s of starStones) s.on=0; },900); trigger(c.id); } }
+/* the sky: each finished constellation is drawn high above the open roof, scaled up round the telescope */
+const skyLine=new T.LineBasicMaterial({color:0xcfe2ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+function drawConstellation(c,inst){ const ctr=P(OBS.cx,OBS.cz), pts=c.seq.map(k=>new T.Vector3(ctr.x+(starStones[k].p.x-ctr.x)*2.4,26,ctr.z+(starStones[k].p.z-ctr.z)*2.4));
+  const m=skyLine.clone(), line=new T.Line(new T.BufferGeometry().setFromPoints(pts),m); line.renderOrder=-1; scene.add(line);
+  for(const q of pts){ const s=glow(0xffffff,2.2,1); s.material.fog=false; s.position.copy(q); scene.add(s); }
+  tween(1.6,k=>{ m.opacity=.85*k; },null,inst); }
+let constDone=0;
+for(const c of CONST) defMech(c.id,inst=>{ constDone++; drawConstellation(c,inst); if(!inst){ Snd.secret(); toast(tr('Сузір’я «')+tr(c.name)+tr('» засвітилось над дахом.'),4200); giveSparks(5,P(OBS.cx,OBS.cz).x,2,P(OBS.cx,OBS.cz).z); }
+  if(constDone>=3) (inst?trigger('starsAll',true):setTimeout(()=>trigger('starsAll'),1400)); });
+function chartTex(c){ return (g,w,h)=>{ g.clearRect(0,0,w,h); const ctr=P(OBS.cx,OBS.cz), X=s=>w/2+(s.p.x-ctr.x)*22, Y=s=>h*.44+(s.p.z-ctr.z)*13;
+  g.strokeStyle='#bff4ec'; g.fillStyle='#bff4ec'; g.lineWidth=4; g.lineJoin='round'; g.beginPath(); c.seq.forEach((k,i)=>{ const s=starStones[k]; i?g.lineTo(X(s),Y(s)):g.moveTo(X(s),Y(s)); }); g.stroke();
+  for(const s of starStones){ g.beginPath(); g.arc(X(s),Y(s),c.seq.includes(s.k)?9:4,0,TAU); g.fill(); }
+  const f=starStones[c.seq[0]]; g.lineWidth=3; g.beginPath(); g.arc(X(f),Y(f),18,0,TAU); g.stroke();
+  g.font='italic 34px Georgia, "Times New Roman", serif'; g.textAlign='center'; g.fillText(tr(c.name),w/2,h-26); }; }
+addWriting('lite:ch1',38,38,'N',3.4,1.7,2.6,chartTex(CONST[0]));
+addWriting('lite:ch2',45,42,'E',3.4,1.7,2.6,chartTex(CONST[1]));
+addWriting('lite:ch3',38,47,'S',3.4,1.7,2.6,chartTex(CONST[2]));
+hints.push({x:P(33,42).x,z:P(33,42).z,r:3,text:'На стінах ледь видно сріблясті риски. Сяйво покаже їх цілком.',unless:'lite:ch1'});
+hints.push({x:P(36,42).x,z:P(36,42).z,r:2.5,text:'Карта показує дорогу від зорі до зорі. Почни з тієї, що в колі.',unless:'star1'});
+/* the telescope: after all three constellations it shows a shower of falling starStones */
+const scope=(function(){ const p=P(OBS.cx,OBS.cz); cyl(.55,.7,.5,10,matIron,p.x,.25,p.z); cyl(.08,.1,1.3,6,matIron,p.x,1,p.z); circles.push({x:p.x,z:p.z,r:.8});
+  const tube=new T.Group(); tube.position.set(p.x,1.7,p.z); scene.add(tube); const t=cyl(.16,.24,2.2,10,matGold,0,0,0,tube); t.rotation.x=-1.0; t.position.set(0,.4,-.5);
+  const it=addIt({name:'Телескоп',pos:new T.Vector3(p.x,1.8,p.z),range:8,cell:idx(OBS.cx,OBS.cz),onHit(){ if(!mech.starsAll.done){ Snd.deny(); toast('У телескоп поки видно лише темряву. Засвіти три сузір’я.'); return; } if(!trigger('meteor')) shower(); }});
+  updaters.push((tm)=>{ tube.rotation.y=Math.sin(tm*.1)*.6; });
+  return {p,it}; })();
+function shower(){ const p=scope.p; Snd.card(); for(let k=0;k<14;k++) setTimeout(()=>{ const x=p.x+(Math.random()-.5)*30, z=p.z+(Math.random()-.5)*20; for(let i=0;i<8;i++) spawnP(x-i*.6,22-i*.5,z,9,-7,0,1.4,0xffffff,0); },k*160); }
+defMech('starsAll',inst=>{ if(!inst){ Snd.card(); toast('Три сузір’я з трьох. Тепер варто зазирнути в телескоп.',5200); } spawnCard(20,P(38,44).x,1.25,P(38,44).z,{rise:inst?0:1}); });
+defMech('meteor',inst=>{ if(!inst){ shower(); setTimeout(()=>toast('Зорепад! Одна зоря впала просто біля телескопа.',5200),1200); } spawnCard(21,P(38,40).x,1.25,P(38,40).z,{rise:inst?0:2}); });
+[[33,39],[33,46],[43,39],[43,46],[38,40],[42,46]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -1666,7 +1754,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,foes,foeBolts,shield,club};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
