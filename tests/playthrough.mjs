@@ -407,8 +407,12 @@ async function pauseAndSave() {
   check('мапа пам’ятає побачене', seenN > 400, 'клітинок: ' + seenN);
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
+  await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
+  check('щоденник показує дев’ять кімнат', (await page.locator('#diaryList .dy').count()) === 9);
+  const full = await page.locator('#diaryList .dy.full').count();
+  check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-  check('Esc закриває мапу, пауза лишається', !(await page.isVisible('#mapPanel')) && (await g(() => window.__g.state)) === 'pause');
+  check('Esc закриває щоденник, пауза лишається', !(await page.isVisible('#diaryPanel')) && (await g(() => window.__g.state)) === 'pause');
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc повертає в гру', (await g(() => window.__g.state)) === 'play');
   const before = await cards();
