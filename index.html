@@ -137,13 +137,16 @@ button,input{font:inherit;color:inherit}
 #confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border:1px solid rgba(240,165,88,.5);border-radius:3px}
 #confirm button{padding:5px 12px;background:none;border:1px solid var(--mist);border-radius:3px;cursor:pointer}
 #cardsPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:14px}
-#cardsPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
+#cardsPanel h3,#mapPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
+#mapPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:10px}
+#mapCv{width:100%;max-width:640px;height:auto;aspect-ratio:75/48;background:rgba(5,7,13,.55);border:1px solid rgba(147,166,189,.3);border-radius:4px}
+#mapNote{margin:0;color:var(--mist);font-size:.95rem}
 #cardsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;max-width:560px}
 .cd{margin:0;display:grid;gap:5px;font-size:.86rem;line-height:1.25;color:var(--mist)}
 .cd img,.cd .q{width:100%;aspect-ratio:256/366;border-radius:4px;display:block}
 .cd .q{display:grid;place-items:center;border:1px dashed rgba(147,166,189,.45);font-family:var(--display);font-size:2.2rem;color:rgba(147,166,189,.5)}
 .cd b{color:var(--moon);font-weight:500;font-size:.95rem}
-@media (max-width:760px){#pause{flex-direction:column;align-items:stretch}#cardsPanel{padding:0 18px 28px;overflow:visible}#cardsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){#pause{flex-direction:column;align-items:stretch}#cardsPanel,#mapPanel{padding:0 18px 28px;overflow:visible}#cardsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="pause" class="veil" hidden>
   <div class="col">
@@ -153,6 +156,7 @@ button,input{font:inherit;color:inherit}
     <nav id="menu" aria-label="Меню паузи">
       <button id="mResume" type="button">Продовжити</button>
       <button id="mCards" type="button">Картки <span id="mCardsN">0 / 11</span></button>
+      <button id="mMap" type="button">Мапа</button>
       <button id="mMode" type="button">Керування <span id="mModeV">класичне</span></button>
       <button id="mLang" type="button">Мова <span id="mLangV">українська</span></button>
       <label class="row" for="vMusic">Музика <input id="vMusic" type="range" min="0" max="100" step="5" value="80"></label>
@@ -163,6 +167,11 @@ button,input{font:inherit;color:inherit}
     <div id="confirm" hidden>Стерти весь поступ? <button id="mYes" type="button">Так, стерти</button><button id="mNo" type="button">Ні</button></div>
     <p class="note" id="padNote">Стрілки й Enter працюють і тут. M вимикає звук.</p>
     <p class="note" id="bookNote" hidden></p>
+  </div>
+  <div id="mapPanel" hidden>
+    <h3>Мапа</h3>
+    <canvas id="mapCv" width="750" height="480"></canvas>
+    <p id="mapNote">Мапа малюється там, де ти вже був. Стрілка це ти.</p>
   </div>
   <div id="cardsPanel" hidden>
     <h3>Картки чаклунів</h3>
@@ -408,7 +417,7 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
     ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
-    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMode','f','Controls '],['#mLang','f','Language '],
+    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
     ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards']
   ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
@@ -1431,7 +1440,7 @@ const keys=Object.create(null); let state='title', pad={lx:0,ly:0,rx:0,ry:0,prev
 const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1};
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
   if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyC') raiseShield(); } }
-  else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if(!$('cardsPanel').hidden&&c==='Escape'){ showCards(false); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
+  else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if((!$('cardsPanel').hidden||!$('mapPanel').hidden)&&c==='Escape'){ showCards(false); showMap(false); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
   else if(state==='talk'){ if(c==='Space'||c==='Enter'||c==='KeyF'){ e.preventDefault(); if(!e.repeat) talkNext(); } }
   else if(state==='rune'){ const d=RKEY[c]; if(d){ e.preventDefault(); if(!e.repeat) runeKey(d); } }
   else if(state==='title'){ if(c==='Enter'&&document.activeElement!==$('btnStart')) $('btnStart').focus(); } });
@@ -1461,7 +1470,7 @@ function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.ge
   else if(state==='rune'){ if(up) runeKey('U'); if(dn) runeKey('D'); if(lf) runeKey('L'); if(rt) runeKey('R'); }
   else if(state==='pause'){ if(up) menuMove(-1); if(dn) menuMove(1); const el=document.activeElement;
     if((lf||rt)&&el&&el.type==='range'){ el.value=clamp(+el.value+(rt?5:-5),0,100); el.dispatchEvent(new Event('input')); }
-    if(A&&el&&el.tagName==='BUTTON') el.click(); if(B||ST){ if(!$('cardsPanel').hidden&&B) showCards(false); else setPaused(false); } }
+    if(A&&el&&el.tagName==='BUTTON') el.click(); if(B||ST){ if((!$('cardsPanel').hidden||!$('mapPanel').hidden)&&B){ showCards(false); showMap(false); } else setPaused(false); } }
   else if(state==='title'){ if(A||ST) $('btnStart').click(); } }
 
 /* ================= spell ================= */
@@ -1490,14 +1499,45 @@ function showReveal(c){ $('revImg').src=c.url; $('revImg').alt=tr('Картка:
 function updHud(){ $('nCards').textContent=S.cards.size; $('nTotal').textContent='/ '+CARDS.length; $('nSparks').textContent=S.sparks; $('mCardsN').textContent=S.cards.size+' / '+CARDS.length; }
 function buildCardsGrid(){ const g=$('cardsGrid'); g.textContent=''; for(const c of CARDS){ const f=document.createElement('figure'); f.className='cd'; if(S.cards.has(c.n)){ const im=document.createElement('img'); im.src=c.url; im.alt=tr(c.name); const b=document.createElement('b'); b.textContent=tr(c.name); const s=document.createElement('span'); s.textContent=tr(c.lore); f.append(im,b,s); } else { const q=document.createElement('div'); q.className='q'; q.textContent='?'; const s=document.createElement('span'); s.textContent='№ '+c.n+tr('. Ще не знайдено.'); f.append(q,s); } g.append(f); } }
 
+/* ================= map ================= */
+/* The pause-menu map draws the level grid itself, but only cells the hero has seen. Seen cells are a bitmap saved as base64.
+   Floor colours come from each zone's floor type; the map is redrawn every frame while it is open. */
+const seen=new Uint8Array(Math.ceil(GW*GH/8)); let seenCell=-1;
+const isSeen=i=>(seen[i>>3]>>(i&7))&1;
+function markSeen(){ const cx=cellOf(hero.x), cz=cellOf(hero.z), here=idx(cx,cz); if(here===seenCell||!inb(cx,cz)) return; seenCell=here; const zn=zone[here];
+  for(let z=cz-3;z<=cz+3;z++)for(let x=cx-3;x<=cx+3;x++){ if(!inb(x,z)) continue; const i=idx(x,z); if(!zone[i]) continue; if(zone[i]!==zn&&(Math.abs(x-cx)>1||Math.abs(z-cz)>1)) continue; seen[i>>3]|=1<<(i&7); } }
+function seenB64(){ let s=''; for(const b of seen) s+=String.fromCharCode(b); return btoa(s); }
+function seenLoad(b){ try{ const s=atob(b); for(let i=0;i<s.length&&i<seen.length;i++) seen[i]=s.charCodeAt(i); }catch(e){} }
+const FLOORC={flag:'#5b6274',marble:'#356a72',wood:'#6b5038',grass:'#36603f',dark:'#424560'};
+const mg=$('mapCv').getContext('2d'), mapFont=getComputedStyle(document.body).fontFamily;
+function drawMap(t){ const W=750,H=480,k=W/GW; mg.clearRect(0,0,W,H);
+  for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){ const i=idx(x,z); if(!zone[i]||!isSeen(i)) continue; const h=baseH[i];
+    mg.fillStyle=h<-.5?'#141a27':FLOORC[ZONE[zone[i]].floor]||'#555'; mg.fillRect(x*k,z*k,k+.5,k+.5);
+    if(solid[i]&1){ mg.fillStyle='rgba(5,7,13,.55)'; mg.fillRect(x*k+2,z*k+2,k-4,k-4); } }
+  mg.strokeStyle='rgba(228,236,247,.5)'; mg.lineWidth=1.5; mg.beginPath();
+  for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){ const i=idx(x,z); if(!zone[i]||!isSeen(i)) continue;
+    for(const [d,dx,dz] of DIRS){ const nx=x+dx,nz=z+dz, open=inb(nx,nz)&&zone[idx(nx,nz)]&&!(solid[idx(nx,nz)]&2&&!(solid[i]&2)); if(open) continue;
+      const x0=x*k,z0=z*k; if(d==='N'){ mg.moveTo(x0,z0); mg.lineTo(x0+k,z0); } else if(d==='S'){ mg.moveTo(x0,z0+k); mg.lineTo(x0+k,z0+k); } else if(d==='W'){ mg.moveTo(x0,z0); mg.lineTo(x0,z0+k); } else { mg.moveTo(x0+k,z0); mg.lineTo(x0+k,z0+k); } } }
+  mg.stroke();
+  // one label per connected seen area of a zone, at its centre
+  mg.font='15px '+mapFont; mg.textAlign='center'; mg.textBaseline='middle'; const done=new Uint8Array(GW*GH);
+  for(let i0=0;i0<GW*GH;i0++){ if(done[i0]||!zone[i0]||!isSeen(i0)) continue; const zn=zone[i0], q=[i0]; done[i0]=1; let sx=0,sz=0,c=0;
+    while(q.length){ const i=q.pop(), x=i%GW, z=(i/GW)|0; sx+=x; sz+=z; c++; for(const [,dx,dz] of DIRS){ const nx=x+dx,nz=z+dz; if(!inb(nx,nz)) continue; const j=idx(nx,nz); if(!done[j]&&zone[j]===zn&&isSeen(j)){ done[j]=1; q.push(j); } } }
+    if(c<6) continue; const n=tr(ZONE[zn].name), px=(sx/c+.5)*k, pz=(sz/c+.5)*k; mg.fillStyle='rgba(5,7,13,.8)'; mg.fillText(n,px+1,pz+1); mg.fillStyle='#e4ecf7'; mg.fillText(n,px,pz); }
+  const hx=hero.x/CS*k, hz=hero.z/CS*k, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), r=11+Math.sin(t*5)*1.5;
+  mg.fillStyle='#72e2d2'; mg.shadowColor='#72e2d2'; mg.shadowBlur=12; mg.beginPath(); mg.moveTo(hx+fx*r,hz+fz*r); mg.lineTo(hx-fx*r*.6+fz*r*.55,hz-fz*r*.6-fx*r*.55); mg.lineTo(hx-fx*r*.3,hz-fz*r*.3); mg.lineTo(hx-fx*r*.6-fz*r*.55,hz-fz*r*.6+fx*r*.55); mg.closePath(); mg.fill(); mg.shadowBlur=0; }
+function showMap(on){ $('mapPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; markSeen(); drawMap(time); } Snd.ui(); }
+updaters.push(t=>{ if(state==='play') markSeen(); else if(state==='pause'&&!$('mapPanel').hidden) drawMap(t); });
+
 /* ================= menus ================= */
 function menuItems(){ return Array.from($('pause').querySelectorAll('button,input')).filter(el=>el.offsetParent!==null); }
 function menuMove(d){ const it=menuItems(); if(!it.length) return; let i=it.indexOf(document.activeElement); i=i<0?0:(i+d+it.length)%it.length; it[i].focus(); Snd.ui(); }
-function showCards(on){ $('cardsPanel').hidden=!on; if(on) buildCardsGrid(); Snd.ui(); }
+function showCards(on){ $('cardsPanel').hidden=!on; if(on){ $('mapPanel').hidden=true; buildCardsGrid(); } Snd.ui(); }
 function setPaused(on){ if(on&&state!=='play') return; if(!on&&state!=='pause') return; state=on?'pause':'play'; $('pause').hidden=!on; $('hud').hidden=on; for(const k in keys) keys[k]=false; drag=null;
-  if(on){ cam.orbit=0; revealT=0; $('reveal').hidden=true; $('confirm').hidden=true; showCards(false); updHud(); Snd.menu(true); $('mResume').focus(); } else { Snd.menu(false); canvas.focus(); } }
+  if(on){ cam.orbit=0; revealT=0; $('reveal').hidden=true; $('confirm').hidden=true; showCards(false); $('mapPanel').hidden=true; updHud(); Snd.menu(true); $('mResume').focus(); } else { Snd.menu(false); canvas.focus(); } }
 $('mResume').addEventListener('click',()=>setPaused(false));
 $('mCards').addEventListener('click',()=>showCards($('cardsPanel').hidden));
+$('mMap').addEventListener('click',()=>showMap($('mapPanel').hidden));
 function modeLabel(){ $('mModeV').textContent=tr(S.mode==='classic'?'класичне':'відносно камери'); }
 $('mMode').addEventListener('click',()=>{ S.mode=S.mode==='classic'?'relative':'classic'; if(S.mode==='relative'){ cam.yaw+=cam.off; cam.off=0; } modeLabel(); Snd.ui(); save(); });
 $('vMusic').addEventListener('input',e=>{ Snd.setVol('music',e.target.value/100); save(); });
@@ -1511,7 +1551,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw]}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw],seen:seenB64()}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -1522,6 +1562,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     trg.forEach(id=>trigger(id,true));
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
+    if(typeof d.seen==='string') seenLoad(d.seen);
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
     if(typeof d.sfx==='number'){ Snd.vol.sfx=d.sfx; $('vSfx').value=Math.round(d.sfx*100); }
     if(Array.isArray(d.hero)&&d.hero.length===3&&isFinite(d.hero[0])){ const cx=cellOf(d.hero[0]), cz=cellOf(d.hero[1]); if(inb(cx,cz)&&zone[idx(cx,cz)]&&!solid[idx(cx,cz)]){ hero.x=d.hero[0]; hero.z=d.hero[1]; hero.yaw=d.hero[2]; hero.y=heightAt(hero.x,hero.z); cam.yaw=hero.yaw; } }
@@ -1592,7 +1633,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,foes,foeBolts,shield,club};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

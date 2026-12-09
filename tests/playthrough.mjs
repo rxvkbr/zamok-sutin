@@ -339,12 +339,21 @@ async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
   await page.click('#mCards'); await page.waitForTimeout(300); await snap('05-pause');
-  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.click('#mMap'); await page.waitForTimeout(400); await snap('24-map');
+  check('мапа відкривається замість карток', (await page.isVisible('#mapCanvas, #mapCv')) && !(await page.isVisible('#cardsPanel')));
+  const seenN = await g(() => { let n = 0; for (const b of window.__g.seen) for (let k = 0; k < 8; k++) n += (b >> k) & 1; return n; });
+  check('мапа пам’ятає побачене', seenN > 400, 'клітинок: ' + seenN);
+  const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
+  check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  check('Esc закриває мапу, пауза лишається', !(await page.isVisible('#mapPanel')) && (await g(() => window.__g.state)) === 'pause');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc повертає в гру', (await g(() => window.__g.state)) === 'play');
   const before = await cards();
   await gw(5.5);                                   // автозбереження раз на 5 с
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
+  check('мапа пережила перезавантаження', (await g(() => { let n = 0; for (const b of window.__g.seen) n += b ? 1 : 0; return n; })) > 50);
   // перемикач мови: стартовий екран, перезавантаження, англійські тексти, поступ на місці
   check('з українським браузером гра українською', (await g(() => window.__g.lang)) === 'uk');
   await page.click('#btnLang'); await page.waitForTimeout(1500);
