@@ -338,6 +338,16 @@ const EN={
   "Мильня": "Soap Room",
   "Музична кімната": "Music Room",
   "Пекарня": "Bakery",
+  "Ковзанка": "Skating Rink",
+  "«Ковзанка». Звідти чути, як хтось радісно гупнув і засміявся.": "The Skating Rink. You can hear someone happily thud down and laugh.",
+  "Сніжинка: ": "Snowflake: ",
+  " із 8.": " of 8.",
+  "Вісім сніжинок! Лід аж засяяв, а на краю ковзанки щось лежить.": "Eight snowflakes! The ice is glowing, and something lies at the edge of the rink.",
+  "Слизько! На льоду герой котиться далі, навіть коли відпустиш клавішу.": "Slippery! On the ice you keep gliding even after you let go of the key.",
+  "Над льодом кружляють вісім сніжинок. Проїдь крізь кожну.": "Eight snowflakes are circling over the ice. Glide through each one.",
+  "Вісім сніжинок над льодом": "Eight snowflakes over the ice",
+  "Остап Ковзаненко": "Ostap Glider",
+  "Ковзався так граційно, що лід сам розступався, аби не заважати.": "Skated so gracefully that the ice parted on its own so as not to get in the way.",
   "Кущ": "Bush",
   "Кошик Жарівки": "Zharivka's basket",
   "Порожній кошик із подушкою. Його господиня спить десь в оранжереї.": "An empty basket with a cushion. Its owner is asleep somewhere in the greenhouse.",
@@ -824,7 +834,8 @@ const ZONE={
   23:{name:'Тиха заводь',ceil:7,floor:'flag',amb:.5},
   24:{name:'Мильня',ceil:6,floor:'marble',amb:.6},
   25:{name:'Музична кімната',ceil:6,floor:'wood',amb:.55},
-  26:{name:'Пекарня',ceil:5.5,floor:'flag',amb:.6}
+  26:{name:'Пекарня',ceil:5.5,floor:'flag',amb:.6},
+  27:{name:'Ковзанка',ceil:7,floor:'marble',open:true,amb:.5}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -872,6 +883,8 @@ rect(91,2,98,12,24);
 rect(42,18,48,28,25);
 /* bakery (zone 26): west of the kitchen */
 rect(74,15,79,27,26);
+/* skating rink (zone 27): open air, south of the courtyard */
+rect(14,29,28,35,27);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -1158,7 +1171,8 @@ const CARDS=[
   {n:29,name:'Хома Знахідько',lore:'Знаходив загублене раніше, ніж його встигали загубити.',icon:'sock',hue:340},
   {n:30,name:'Параска Казкарка',lore:'Розповідала казки так, що навіть замок не засинав до кінця.',icon:'book',hue:30},
   {n:31,name:'Ярина Окраєць',lore:'Пекла хліб такий запашний, що місяць щоночі заглядав у кухонне вікно.',icon:'bread',hue:36},
-  {n:32,name:'Тиміш Сховайко',lore:'Ховався так добре, що його досі шукають. Але на обід він знаходиться сам.',icon:'paw',hue:22}
+  {n:32,name:'Тиміш Сховайко',lore:'Ховався так добре, що його досі шукають. Але на обід він знаходиться сам.',icon:'paw',hue:22},
+  {n:33,name:'Остап Ковзаненко',lore:'Ковзався так граційно, що лід сам розступався, аби не заважати.',icon:'skate',hue:200}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1192,6 +1206,7 @@ const ICON={
   book(g){ g.beginPath(); g.moveTo(0,-30); g.quadraticCurveTo(-26,-42,-50,-34); g.lineTo(-50,34); g.quadraticCurveTo(-26,26,0,38); g.quadraticCurveTo(26,26,50,34); g.lineTo(50,-34); g.quadraticCurveTo(26,-42,0,-30); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,-30); g.lineTo(0,38); for(const y of [-14,0,14]){ g.moveTo(-40,y-6); g.lineTo(-10,y-2); g.moveTo(10,y-2); g.lineTo(40,y-6); } g.stroke(); },
   bread(g){ g.beginPath(); g.ellipse(0,10,48,30,0,0,TAU); g.stroke(); for(const x of [-22,0,22]){ g.beginPath(); g.moveTo(x-8,-6); g.lineTo(x+8,14); g.stroke(); } },
   paw(g){ g.beginPath(); g.ellipse(0,18,26,22,0,0,TAU); g.fill(); for(const [x,y] of [[-30,-14],[-11,-32],[11,-32],[30,-14]]){ g.beginPath(); g.ellipse(x,y,9,12,0,0,TAU); g.fill(); } },
+  skate(g){ g.beginPath(); g.moveTo(-30,-44); g.lineTo(-30,10); g.lineTo(30,10); g.quadraticCurveTo(38,-6,20,-14); g.lineTo(-6,-20); g.lineTo(-6,-44); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-40,30); g.lineTo(36,30); g.quadraticCurveTo(48,30,46,20); g.stroke(); g.beginPath(); g.moveTo(-20,10); g.lineTo(-20,30); g.moveTo(20,10); g.lineTo(20,30); g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1199,7 +1214,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, skate:(g,t)=>{ g.translate(Math.sin(t*.9)*10,0); g.rotate(Math.sin(t*.9)*.06); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1212,6 +1227,7 @@ const ICON_FX={
   cup:(g,t)=>{ const k=(t*.7)%1; dot(g,-24+k*48,-46,4,Math.sin(k*Math.PI)); },
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
+  skate:(g,t)=>{ for(let i=0;i<4;i++){ const k=(t*.25+i/4)%1; dot(g,-50+i*30+Math.sin(t+i)*6,-70+k*140,2.5,Math.sin(k*Math.PI)*.8); } },
   paw:(g,t)=>{ for(let i=0;i<2;i++){ const k=(t*.5+i/2)%1; dot(g,-50+i*100,40-k*60,3,Math.sin(k*Math.PI)*.7); } },
   bread:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.4+i/3)%1; g.globalAlpha=Math.sin(k*Math.PI)*.6; g.beginPath(); g.moveTo(-20+i*20,-26-k*40); g.quadraticCurveTo(-12+i*20,-34-k*40,-20+i*20,-42-k*40); g.stroke(); } g.globalAlpha=1; },
   book:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.35+i/3)%1; dot(g,-20+i*20+Math.sin(t+i)*6,-34-k*40,3,Math.sin(k*Math.PI)*.8); } },
@@ -2329,6 +2345,34 @@ updaters.push(t=>{ if(!fox.hiding) return; const F=fox; F.g.position.set(F.x,0,F
   if(Math.random()<.02) spawnP(F.x,.6,F.z,0,.6,0,.8,0xffd0a0,-.2); });
 hints.push({x:basketP.x,z:basketP.z,r:2.4,text:'Кошик із подушкою й п’ять кущів навколо. Хтось тут любить гратися в хованки.',unless:'hideAll'});
 
+/* ================= skating rink: Ковзанка під снігом ================= */
+/* An open-air rink south of the courtyard. On the ice (ICE rect) the hero keeps momentum: velocity eases toward the input
+   instead of snapping, and is reset to the real displacement after each move, so walls stop the slide without bouncing.
+   Eight snowflakes hover over the ice; gliding through one collects it (flake0..7). All eight give card 33. */
+addPortalDoor(11,27,'S','Ковзанка',()=>warp(P(15,30).x,P(15,30).z,Math.PI/2),'«Ковзанка». Звідти чути, як хтось радісно гупнув і засміявся.');
+addPortalDoor(15,29,'N','До дворика',()=>warp(P(11,26).x,P(11,26).z,Math.PI));
+ZONE[27].snow=true;
+const ICE={x0:16,z0:30,x1:27,z1:34};
+const onIce=(x,z)=>{ const cx=cellOf(x), cz=cellOf(z); return cx>=ICE.x0&&cx<=ICE.x1&&cz>=ICE.z0&&cz<=ICE.z1; };
+const icePlane=new T.Mesh(new T.PlaneGeometry((ICE.x1-ICE.x0+1)*CS,(ICE.z1-ICE.z0+1)*CS),new T.MeshLambertMaterial({color:0xcfe6ff,emissive:0x203a5a,transparent:true,opacity:.55,depthWrite:false}));
+icePlane.rotation.x=-Math.PI/2; icePlane.position.set((ICE.x0+ICE.x1+1)/2*CS,.02,(ICE.z0+ICE.z1+1)/2*CS); scene.add(icePlane);
+for(const c of [[14,31,'W'],[28,31,'E'],[28,34,'E'],[21,35,'S']]) addTorch(c[0],c[1],c[2],{y:2.4,power:1.4,dist:10,color:0xffd2a0});
+for(const [cx,cz] of [[14,34],[14,35],[15,35]]) addBarrel(cx,cz);
+const FLAKES=[[18,30],[22,31],[26,30],[27,33],[24,34],[20,33],[17,34],[22,32]];
+let flakesGot=0;
+FLAKES.forEach(([cx,cz],k)=>{ const p=P(cx,cz), id='flake'+k, g=new T.Group(); g.position.set(p.x,1.1,p.z); scene.add(g);
+  const m=new T.MeshBasicMaterial({color:0xe8f4ff}); for(let i=0;i<3;i++){ const b=box(.62,.05,.05,m,0,0,0,g); b.rotation.z=i/3*Math.PI; }
+  const gl=glow(0xbfe0ff,1,.5); g.add(gl);
+  updaters.push(t=>{ if(!g.visible) return; g.rotation.y=t*1.4+k; g.position.y=1.1+Math.sin(t*2+k)*.1;
+    if(state==='play'&&!mech[id].done){ const dx=hero.x-p.x, dz=hero.z-p.z; if(dx*dx+dz*dz<1.3) trigger(id); } });
+  defMech(id,inst=>{ g.visible=false; flakesGot++; if(!inst){ Snd.reveal(flakesGot); burst(p.x,1.1,p.z,0xdff0ff,18,2,.6,0); toast(tr('Сніжинка: ')+flakesGot+tr(' із 8.'),1800); }
+    if(flakesGot>=FLAKES.length) (inst?trigger('flakesAll',true):setTimeout(()=>trigger('flakesAll'),900)); }); });
+defMech('flakesAll',inst=>{ if(!inst){ Snd.card(); toast('Вісім сніжинок! Лід аж засяяв, а на краю ковзанки щось лежить.',5200); icePlane.material.emissive.setHex(0x3a6a9a); } else icePlane.material.emissive.setHex(0x3a6a9a);
+  spawnCard(33,P(15,33).x,1.25,P(15,33).z,{rise:inst?0:1}); });
+let iceHint=false;
+updaters.push(()=>{ if(!iceHint&&state==='play'&&onIce(hero.x,hero.z)){ iceHint=true; toast('Слизько! На льоду герой котиться далі, навіть коли відпустиш клавішу.',4200); } });
+hints.push({x:P(15,30).x,z:P(15,30).z,r:2.6,text:'Над льодом кружляють вісім сніжинок. Проїдь крізь кожну.',unless:'flakesAll'});
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -2582,6 +2626,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Казки замку',[['tale0','Як засвітився перший ліхтар'],['tale1','Чому дзвін чують ті, хто спізнюється'],['tale2','Лисичка, що вкрала іскру'],['tale3','Дощ, що заблукав'],['tale4','Найтихіша нота']]],
   ['Пекарня',[['bread1','Паляниця'],['bread2','Батон'],['bread3','Калач']]],
   ['Хованки',[['hide1','Знайдено вперше'],['hide2','Знайдено вдруге'],['hide3','Знайдено втретє']]],
+  ['Ковзанка',[['flakesAll','Вісім сніжинок над льодом']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
@@ -2644,7 +2689,10 @@ function updPlay(dt){
       if(cam.manual>0) cam.manual-=dt; else cam.yaw+=angDiff(cam.yaw,hero.yaw)*Math.min(1,1.3*dt)*(iy>-.3?1:0); }
   }
   if(S.mode==='classic') cam.pitch=clamp(cam.pitch+pad.ry*1.2*dt,.04,.95);
+  const ice=onIce(hero.x,hero.z);   // ковзанка: на льоду швидкість лише поволі тягнеться до бажаної
+  if(ice){ const k=Math.min(1,1.3*dt); hero.ivx=(hero.ivx||0)+(vx-(hero.ivx||0))*k; hero.ivz=(hero.ivz||0)+(vz-(hero.ivz||0))*k; vx=hero.ivx; vz=hero.ivz; moving=Math.hypot(vx,vz)>.12; }
   const ox=hero.x, oz=hero.z; if(moving) moveHero(vx*dt,vz*dt); else moveHero(0,0);
+  if(ice){ hero.ivx=(hero.x-ox)/Math.max(dt,1e-4); hero.ivz=(hero.z-oz)/Math.max(dt,1e-4); } else { hero.ivx=vx; hero.ivz=vz; }
   const real=Math.hypot(hero.x-ox,hero.z-oz)/Math.max(dt,1e-4); hero.speed=damp(hero.speed,real,12,dt);
   hero.y=damp(hero.y,heightAt(hero.x,hero.z),16,dt);
   hero.phase+=hero.speed*dt*2.1; hero.stepAcc+=hero.speed*dt; if(hero.stepAcc>1.55){ hero.stepAcc=0; Snd.step(zone[idx(cellOf(hero.x),cellOf(hero.z))]===ZN.YARD); }

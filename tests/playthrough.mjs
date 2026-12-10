@@ -605,6 +605,22 @@ async function hideSeek() {
   check('картка 32: Хованки', await hasCard(32));
 }
 
+// ---------- Ковзанка: лід і вісім сніжинок ----------
+async function rink() {
+  await tp(11, 26, S); await cast('Ковзанка'); await waitState('play', 5); await gw(0.5);
+  check('герой на Ковзанці', (await zoneNow()) === 27);
+  await tp(17, 32, E); await hold('KeyW', 0.6);
+  const x0 = await g(() => window.__g.hero.x); await gw(0.5); const x1 = await g(() => window.__g.hero.x);
+  check('на льоду герой котиться й без клавіші', x1 - x0 > 0.3, 'dx=' + (x1 - x0).toFixed(2));
+  for (const [cx, cz] of [[18, 30], [22, 31], [26, 30], [27, 33], [24, 34], [20, 33], [17, 34], [22, 32]]) { await tp(cx, cz, E); await gw(0.3); }
+  check('вісім сніжинок', await has('flake7') && await has('flake0'));
+  await snap('42-rink');
+  await waitCard(33); await grabCard(33, 15, 33);
+  check('картка 33: Ковзанка', await hasCard(33));
+  await tp(15, 30, N); await cast('До дворика'); await waitState('play', 5); await gw(0.5);
+  check('двері ковзанки ведуть у дворик', (await zoneNow()) === 5);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -625,7 +641,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує дев’ятнадцять розділів', (await page.locator('#diaryList .dy').count()) === 19);
+  check('щоденник показує двадцять розділів', (await page.locator('#diaryList .dy').count()) === 20);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -673,6 +689,7 @@ try {
   await tales();
   await bakery();
   await hideSeek();
+  await rink();
   await portraits();
   await pauseAndSave();
 } catch (e) {
