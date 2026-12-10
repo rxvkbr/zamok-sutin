@@ -334,6 +334,21 @@ const EN={
   "Кухня": "Kitchen",
   "Зала променів": "Hall of Beams",
   "Портретна зала": "Portrait Hall",
+  "Тиха заводь": "Quiet Backwater",
+  "«Тиха заводь». Чути, як хтось тихенько хлюпає папером по воді.": "The Quiet Backwater. You can hear paper softly splashing on water.",
+  "До Зали променів": "To the Hall of Beams",
+  "Золотий човник": "Gold boat",
+  "Синій човник": "Blue boat",
+  "Червоний човник": "Red boat",
+  "Човник пливе від тебе, аж поки не вткнеться в берег, камінь чи інший човник.": "A boat glides away from you until it bumps into the shore, a rock or another boat.",
+  " пришвартувався. ": " is moored. ",
+  "Молодець, далі ще 2.": "Nicely done, 2 to go.",
+  "Молодець, далі ще 1.": "Nicely done, 1 to go.",
+  "Усі три вдома!": "All three are home!",
+  "Три човники біля своїх буйків. На березі щось засвітилось.": "Three boats by their buoys. Something is glowing on the shore.",
+  "Три паперові човники й три буйки їхніх кольорів. Іскра штовхає човник від тебе.": "Three paper boats and three buoys in their colours. Spark pushes a boat away from you.",
+  "Марко Паперовий": "Marko Paper",
+  "Складав човники з контрольних і пускав їх калюжами. Жоден не потонув.": "Folded boats out of test papers and sailed them down puddles. Not one sank.",
   "«Портретна зала». Звідти чути, як хтось солодко хропе в рамі.": "The Portrait Hall. Someone in a frame is snoring sweetly in there.",
   "До холу": "To the hall",
   "Ох, я задрімала. Я Орина, колись запалила тут перший ліхтар.": "Oh, I dozed off. I am Oryna; long ago I lit the first lantern here.",
@@ -678,7 +693,8 @@ const ZONE={
   19:{name:'Обсерваторія',ceil:9,floor:'marble',open:true,amb:.45},
   20:{name:'Кухня',ceil:6,floor:'flag',amb:.6},
   21:{name:'Зала променів',ceil:7,floor:'marble',amb:.35},
-  22:{name:'Портретна зала',ceil:7,floor:'wood',amb:.55}
+  22:{name:'Портретна зала',ceil:7,floor:'wood',amb:.55},
+  23:{name:'Тиха заводь',ceil:7,floor:'flag',amb:.5}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -718,6 +734,8 @@ rect(82,16,94,26,20);
 rect(74,30,86,40,21);
 /* portrait hall (zone 22): far north-east, entered through the main hall's east wall */
 rect(76,2,88,10,22);
+/* backwater (zone 23): east of the beam hall; a pool with a walkable rim */
+rect(90,30,98,44,23); rect(92,32,96,42,23,-.8);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -997,7 +1015,8 @@ const CARDS=[
   {n:22,name:'Ганна Хуртовина',lore:'Носила сніг у кишенях і висипала там, де бракувало тиші.',icon:'snow',hue:205},
   {n:23,name:'Христя Галушка',lore:'Варила юшку з туману. Привиди приходили на запах і лишалися на десерт.',icon:'pot',hue:28},
   {n:24,name:'Злата Відблиск',lore:'Ловила сонячних зайчиків і випускала їх у найтемніших коридорах.',icon:'prism',hue:48},
-  {n:25,name:'Ілько Пензлик',lore:'Малював портрети так живо, що ті виходили з рам попити чаю.',icon:'frame',hue:12}
+  {n:25,name:'Ілько Пензлик',lore:'Малював портрети так живо, що ті виходили з рам попити чаю.',icon:'frame',hue:12},
+  {n:26,name:'Марко Паперовий',lore:'Складав човники з контрольних і пускав їх калюжами. Жоден не потонув.',icon:'boat',hue:200}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1024,6 +1043,7 @@ const ICON={
   pot(g){ g.beginPath(); g.moveTo(-40,-6); g.quadraticCurveTo(-40,44,0,44); g.quadraticCurveTo(40,44,40,-6); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-48,-6); g.lineTo(48,-6); g.stroke(); for(const x of [-14,4,20]){ g.beginPath(); g.arc(x,-22,5,0,TAU); g.stroke(); } g.beginPath(); g.moveTo(-30,44); g.lineTo(-36,56); g.moveTo(30,44); g.lineTo(36,56); g.stroke(); },
   prism(g){ g.beginPath(); g.moveTo(0,-40); g.lineTo(34,26); g.lineTo(-34,26); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-56,-4); g.lineTo(-16,-2); g.stroke(); for(const a of [-.28,0,.28]){ g.beginPath(); g.moveTo(16,-2); g.lineTo(16+Math.cos(a)*42,-2+Math.sin(a)*42+a*30); g.stroke(); } },
   frame(g){ g.strokeRect(-38,-50,76,100); g.lineWidth=2.5; g.strokeRect(-30,-42,60,84); g.lineWidth=5; g.beginPath(); g.arc(0,-10,14,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-22,36); g.quadraticCurveTo(-22,8,0,8); g.quadraticCurveTo(22,8,22,36); g.stroke(); for(const x of [-5,5]){ g.beginPath(); g.arc(x,-12,2.2,0,TAU); g.fill(); } },
+  boat(g){ g.beginPath(); g.moveTo(-50,14); g.lineTo(50,14); g.lineTo(30,38); g.lineTo(-30,38); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,14); g.lineTo(0,-46); g.lineTo(-30,6); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-54,52); g.quadraticCurveTo(-27,44,0,52); g.quadraticCurveTo(27,60,54,52); g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1031,7 +1051,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03),
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1044,6 +1064,7 @@ const ICON_FX={
   cup:(g,t)=>{ const k=(t*.7)%1; dot(g,-24+k*48,-46,4,Math.sin(k*Math.PI)); },
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
+  boat:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.4+i/3)%1; dot(g,-40+k*80,58,2.5,Math.sin(k*Math.PI)*.8); } },
   frame:(g,t)=>{ if((t%3.5)<.15){ const c=g.fillStyle; g.fillStyle='hsl(12,42%,20%)'; g.fillRect(-9,-16,18,8); g.fillStyle=c; } },
   prism:(g,t)=>{ const k=(t*.6)%1; dot(g,-56+k*40,-4+k*2,4,Math.sin(k*Math.PI)); for(const [a,ph] of [[-.28,0],[0,.33],[.28,.66]]){ const q=(t*.6+ph)%1; dot(g,16+Math.cos(a)*42*q,-2+(Math.sin(a)*42+a*30)*q,3,Math.sin(q*Math.PI)); } },
   mask:(g,t)=>{ if((t%4)<.18){ const c=g.fillStyle; g.fillStyle='rgba(0,0,0,.85)'; g.fillRect(-26,-17,22,14); g.fillRect(4,-17,22,14); g.fillStyle=c; } },
@@ -1892,6 +1913,47 @@ defMech('ptAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість порт
 hints.push({x:P(77,6).x,z:P(77,6).z,r:3,text:'Шість портретів дрімають у рамах. Іскра їх ввічливо будить.',unless:'ptAll'});
 [[79,4],[85,4],[79,8],[85,8]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= backwater: Тиха заводь, паперові човники ================= */
+/* A pool with three paper boats, three rocks and three coloured buoys. Іскра pushes a boat away from the hero along the
+   main axis, and the boat glides until it meets the rim, a rock or another boat. A boat that stops on its own buoy is
+   moored for good. Every boat can always be pushed from some side of the rim, so nothing ever gets stuck for real. */
+addPortalDoor(86,39,'E','Тиха заводь',()=>warp(P(90,38).x,P(90,38).z,Math.PI/2),'«Тиха заводь». Чути, як хтось тихенько хлюпає папером по воді.');
+addPortalDoor(90,40,'W','До Зали променів',()=>warp(P(85,39).x,P(85,39).z,-Math.PI/2));
+for(const c of [[90,31,'W'],[98,31,'E'],[98,43,'E'],[94,44,'S']]) addTorch(c[0],c[1],c[2],{y:2.6,power:1.3,dist:9,color:0xffc890});
+const POOL={x0:92,z0:32,x1:96,z1:42};
+const poolWater=new T.Mesh(new T.PlaneGeometry(5*CS,11*CS),new T.MeshBasicMaterial({color:0x1a4a6a,transparent:true,opacity:.75})); poolWater.rotation.x=-Math.PI/2; poolWater.position.set(94.5*CS,-.3,37.5*CS); scene.add(poolWater);
+const ROCKS=[[94,35],[93,39],[96,37]];
+for(const [cx,cz] of ROCKS){ const p=P(cx,cz), r=new T.Mesh(new T.DodecahedronGeometry(.75,0),matStone); r.position.set(p.x,-.1,p.z); r.scale.set(1,.8,1); r.rotation.y=cx; scene.add(r); }
+const BOATS=[{id:'boat1',name:'Золотий човник',hex:0xf0c040,start:[94,41],goal:[94,36]},{id:'boat2',name:'Синій човник',hex:0x4a7ae0,start:[92,34],goal:[96,32]},{id:'boat3',name:'Червоний човник',hex:0xe04a4a,start:[95,38],goal:[92,42]}];
+const matPaper=L({color:0xf2ecdc,side:T.DoubleSide,flatShading:true});
+let boatsHome=0, boatHint=false;
+BOATS.forEach((b,k)=>{ const g=new T.Group(); scene.add(g); b.g=g; b.cx=b.start[0]; b.cz=b.start[1]; b.busy=false;
+  const hull=box(1.1,.22,.5,L({color:b.hex,flatShading:true}),0,0,0,g); hull.scale.set(1,1,1);
+  for(const s of [-1,1]){ const w=box(1.2,.2,.04,matPaper,0,.12,s*.26,g); w.rotation.x=s*.35; }
+  const sail=new T.Mesh(new T.ConeGeometry(.32,.7,3),matPaper); sail.position.y=.45; g.add(sail);
+  const gp=P(b.goal[0],b.goal[1]), buoy=new T.Mesh(new T.TorusGeometry(.55,.07,6,18),new T.MeshLambertMaterial({color:b.hex,emissive:b.hex,emissiveIntensity:.2})); buoy.rotation.x=-Math.PI/2; buoy.position.set(gp.x,-.25,gp.z); scene.add(buoy);
+  const bg=glow(b.hex,1.8,.7); bg.position.set(gp.x,0,gp.z); bg.visible=false; scene.add(bg); b.buoy=buoy; b.bg=bg;
+  const place=()=>{ const p=P(b.cx,b.cz); g.position.x=p.x; g.position.z=p.z; }; place(); b.place=place;
+  updaters.push(t=>{ g.position.y=-.18+Math.sin(t*1.6+k*2)*.04; g.rotation.z=Math.sin(t*1.2+k)*.05; buoy.position.y=-.25+Math.sin(t*1.3+k)*.03; });
+  b.it=addIt({name:b.name,pos:new T.Vector3(0,.2,0),range:16,onHit(){ pushBoat(b); }});
+  updaters.push(()=>{ b.it.pos.set(g.position.x,.2,g.position.z); b.it.cell=idx(b.cx,b.cz); }); });
+function boatBlocked(x,z,self){ if(x<POOL.x0||x>POOL.x1||z<POOL.z0||z>POOL.z1) return true; if(ROCKS.some(r=>r[0]===x&&r[1]===z)) return true; return BOATS.some(o=>o!==self&&o.cx===x&&o.cz===z); }
+function pushBoat(b){ if(b.busy||b.home) return; const dx0=b.g.position.x-hero.x, dz0=b.g.position.z-hero.z;
+  const dx=Math.abs(dx0)>=Math.abs(dz0)?Math.sign(dx0):0, dz=dx?0:Math.sign(dz0); let n=0;
+  while(n<20&&!boatBlocked(b.cx+dx*(n+1),b.cz+dz*(n+1),b)) n++;
+  if(!boatHint){ boatHint=true; toast('Човник пливе від тебе, аж поки не вткнеться в берег, камінь чи інший човник.',4600); }
+  if(!n){ Snd.blip(); const g=b.g, r0=g.rotation.y; tween(.3,q=>{ g.rotation.y=r0+Math.sin(q*Math.PI*3)*.15*(1-q); }); burst(g.position.x,0,g.position.z,0xbfe0ff,6,1,.4,1); return; }
+  b.busy=true; Snd.slide(); const a=P(b.cx,b.cz); b.cx+=dx*n; b.cz+=dz*n; const c=P(b.cx,b.cz), g=b.g; g.rotation.y=dx?0:Math.PI/2;
+  tween(.18*n+.15,q=>{ const e=1-(1-q)*(1-q); g.position.x=a.x+(c.x-a.x)*e; g.position.z=a.z+(c.z-a.z)*e; if(Math.random()<.5) spawnP(g.position.x-dx*.6,-.1,g.position.z-dz*.6,0,.6,0,.5,0xbfe0ff,-1); },()=>{
+    b.busy=false; Snd.note(67+[0,4,7][BOATS.indexOf(b)],.1); burst(c.x,0,c.z,0xbfe0ff,10,1.4,.5,1);
+    if(b.cx===b.goal[0]&&b.cz===b.goal[1]) trigger(b.id); }); }
+for(const b of BOATS) defMech(b.id,inst=>{ b.home=true; b.cx=b.goal[0]; b.cz=b.goal[1]; b.place(); b.it.enabled=false; b.bg.visible=true; b.buoy.material.emissiveIntensity=1; boatsHome++;
+  if(!inst){ Snd.reveal(boatsHome+3); burst(b.g.position.x,.3,b.g.position.z,b.hex,30,2.4,.9,1); giveSparks(3,b.g.position.x,.5,b.g.position.z); toast(tr(b.name)+tr(' пришвартувався. ')+(boatsHome<3?tr('Молодець, далі ще '+(3-boatsHome)+'.'):tr('Усі три вдома!')),4000); }
+  if(boatsHome>=3) (inst?trigger('boatsAll',true):setTimeout(()=>trigger('boatsAll'),1200)); });
+defMech('boatsAll',inst=>{ if(!inst){ Snd.card(); toast('Три човники біля своїх буйків. На березі щось засвітилось.',5200); } spawnCard(26,P(91,37).x,1.25,P(91,37).z,{rise:inst?0:1}); });
+hints.push({x:P(90,38).x,z:P(90,38).z,r:3,text:'Три паперові човники й три буйки їхніх кольорів. Іскра штовхає човник від тебе.',unless:'boatsAll'});
+[[90,32],[97,32],[97,43],[90,43]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -2137,6 +2199,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Кухня',[['dish1','Фіалкове варення'],['dish2','Зелена юшка'],['dish3','Помаранчевий кисіль']]],
   ['Зала променів',[['beamOn','Мідний ліхтар засвітився'],['beam1','Рожевий кристал'],['beam2','Зелений кристал'],['beam3','Блакитний кристал']]],
   ['Портретна зала',[['pt0','Орина Сутінкова'],['pt1','Савка Дзвонар'],['pt2','Мар\'яна Зореока'],['pt3','Панас Відсіч'],['pt4','Христя Галушка'],['pt5','Килина Росинка']]],
+  ['Тиха заводь',[['boat1','Золотий човник'],['boat2','Синій човник'],['boat3','Червоний човник']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
@@ -2242,7 +2305,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,foes,foeBolts,shield,club};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

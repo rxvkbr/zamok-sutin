@@ -446,6 +446,28 @@ async function beamHall() {
   check('двері зали ведуть на кухню', (await zoneNow()) === 20);
 }
 
+// ---------- Тиха заводь: паперові човники ----------
+const boatAt = name => g(n => { const b = window.__g.boats.find(o => o.name === n); return [b.cx, b.cz]; }, name);
+const pushFrom = async (cx, cz, name) => { const [bx, bz] = await boatAt(name); await tp(cx, cz, Math.atan2(bx - cx, bz - cz)); await cast(name); await gw(2.2); };
+async function backwater() {
+  await tp(85, 39, E); await cast('Тиха заводь'); await waitState('play', 5); await gw(0.5);
+  check('герой у Тихій заводі', (await zoneNow()) === 23);
+  await pushFrom(91, 40, 'Червоний човник');
+  check('човник пливе від героя до берега', (await boatAt('Червоний човник')).join() === '96,38', (await boatAt('Червоний човник')).join());
+  await pushFrom(91, 38, 'Червоний човник');
+  check('у берег човник не пливе, але відповідає', (await boatAt('Червоний човник')).join() === '96,38', (await boatAt('Червоний човник')).join());
+  await pushFrom(97, 38, 'Червоний човник');
+  check('човник пливе назад через усю заводь', (await boatAt('Червоний човник')).join() === '92,38', (await boatAt('Червоний човник')).join());
+  await pushFrom(94, 43, 'Золотий човник'); check('золотий човник удома', await has('boat1'));
+  await pushFrom(91, 36, 'Синій човник'); await pushFrom(91, 32, 'Синій човник'); check('синій човник удома', await has('boat2'));
+  await pushFrom(91, 36, 'Червоний човник'); check('червоний човник удома', await has('boat3'));
+  await snap('36-boats');
+  await gw(1.5); await tp(91, 38, N); await hold('KeyW', 0.2);
+  check('картка 26: Тиха заводь', await hasCard(26));
+  await tp(90, 40, W); await cast('До Зали променів'); await waitState('play', 5); await gw(0.5);
+  check('двері заводі ведуть у Залу променів', (await zoneNow()) === 21);
+}
+
 // ---------- Портретна зала: шість сонних портретів ----------
 async function portraits() {
   await tp(24, 17, E); await cast('Портретна зала'); await waitState('play', 5); await gw(0.5);
@@ -486,7 +508,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує дванадцять кімнат', (await page.locator('#diaryList .dy').count()) === 12);
+  check('щоденник показує тринадцять кімнат', (await page.locator('#diaryList .dy').count()) === 13);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -527,6 +549,7 @@ try {
   await foxFriend();
   await kitchen();
   await beamHall();
+  await backwater();
   await portraits();
   await pauseAndSave();
 } catch (e) {

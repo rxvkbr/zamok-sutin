@@ -1,6 +1,6 @@
 {
   "name": "zamok-sutin",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "description": "Замок Сутінь: 3D-гра про нічний замок школи магії в одному HTML-файлі",
   "type": "module",
