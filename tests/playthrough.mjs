@@ -587,6 +587,24 @@ async function bakery() {
   check('двері пекарні ведуть на кухню', (await zoneNow()) === 20);
 }
 
+// ---------- Хованки з Жарівкою в дворику ----------
+const HIDE = [[4, 19], [10, 19], [12, 23], [3, 22], [9, 27]];
+const STAND = [[4, 20, N], [10, 20, N], [11, 23, E], [4, 22, W], [9, 26, S]];
+const bushAt = async k => { const [cx, cz, yaw] = STAND[k]; await tp(cx, cz, yaw); await cast('Кущ'); };
+async function hideSeek() {
+  await tp(8, 20, N); await cast('Кошик Жарівки');
+  check('Жарівка ховається', await g(() => window.__g.fox.hiding && window.__g.hide.spot >= 0));
+  for (let r = 1; r <= 3; r++) {
+    if (r > 1) { await tp(8, 20, N); await cast('Кошик Жарівки'); }
+    const spot = await g(() => window.__g.hide.spot);
+    if (r === 1) { await bushAt((spot + 1) % 5); check('хибний кущ нічого не забирає', await g(() => window.__g.fox.hiding)); }
+    await bushAt(spot); check('Жарівку знайдено, раунд ' + r, await has('hide' + r));
+    if (r === 3) await snap('41-hide');
+  }
+  await waitCard(32); await grabCard(32, 8, 21);
+  check('картка 32: Хованки', await hasCard(32));
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -607,7 +625,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує вісімнадцять розділів', (await page.locator('#diaryList .dy').count()) === 18);
+  check('щоденник показує дев’ятнадцять розділів', (await page.locator('#diaryList .dy').count()) === 19);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -654,6 +672,7 @@ try {
   await lostFound();
   await tales();
   await bakery();
+  await hideSeek();
   await portraits();
   await pauseAndSave();
 } catch (e) {
