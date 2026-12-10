@@ -1120,7 +1120,7 @@ const Snd=(function(){
   function mute(){ muted=!muted; if(ctx) master.gain.setTargetAtTime(muted?0:.9,ctx.currentTime,.03); return muted; }
   const sf=fn=>function(a,b){ if(!ctx||ctx.state!=='running') return; fn(ctx.currentTime+.005,a,b); };
   return {init,menu,setVol,setOpen,mute,vol,
-    suspend(){ if(ctx&&ctx.state==='running') ctx.suspend(); }, resume(){ if(ctx&&ctx.state==='suspended') ctx.resume(); },
+    suspend(){ if(ctx&&ctx.state==='running') ctx.suspend(); }, resume(){ if(ctx&&ctx.state!=='running'&&ctx.state!=='closed') ctx.resume().catch(()=>{}); },
     step:sf((t,grass)=>{ noise({type:grass?'lowpass':'bandpass',f:grass?520:900+Math.random()*500,q:1.2,t,dur:.03,rel:.07,vol:grass?.1:.075,dest:sfxG}); }),
     cast:sf(t=>{ noise({f:700,to:3600,q:2.2,t,dur:.2,rel:.12,vol:.22,dest:sfxG}); tone({type:'triangle',f:520,to:1500,t,dur:.18,rel:.2,vol:.13,dest:sfxG}); }),
     hit:sf(t=>{ for(let i=0;i<5;i++) tone({f:1300+Math.random()*2200,t:t+i*.025,dur:.02,rel:.3,vol:.05,dest:sfxG}); noise({f:2600,q:.8,t,dur:.04,rel:.16,vol:.07,dest:sfxG}); }),
@@ -2664,6 +2664,8 @@ window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return
 window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 window.addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play') setPaused(true); Snd.suspend(); } else Snd.resume(); });
+// iOS після згортання може лишити звук «перерваним», і resume() без дотику не спрацює: пробуємо ще раз на першому дотику чи клавіші.
+['pointerdown','keydown','focus'].forEach(ev=>window.addEventListener(ev,()=>{ if(!document.hidden) Snd.resume(); },{capture:true,passive:true}));
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{ if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
 canvas.addEventListener('pointermove',e=>{ if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
