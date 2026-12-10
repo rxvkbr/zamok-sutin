@@ -86,6 +86,10 @@ struct CastleAttributes: ActivityAttributes {
         var hue: Double
         /// Grows by one with each card found during this session; the island uses it to replay its glow.
         var glow: Int
+        /// The colour (0xRRGGBB) of the spell cast last; nil once a new card takes the stage.
+        var tint: Int? = nil
+        /// Grows with each cast, so the spark hops in the spell's colour.
+        var casts: Int? = nil
     }
     var uk: Bool
 }

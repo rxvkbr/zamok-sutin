@@ -18,6 +18,10 @@ final class Bridge: NSObject, WKScriptMessageHandler {
             #if os(iOS)
             CastleActivity.shared.start(CardSnapshot.load())
             #endif
+        case "cast":
+            #if os(iOS)
+            CastleActivity.shared.cast(color: (body["color"] as? NSNumber)?.intValue ?? 0x8ff0e0)
+            #endif
         case "log": NSLog("sutin-js: %@", body["m"] as? String ?? "")
         default: break
         }

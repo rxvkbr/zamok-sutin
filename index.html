@@ -1494,7 +1494,7 @@ function addLite(id,x,z,fn,r){ defMech(id,fn); lites.push({id,x,z,r2:(r||7)*(r||
 const orb={t:0,spr:glow(0xcfe6ff,2.6,0),core:glow(0xffffff,.5,0),light:new T.PointLight(0xcfe2ff,0,18,1.2)};
 scene.add(orb.spr,orb.core,orb.light);
 function castOrb(){ if(state!=='play') return; if(!mech.learn.done){ toast('Цього закляття ти ще не знаєш. Його вчать у Класі заклять.'); return; }
-  orb.t=16; revealN=0; hero.castT=.34; Snd.cast(); Snd.note(85,.1); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
+  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.cast(); Snd.note(85,.1); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
 updaters.push((t,dt)=>{
   const k=orb.t>0?Math.min(1,orb.t/2)*Math.min(1,(16-orb.t)*4+.2):0;
   if(orb.t>0&&state==='play'){ orb.t-=dt; if(orb.t<=0){ orb.t=0; $('cOrb').classList.add('idle'); } }
@@ -1678,7 +1678,7 @@ const shield={t:0,cool:0,since:9}, club={drill:false,drillN:0,introOn:false,miss
 const shieldM=new T.MeshBasicMaterial({map:texRing,color:0x9fe8ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 const shieldMesh=new T.Mesh(new T.CircleGeometry(.8,28),shieldM), shieldGl=glow(0x9fe8ff,2.4,0); scene.add(shieldMesh,shieldGl);
 function raiseShield(){ if(state!=='play') return; if(!mech.shieldLearn.done&&!club.drill){ toast('Цього закляття ти ще не знаєш. Його вчать у Дуельному клубі.'); return; }
-  if(shield.cool>0) return; shield.t=.6; shield.cool=.75; shield.since=0; hero.castT=.22; Snd.shield(); $('cShield').classList.remove('idle'); }
+  if(shield.cool>0) return; castGlow('shield',0x9fe8ff); shield.t=.6; shield.cool=.75; shield.since=0; hero.castT=.22; Snd.shield(); $('cShield').classList.remove('idle'); }
 updaters.push((t,dt)=>{ shield.since+=dt; if(state==='play'){ if(shield.t>0){ shield.t-=dt; if(shield.t<=0) $('cShield').classList.add('idle'); } if(shield.cool>0) shield.cool-=dt; }
   const k=shield.t>0?Math.min(1,shield.t/.15)*Math.min(1,(.6-shield.t)/.06+.3):0, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw);
   shieldMesh.position.set(hero.x+fx*.62,hero.y+1.2,hero.z+fz*.62); shieldMesh.rotation.set(0,hero.yaw,0); shieldMesh.material.rotation=t*2; shieldM.opacity=k*.85; shieldMesh.visible=k>0;
@@ -2673,6 +2673,19 @@ function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.ge
    and nothing is sent. */
 const nativeBridge=(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.sutin)||null;
 function toNative(m){ if(!nativeBridge) return; try{ nativeBridge.postMessage(m); }catch(e){} }
+/* A spell lights the Dynamic Island in its own colour: in the app the glow wraps the island on screen, and the Live Activity keeps that colour after the player leaves. */
+let islandGlow=null;
+function castGlow(id,hex){ toNative({type:'cast',spell:id,color:hex});
+  const side=document.documentElement.dataset.island; if(side!=='l'&&side!=='r') return;
+  if(!islandGlow){ const st=document.createElement('style');
+    st.textContent='#islandGlow{position:fixed;top:50%;width:190px;height:360px;margin-top:-180px;pointer-events:none;z-index:60;opacity:0;'+
+      'background:radial-gradient(ellipse 34% 44% at var(--igx) 50%,var(--ig) 0%,color-mix(in srgb,var(--ig) 60%,transparent) 34%,transparent 74%);filter:blur(5px);mix-blend-mode:screen}'+
+      '#islandGlow.l{left:0;--igx:22%}#islandGlow.r{right:0;--igx:78%}#islandGlow.on{animation:igPulse 1.1s ease-out}'+
+      '@keyframes igPulse{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.1)}45%{opacity:.75}100%{opacity:0;transform:scale(1)}}';
+    document.body.appendChild(st); islandGlow=document.createElement('div'); islandGlow.id='islandGlow'; document.body.appendChild(islandGlow); }
+  const c='#'+hex.toString(16).padStart(6,'0');
+  islandGlow.className=side; islandGlow.style.setProperty('--ig',c);
+  islandGlow.classList.remove('on'); void islandGlow.offsetWidth; islandGlow.classList.add('on'); }
 function cardPng(c){ try{ const cv=document.createElement('canvas'); cv.width=256; cv.height=366; drawCard(c,cv.getContext('2d'),256,366,null); return cv.toDataURL('image/png'); }catch(e){ return null; } }
 function nativeCards(fresh){ if(!nativeBridge) return; const last=[...S.cards].pop(), c=last?CARDS[last-1]:null;
   toNative({type:'cards',fresh:!!fresh,count:S.cards.size,total:CARDS.length,lang:LANG,found:[...S.cards],hues:CARDS.map(k=>k.hue),
@@ -2731,7 +2744,7 @@ const reticle=new T.Sprite(new T.SpriteMaterial({map:texRing,color:0x72e2d2,tran
 function findTarget(){ let best=null, bs=1e9; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), ey=hero.y+1.3;
   for(const it of interactables){ if(!it.enabled) continue; const dx=it.pos.x-hero.x, dz=it.pos.z-hero.z, d=Math.sqrt(dx*dx+dz*dz); if(d>it.range||d<.25) continue; if(Math.abs(it.pos.y-ey)>5) continue; const dot=(dx*fx+dz*fz)/d; if(dot<it.cone) continue; if(!los(hero.x,ey,hero.z,it.pos.x,it.pos.y,it.pos.z,it.cell)) continue; const s=d*(1.7-dot); if(s<bs){ bs=s; best=it; } }
   return best; }
-function cast(){ if(state!=='play'||hero.cool>0) return; hero.cool=.48; hero.castT=.34; Snd.cast();
+function cast(){ if(state!=='play'||hero.cool>0) return; castGlow('spark',0x8ff0e0); hero.cool=.48; hero.castT=.34; Snd.cast();
   const tg=target; if(tg) hero.aim=Math.atan2(tg.pos.x-hero.x,tg.pos.z-hero.z);
   const yaw=tg?hero.aim:hero.yaw, o=wandTip();
   const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,s:glow(0x8ff0e0,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,0x8ff0e0,8,1.6,.3,0); }

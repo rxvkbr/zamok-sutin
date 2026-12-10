@@ -10,6 +10,11 @@ final class CastleActivity {
     static let shared = CastleActivity()
     private var activity: Activity<CastleAttributes>?
     private var glow = 0
+    private var last: CardSnapshot?
+    private var tint: Int?
+    private var casts = 0
+    private var lastPush = Date.distantPast
+    private var pending = false
 
     private init() {
         // Closing the app ends the night: the island lets go at once.
@@ -32,7 +37,7 @@ final class CastleActivity {
         Task {
             for old in leftovers { await old.end(nil, dismissalPolicy: .immediate) }
         }
-        glow = 0
+        glow = 0; tint = nil; casts = 0; last = s
         activity = try? Activity.request(
             attributes: CastleAttributes(uk: s.uk),
             content: ActivityContent(state: state(s), staleDate: .now.addingTimeInterval(4 * 3600)),
@@ -41,9 +46,29 @@ final class CastleActivity {
 
     func update(_ snapshot: CardSnapshot, fresh: Bool) {
         guard let activity else { return }
-        if fresh { glow += 1 }
+        if fresh { glow += 1; tint = nil }
+        last = snapshot
         let content = ActivityContent(state: state(snapshot), staleDate: .now.addingTimeInterval(4 * 3600))
         Task { await activity.update(content) }
+    }
+
+    /// A spell was cast: the island takes its colour. Casts come fast, so updates are batched
+    /// to at most one every half second (ActivityKit throttles anything faster anyway).
+    func cast(color: Int) {
+        guard activity != nil else { return }
+        tint = color
+        casts += 1
+        guard !pending else { return }
+        pending = true
+        let wait = max(0, 0.5 - Date.now.timeIntervalSince(lastPush))
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(wait))
+            pending = false
+            lastPush = .now
+            guard let activity else { return }
+            let s = last ?? CardSnapshot.load() ?? .placeholder
+            await activity.update(ActivityContent(state: state(s), staleDate: .now.addingTimeInterval(4 * 3600)))
+        }
     }
 
     func sceneChanged(_ phase: ScenePhase) {
@@ -61,7 +86,7 @@ final class CastleActivity {
     }
 
     private func state(_ s: CardSnapshot) -> CastleAttributes.ContentState {
-        .init(count: s.count, total: s.total, cardName: s.lastName, hue: s.lastHue ?? 36, glow: glow)
+        .init(count: s.count, total: s.total, cardName: s.lastName, hue: s.lastHue ?? 36, glow: glow, tint: tint, casts: casts)
     }
 }
 #endif

@@ -39,33 +39,45 @@ struct CastleLiveActivity: Widget {
                     Progress(count: st.count, total: st.total, hue: st.hue).padding(.horizontal, 6).padding(.top, 4)
                 }
             } compactLeading: {
-                Spark(hue: st.hue, glow: st.glow, size: 18, dim: context.isStale)
+                Spark(color: st.color, pulse: st.pulse, size: 18, dim: context.isStale)
             } compactTrailing: {
                 Text("\(st.count)")
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Night.ember)
                     .contentTransition(.numericText(value: Double(st.count)))
             } minimal: {
-                Spark(hue: st.hue, glow: st.glow, size: 16, dim: context.isStale)
+                Spark(color: st.color, pulse: st.pulse, size: 16, dim: context.isStale)
             }
-            .keylineTint(Night.hue(st.hue))
+            .keylineTint(st.color)
         }
     }
 }
 
-/// A four-point spark. Each new card replays a bloom of light around it.
+extension CastleAttributes.ContentState {
+    /// The spell's colour right after a cast, otherwise the colour of the latest card.
+    var color: Color {
+        if let t = tint {
+            return Color(red: Double(t >> 16 & 255) / 255, green: Double(t >> 8 & 255) / 255, blue: Double(t & 255) / 255)
+        }
+        return Night.hue(hue, s: 0.6, b: 1)
+    }
+    var pulse: Int { glow + (casts ?? 0) }
+}
+
+/// A four-point spark. A new card or a spell makes it hop and glow in that colour.
 struct Spark: View {
-    let hue: Double
-    let glow: Int
+    let color: Color
+    let pulse: Int
     let size: CGFloat
     var dim = false
     var body: some View {
         Image(systemName: "sparkle")
             .font(.system(size: size * 0.8, weight: .bold))
-            .foregroundStyle(LinearGradient(colors: [.white, Night.hue(hue, s: 0.6, b: 1)], startPoint: .top, endPoint: .bottom))
-            .shadow(color: Night.hue(hue, s: 0.7, b: 1).opacity(dim ? 0.2 : 0.9), radius: dim ? 1 : 5)
+            .foregroundStyle(LinearGradient(colors: [.white, color], startPoint: .top, endPoint: .bottom))
+            .shadow(color: color.opacity(dim ? 0.2 : 0.95), radius: dim ? 1 : 6)
             .opacity(dim ? 0.55 : 1)
-            .symbolEffect(.bounce, value: glow)
+            .symbolEffect(.bounce, value: pulse)
+            .animation(.easeOut(duration: 0.35), value: pulse)
             .frame(width: size, height: size)
     }
 }

@@ -59,16 +59,37 @@ extension GameView: NSViewRepresentable {
 /// The page runs edge to edge, under the Dynamic Island, but CSS env(safe-area-inset-*) reads 0 inside SwiftUI.
 /// This view passes the window's real insets to the page as --sa-t, --sa-r, --sa-b and --sa-l.
 final class GameWebView: WKWebView {
-    private var sent: UIEdgeInsets?
+    private var sent: String?
+    private var turning: NSObjectProtocol?
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        // A half turn between the two landscapes keeps the size, so layout alone would not notice the island moving.
+        guard turning == nil else { return }
+        turning = NotificationCenter.default.addObserver(forName: UIDevice.orientationDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self?.setNeedsLayout() }
+        }
+    }
     /// A new page load forgets the variables: call after each load.
     func resendInsets() { sent = nil; setNeedsLayout() }
     override func layoutSubviews() {
         super.layoutSubviews()
-        guard let insets = window?.safeAreaInsets, insets != sent else { return }
-        sent = insets
+        guard let insets = window?.safeAreaInsets else { return }
+        // Which edge holds the Dynamic Island in landscape ('l' or 'r'), so the game can make it glow
+        // when a spell is cast. Only island iPhones have side insets this deep.
+        var island = ""
+        if UIDevice.current.userInterfaceIdiom == .phone, max(insets.left, insets.right) >= 59 {
+            switch window?.windowScene?.effectiveGeometry.interfaceOrientation {
+            case .landscapeRight: island = "l"
+            case .landscapeLeft: island = "r"
+            default: break
+            }
+        }
+        let key = "\(insets)|\(island)"
+        guard key != sent else { return }
+        sent = key
         evaluateJavaScript("""
-            (s=>{s.setProperty('--sa-t','\(insets.top)px');s.setProperty('--sa-r','\(insets.right)px');\
-            s.setProperty('--sa-b','\(insets.bottom)px');s.setProperty('--sa-l','\(insets.left)px')})(document.documentElement.style);0
+            (d=>{const s=d.style;s.setProperty('--sa-t','\(insets.top)px');s.setProperty('--sa-r','\(insets.right)px');\
+            s.setProperty('--sa-b','\(insets.bottom)px');s.setProperty('--sa-l','\(insets.left)px');d.dataset.island='\(island)'})(document.documentElement);0
             """)
     }
 }
