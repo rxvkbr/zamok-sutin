@@ -338,6 +338,22 @@ const EN={
   "Мильня": "Soap Room",
   "Музична кімната": "Music Room",
   "Пекарня": "Bakery",
+  "Годинникова вежа": "Clock Tower",
+  "«Годинникова вежа». Звідти рівно цокає, ніби хтось дуже терплячий рахує.": "The Clock Tower. A steady ticking comes from it, as if someone very patient is counting.",
+  "До ковзанки": "To the rink",
+  "Обід": "Lunch",
+  "Вечірній чай": "Evening tea",
+  "Колискова": "Lullaby",
+  "Розклад виконано!": "Schedule complete!",
+  "Велике колесо": "Big wheel",
+  "Мале колесо": "Small wheel",
+  "Годинник вибив «": "The clock strikes ‘",
+  "»! На табличці новий час.": "’! The slate shows a new time.",
+  "Годинник вибив «Колискову»! Увесь розклад виконано.": "The clock strikes ‘Lullaby’! The whole schedule is done.",
+  "З годинника випала картка. Певно, вона давно чекала свого часу.": "A card drops out of the clock. It must have been waiting for its time.",
+  "Велике колесо крутить години, мале колесо хвилини. Табличка біля циферблата каже, котра має бути.": "The big wheel turns the hours, the small wheel the minutes. The slate by the dial says what time it should be.",
+  "Кузьма Цокало": "Kuzma Tick",
+  "Лагодив годинники так, що вони приходили вчасно навіть туди, куди їх не кликали.": "Mended clocks so well that they arrived on time even where nobody had invited them.",
   "Ковзанка": "Skating Rink",
   "«Ковзанка». Звідти чути, як хтось радісно гупнув і засміявся.": "The Skating Rink. You can hear someone happily thud down and laugh.",
   "Сніжинка: ": "Snowflake: ",
@@ -835,7 +851,8 @@ const ZONE={
   24:{name:'Мильня',ceil:6,floor:'marble',amb:.6},
   25:{name:'Музична кімната',ceil:6,floor:'wood',amb:.55},
   26:{name:'Пекарня',ceil:5.5,floor:'flag',amb:.6},
-  27:{name:'Ковзанка',ceil:7,floor:'marble',open:true,amb:.5}
+  27:{name:'Ковзанка',ceil:7,floor:'marble',open:true,amb:.5},
+  28:{name:'Годинникова вежа',ceil:8,floor:'wood',amb:.5}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -885,6 +902,8 @@ rect(42,18,48,28,25);
 rect(74,15,79,27,26);
 /* skating rink (zone 27): open air, south of the courtyard */
 rect(14,29,28,35,27);
+/* clock tower (zone 28): east of the rink */
+rect(31,30,40,36,28);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -1172,7 +1191,8 @@ const CARDS=[
   {n:30,name:'Параска Казкарка',lore:'Розповідала казки так, що навіть замок не засинав до кінця.',icon:'book',hue:30},
   {n:31,name:'Ярина Окраєць',lore:'Пекла хліб такий запашний, що місяць щоночі заглядав у кухонне вікно.',icon:'bread',hue:36},
   {n:32,name:'Тиміш Сховайко',lore:'Ховався так добре, що його досі шукають. Але на обід він знаходиться сам.',icon:'paw',hue:22},
-  {n:33,name:'Остап Ковзаненко',lore:'Ковзався так граційно, що лід сам розступався, аби не заважати.',icon:'skate',hue:200}
+  {n:33,name:'Остап Ковзаненко',lore:'Ковзався так граційно, що лід сам розступався, аби не заважати.',icon:'skate',hue:200},
+  {n:34,name:'Кузьма Цокало',lore:'Лагодив годинники так, що вони приходили вчасно навіть туди, куди їх не кликали.',icon:'clock',hue:45}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1207,6 +1227,7 @@ const ICON={
   bread(g){ g.beginPath(); g.ellipse(0,10,48,30,0,0,TAU); g.stroke(); for(const x of [-22,0,22]){ g.beginPath(); g.moveTo(x-8,-6); g.lineTo(x+8,14); g.stroke(); } },
   paw(g){ g.beginPath(); g.ellipse(0,18,26,22,0,0,TAU); g.fill(); for(const [x,y] of [[-30,-14],[-11,-32],[11,-32],[30,-14]]){ g.beginPath(); g.ellipse(x,y,9,12,0,0,TAU); g.fill(); } },
   skate(g){ g.beginPath(); g.moveTo(-30,-44); g.lineTo(-30,10); g.lineTo(30,10); g.quadraticCurveTo(38,-6,20,-14); g.lineTo(-6,-20); g.lineTo(-6,-44); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-40,30); g.lineTo(36,30); g.quadraticCurveTo(48,30,46,20); g.stroke(); g.beginPath(); g.moveTo(-20,10); g.lineTo(-20,30); g.moveTo(20,10); g.lineTo(20,30); g.stroke(); },
+  clock(g){ g.beginPath(); g.arc(0,0,46,0,TAU); g.stroke(); for(let i=0;i<12;i++){ const a=i/12*TAU; g.beginPath(); g.moveTo(Math.cos(a)*38,Math.sin(a)*38); g.lineTo(Math.cos(a)*44,Math.sin(a)*44); g.stroke(); } g.beginPath(); g.moveTo(0,0); g.lineTo(0,-30); g.moveTo(0,0); g.lineTo(20,8); g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1214,7 +1235,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, skate:(g,t)=>{ g.translate(Math.sin(t*.9)*10,0); g.rotate(Math.sin(t*.9)*.06); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, clock:(g,t)=>{}, skate:(g,t)=>{ g.translate(Math.sin(t*.9)*10,0); g.rotate(Math.sin(t*.9)*.06); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1227,6 +1248,7 @@ const ICON_FX={
   cup:(g,t)=>{ const k=(t*.7)%1; dot(g,-24+k*48,-46,4,Math.sin(k*Math.PI)); },
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
+  clock:(g,t)=>{ const a=t*.8; g.globalAlpha=.8; g.beginPath(); g.moveTo(0,0); g.lineTo(Math.sin(a)*40,-Math.cos(a)*40); g.stroke(); g.globalAlpha=1; },
   skate:(g,t)=>{ for(let i=0;i<4;i++){ const k=(t*.25+i/4)%1; dot(g,-50+i*30+Math.sin(t+i)*6,-70+k*140,2.5,Math.sin(k*Math.PI)*.8); } },
   paw:(g,t)=>{ for(let i=0;i<2;i++){ const k=(t*.5+i/2)%1; dot(g,-50+i*100,40-k*60,3,Math.sin(k*Math.PI)*.7); } },
   bread:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.4+i/3)%1; g.globalAlpha=Math.sin(k*Math.PI)*.6; g.beginPath(); g.moveTo(-20+i*20,-26-k*40); g.quadraticCurveTo(-12+i*20,-34-k*40,-20+i*20,-42-k*40); g.stroke(); } g.globalAlpha=1; },
@@ -2373,6 +2395,53 @@ let iceHint=false;
 updaters.push(()=>{ if(!iceHint&&state==='play'&&onIce(hero.x,hero.z)){ iceHint=true; toast('Слизько! На льоду герой котиться далі, навіть коли відпустиш клавішу.',4200); } });
 hints.push({x:P(15,30).x,z:P(15,30).z,r:2.6,text:'Над льодом кружляють вісім сніжинок. Проїдь крізь кожну.',unless:'flakesAll'});
 
+/* ================= clock tower: Годинникова вежа ================= */
+/* A big clock face on the east wall, two wheels on pedestals: the big wheel moves the hour hand one hour, the small
+   wheel moves the minute hand a quarter. A slate beside the clock asks for a time; when the hands show it, the clock
+   strikes and the slate asks for the next one (clock1..3). Hours and minutes never carry into each other, so each
+   wheel does exactly what it says. Three times give card 34. */
+addPortalDoor(28,33,'E','Годинникова вежа',()=>warp(P(32,33).x,P(32,33).z,Math.PI/2),'«Годинникова вежа». Звідти рівно цокає, ніби хтось дуже терплячий рахує.');
+addPortalDoor(31,33,'W','До ковзанки',()=>warp(P(28,32).x,P(28,32).z,-Math.PI/2));
+for(const c of [[31,30,'N'],[31,36,'S'],[40,30,'E'],[40,36,'E']]) addTorch(c[0],c[1],c[2],{y:3,power:1.4,dist:10});
+const CLOCK_TASKS=[{id:'clock1',name:'Обід',h:12,m:0},{id:'clock2',name:'Вечірній чай',h:5,m:45},{id:'clock3',name:'Колискова',h:9,m:15}];
+const clk={h:9,m:30,task:0};
+const clockF=wallFace(40,33,'E'), cg=new T.Group(); cg.position.set(clockF.x+clockF.nx*.08,3.4,clockF.z); cg.rotation.y=clockF.rot; scene.add(cg);
+(function face(){ const tex=ctex(512,512,(g,w,h)=>{ g.fillStyle='#efe4c8'; g.beginPath(); g.arc(256,256,250,0,TAU); g.fill(); g.lineWidth=14; g.strokeStyle='#8a6a3a'; g.stroke();
+    g.fillStyle='#3a2a18'; g.textAlign='center'; g.textBaseline='middle'; g.font='bold 46px Georgia, serif'; const R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+    for(let i=0;i<12;i++){ const a=i/12*TAU-Math.PI/2; g.fillText(R[i],256+Math.cos(a)*195,256+Math.sin(a)*195); }
+    for(let i=0;i<60;i++){ const a=i/60*TAU; g.lineWidth=i%5?2:5; g.beginPath(); g.moveTo(256+Math.cos(a)*232,256+Math.sin(a)*232); g.lineTo(256+Math.cos(a)*(i%5?222:212),256+Math.sin(a)*(i%5?222:212)); g.stroke(); } },false);
+  const m=new T.Mesh(new T.CircleGeometry(2.2,40),new T.MeshLambertMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.2})); cg.add(m);
+  const rim=new T.Mesh(new T.TorusGeometry(2.25,.12,6,40),matGold); cg.add(rim); })();
+function hand(len,w,mat){ const p=new T.Group(); p.position.z=.05; cg.add(p); const b=new T.Mesh(new T.BoxGeometry(w,len,.05),mat); b.position.y=len/2-.15; p.add(b); return p; }
+const hourHand=hand(1.2,.16,L({color:0x2a1a10})), minHand=hand(1.8,.09,L({color:0x2a1a10})); minHand.position.z=.08;
+const pin=cyl(.12,.12,.12,10,matGold,0,0,.12,cg); pin.rotation.x=Math.PI/2;
+let handA={h:0,m:0};
+function handTargets(){ return {h:-((clk.h%12)+clk.m/60)/12*TAU, m:-clk.m/60*TAU}; }
+updaters.push((t,dt)=>{ const tg=handTargets(); handA.h+=(tg.h-handA.h)*Math.min(1,8*dt); handA.m+=(tg.m-handA.m)*Math.min(1,8*dt); hourHand.rotation.z=handA.h; minHand.rotation.z=handA.m; });
+{ const tg=handTargets(); handA.h=tg.h; handA.m=tg.m; }
+const slateC=document.createElement('canvas'); slateC.width=384; slateC.height=256; const slateT=new T.CanvasTexture(slateC); slateT.encoding=T.sRGBEncoding;
+function drawSlate(){ const g=slateC.getContext('2d'); g.fillStyle='#22282a'; g.fillRect(0,0,384,256); g.strokeStyle='#8a6a3a'; g.lineWidth=12; g.strokeRect(6,6,372,244);
+  g.fillStyle='#e8eef0'; g.textAlign='center'; g.font='italic 30px Georgia, serif';
+  if(clk.task>=CLOCK_TASKS.length){ g.fillText(tr('Розклад виконано!'),192,128); slateT.needsUpdate=true; return; }
+  const tk=CLOCK_TASKS[clk.task]; g.fillText(tr(tk.name),192,90); g.font='bold 64px Georgia, serif'; g.fillText(tk.h+':'+String(tk.m).padStart(2,'0'),192,170); slateT.needsUpdate=true; }
+(function slate(){ const f=wallFace(40,31,'E'), m=new T.Mesh(new T.PlaneGeometry(1.8,1.2),new T.MeshLambertMaterial({map:slateT,emissive:0xffffff,emissiveMap:slateT,emissiveIntensity:.2})); m.position.set(f.x+f.nx*.05,2.2,f.z); m.rotation.y=f.rot; scene.add(m); })();
+function clockCheck(){ if(clk.task>=CLOCK_TASKS.length) return; const tk=CLOCK_TASKS[clk.task]; if(clk.h===tk.h&&clk.m===tk.m) setTimeout(()=>trigger(tk.id),450); }
+function wheel(cx,cz,name,big,fn){ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g); cyl(.3,.4,1,8,matStone,0,.5,0,g);
+  const w=new T.Group(); w.position.y=1.5; g.add(w); const r=big?.75:.5; const ring=new T.Mesh(new T.TorusGeometry(r,.08,6,20),matGold); w.add(ring);
+  for(let i=0;i<(big?8:6);i++){ const s=box(r*2,.06,.06,matDarkWood,0,0,0,w); s.rotation.z=i/(big?8:6)*Math.PI; }
+  w.rotation.y=Math.PI/2; circles.push({x:p.x,z:p.z,r:.5}); let spin=0; updaters.push((t,dt)=>{ if(spin>0){ const d=Math.min(spin,dt*4); spin-=d; w.children.forEach(c=>c.rotation.z+=d); } });
+  addIt({name,pos:new T.Vector3(p.x,1.5,p.z),range:7,cell:idx(cx,cz),onHit(){ spin+=big?.8:.5; fn(); Snd.note(big?60:72,.1); burst(p.x,1.5,p.z,0xd2a94c,6,1,.3,0); clockCheck(); }}); }
+wheel(37,31,'Велике колесо',true,()=>{ clk.h=clk.h%12+1; });
+wheel(37,35,'Мале колесо',false,()=>{ clk.m=(clk.m+15)%60; });
+for(const [k,tk] of CLOCK_TASKS.entries()) defMech(tk.id,inst=>{ clk.task=Math.max(clk.task,k+1); drawSlate();
+  if(!inst){ for(let i=0;i<3;i++) setTimeout(()=>Snd.bell(),i*700); burst(clockF.x+clockF.nx*.5,3.4,clockF.z,0xffe8b0,30,2.4,.9,0); giveSparks(3,clockF.x+clockF.nx*.8,3,clockF.z);
+    toast(k<2?tr('Годинник вибив «')+tr(tk.name)+tr('»! На табличці новий час.'):'Годинник вибив «Колискову»! Увесь розклад виконано.',4200); }
+  if(CLOCK_TASKS.every(q=>mech[q.id].done)) (inst?trigger('clockAll',true):setTimeout(()=>trigger('clockAll'),2400)); });
+defMech('clockAll',inst=>{ if(!inst){ Snd.card(); toast('З годинника випала картка. Певно, вона давно чекала свого часу.',5200); } spawnCard(34,P(35,33).x,1.25,P(35,33).z,{rise:inst?0:1}); });
+drawSlate();
+hints.push({x:P(32,33).x,z:P(32,33).z,r:3,text:'Велике колесо крутить години, мале колесо хвилини. Табличка біля циферблата каже, котра має бути.',unless:'clockAll'});
+[[32,31],[32,35],[39,31],[39,35]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -2627,6 +2696,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Пекарня',[['bread1','Паляниця'],['bread2','Батон'],['bread3','Калач']]],
   ['Хованки',[['hide1','Знайдено вперше'],['hide2','Знайдено вдруге'],['hide3','Знайдено втретє']]],
   ['Ковзанка',[['flakesAll','Вісім сніжинок над льодом']]],
+  ['Годинникова вежа',[['clock1','Обід'],['clock2','Вечірній чай'],['clock3','Колискова']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
@@ -2736,7 +2806,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,foes,foeBolts,shield,club};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,clk,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
