@@ -643,6 +643,29 @@ async function clockTower() {
   check('двері вежі ведуть на ковзанку', (await zoneNow()) === 27);
 }
 
+async function lanternHall() {
+  await tp(43, 19, N); await cast('Зала ліхтариків'); await waitState('play', 5); await gw(0.5);
+  check('герой у Залі ліхтариків', (await zoneNow()) === 29);
+  const lit = () => g(() => window.__g.lampG.on.filter(Boolean).length);
+  const press = async k => { const cx = 43 + (k % 3) * 2, cz = 6 + Math.floor(k / 3) * 2; await tp(cx, cz + 1, N);
+    const ok = await g(([cx, cz]) => window.__g.target && window.__g.target.cell === window.__g.idx(cx, cz), [cx, cz]);
+    check('ціль: ліхтарик ' + k, ok); await cast('Ліхтарик'); };
+  const ROUNDS = [[4], [0, 8], [1, 3, 5, 7]];
+  for (const [i, ks] of ROUNDS.entries()) {
+    for (let t = 0; t < 50 && (await lit()) === 9; t++) await page.waitForTimeout(100);   // новий раунд ставиться за setTimeout
+    check('загадка ' + (i + 1) + ' починається з погаслих', (await lit()) < 9);
+    await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9);
+    for (const k of ks.slice(1)) await press(k);
+    for (let t = 0; t < 30 && !(await has('lamp' + (i + 1))); t++) await page.waitForTimeout(100);
+    check('загадку ' + (i + 1) + ' розгадано', await has('lamp' + (i + 1)));
+  }
+  await snap('44-lanterns');
+  await grabCard(35, 44, 11);
+  check('картка 35: Зала ліхтариків', await hasCard(35));
+  await tp(43, 12, S); await cast('До Музичної кімнати'); await waitState('play', 5); await gw(0.5);
+  check('двері зали ведуть у Музичну кімнату', (await zoneNow()) === 25);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -663,7 +686,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує двадцять один розділ', (await page.locator('#diaryList .dy').count()) === 21);
+  check('щоденник показує двадцять два розділи', (await page.locator('#diaryList .dy').count()) === 22);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -713,6 +736,7 @@ try {
   await hideSeek();
   await rink();
   await clockTower();
+  await lanternHall();
   await portraits();
   await pauseAndSave();
 } catch (e) {
