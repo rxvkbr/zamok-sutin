@@ -99,7 +99,23 @@ final class GameWebView: WKWebView {
     }
 }
 #else
-typealias GameWebView = WKWebView
+/// On the Mac a key the page did not mark as handled (a held W, A, S or D sends repeats) falls through the
+/// responder chain to the window, and the window beeps. A quiet responder right after the web view swallows them;
+/// menu shortcuts arrive through performKeyEquivalent and are not affected.
+final class GameWebView: WKWebView {
+    private let quiet = QuietKeys()
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil, nextResponder !== quiet else { return }
+        quiet.nextResponder = nextResponder
+        nextResponder = quiet
+    }
+}
+
+final class QuietKeys: NSResponder {
+    override func keyDown(with event: NSEvent) {}
+    override func keyUp(with event: NSEvent) {}
+}
 #endif
 
 /// Serves the files of the bundled game folder.
