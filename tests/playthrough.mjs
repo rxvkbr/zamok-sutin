@@ -446,6 +446,25 @@ async function beamHall() {
   check('двері зали ведуть на кухню', (await zoneNow()) === 20);
 }
 
+// ---------- Портретна зала: шість сонних портретів ----------
+async function portraits() {
+  await tp(24, 17, E); await cast('Портретна зала'); await waitState('play', 5); await gw(0.5);
+  check('герой у Портретній залі', (await zoneNow()) === 22);
+  const P6 = [['Орина Сутінкова', 78, 2], ['Савка Дзвонар', 82, 2], ["Мар'яна Зореока", 86, 2], ['Панас Відсіч', 78, 10], ['Христя Галушка', 82, 10], ['Килина Росинка', 86, 10]];
+  for (const [name, cx, cz] of P6) {
+    await tp(cx, cz === 2 ? 4 : 8, cz === 2 ? N : S); await cast(name);
+    check(name + ' прокидається й говорить', await waitState('talk', 4)); await talkThrough(); await waitState('play', 3);
+  }
+  check('усі шість портретів не сплять', await has('pt0') && await has('pt5'));
+  await tp(82, 8, S); await cast('Христя Галушка'); check('портрет говорить і вдруге', await waitState('talk', 3)); await gw(1.5);
+  check('похвала знає про кухню', /Усі три страви/.test(await page.textContent('#talk')), await page.textContent('#talk'));
+  await snap('34-portraits'); await talkThrough(); await waitState('play', 3);
+  await gw(1.5); await tp(82, 7, N); await hold('KeyW', 0.2);
+  check('картка 25: Портретна зала', await hasCard(25));
+  await tp(77, 6, W); await cast('До холу'); await waitState('play', 5); await gw(0.5);
+  check('двері зали ведуть у хол', (await zoneNow()) === 2);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -466,7 +485,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує одинадцять кімнат', (await page.locator('#diaryList .dy').count()) === 11);
+  check('щоденник показує дванадцять кімнат', (await page.locator('#diaryList .dy').count()) === 12);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -507,6 +526,7 @@ try {
   await foxFriend();
   await kitchen();
   await beamHall();
+  await portraits();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
