@@ -28,6 +28,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 640, height: 360 }, locale: 'uk-UA' });   // гра обирає мову за мовою браузера
+await page.addInitScript(() => { window.__sutinDtMax = 0.1; });   // безголовий браузер малює повільно: більший крок пришвидшує проходження вдвічі
 const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|fonts\.g/.test(m.text())) errors.push('console: ' + m.text()); });

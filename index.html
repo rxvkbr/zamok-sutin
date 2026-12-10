@@ -2479,7 +2479,8 @@ function animHero(dt){ const k=clamp(hero.speed/5,0,1), s=Math.sin(hero.phase), 
   P_.fL.position.z=.05+s*.2*k; P_.fR.position.z=.05-s*.2*k; P_.fL.position.y=.05+Math.max(0,-Math.cos(hero.phase))*.08*k; P_.fR.position.y=.05+Math.max(0,Math.cos(hero.phase))*.08*k;
   P_.cloak.rotation.x=.1*k; P_.head.rotation.x=-.06*k; P_.tg.scale.setScalar(.2+castK*.5+Math.sin(time*4)*.02);
   P_.sh.position.set(hero.x,heightAt(hero.x,hero.z)+.025,hero.z); P_.sh.visible=hg.visible; }
-function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta(),.05); time+=dt;
+/* window.__sutinDtMax lets the slow headless test take larger steps; players always get the .05 cap */
+function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta(),window.__sutinDtMax||.05); time+=dt;
   pollPad();
   if(state==='play') updPlay(dt); else { if(state==='pause'||state==='title') cam.orbit+=dt*(state==='pause'?.07:.09); hero.speed=damp(hero.speed,0,8,dt); }
   for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; tw.t+=dt; const k=Math.min(1,tw.t/tw.dur); tw.fn(k); if(k>=1){ tweens.splice(i,1); if(tw.done) tw.done(); } }
