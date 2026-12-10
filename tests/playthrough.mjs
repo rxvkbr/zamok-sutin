@@ -363,10 +363,10 @@ async function observatory() {
   check('хибна зоря нічого не забирає', !(await has('star1')));
   const seqs = [[0, 3, 5, 1], [6, 2, 4, 1, 5], [2, 0, 4, 6, 3, 5]];
   for (let c = 0; c < 3; c++) { for (const k of seqs[c]) await hitStar(k); check('сузір’я ' + (c + 1) + ' засвітилось', await has('star' + (c + 1))); await gw(1.0); }
-  await gw(1.8); await tp(38, 45, N); await snap('27-sky'); await hold('KeyW', 0.3);
+  await gw(1.8); await tp(38, 45, N); await snap('27-sky'); await grabCard(20, 38, 44);
   check('картка 20: три сузір’я', await hasCard(20));
   await tp(38, 44, N); await cast('Телескоп'); await gw(2.5);
-  await tp(37, 40, E); await hold('KeyW', 0.4);
+  await grabCard(21, 38, 40);
   check('картка 21: зорепад', await hasCard(21));
   await tp(32, 42, W); await cast('До галереї'); await waitState('play', 5); await gw(0.5);
   check('двері обсерваторії ведуть на галерею', (await zoneNow()) === 3);
@@ -387,7 +387,7 @@ async function winter() {
     await tp(cx, cz, N); if (hidden) await orbOn(); await gw(0.6);
   }
   check('усі сім паперових зірочок', await has('psAll'));
-  await gw(1.5); await tp(6, 25, S); await hold('KeyW', 0.4);
+  await grabCard(22, 6, 26);
   check('картка 22: під ялинкою', await hasCard(22));
 }
 
@@ -421,7 +421,7 @@ async function kitchen() {
     check('страва ' + id + ' готова', await has(id));
   }
   await snap('32-kitchen');
-  await gw(1.5); await tp(88, 22, N); await hold('KeyW', 0.2);
+  await grabCard(23, 88, 21);
   check('картка 23: Кухня', await hasCard(23));
   await tp(83, 21, W); await cast('До комори'); await waitState('play', 5); await gw(0.5);
   check('двері кухні ведуть у комору', (await zoneNow()) === 7);
@@ -548,7 +548,7 @@ async function lostFound() {
   for (const [cx, cz] of [[3, 38], [97, 44], [87, 9]]) { await tp(cx, cz, N); await gw(0.4); }
   await tp(18, 17, W); await cast('Хома Знахідько'); await waitState('talk', 4); await gw(1); await snap('39-lost'); await talkThrough(); await waitState('play', 3);
   check('усі шість речей удома', await has('ret5'));
-  await waitCard(29); await tp(17, 17, W); await gw(0.4);
+  await grabCard(29, 17, 17);
   check('картка 29: Бюро знахідок', await hasCard(29));
 }
 
@@ -560,7 +560,7 @@ async function tales() {
     check('казка відкривається біля ' + cx + ',' + cz, await waitState('talk', 4)); await talkThrough(); await waitState('play', 3);
   }
   await waitCard(30); check('п’ять казок прочитано', await has('talesAll'));
-  await tp(6, 12, N); await gw(0.4);
+  await grabCard(30, 6, 12);
   check('картка 30: Казки замку', await hasCard(30));
 }
 
