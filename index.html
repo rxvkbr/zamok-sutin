@@ -2706,7 +2706,14 @@ function buildTouch(){
   '#tCast{width:88px!important;height:88px!important;font-size:34px!important;box-shadow:0 0 24px rgba(240,165,88,.35)}'+
   '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:46px!important;height:46px!important;pointer-events:auto;font-size:16px!important}'+
   '.veil{align-items:safe center}.veil .col{padding-left:max(24px,env(safe-area-inset-left),var(--sa-l,0px));padding-right:max(16px,env(safe-area-inset-right),var(--sa-r,0px))}'+
-  '@media (max-height:520px){.veil h1{font-size:3rem}.lead{font-size:1rem}.veil .col{padding-top:14px;padding-bottom:14px}}';
+  '@media (max-height:520px){.veil h1{font-size:3rem}.lead{font-size:1rem}.veil .col{padding-top:14px;padding-bottom:14px}}'+
+  /* A phone on its side: the title screen becomes two columns, story and button on the left, controls on the right, with no scrolling. */
+  '@media (max-height:520px) and (orientation:landscape){#start{align-items:center;overflow:hidden}'+
+  '#start .col{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.85fr);column-gap:clamp(24px,5vw,56px);row-gap:6px;align-items:start;width:100%;max-width:none;box-sizing:border-box}'+
+  '#start .col>*{grid-column:1}#start h1{font-size:clamp(2.4rem,9vh,3.2rem)}#start .lead{font-size:.95rem;line-height:1.35}'+
+  '#start .keys{grid-column:2;grid-row:1/span 8;align-self:center;gap:0;padding:6px 16px;font-size:.88rem;background:rgba(5,7,13,.55);border:1px solid rgba(240,200,140,.22);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}'+
+  '#start .keys li{padding:8px 0}#start .keys li+li{border-top:1px solid rgba(240,200,140,.12)}'+
+  '#start .go,#start .lang{justify-self:start}#start .go{margin-top:4px;padding:10px 24px;font-size:1.25rem}#start .note{font-size:.78rem}}';
   document.body.appendChild(st); // after the page's own <style> blocks, so these rules win at equal specificity
   const keysEl=document.querySelector('#start .keys');
   if(keysEl) keysEl.innerHTML=['Тягни пальцем у лівій половині: ходити','Тягни праворуч: оглянутись','Кнопка ✦ або дотик: закляття «Іскра»','«Сяйво» і «Щит» стануть кнопками, коли їх вивчиш','Клавіатура й геймпад теж працюють'].map(t=>'<li>'+tr(t)+'</li>').join('');
