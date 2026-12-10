@@ -336,6 +336,26 @@ const EN={
   "Портретна зала": "Portrait Hall",
   "Тиха заводь": "Quiet Backwater",
   "Мильня": "Soap Room",
+  "Музична кімната": "Music Room",
+  "«Музична кімната». Хтось за дверима настроює дзвіночки, й ніяк не настроїть.": "The Music Room. Someone behind the door keeps tuning the chimes and never quite gets there.",
+  "Браво!": "Bravo!",
+  "Мелодія ": "Tune ",
+  "До": "C", "Ре": "D", "Мі": "E", "Фа": "F", "Соль": "G", "Ля": "A", "Сі": "B",
+  "Дзвіночок «До»": "Chime C",
+  "Дзвіночок «Ре»": "Chime D",
+  "Дзвіночок «Мі»": "Chime E",
+  "Дзвіночок «Фа»": "Chime F",
+  "Дзвіночок «Соль»": "Chime G",
+  "Дзвіночок «Ля»": "Chime A",
+  "Дзвіночок «Сі»": "Chime B",
+  "Чисто зіграно! Табличка гортає сторінку.": "Cleanly played! The sheet turns its page.",
+  "Усі три мелодії! Дзвіночки дзвенять самі від радості.": "All three tunes! The chimes are ringing on their own for joy.",
+  "Сім дзвіночків і нотна табличка. Кольори нот на табличці такі самі, як у дзвіночків.": "Seven chimes and a music sheet. The notes on the sheet share the chimes' colours.",
+  "Перша мелодія": "First tune",
+  "Друга мелодія": "Second tune",
+  "Третя мелодія": "Third tune",
+  "Мелася Дзвінка": "Melasia Chime",
+  "Настроювала дзвіночки за скрипом дверей. Двері досі тримають тон.": "Tuned chimes by the creak of doors. The doors still hold the pitch.",
   "«Мильня». З-під дверей вилітають бульбашки й лопаються від цікавості.": "The Soap Room. Bubbles drift out from under the door and pop out of curiosity.",
   "До Портретної зали": "To the Portrait Hall",
   "Бульбашка": "Bubble",
@@ -711,7 +731,8 @@ const ZONE={
   21:{name:'Зала променів',ceil:7,floor:'marble',amb:.35},
   22:{name:'Портретна зала',ceil:7,floor:'wood',amb:.55},
   23:{name:'Тиха заводь',ceil:7,floor:'flag',amb:.5},
-  24:{name:'Мильня',ceil:6,floor:'marble',amb:.6}
+  24:{name:'Мильня',ceil:6,floor:'marble',amb:.6},
+  25:{name:'Музична кімната',ceil:6,floor:'wood',amb:.55}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -755,6 +776,8 @@ rect(76,2,88,10,22);
 rect(90,30,98,44,23); rect(92,32,96,42,23,-.8);
 /* soap room (zone 24): east of the portrait hall */
 rect(91,2,98,12,24);
+/* music room (zone 25): between the storeroom and the lesson wing */
+rect(42,18,48,28,25);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -1036,7 +1059,8 @@ const CARDS=[
   {n:24,name:'Злата Відблиск',lore:'Ловила сонячних зайчиків і випускала їх у найтемніших коридорах.',icon:'prism',hue:48},
   {n:25,name:'Ілько Пензлик',lore:'Малював портрети так живо, що ті виходили з рам попити чаю.',icon:'frame',hue:12},
   {n:26,name:'Марко Паперовий',lore:'Складав човники з контрольних і пускав їх калюжами. Жоден не потонув.',icon:'boat',hue:200},
-  {n:27,name:'Зося Піна',lore:'Видувала бульбашки такі міцні, що в них можна було переночувати.',icon:'bubble',hue:185}
+  {n:27,name:'Зося Піна',lore:'Видувала бульбашки такі міцні, що в них можна було переночувати.',icon:'bubble',hue:185},
+  {n:28,name:'Мелася Дзвінка',lore:'Настроювала дзвіночки за скрипом дверей. Двері досі тримають тон.',icon:'chimes',hue:95}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1065,6 +1089,7 @@ const ICON={
   frame(g){ g.strokeRect(-38,-50,76,100); g.lineWidth=2.5; g.strokeRect(-30,-42,60,84); g.lineWidth=5; g.beginPath(); g.arc(0,-10,14,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-22,36); g.quadraticCurveTo(-22,8,0,8); g.quadraticCurveTo(22,8,22,36); g.stroke(); for(const x of [-5,5]){ g.beginPath(); g.arc(x,-12,2.2,0,TAU); g.fill(); } },
   boat(g){ g.beginPath(); g.moveTo(-50,14); g.lineTo(50,14); g.lineTo(30,38); g.lineTo(-30,38); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,14); g.lineTo(0,-46); g.lineTo(-30,6); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-54,52); g.quadraticCurveTo(-27,44,0,52); g.quadraticCurveTo(27,60,54,52); g.stroke(); },
   bubble(g){ for(const [x,y,r] of [[-14,8,30],[26,-26,16],[30,26,11],[-34,-36,9]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); } g.beginPath(); g.arc(-22,-2,8,Math.PI*1.1,Math.PI*1.6); g.stroke(); },
+  chimes(g){ g.beginPath(); g.moveTo(-50,-46); g.lineTo(50,-46); g.stroke(); for(let i=0;i<5;i++){ const x=-36+i*18, l=80-i*12; g.beginPath(); g.moveTo(x,-46); g.lineTo(x,-38); g.stroke(); g.strokeRect(x-5,-38,10,l); } },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1072,7 +1097,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1085,6 +1110,7 @@ const ICON_FX={
   cup:(g,t)=>{ const k=(t*.7)%1; dot(g,-24+k*48,-46,4,Math.sin(k*Math.PI)); },
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
+  chimes:(g,t)=>{ const k=Math.floor(t*1.5)%5, q=(t*1.5)%1; dot(g,-36+k*18,-38+(80-k*12)+8,6,1-q); },
   bubble:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.3+i/3)%1; g.globalAlpha=Math.sin(k*Math.PI)*.7; g.beginPath(); g.arc(-40+i*36,60-k*120,4+i*2,0,TAU); g.stroke(); } g.globalAlpha=1; },
   boat:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.4+i/3)%1; dot(g,-40+k*80,58,2.5,Math.sin(k*Math.PI)*.8); } },
   frame:(g,t)=>{ if((t%3.5)<.15){ const c=g.fillStyle; g.fillStyle='hsl(12,42%,20%)'; g.fillRect(-9,-16,18,8); g.fillStyle=c; } },
@@ -2009,6 +2035,47 @@ defMech('bub30',inst=>{ soap.pops=Math.max(soap.pops,30); if(!inst){ Snd.card();
 hints.push({x:P(92,8).x,z:P(92,8).z,r:3,text:'Бульбашки з ночов лопаються від Іскри. Чим швидше, тим вища нота.',unless:'bub30'});
 [[92,3],[97,3],[97,11],[92,11]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= music room: Музична кімната, сім дзвіночків і нотна табличка ================= */
+/* Seven tuned chimes hang in a row, one per column. The sheet on the north wall shows a tune as coloured dots; playing it
+   turns the page. The last notes played are matched as a running suffix, so a wrong note never resets anything: the dots
+   on the sheet simply show how much of the tune the latest notes already match. Free play works any time. */
+addPortalDoor(37,20,'E','Музична кімната',()=>warp(P(43,23).x,P(43,23).z,Math.PI/2),'«Музична кімната». Хтось за дверима настроює дзвіночки, й ніяк не настроїть.');
+addPortalDoor(42,25,'W','До комори',()=>warp(P(36,20).x,P(36,20).z,-Math.PI/2));
+for(const c of [[42,19,'W'],[48,19,'E'],[45,28,'S']]) addTorch(c[0],c[1],c[2],{y:2.7,power:1.3,dist:9});
+const NOTES=[{n:'До',m:72,h:0},{n:'Ре',m:74,h:30},{n:'Мі',m:76,h:55},{n:'Фа',m:77,h:120},{n:'Соль',m:79,h:190},{n:'Ля',m:81,h:230},{n:'Сі',m:83,h:285}];
+const TUNES=[{id:'tune1',seq:[0,2,4,2,0]},{id:'tune2',seq:[4,4,5,4,2,0]},{id:'tune3',seq:[6,5,4,2,4,5,6]}];
+const music={played:[],page:0,match:0};
+const sheetF=wallFace(45,18,'N'), sheetC=document.createElement('canvas'); sheetC.width=512; sheetC.height=256; const sheetT=new T.CanvasTexture(sheetC); sheetT.encoding=T.sRGBEncoding;
+function drawSheet(){ const g=sheetC.getContext('2d'), w=512, h=256; g.fillStyle='#efe4c8'; g.fillRect(0,0,w,h); g.strokeStyle='#8a6a3a'; g.lineWidth=8; g.strokeRect(4,4,w-8,h-8);
+  g.strokeStyle='rgba(90,70,40,.35)'; g.lineWidth=2; for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(30,80+i*22); g.lineTo(w-30,80+i*22); g.stroke(); }
+  g.fillStyle='#4a3420'; g.textAlign='center'; g.font='italic 26px Georgia, serif';
+  if(music.page>=TUNES.length){ g.font='italic 48px Georgia, serif'; g.fillText(tr('Браво!'),w/2,150); sheetT.needsUpdate=true; return; }
+  g.fillText(tr('Мелодія ')+(music.page+1)+' / '+TUNES.length,w/2,46);
+  const seq=TUNES[music.page].seq, step=(w-80)/seq.length;
+  seq.forEach((k,i)=>{ const x=40+step*(i+.5), y=168-k*14, on=i<music.match; g.fillStyle='hsl('+NOTES[k].h+','+(on?90:45)+'%,'+(on?60:40)+'%)'; g.beginPath(); g.arc(x,y,on?17:13,0,TAU); g.fill();
+    if(on){ g.strokeStyle='#fff6d0'; g.lineWidth=3; g.stroke(); } g.fillStyle='#4a3420'; g.font='18px Georgia, serif'; g.fillText(tr(NOTES[k].n),x,236); });
+  sheetT.needsUpdate=true; }
+(function sheet(){ const m=new T.Mesh(new T.PlaneGeometry(4.4,2.2),new T.MeshLambertMaterial({map:sheetT,emissive:0xffffff,emissiveMap:sheetT,emissiveIntensity:.25})); m.position.set(sheetF.x+sheetF.nx*.05,3.1,sheetF.z+sheetF.nz*.05); m.rotation.y=sheetF.rot; scene.add(m);
+  box(4.7,.12,.12,matDarkWood,sheetF.x+sheetF.nx*.08,4.25,sheetF.z+sheetF.nz*.08); })();
+const bar=P(45,21); box(14.2,.14,.14,matDarkWood,bar.x,3.3,bar.z); for(const cx of [42,48]){ const p=P(cx,21); cyl(.08,.08,3.3,6,matDarkWood,p.x+(cx===42?-.9:.9),1.65,p.z); }
+const chimes=NOTES.map((nt,k)=>{ const p=P(42+k,21), len=1.9-k*.17, col=new T.Color().setHSL(nt.h/360,.55,.55);
+  const mat=new T.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.15}); const g=new T.Group(); g.position.set(p.x,3.25,p.z); scene.add(g);
+  cyl(.01,.01,.3,4,matIron,0,-.15,0,g); const tube=cyl(.11,.11,len,10,mat,0,-.3-len/2,0,g); circles.push({x:p.x,z:p.z,r:.3});
+  const c={g,mat,swing:0,nt}; updaters.push((t,dt)=>{ if(c.swing>0){ c.swing=Math.max(0,c.swing-dt); g.rotation.x=Math.sin(t*14)*.18*c.swing; mat.emissiveIntensity=.15+c.swing*.9; } });
+  c.it=addIt({name:'Дзвіночок «'+nt.n+'»',pos:new T.Vector3(p.x,2.2,p.z),range:7,cone:.9,cell:idx(42+k,21),onHit(){ playChime(k); }}); return c; });
+function playChime(k){ const c=chimes[k]; c.swing=1; Snd.note(c.nt.m,.16); burst(c.g.position.x,2.2,c.g.position.z,c.mat.color.getHex(),8,1.2,.4,0);
+  music.played.push(k); if(music.played.length>12) music.played.shift(); if(music.page>=TUNES.length) return;
+  const seq=TUNES[music.page].seq; let best=0; for(let n=Math.min(seq.length,music.played.length);n>0;n--){ let ok=true; for(let i=0;i<n;i++) if(music.played[music.played.length-n+i]!==seq[i]){ ok=false; break; } if(ok){ best=n; break; } }
+  music.match=best; drawSheet(); if(best===seq.length){ music.played.length=0; setTimeout(()=>trigger(TUNES[music.page].id),350); } }
+for(const tn of TUNES) defMech(tn.id,inst=>{ music.page=Math.max(music.page,TUNES.indexOf(tn)+1); music.match=0; drawSheet();
+  if(!inst){ Snd.secret(); burst(sheetF.x+sheetF.nx*.5,3.1,sheetF.z+sheetF.nz*.5,0xffe8b0,30,2.4,.8,0); giveSparks(3,sheetF.x+sheetF.nx*.6,3,sheetF.z+sheetF.nz*.6);
+    toast(music.page<TUNES.length?'Чисто зіграно! Табличка гортає сторінку.':'Усі три мелодії! Дзвіночки дзвенять самі від радості.',4200); }
+  if(TUNES.every(q=>mech[q.id].done)) (inst?trigger('tunesAll',true):setTimeout(()=>trigger('tunesAll'),1400)); });
+defMech('tunesAll',inst=>{ if(!inst){ Snd.card(); } spawnCard(28,P(45,24).x,1.25,P(45,24).z,{rise:inst?0:1}); });
+drawSheet();
+hints.push({x:P(43,23).x,z:P(43,23).z,r:3,text:'Сім дзвіночків і нотна табличка. Кольори нот на табличці такі самі, як у дзвіночків.',unless:'tunesAll'});
+[[43,27],[47,27],[47,19],[43,19]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -2256,6 +2323,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Портретна зала',[['pt0','Орина Сутінкова'],['pt1','Савка Дзвонар'],['pt2','Мар\'яна Зореока'],['pt3','Панас Відсіч'],['pt4','Христя Галушка'],['pt5','Килина Росинка']]],
   ['Тиха заводь',[['boat1','Золотий човник'],['boat2','Синій човник'],['boat3','Червоний човник']]],
   ['Мильня',[['bub10','Десять бульбашок'],['bub20','Двадцять бульбашок'],['bub30','Тридцять бульбашок']]],
+  ['Музична кімната',[['tune1','Перша мелодія'],['tune2','Друга мелодія'],['tune3','Третя мелодія']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
@@ -2361,7 +2429,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,foes,foeBolts,shield,club};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

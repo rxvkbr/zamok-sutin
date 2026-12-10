@@ -510,6 +510,29 @@ async function soapRoom() {
   check('двері Мильні ведуть у Портретну залу', (await zoneNow()) === 22);
 }
 
+// ---------- Музична кімната: дзвіночки й нотна табличка ----------
+const NOTE = ['До', 'Ре', 'Мі', 'Фа', 'Соль', 'Ля', 'Сі'];
+const chime = async k => { await tp(42 + k, 23, N); await cast('Дзвіночок «' + NOTE[k] + '»'); };
+async function musicRoom() {
+  await tp(36, 20, E); await cast('Музична кімната'); await waitState('play', 5); await gw(0.5);
+  check('герой у Музичній кімнаті', (await zoneNow()) === 25);
+  for (const k of [0, 2, 6]) await chime(k);
+  check('фальшива нота нічого не забирає', !(await has('tune1')));
+  for (const k of [0, 2, 4]) await chime(k);
+  check('табличка бачить, скільки вже зіграно', (await g(() => window.__g.music.match)) === 3);
+  for (const k of [2, 0]) await chime(k);
+  check('перша мелодія', await has('tune1'));
+  for (const k of [4, 4, 5, 4, 2, 0]) await chime(k);
+  check('друга мелодія', await has('tune2'));
+  for (const k of [6, 5, 4, 2, 4, 5, 6]) await chime(k);
+  check('третя мелодія', await has('tune3'));
+  await snap('38-music');
+  await gw(1.5); await tp(45, 25, N); await hold('KeyW', 0.3);
+  check('картка 28: Музична кімната', await hasCard(28));
+  await tp(42, 25, W); await cast('До комори'); await waitState('play', 5); await gw(0.5);
+  check('двері музичної кімнати ведуть у комору', (await zoneNow()) === 7);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -530,7 +553,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує чотирнадцять кімнат', (await page.locator('#diaryList .dy').count()) === 14);
+  check('щоденник показує п’ятнадцять кімнат', (await page.locator('#diaryList .dy').count()) === 15);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -573,6 +596,7 @@ try {
   await beamHall();
   await backwater();
   await soapRoom();
+  await musicRoom();
   await portraits();
   await pauseAndSave();
 } catch (e) {
