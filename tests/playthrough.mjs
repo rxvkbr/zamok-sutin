@@ -533,6 +533,21 @@ async function musicRoom() {
   check('двері музичної кімнати ведуть у комору', (await zoneNow()) === 7);
 }
 
+// ---------- Бюро знахідок: шість загублених речей ----------
+async function lostFound() {
+  await tp(18, 17, W); await cast('Хома Знахідько');
+  check('Хома вітається', await waitState('talk', 4)); await talkThrough(); await waitState('play', 3);
+  for (const [cx, cz] of [[86, 19], [47, 27], [44, 46]]) { await tp(cx, cz, N); await gw(0.4); }
+  check('речі підбираються ходою', await has('lost0') && await has('lost2'));
+  await tp(18, 17, W); await cast('Хома Знахідько'); await waitState('talk', 4); await talkThrough(); await waitState('play', 3);
+  check('Хома приймає принесене', await has('ret0') && await has('ret2') && !(await has('ret3')));
+  for (const [cx, cz] of [[3, 38], [97, 44], [87, 9]]) { await tp(cx, cz, N); await gw(0.4); }
+  await tp(18, 17, W); await cast('Хома Знахідько'); await waitState('talk', 4); await gw(1); await snap('39-lost'); await talkThrough(); await waitState('play', 3);
+  check('усі шість речей удома', await has('ret5'));
+  await gw(1.5); await tp(18, 17, W); await hold('KeyA', 0.1); await tp(17, 17, W); await gw(0.4);
+  check('картка 29: Бюро знахідок', await hasCard(29));
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -553,7 +568,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує п’ятнадцять кімнат', (await page.locator('#diaryList .dy').count()) === 15);
+  check('щоденник показує шістнадцять кімнат', (await page.locator('#diaryList .dy').count()) === 16);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -597,6 +612,7 @@ try {
   await backwater();
   await soapRoom();
   await musicRoom();
+  await lostFound();
   await portraits();
   await pauseAndSave();
 } catch (e) {

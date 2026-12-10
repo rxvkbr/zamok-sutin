@@ -337,6 +337,31 @@ const EN={
   "Тиха заводь": "Quiet Backwater",
   "Мильня": "Soap Room",
   "Музична кімната": "Music Room",
+  "Бюро знахідок": "Lost and Found",
+  "Шкарпетка": "A sock",
+  "Ложка": "A spoon",
+  "Окуляри": "Glasses",
+  "Рукавичка": "A mitten",
+  "Парасолька": "An umbrella",
+  "Шарф": "A scarf",
+  "! Знахідка для бюро знахідок у холі.": "! Something for the Lost and Found in the hall.",
+  "Шкарпетка! Це професора Ярка. Друга досі живе в нього на нозі й дуже сумує.": "A sock! It belongs to Professor Yarko. The other one still lives on his foot and misses it terribly.",
+  "Ложка з кухні. Христя шукала її сорок років і вже звикла мішати пальцем.": "A spoon from the kitchen. Khrystia looked for it for forty years and got used to stirring with her finger.",
+  "Окуляри Тараса Зореліка! Без них він рахував зорі навпомацки.": "Taras Starcounter's glasses! Without them he counted stars by touch.",
+  "Рукавичка садівниці. У ній, здається, хтось уже зимував. Повертаю з квартирантом.": "The gardener's mitten. Someone seems to have spent the winter in it. Returning it with the lodger.",
+  "Парасолька від дощу, що падає лише в заводі. Власник досі стоїть там мокрий.": "An umbrella for the rain that falls only in the backwater. Its owner is still standing there, soaked.",
+  "Шарф Орини Сутінкової. Вона його в’язала триста років, і він ще не закінчений.": "Oryna of the Dusk's scarf. She has been knitting it for three hundred years and it is not finished yet.",
+  "Добрий вечір. Я Хома, бюро знахідок. Замок усе губить: шкарпетки, ложки, окуляри.": "Good evening. I am Khoma, Lost and Found. The castle loses everything: socks, spoons, glasses.",
+  "Знайдеш щось блискуче й нічийне, неси сюди. Нічого не підганяю, загублене вміє чекати.": "If you find something shiny that belongs to nobody, bring it here. No rush: lost things know how to wait.",
+  "Усі шість речей удома! Бюро можна зачиняти й пити чай.": "All six things are home! The bureau can close for tea.",
+  "Повернуто ": "Returned ",
+  " із 6. Дякую, це справді важливо комусь.": " of 6. Thank you, this truly matters to someone.",
+  "Бюро зачинене на чай. Але тобі завжди відчинено.": "The bureau is closed for tea. But it is always open for you.",
+  "Поки нічого нового. Загублене любить кути й темні полиці.": "Nothing new yet. Lost things love corners and dark shelves.",
+  "Хома Знахідько": "Khoma Finder",
+  "Хома дістав з-під столу картку: «Це теж хтось загубив. Тепер вона твоя».": "Khoma pulls a card from under the desk: ‘Someone lost this too. Now it is yours.’",
+  "Бюро знахідок. Привид за столом радий будь-якій знайденій речі.": "Lost and Found. The ghost at the desk is glad of anything you find.",
+  "Знаходив загублене раніше, ніж його встигали загубити.": "Found lost things before anyone had a chance to lose them.",
   "«Музична кімната». Хтось за дверима настроює дзвіночки, й ніяк не настроїть.": "The Music Room. Someone behind the door keeps tuning the chimes and never quite gets there.",
   "Браво!": "Bravo!",
   "Мелодія ": "Tune ",
@@ -1060,7 +1085,8 @@ const CARDS=[
   {n:25,name:'Ілько Пензлик',lore:'Малював портрети так живо, що ті виходили з рам попити чаю.',icon:'frame',hue:12},
   {n:26,name:'Марко Паперовий',lore:'Складав човники з контрольних і пускав їх калюжами. Жоден не потонув.',icon:'boat',hue:200},
   {n:27,name:'Зося Піна',lore:'Видувала бульбашки такі міцні, що в них можна було переночувати.',icon:'bubble',hue:185},
-  {n:28,name:'Мелася Дзвінка',lore:'Настроювала дзвіночки за скрипом дверей. Двері досі тримають тон.',icon:'chimes',hue:95}
+  {n:28,name:'Мелася Дзвінка',lore:'Настроювала дзвіночки за скрипом дверей. Двері досі тримають тон.',icon:'chimes',hue:95},
+  {n:29,name:'Хома Знахідько',lore:'Знаходив загублене раніше, ніж його встигали загубити.',icon:'sock',hue:340}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1090,6 +1116,7 @@ const ICON={
   boat(g){ g.beginPath(); g.moveTo(-50,14); g.lineTo(50,14); g.lineTo(30,38); g.lineTo(-30,38); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,14); g.lineTo(0,-46); g.lineTo(-30,6); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-54,52); g.quadraticCurveTo(-27,44,0,52); g.quadraticCurveTo(27,60,54,52); g.stroke(); },
   bubble(g){ for(const [x,y,r] of [[-14,8,30],[26,-26,16],[30,26,11],[-34,-36,9]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); } g.beginPath(); g.arc(-22,-2,8,Math.PI*1.1,Math.PI*1.6); g.stroke(); },
   chimes(g){ g.beginPath(); g.moveTo(-50,-46); g.lineTo(50,-46); g.stroke(); for(let i=0;i<5;i++){ const x=-36+i*18, l=80-i*12; g.beginPath(); g.moveTo(x,-46); g.lineTo(x,-38); g.stroke(); g.strokeRect(x-5,-38,10,l); } },
+  sock(g){ g.beginPath(); g.moveTo(-14,-50); g.lineTo(16,-50); g.lineTo(16,14); g.lineTo(40,30); g.quadraticCurveTo(50,48,30,52); g.lineTo(-6,38); g.quadraticCurveTo(-14,34,-14,24); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-14,-36); g.lineTo(16,-36); g.moveTo(-14,-24); g.lineTo(16,-24); g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1097,7 +1124,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1110,6 +1137,7 @@ const ICON_FX={
   cup:(g,t)=>{ const k=(t*.7)%1; dot(g,-24+k*48,-46,4,Math.sin(k*Math.PI)); },
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
+  sock:(g,t)=>{ const k=(t*.5)%1; dot(g,-40,40-k*60,3,Math.sin(k*Math.PI)*.7); dot(g,44,-30+k*30,2.5,Math.sin(k*Math.PI)*.6); },
   chimes:(g,t)=>{ const k=Math.floor(t*1.5)%5, q=(t*1.5)%1; dot(g,-36+k*18,-38+(80-k*12)+8,6,1-q); },
   bubble:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.3+i/3)%1; g.globalAlpha=Math.sin(k*Math.PI)*.7; g.beginPath(); g.arc(-40+i*36,60-k*120,4+i*2,0,TAU); g.stroke(); } g.globalAlpha=1; },
   boat:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.4+i/3)%1; dot(g,-40+k*80,58,2.5,Math.sin(k*Math.PI)*.8); } },
@@ -2076,6 +2104,48 @@ drawSheet();
 hints.push({x:P(43,23).x,z:P(43,23).z,r:3,text:'Сім дзвіночків і нотна табличка. Кольори нот на табличці такі самі, як у дзвіночків.',unless:'tunesAll'});
 [[43,27],[47,27],[47,19],[43,19]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= lost and found: Бюро знахідок у холі ================= */
+/* A ghost clerk keeps a desk in the main hall. Six lost things lie in six rooms; walking over one picks it up (lostN), and
+   Іскра at the clerk hands in everything carried (retN) with a small story about each owner. All six give card 29. */
+addTable(16,17,false);
+const clerk=(function(){ const p=P(15,17), g=new T.Group(); g.position.set(p.x+.2,0,p.z); scene.add(g);
+  const mat=new T.MeshLambertMaterial({color:0xcfe4ff,emissive:0x6a8ab0,emissiveIntensity:.6,transparent:true,opacity:.6,depthWrite:false});
+  const body=new T.Mesh(new T.ConeGeometry(.45,1.5,10,1,true),mat); body.position.y=1.05; g.add(body); const head=new T.Mesh(new T.SphereGeometry(.28,12,9),mat); head.position.y=1.95; g.add(head);
+  const cap=cyl(.22,.26,.16,10,L({color:0x2a3450}),0,2.2,0,g); const gl=glow(0xbfd8ff,1.6,.35); gl.position.set(p.x+.2,1.7,p.z); scene.add(gl);
+  const sign=new T.Mesh(new T.PlaneGeometry(1.3,.32),new T.MeshLambertMaterial({map:signTex('Бюро знахідок'),emissive:0x221a10})); const tp=P(16,17); sign.position.set(tp.x+.76,1.05,tp.z); sign.rotation.y=Math.PI/2; scene.add(sign);
+  updaters.push(t=>{ g.position.y=Math.sin(t*1.4)*.08; g.rotation.y=Math.PI/2+Math.sin(t*.5)*.25; });
+  return {g,p}; })();
+const LOST=[
+  {n:'Шкарпетка',cx:86,cz:19,col:0xd84a6a,kind:'sock',story:'Шкарпетка! Це професора Ярка. Друга досі живе в нього на нозі й дуже сумує.'},
+  {n:'Ложка',cx:47,cz:27,col:0xc8ccd4,kind:'spoon',story:'Ложка з кухні. Христя шукала її сорок років і вже звикла мішати пальцем.'},
+  {n:'Окуляри',cx:44,cz:46,col:0xd2a94c,kind:'glasses',story:'Окуляри Тараса Зореліка! Без них він рахував зорі навпомацки.'},
+  {n:'Рукавичка',cx:3,cz:38,col:0x4aa06a,kind:'mitten',story:'Рукавичка садівниці. У ній, здається, хтось уже зимував. Повертаю з квартирантом.'},
+  {n:'Парасолька',cx:97,cz:44,col:0x6a5ad8,kind:'umbrella',story:'Парасолька від дощу, що падає лише в заводі. Власник досі стоїть там мокрий.'},
+  {n:'Шарф',cx:87,cz:9,col:0xe8a040,kind:'scarf',story:'Шарф Орини Сутінкової. Вона його в’язала триста років, і він ще не закінчений.'}];
+function lostMesh(o,g){ const m=L({color:o.col,emissive:o.col,emissiveIntensity:.25});
+  if(o.kind==='sock'){ box(.18,.45,.18,m,0,.1,0,g); box(.32,.16,.18,m,.08,-.12,0,g); }
+  else if(o.kind==='spoon'){ cyl(.025,.025,.5,5,m,0,0,0,g); const b=new T.Mesh(new T.SphereGeometry(.1,8,6),m); b.scale.set(1,1.4,.4); b.position.y=.3; g.add(b); }
+  else if(o.kind==='glasses'){ for(const x of [-.14,.14]){ const r=new T.Mesh(new T.TorusGeometry(.11,.02,5,14),m); r.position.x=x; g.add(r); } box(.08,.02,.02,m,0,.02,0,g); }
+  else if(o.kind==='mitten'){ box(.3,.36,.12,m,0,0,0,g); box(.1,.18,.1,m,.18,.04,0,g); }
+  else if(o.kind==='umbrella'){ const c=new T.Mesh(new T.ConeGeometry(.42,.25,8,1,true),new T.MeshLambertMaterial({color:o.col,side:T.DoubleSide})); c.position.y=.3; g.add(c); cyl(.015,.015,.6,4,matIron,0,0,0,g); }
+  else { for(let i=0;i<4;i++) box(.16,.07,.2,i%2?m:L({color:0xf4ecd8}),0,-.2+i*.13,0,g); } }
+let lostCarry=0, lostBack=0;
+LOST.forEach((o,k)=>{ const p=P(o.cx,o.cz), g=new T.Group(); g.position.set(p.x,p.h+.9,p.z); scene.add(g); lostMesh(o,g); const gl=glow(o.col,.9,.45); g.add(gl); o.g=g;
+  updaters.push(t=>{ if(!g.visible) return; g.rotation.y=t*1.2+k; g.position.y=p.h+.9+Math.sin(t*1.8+k)*.08;
+    if(state==='play'&&!mech['lost'+k].done){ const dx=hero.x-p.x, dz=hero.z-p.z; if(dx*dx+dz*dz<1.2) trigger('lost'+k); } });
+  defMech('lost'+k,inst=>{ g.visible=false; if(!mech['ret'+k].done) lostCarry++;
+    if(!inst){ Snd.reveal(k+2); burst(p.x,p.h+.9,p.z,o.col,18,1.8,.6,0); toast(tr(o.n)+tr('! Знахідка для бюро знахідок у холі.'),3400); } });
+  defMech('ret'+k,inst=>{ lostBack++; if(mech['lost'+k].done&&!inst) lostCarry=Math.max(0,lostCarry-1); if(inst) g.visible=false; }); });
+function clerkTalk(){ const lines=[]; if(!lostBack&&!lostCarry) lines.push('Добрий вечір. Я Хома, бюро знахідок. Замок усе губить: шкарпетки, ложки, окуляри.','Знайдеш щось блискуче й нічийне, неси сюди. Нічого не підганяю, загублене вміє чекати.');
+  const give=LOST.map((o,k)=>k).filter(k=>mech['lost'+k].done&&!mech['ret'+k].done);
+  for(const k of give){ trigger('ret'+k); lines.push(LOST[k].story); }
+  if(give.length){ giveSparks(2*give.length,clerk.p.x,1.6,clerk.p.z); Snd.secret(); lines.push(lostBack>=LOST.length?'Усі шість речей удома! Бюро можна зачиняти й пити чай.':tr('Повернуто ')+lostBack+tr(' із 6. Дякую, це справді важливо комусь.')); }
+  else if(lostBack||lostCarry) lines.push(lostBack>=LOST.length?'Бюро зачинене на чай. Але тобі завжди відчинено.':'Поки нічого нового. Загублене любить кути й темні полиці.');
+  say('Хома Знахідько',lines,()=>{ if(lostBack>=LOST.length&&!mech.lostAll.done) setTimeout(()=>trigger('lostAll'),400); }); }
+addIt({name:'Хома Знахідько',pos:new T.Vector3(clerk.p.x+.2,1.8,clerk.p.z),range:7,cell:idx(15,17),onHit(){ clerkTalk(); }});
+defMech('lostAll',inst=>{ if(!inst){ Snd.card(); toast('Хома дістав з-під столу картку: «Це теж хтось загубив. Тепер вона твоя».',5600); } spawnCard(29,P(17,17).x,1.25,P(17,17).z,{rise:inst?0:1}); });
+hints.push({x:P(17,17).x,z:P(17,17).z,r:2.4,text:'Бюро знахідок. Привид за столом радий будь-якій знайденій речі.',unless:'lostAll'});
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -2324,6 +2394,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Тиха заводь',[['boat1','Золотий човник'],['boat2','Синій човник'],['boat3','Червоний човник']]],
   ['Мильня',[['bub10','Десять бульбашок'],['bub20','Двадцять бульбашок'],['bub30','Тридцять бульбашок']]],
   ['Музична кімната',[['tune1','Перша мелодія'],['tune2','Друга мелодія'],['tune3','Третя мелодія']]],
+  ['Бюро знахідок',[['ret0','Шкарпетка'],['ret1','Ложка'],['ret2','Окуляри'],['ret3','Рукавичка'],['ret4','Парасолька'],['ret5','Шарф']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
