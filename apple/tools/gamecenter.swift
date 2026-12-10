@@ -86,7 +86,7 @@ func id(_ o: JSON) -> String { o["id"] as? String ?? "" }
 func rel(_ name: String, _ type: String, _ id: String) -> JSON { [name: ["data": ["type": type, "id": id]]] }
 
 var problems = 0
-func step(_ what: String, _ work: () async throws -> Void) async {
+@MainActor func step(_ what: String, _ work: () async throws -> Void) async {
     do { try await work() } catch { problems += 1; print("  ✗ \(what): \(error)") }
 }
 
