@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Замок Сутінь</title>
 <meta name="claude:search" content="Замок Сутінь: чернетка 3D-гри в браузері. Керуєш учнем у каптурі від третьої особи, ходиш нічним магічним замком, пускаєш закляття «Іскра», відкриваєш тайники за стінами, збираєш картки чаклунів і вчиш закляття «Сяйво» на уроці в привида-вчительки. Темні кам'яні зали, смолоскипи, місячне світло, меню паузи з моторошною музикою. Пригодницька гра про школу магії, дослідження замку, low-poly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -217,6 +217,15 @@ const $=id=>document.getElementById(id);
 const LANG=(function(){ const pick=v=>v==='en'||v==='uk'?v:null; let st=null; try{ st=pick(localStorage.getItem('sutin.lang')); }catch(e){}
   return st||pick((location.hash||'').slice(1))||(/^uk/i.test(navigator.language||'')?'uk':'en'); })();
 const EN={
+  "Тягни пальцем у лівій половині: ходити": "Drag a finger on the left half: walk",
+  "Тягни праворуч: оглянутись": "Drag on the right: look around",
+  "Кнопка ✦ або дотик: закляття «Іскра»": "The ✦ button or a tap: the Spark spell",
+  "«Сяйво» і «Щит» стануть кнопками, коли їх вивчиш": "Radiance and Shield become buttons once you learn them",
+  "Клавіатура й геймпад теж працюють": "A keyboard and a gamepad work too",
+  "Іскра": "Spark",
+  "Сяйво": "Radiance",
+  "Щит": "Shield",
+  "Пауза": "Pause",
   "Ярема Тихосвіт": "Yarema Quietlight",
   "Носив світло в кишені й позичав його кожному, хто боявся темряви.": "Carried light in his pocket and lent it to anyone afraid of the dark.",
   "Місяць ночує в дворику,": "The moon sleeps in the courtyard,",
@@ -1323,7 +1332,7 @@ function spawnCard(n,x,y,z,o){ if(S.cards.has(n)||cardEnts[n]) return; o=o||{}; 
   const g=new T.Group(); g.position.set(x,y,z); g.add(m); const gl=glow(0xffc870,2.1,.5); g.add(gl); scene.add(g);
   const e={n,g,m,x,z,y0:y,r:o.r||1.05,rise:o.rise?0:1,ph:Math.random()*6}; if(o.rise) g.position.y=y-o.rise; e.riseFrom=o.rise||0; cardEnts[n]=e; pickups.push({card:e}); }
 function collectCard(e){ S.cards.add(e.n); foxJoy(); scene.remove(e.g); delete cardEnts[e.n]; const c=CARDS[e.n-1]; Snd.card(); burst(e.x,e.g.position.y,e.z,0xffd27a,40,3.6,1.1,2.5);
-  showReveal(c); updHud(); save();
+  showReveal(c); updHud(); save(); nativeCards(true);
   if(S.cards.size===CARDS.length) setTimeout(()=>trigger('finale'),4800); }
 /* finale: once every card is found, the castle throws a salute of coloured sparks around the hero for about twenty seconds */
 const finale={t:0,next:0};
@@ -1485,7 +1494,7 @@ function addLite(id,x,z,fn,r){ defMech(id,fn); lites.push({id,x,z,r2:(r||7)*(r||
 const orb={t:0,spr:glow(0xcfe6ff,2.6,0),core:glow(0xffffff,.5,0),light:new T.PointLight(0xcfe2ff,0,18,1.2)};
 scene.add(orb.spr,orb.core,orb.light);
 function castOrb(){ if(state!=='play') return; if(!mech.learn.done){ toast('Цього закляття ти ще не знаєш. Його вчать у Класі заклять.'); return; }
-  orb.t=16; revealN=0; hero.castT=.34; Snd.cast(); Snd.note(85,.1); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
+  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.cast(); Snd.note(85,.1); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
 updaters.push((t,dt)=>{
   const k=orb.t>0?Math.min(1,orb.t/2)*Math.min(1,(16-orb.t)*4+.2):0;
   if(orb.t>0&&state==='play'){ orb.t-=dt; if(orb.t<=0){ orb.t=0; $('cOrb').classList.add('idle'); } }
@@ -1669,7 +1678,7 @@ const shield={t:0,cool:0,since:9}, club={drill:false,drillN:0,introOn:false,miss
 const shieldM=new T.MeshBasicMaterial({map:texRing,color:0x9fe8ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 const shieldMesh=new T.Mesh(new T.CircleGeometry(.8,28),shieldM), shieldGl=glow(0x9fe8ff,2.4,0); scene.add(shieldMesh,shieldGl);
 function raiseShield(){ if(state!=='play') return; if(!mech.shieldLearn.done&&!club.drill){ toast('Цього закляття ти ще не знаєш. Його вчать у Дуельному клубі.'); return; }
-  if(shield.cool>0) return; shield.t=.6; shield.cool=.75; shield.since=0; hero.castT=.22; Snd.shield(); $('cShield').classList.remove('idle'); }
+  if(shield.cool>0) return; castGlow('shield',0x9fe8ff); shield.t=.6; shield.cool=.75; shield.since=0; hero.castT=.22; Snd.shield(); $('cShield').classList.remove('idle'); }
 updaters.push((t,dt)=>{ shield.since+=dt; if(state==='play'){ if(shield.t>0){ shield.t-=dt; if(shield.t<=0) $('cShield').classList.add('idle'); } if(shield.cool>0) shield.cool-=dt; }
   const k=shield.t>0?Math.min(1,shield.t/.15)*Math.min(1,(.6-shield.t)/.06+.3):0, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw);
   shieldMesh.position.set(hero.x+fx*.62,hero.y+1.2,hero.z+fz*.62); shieldMesh.rotation.set(0,hero.yaw,0); shieldMesh.material.rotation=t*2; shieldM.opacity=k*.85; shieldMesh.visible=k>0;
@@ -2657,13 +2666,85 @@ function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.ge
     if(A&&el&&el.tagName==='BUTTON') el.click(); if(B||ST){ if(viewing&&B) closeView(); else if(panelOpen()&&B){ closePanels(); } else setPaused(false); } }
   else if(state==='title'){ if(A||ST) $('btnStart').click(); } }
 
+/* ================= touch, native ================= */
+/* Touch controls appear on touch screens (phones, tablets): a floating stick on the left half moves the hero, round buttons
+   on the right cast. Dragging elsewhere still turns the camera and a quick tap still casts, as with a mouse.
+   The native shell (the Apple app in apple/) listens on webkit.messageHandlers.sutin; in a browser nativeBridge is null
+   and nothing is sent. */
+const nativeBridge=(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.sutin)||null;
+function toNative(m){ if(!nativeBridge) return; try{ nativeBridge.postMessage(m); }catch(e){} }
+/* A spell lights the Dynamic Island in its own colour: in the app the glow wraps the island on screen, and the Live Activity keeps that colour after the player leaves. */
+let islandGlow=null;
+function castGlow(id,hex){ toNative({type:'cast',spell:id,color:hex});
+  const side=document.documentElement.dataset.island; if(side!=='l'&&side!=='r') return;
+  if(!islandGlow){ const st=document.createElement('style');
+    st.textContent='#islandGlow{position:fixed;top:50%;width:190px;height:360px;margin-top:-180px;pointer-events:none;z-index:60;opacity:0;'+
+      'background:radial-gradient(ellipse 34% 44% at var(--igx) 50%,var(--ig) 0%,color-mix(in srgb,var(--ig) 60%,transparent) 34%,transparent 74%);filter:blur(5px);mix-blend-mode:screen}'+
+      '#islandGlow.l{left:0;--igx:22%}#islandGlow.r{right:0;--igx:78%}#islandGlow.on{animation:igPulse 1.1s ease-out}'+
+      '@keyframes igPulse{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.1)}45%{opacity:.75}100%{opacity:0;transform:scale(1)}}';
+    document.body.appendChild(st); islandGlow=document.createElement('div'); islandGlow.id='islandGlow'; document.body.appendChild(islandGlow); }
+  const c='#'+hex.toString(16).padStart(6,'0');
+  islandGlow.className=side; islandGlow.style.setProperty('--ig',c);
+  islandGlow.classList.remove('on'); void islandGlow.offsetWidth; islandGlow.classList.add('on'); }
+function cardPng(c){ try{ const cv=document.createElement('canvas'); cv.width=256; cv.height=366; drawCard(c,cv.getContext('2d'),256,366,null); return cv.toDataURL('image/png'); }catch(e){ return null; } }
+function nativeCards(fresh){ if(!nativeBridge) return; const last=[...S.cards].pop(), c=last?CARDS[last-1]:null;
+  toNative({type:'cards',fresh:!!fresh,count:S.cards.size,total:CARDS.length,lang:LANG,found:[...S.cards],hues:CARDS.map(k=>k.hue),
+    card:c?{n:c.n,name:tr(c.name),lore:tr(c.lore),hue:c.hue,png:cardPng(c)}:null}); }
+const touchOn=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/touch/.test(location.hash);
+const tstick={x:0,y:0,id:null,ox:0,oy:0,flick:false};
+let touchUI=null, nativeState='';
+function buildTouch(){
+  const st=document.createElement('style');
+  st.textContent='#touch{position:fixed;inset:0;pointer-events:none;z-index:4}#touch[hidden]{display:none}'+
+  '#tStick{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto;touch-action:none}'+
+  '#tBase{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(240,200,140,.35);background:rgba(5,7,13,.3);opacity:0;transition:opacity .18s}'+
+  '#tBase.on{opacity:1}#tKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1c9,#f0a558 70%);box-shadow:0 0 22px rgba(240,165,88,.75)}'+
+  '#tBtns{position:absolute;right:max(18px,env(safe-area-inset-right),var(--sa-r,0px));bottom:max(20px,env(safe-area-inset-bottom),var(--sa-b,0px));display:flex;align-items:flex-end;gap:14px;pointer-events:auto}'+
+  '#tBtns div{display:flex;flex-direction:column;gap:14px}'+
+  '#touch button{width:62px;height:62px;padding:0;border-radius:50%;border:2px solid rgba(240,200,140,.55);background:rgba(5,7,13,.55);color:#ffe9b8;font:600 15px/1.1 system-ui,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .08s}'+
+  '#touch button[hidden]{display:none}#touch button:active{transform:scale(.9);background:rgba(240,165,88,.4)}'+
+  '#tCast{width:88px!important;height:88px!important;font-size:34px!important;box-shadow:0 0 24px rgba(240,165,88,.35)}'+
+  '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:46px!important;height:46px!important;pointer-events:auto;font-size:16px!important}'+
+  '.veil{align-items:safe center}.veil .col{padding-left:max(24px,env(safe-area-inset-left),var(--sa-l,0px));padding-right:max(16px,env(safe-area-inset-right),var(--sa-r,0px))}'+
+  '@media (max-height:520px){.veil h1{font-size:3rem}.lead{font-size:1rem}.veil .col{padding-top:14px;padding-bottom:14px}}';
+  document.body.appendChild(st); // after the page's own <style> blocks, so these rules win at equal specificity
+  const keysEl=document.querySelector('#start .keys');
+  if(keysEl) keysEl.innerHTML=['Тягни пальцем у лівій половині: ходити','Тягни праворуч: оглянутись','Кнопка ✦ або дотик: закляття «Іскра»','«Сяйво» і «Щит» стануть кнопками, коли їх вивчиш','Клавіатура й геймпад теж працюють'].map(t=>'<li>'+tr(t)+'</li>').join('');
+  const w=document.createElement('div'); w.id='touch'; w.hidden=true;
+  w.innerHTML='<div id="tStick"><div id="tBase"><div id="tKnob"></div></div></div>'+
+    '<div id="tBtns"><div><button id="tShield" hidden></button><button id="tOrb" hidden></button></div><button id="tCast">✦</button></div>'+
+    '<button id="tPause">❚❚</button>';
+  document.body.appendChild(w); touchUI=w;
+  $('tCast').setAttribute('aria-label',tr('Іскра')); $('tOrb').textContent=tr('Сяйво'); $('tShield').textContent=tr('Щит'); $('tPause').setAttribute('aria-label',tr('Пауза'));
+  const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fn(); });
+  tap('tCast',()=>{ if(state==='talk') talkNext(); else cast(); }); tap('tOrb',castOrb); tap('tShield',raiseShield); tap('tPause',()=>setPaused(true));
+  const pad_=$('tStick'), base=$('tBase'), knob=$('tKnob'), R=52;
+  pad_.addEventListener('pointerdown',e=>{ if(tstick.id!==null) return; e.preventDefault(); tstick.id=e.pointerId; tstick.ox=e.clientX; tstick.oy=e.clientY; tstick.x=tstick.y=0; tstick.flick=false;
+    base.style.left=e.clientX+'px'; base.style.top=(e.clientY-pad_.getBoundingClientRect().top)+'px'; knob.style.transform=''; base.classList.add('on'); try{ pad_.setPointerCapture(e.pointerId); }catch(_){} });
+  pad_.addEventListener('pointermove',e=>{ if(e.pointerId!==tstick.id) return; let dx=e.clientX-tstick.ox, dy=e.clientY-tstick.oy; const m=Math.hypot(dx,dy); if(m>R){ dx*=R/m; dy*=R/m; }
+    knob.style.transform='translate('+dx+'px,'+dy+'px)'; tstick.x=dx/R; tstick.y=-dy/R;
+    if(state==='rune'){ const a=Math.hypot(tstick.x,tstick.y); if(a>.75&&!tstick.flick){ tstick.flick=true; runeKey(Math.abs(tstick.x)>Math.abs(tstick.y)?(tstick.x>0?'R':'L'):(tstick.y>0?'U':'D')); } else if(a<.3) tstick.flick=false; } });
+  const end=e=>{ if(e.pointerId!==tstick.id) return; tstick.id=null; tstick.x=tstick.y=0; base.classList.remove('on'); };
+  pad_.addEventListener('pointerup',end); pad_.addEventListener('pointercancel',end);
+}
+/* called every frame after pollPad(): adds the stick to the pad axes, keeps the buttons in step with what is learned,
+   and tells the native shell when play starts */
+function touchPad(){
+  if(nativeBridge&&state!==nativeState){ if(state==='play'&&(nativeState===''||nativeState==='title')) toNative({type:'play'}); nativeState=state; }
+  if(!touchUI) return; const show=state==='play'||state==='rune'||state==='talk'; if(touchUI.hidden===show) touchUI.hidden=!show;
+  if(!show){ tstick.x=tstick.y=0; return; }
+  const o=!mech.learn.done, s=!(mech.shieldLearn.done||club.drill); if($('tOrb').hidden!==o) $('tOrb').hidden=o; if($('tShield').hidden!==s) $('tShield').hidden=s;
+  if(tstick.id!==null&&state==='play'){ pad.lx=clamp(pad.lx+tstick.x,-1,1); pad.ly=clamp(pad.ly+tstick.y,-1,1); }
+}
+if(touchOn) buildTouch();
+
 /* ================= spell ================= */
 const bolts=[]; let target=null;
 const reticle=new T.Sprite(new T.SpriteMaterial({map:texRing,color:0x72e2d2,transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending})); reticle.visible=false; reticle.renderOrder=5; scene.add(reticle);
 function findTarget(){ let best=null, bs=1e9; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), ey=hero.y+1.3;
   for(const it of interactables){ if(!it.enabled) continue; const dx=it.pos.x-hero.x, dz=it.pos.z-hero.z, d=Math.sqrt(dx*dx+dz*dz); if(d>it.range||d<.25) continue; if(Math.abs(it.pos.y-ey)>5) continue; const dot=(dx*fx+dz*fz)/d; if(dot<it.cone) continue; if(!los(hero.x,ey,hero.z,it.pos.x,it.pos.y,it.pos.z,it.cell)) continue; const s=d*(1.7-dot); if(s<bs){ bs=s; best=it; } }
   return best; }
-function cast(){ if(state!=='play'||hero.cool>0) return; hero.cool=.48; hero.castT=.34; Snd.cast();
+function cast(){ if(state!=='play'||hero.cool>0) return; castGlow('spark',0x8ff0e0); hero.cool=.48; hero.castT=.34; Snd.cast();
   const tg=target; if(tg) hero.aim=Math.atan2(tg.pos.x-hero.x,tg.pos.z-hero.z);
   const yaw=tg?hero.aim:hero.yaw, o=wandTip();
   const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,s:glow(0x8ff0e0,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,0x8ff0e0,8,1.6,.3,0); }
@@ -2908,7 +2989,7 @@ function animHero(dt){ const k=clamp(hero.speed/5,0,1), s=Math.sin(hero.phase), 
   P_.sh.position.set(hero.x,heightAt(hero.x,hero.z)+.025,hero.z); P_.sh.visible=hg.visible; }
 /* window.__sutinDtMax lets the slow headless test take larger steps; players always get the .05 cap */
 function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta(),window.__sutinDtMax||.05); time+=dt;
-  pollPad();
+  pollPad(); touchPad();
   if(state==='play') updPlay(dt); else { if(state==='pause'||state==='title') cam.orbit+=dt*(state==='pause'?.07:.09); hero.speed=damp(hero.speed,0,8,dt); }
   for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; tw.t+=dt; const k=Math.min(1,tw.t/tw.dur); tw.fn(k); if(k>=1){ tweens.splice(i,1); if(tw.done) tw.done(); } }
   for(const u of updaters) u(time,dt);
@@ -2927,7 +3008,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
-  hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
+  hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
 window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}

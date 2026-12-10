@@ -48,3 +48,4 @@ npm test
 | `docs/ARCHITECTURE.md` | карта коду |
 | `docs/ROADMAP.md` | що зроблено й що далі |
 | `docs/superpowers/specs/` | проєкти фіч |
+| `apple/` | застосунок для iPhone, iPad і Mac з віджетами |
