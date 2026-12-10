@@ -178,6 +178,7 @@ button,input{font:inherit;color:inherit}
       <button id="mCards" type="button">Картки <span id="mCardsN">0 / 11</span></button>
       <button id="mMap" type="button">Мапа</button>
       <button id="mDiary" type="button">Щоденник</button>
+      <button id="mGC" type="button" hidden>Досягнення</button>
       <button id="mMode" type="button">Керування <span id="mModeV">класичне</span></button>
       <button id="mLang" type="button">Мова <span id="mLangV">українська</span></button>
       <label class="row" for="vMusic">Музика <input id="vMusic" type="range" min="0" max="100" step="5" value="80"></label>
@@ -217,6 +218,7 @@ const $=id=>document.getElementById(id);
 const LANG=(function(){ const pick=v=>v==='en'||v==='uk'?v:null; let st=null; try{ st=pick(localStorage.getItem('sutin.lang')); }catch(e){}
   return st||pick((location.hash||'').slice(1))||(/^uk/i.test(navigator.language||'')?'uk':'en'); })();
 const EN={
+  "Досягнення": "Achievements",
   "Тягни пальцем у лівій половині: ходити": "Drag a finger on the left half: walk",
   "Тягни праворуч: оглянутись": "Drag on the right: look around",
   "Кнопка ✦ або дотик: закляття «Іскра»": "The ✦ button or a tap: the Spark spell",
@@ -826,7 +828,7 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
     ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
-    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
+    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mGC','t','Achievements'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
     ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards'],['#cvClose','t','Back to the cards']
   ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
@@ -2690,6 +2692,14 @@ function cardPng(c){ try{ const cv=document.createElement('canvas'); cv.width=25
 function nativeCards(fresh){ if(!nativeBridge) return; const last=[...S.cards].pop(), c=last?CARDS[last-1]:null;
   toNative({type:'cards',fresh:!!fresh,count:S.cards.size,total:CARDS.length,lang:LANG,found:[...S.cards],hues:CARDS.map(k=>k.hue),
     card:c?{n:c.n,name:tr(c.name),lore:tr(c.lore),hue:c.hue,png:cardPng(c)}:null}); }
+/* Game Center lives in the Apple app: the shell gets the whole progress (cards, solved secrets, sparks) and maps it to
+   achievements and leaderboards itself (apple/App/GameCenter.json). Sent only when something changed, so autosaves cost nothing.
+   Once the player is signed in to Game Center the shell calls window.sutinGameCenter(true), and the pause menu shows «Досягнення». */
+let nativeProgKey='';
+function nativeProgress(){ if(!nativeBridge) return; const trig=[...S.trig], k=S.cards.size+'|'+trig.length+'|'+S.sparks; if(k===nativeProgKey) return; nativeProgKey=k;
+  toNative({type:'progress',cards:S.cards.size,total:CARDS.length,trig,sparks:S.sparks}); }
+window.sutinGameCenter=on=>{ $('mGC').hidden=!(nativeBridge&&on); };
+$('mGC').addEventListener('click',()=>{ Snd.ui(); toNative({type:'gc'}); });
 const touchOn=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/touch/.test(location.hash);
 const tstick={x:0,y:0,id:null,ox:0,oy:0,flick:false};
 let touchUI=null, nativeState='';
@@ -2923,7 +2933,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
 function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0}; }
-function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} }
+function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
     (d.cards||[]).forEach(n=>{ S.cards.add(n); const e=cardEnts[n]; if(e){ scene.remove(e.g); delete cardEnts[n]; } });
@@ -3008,7 +3018,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
-  hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
+  hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); nativeProgress(); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
 window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}

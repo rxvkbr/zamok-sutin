@@ -10,6 +10,9 @@
 | `Web/three.min.js` | Three.js 0.149.0, щоб гра йшла без мережі |
 | `Config/` | Info.plist розширення й entitlements |
 | `tools/make-icon.swift` | малює іконку: `swift tools/make-icon.swift out.png` |
+| `App/GameCenter.json` | досягнення й таблиці лідерів: ідентифікатори, бали, тексти, з якою подією гри пов’язані |
+| `GameCenter/images/` | значки досягнень 512 × 512, малює `tools/make-badges.py` |
+| `tools/gamecenter.swift` | заносить досягнення, таблиці й значки в App Store Connect |
 
 ## Зібрати
 
@@ -24,3 +27,18 @@ xcodebuild -project ZamokSutin.xcodeproj -scheme ZamokSutin -destination 'platfo
 ## Викласти в TestFlight
 
 Команда розробника `G52558SB6U`, ідентифікатори `com.rxvkbr.zamoksutin` і `com.rxvkbr.zamoksutin.widgets`, App Group `group.com.rxvkbr.zamoksutin`. Перед першим викладанням у App Store Connect має бути запис застосунку з ідентифікатором `com.rxvkbr.zamoksutin`. Далі: Product → Archive, потім Distribute App → TestFlight & App Store. Для Mac Xcode ще просить зареєструвати цей Mac у команді (Signing & Capabilities → Register Device).
+
+## Game Center
+
+Гра після кожного збереження шле застосунку прогрес, а `App/GameCenter.swift` звіряє його з `App/GameCenter.json`: досягнення за картки (з відсотком поступу) і за кімнати, та дві таблиці лідерів, «Картки чаклунів» і «Іскри». Вхід у Game Center не обов’язковий: якщо гравець відмовиться, гра йде як раніше, лише без кнопки «Досягнення» в паузі.
+
+Завести все в App Store Connect одним запуском:
+
+1. App Store Connect → Users and Access → Integrations → App Store Connect API → «+», роль App Manager. Завантаж файл `AuthKey_<ID>.p8` і скопіюй Issuer ID зі сторінки.
+2. З кореня репозиторію:
+
+```bash
+swift apple/tools/gamecenter.swift --key ~/Downloads/AuthKey_<ID>.p8 --issuer <Issuer ID>
+```
+
+Скрипт можна запускати повторно: наявне він оновлює, а не дублює. `--dry-run` лише показує, що змінилося б. Після першого живого релізу досягнення вже не видалити, тож ідентифікатори в `GameCenter.json` не перейменовуй.

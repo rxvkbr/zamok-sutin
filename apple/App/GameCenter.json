@@ -1,0 +1,561 @@
+{
+ "achievements": [
+  {
+   "id": "sutin.cards.1",
+   "points": 10,
+   "cards": 1,
+   "glyph": "card",
+   "hue": 42,
+   "uk": {
+    "name": "Перша картка",
+    "before": "Знайди першу картку чаклуна.",
+    "after": "Перша картка вже в колекції. Замок радий знайомству."
+   },
+   "en": {
+    "name": "First Card",
+    "before": "Find your first wizard card.",
+    "after": "The first card is in your collection. The castle is glad to meet you."
+   }
+  },
+  {
+   "id": "sutin.cards.6",
+   "points": 20,
+   "cards": 6,
+   "glyph": "cards",
+   "hue": 195,
+   "uk": {
+    "name": "Шість облич",
+    "before": "Збери шість карток чаклунів.",
+    "after": "Шість чаклунів уже знають тебе в обличчя."
+   },
+   "en": {
+    "name": "Six Faces",
+    "before": "Collect six wizard cards.",
+    "after": "Six wizards already know your face."
+   }
+  },
+  {
+   "id": "sutin.cards.12",
+   "points": 30,
+   "cards": 12,
+   "glyph": "cards",
+   "hue": 150,
+   "uk": {
+    "name": "Дюжина",
+    "before": "Збери дванадцять карток чаклунів.",
+    "after": "Дюжина карток. Галерея вже шепочеться про тебе."
+   },
+   "en": {
+    "name": "A Dozen",
+    "before": "Collect twelve wizard cards.",
+    "after": "A dozen cards. The gallery is already whispering about you."
+   }
+  },
+  {
+   "id": "sutin.cards.18",
+   "points": 40,
+   "cards": 18,
+   "glyph": "cards",
+   "hue": 265,
+   "uk": {
+    "name": "Половина замку",
+    "before": "Збери вісімнадцять карток чаклунів.",
+    "after": "Половина карток удома, і половина замку світиться."
+   },
+   "en": {
+    "name": "Half the Castle",
+    "before": "Collect eighteen wizard cards.",
+    "after": "Half the cards are home, and half the castle glows."
+   }
+  },
+  {
+   "id": "sutin.cards.24",
+   "points": 50,
+   "cards": 24,
+   "glyph": "cards",
+   "hue": 330,
+   "uk": {
+    "name": "Двадцять чотири свічки",
+    "before": "Збери двадцять чотири картки чаклунів.",
+    "after": "Двадцять чотири картки. Замок запалив по свічці для кожної."
+   },
+   "en": {
+    "name": "Twenty-Four Candles",
+    "before": "Collect twenty-four wizard cards.",
+    "after": "Twenty-four cards. The castle has lit a candle for each."
+   }
+  },
+  {
+   "id": "sutin.cards.30",
+   "points": 60,
+   "cards": 30,
+   "glyph": "cards",
+   "hue": 228,
+   "uk": {
+    "name": "Тридцять імен",
+    "before": "Збери тридцять карток чаклунів.",
+    "after": "Тридцять імен. Мало хто знає замок так добре."
+   },
+   "en": {
+    "name": "Thirty Names",
+    "before": "Collect thirty wizard cards.",
+    "after": "Thirty names. Few know the castle this well."
+   }
+  },
+  {
+   "id": "sutin.cards.all",
+   "points": 100,
+   "mech": "finale",
+   "glyph": "crown",
+   "hue": 48,
+   "uk": {
+    "name": "Усі вдома",
+    "before": "Збери всі картки чаклунів у замку.",
+    "after": "Усі картки вдома. Замок святкує тебе, і це щиро."
+   },
+   "en": {
+    "name": "Everyone Is Home",
+    "before": "Collect every wizard card in the castle.",
+    "after": "Every card is home. The castle celebrates you, and means it."
+   }
+  },
+  {
+   "id": "sutin.bowl",
+   "points": 20,
+   "mech": "bowl",
+   "glyph": "bowl",
+   "hue": 185,
+   "uk": {
+    "name": "Повна чаша",
+    "before": "Набери тридцять іскор, щоб переповнити Чашу іскор.",
+    "after": "Чаша іскор переповнилась. Відтоді вона не гасне."
+   },
+   "en": {
+    "name": "A Brimming Bowl",
+    "before": "Gather thirty sparks to fill the Bowl of Sparks.",
+    "after": "The Bowl of Sparks overflowed. It has not gone dark since."
+   }
+  },
+  {
+   "id": "sutin.glow",
+   "points": 20,
+   "mech": "learn",
+   "glyph": "orb",
+   "hue": 175,
+   "uk": {
+    "name": "Сяйво",
+    "before": "Вивчи закляття «Сяйво» в Класі заклять.",
+    "after": "«Сяйво» тепер твоє. Темні кути замку більше не страшні."
+   },
+   "en": {
+    "name": "Radiance",
+    "before": "Learn the Radiance spell in the Spell Class.",
+    "after": "Radiance is yours. The castle's dark corners hold no fear now."
+   }
+  },
+  {
+   "id": "sutin.shield",
+   "points": 20,
+   "mech": "shieldLearn",
+   "glyph": "shield",
+   "hue": 215,
+   "uk": {
+    "name": "Щит",
+    "before": "Вивчи закляття «Щит» у Дуельному клубі.",
+    "after": "«Щит» вивчено. Тепер іскри суперників відскакують."
+   },
+   "en": {
+    "name": "Shield",
+    "before": "Learn the Shield spell in the Duelling Club.",
+    "after": "Shield learned. Opponents' sparks bounce right off."
+   }
+  },
+  {
+   "id": "sutin.fox",
+   "points": 25,
+   "mech": "fox",
+   "glyph": "fox",
+   "hue": 28,
+   "uk": {
+    "name": "Друг Жарівки",
+    "before": "Знайди лисичку Жарівку й подружися з нею.",
+    "after": "Жарівка ходить за тобою слідом і радіє кожній іскрі."
+   },
+   "en": {
+    "name": "Ember's Friend",
+    "before": "Find Ember the fox and make friends.",
+    "after": "Ember follows you everywhere and cheers every spark."
+   }
+  },
+  {
+   "id": "sutin.duels",
+   "points": 25,
+   "mech": "duel3",
+   "glyph": "sword",
+   "hue": 210,
+   "uk": {
+    "name": "Срібний вартовий",
+    "before": "Переможи всіх трьох суперників у Дуельному клубі.",
+    "after": "Усі троє вклонилися. Кубок клубу світиться для тебе."
+   },
+   "en": {
+    "name": "The Silver Sentinel",
+    "before": "Win all three duels in the Duelling Club.",
+    "after": "All three have bowed. The club cup shines for you."
+   }
+  },
+  {
+   "id": "sutin.masks",
+   "points": 25,
+   "mech": "masksAll",
+   "glyph": "mask",
+   "hue": 0,
+   "uk": {
+    "name": "Тиша масок",
+    "before": "Заспокой усі три кам'яні маски.",
+    "after": "Маски замовкли й тепер лише тихо всміхаються."
+   },
+   "en": {
+    "name": "Quiet Masks",
+    "before": "Calm all three stone masks.",
+    "after": "The masks have fallen quiet and only smile now."
+   }
+  },
+  {
+   "id": "sutin.song",
+   "points": 25,
+   "mech": "song3",
+   "glyph": "flower",
+   "hue": 320,
+   "uk": {
+    "name": "Пісня оранжереї",
+    "before": "Доспівай усі три куплети Співочої квітки.",
+    "after": "Пісню доспівано. Оранжерея цвіте для тебе."
+   },
+   "en": {
+    "name": "The Greenhouse Song",
+    "before": "Sing all three verses with the Singing Flower.",
+    "after": "The song is sung. The greenhouse blooms for you."
+   }
+  },
+  {
+   "id": "sutin.meteor",
+   "points": 25,
+   "mech": "meteor",
+   "glyph": "comet",
+   "hue": 235,
+   "uk": {
+    "name": "Зорепад",
+    "before": "Склади три сузір'я в Обсерваторії й зазирни в телескоп.",
+    "after": "Зоря впала просто до твоїх ніг."
+   },
+   "en": {
+    "name": "Starfall",
+    "before": "Trace three constellations in the Observatory, then look through the telescope.",
+    "after": "A star fell right at your feet."
+   }
+  },
+  {
+   "id": "sutin.tree",
+   "points": 15,
+   "mech": "xmasTree",
+   "glyph": "tree",
+   "hue": 130,
+   "uk": {
+    "name": "Вогники ялинки",
+    "before": "Засвіти ялинку в зимовому дворику.",
+    "after": "Ялинка світиться, і замок тихенько наспівує."
+   },
+   "en": {
+    "name": "Tree Lights",
+    "before": "Light the tree in the winter courtyard.",
+    "after": "The tree glows, and the castle hums along."
+   }
+  },
+  {
+   "id": "sutin.paperstars",
+   "points": 25,
+   "mech": "psAll",
+   "glyph": "star",
+   "hue": 52,
+   "uk": {
+    "name": "Сім зірочок",
+    "before": "Знайди всі сім паперових зірочок.",
+    "after": "Сім паперових зірочок. Під ялинкою чекав подарунок."
+   },
+   "en": {
+    "name": "Seven Paper Stars",
+    "before": "Find all seven paper stars.",
+    "after": "Seven paper stars. A gift was waiting under the tree."
+   }
+  },
+  {
+   "id": "sutin.kitchen",
+   "points": 25,
+   "mech": "kitchenAll",
+   "glyph": "pot",
+   "hue": 18,
+   "uk": {
+    "name": "Три страви",
+    "before": "Приготуй на кухні три страви.",
+    "after": "Три страви з трьох. Кухня пахне, як свято."
+   },
+   "en": {
+    "name": "Three Dishes",
+    "before": "Cook three dishes in the kitchen.",
+    "after": "Three dishes out of three. The kitchen smells like a holiday."
+   }
+  },
+  {
+   "id": "sutin.beam",
+   "points": 25,
+   "mech": "beamAll",
+   "glyph": "crystal",
+   "hue": 190,
+   "uk": {
+    "name": "Унісон кристалів",
+    "before": "Направ промінь на всі три кристали в Залі променів.",
+    "after": "Три кристали співають в унісон."
+   },
+   "en": {
+    "name": "Crystals in Unison",
+    "before": "Guide the beam to all three crystals in the Hall of Beams.",
+    "after": "Three crystals sing in unison."
+   }
+  },
+  {
+   "id": "sutin.portraits",
+   "points": 25,
+   "mech": "ptAll",
+   "glyph": "frame",
+   "hue": 36,
+   "uk": {
+    "name": "Портрети не сплять",
+    "before": "Розбуди всі шість портретів.",
+    "after": "Усі шість портретів прокинулись і раді тобі."
+   },
+   "en": {
+    "name": "Portraits Awake",
+    "before": "Wake all six portraits.",
+    "after": "All six portraits are awake and happy to see you."
+   }
+  },
+  {
+   "id": "sutin.boats",
+   "points": 25,
+   "mech": "boatsAll",
+   "glyph": "boat",
+   "hue": 200,
+   "uk": {
+    "name": "Паперова флотилія",
+    "before": "Приведи три паперові човники до їхніх буйків.",
+    "after": "Флотилія на місці. Тиха заводь задоволено хлюпає."
+   },
+   "en": {
+    "name": "The Paper Fleet",
+    "before": "Bring three paper boats to their buoys.",
+    "after": "The fleet is home. The backwater laps contentedly."
+   }
+  },
+  {
+   "id": "sutin.bubbles",
+   "points": 25,
+   "mech": "bub30",
+   "glyph": "bubble",
+   "hue": 290,
+   "uk": {
+    "name": "Тридцять бульбашок",
+    "before": "Лусни тридцять мильних бульбашок.",
+    "after": "Тридцять бульбашок. Одна стала карткою."
+   },
+   "en": {
+    "name": "Thirty Bubbles",
+    "before": "Pop thirty soap bubbles.",
+    "after": "Thirty bubbles. One of them became a card."
+   }
+  },
+  {
+   "id": "sutin.tunes",
+   "points": 25,
+   "mech": "tunesAll",
+   "glyph": "note",
+   "hue": 48,
+   "uk": {
+    "name": "Три мелодії",
+    "before": "Зіграй на дзвіночках усі три мелодії.",
+    "after": "Усі три мелодії! Дзвіночки дзвенять самі від радості."
+   },
+   "en": {
+    "name": "Three Tunes",
+    "before": "Play all three tunes on the bells.",
+    "after": "All three tunes! The bells ring on their own for joy."
+   }
+  },
+  {
+   "id": "sutin.lost",
+   "points": 25,
+   "mech": "lostAll",
+   "glyph": "key",
+   "hue": 95,
+   "uk": {
+    "name": "Бюро знахідок",
+    "before": "Знайди всі загублені речі й принеси їх у Бюро знахідок.",
+    "after": "Усі речі вдома. Хома дуже вдячний."
+   },
+   "en": {
+    "name": "Lost and Found",
+    "before": "Find every lost thing and bring it to the Lost and Found.",
+    "after": "Everything is back. Khoma is very grateful."
+   }
+  },
+  {
+   "id": "sutin.tales",
+   "points": 25,
+   "mech": "talesAll",
+   "glyph": "book",
+   "hue": 30,
+   "uk": {
+    "name": "П'ять казок",
+    "before": "Прочитай усі п'ять книжок казок.",
+    "after": "П'ять казок із п'яти. Тепер вони шепочуть і тобі."
+   },
+   "en": {
+    "name": "Five Tales",
+    "before": "Read all five storybooks.",
+    "after": "Five tales of five. Now they whisper to you too."
+   }
+  },
+  {
+   "id": "sutin.bread",
+   "points": 25,
+   "mech": "breadAll",
+   "glyph": "bread",
+   "hue": 34,
+   "uk": {
+    "name": "Свіжий хліб",
+    "before": "Дістань із печі три хліби саме вчасно.",
+    "after": "Пекарня пахне святом."
+   },
+   "en": {
+    "name": "Fresh Bread",
+    "before": "Take three loaves out of the oven right on time.",
+    "after": "The bakery smells like a holiday."
+   }
+  },
+  {
+   "id": "sutin.hide",
+   "points": 25,
+   "mech": "hideAll",
+   "glyph": "leaf",
+   "hue": 110,
+   "uk": {
+    "name": "Хованки",
+    "before": "Тричі знайди Жарівку в хованках.",
+    "after": "Жарівка знайшлася втретє й принесла подарунок."
+   },
+   "en": {
+    "name": "Hide and Seek",
+    "before": "Find Ember three times at hide and seek.",
+    "after": "Ember was found a third time and brought you a gift."
+   }
+  },
+  {
+   "id": "sutin.flakes",
+   "points": 25,
+   "mech": "flakesAll",
+   "glyph": "flake",
+   "hue": 205,
+   "uk": {
+    "name": "Вісім сніжинок",
+    "before": "Збери на ковзанці вісім сніжинок.",
+    "after": "Вісім сніжинок! Лід аж засяяв."
+   },
+   "en": {
+    "name": "Eight Snowflakes",
+    "before": "Gather eight snowflakes on the skating rink.",
+    "after": "Eight snowflakes! The ice is glowing."
+   }
+  },
+  {
+   "id": "sutin.clock",
+   "points": 25,
+   "mech": "clockAll",
+   "glyph": "clock",
+   "hue": 40,
+   "uk": {
+    "name": "Саме вчасно",
+    "before": "Постав годинник у вежі на три часи з розкладу.",
+    "after": "Годинник віддав картку, що давно чекала свого часу."
+   },
+   "en": {
+    "name": "Right on Time",
+    "before": "Set the tower clock to the three times on the schedule.",
+    "after": "The clock gave up a card that had waited a long time."
+   }
+  },
+  {
+   "id": "sutin.lanterns",
+   "points": 25,
+   "mech": "lampAll",
+   "glyph": "lantern",
+   "hue": 44,
+   "uk": {
+    "name": "Зала ліхтариків",
+    "before": "Розгадай три загадки з ліхтариками.",
+    "after": "Усі ліхтарики світять так, як треба."
+   },
+   "en": {
+    "name": "The Lantern Hall",
+    "before": "Solve the three lantern puzzles.",
+    "after": "Every lantern glows just as it should."
+   }
+  },
+  {
+   "id": "sutin.fireflies",
+   "points": 25,
+   "mech": "ffAll",
+   "glyph": "jar",
+   "hue": 75,
+   "uk": {
+    "name": "Банка світлячків",
+    "before": "Приведи всіх дванадцять світлячків у банку.",
+    "after": "Банка світить, як маленький місяць."
+   },
+   "en": {
+    "name": "A Jar of Fireflies",
+    "before": "Lead all twelve fireflies into the jar.",
+    "after": "The jar glows like a little moon."
+   }
+  }
+ ],
+ "leaderboards": [
+  {
+   "id": "sutin.lb.cards",
+   "score": "cards",
+   "uk": {
+    "name": "Картки чаклунів",
+    "suffix": " карток",
+    "suffixOne": " картка"
+   },
+   "en": {
+    "name": "Wizard Cards",
+    "suffix": " cards",
+    "suffixOne": " card"
+   }
+  },
+  {
+   "id": "sutin.lb.sparks",
+   "score": "sparks",
+   "uk": {
+    "name": "Іскри",
+    "suffix": " іскор",
+    "suffixOne": " іскра"
+   },
+   "en": {
+    "name": "Sparks",
+    "suffix": " sparks",
+    "suffixOne": " spark"
+   }
+  }
+ ]
+}
