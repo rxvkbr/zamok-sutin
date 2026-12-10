@@ -654,7 +654,7 @@ async function lanternHall() {
   for (const [i, ks] of ROUNDS.entries()) {
     for (let t = 0; t < 50 && (await lit()) === 9; t++) await page.waitForTimeout(100);   // новий раунд ставиться за setTimeout
     check('загадка ' + (i + 1) + ' починається з погаслих', (await lit()) < 9);
-    await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9 || await has('lamp1'));   // на повільній машині зала встигає загадати нову загадку
+    await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9 || (await g(() => window.__g.lampG.round)) >= 1);   // на повільній машині нова загадка може встигнути з’явитися
     for (const k of ks.slice(1)) await press(k);
     for (let t = 0; t < 30 && !(await has('lamp' + (i + 1))); t++) await page.waitForTimeout(100);
     check('загадку ' + (i + 1) + ' розгадано', await has('lamp' + (i + 1)));
