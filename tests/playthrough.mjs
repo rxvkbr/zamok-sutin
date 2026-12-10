@@ -488,6 +488,28 @@ async function portraits() {
   check('двері зали ведуть у хол', (await zoneNow()) === 2);
 }
 
+// ---------- Мильня: бульбашки ----------
+async function soapRoom() {
+  await tp(87, 8, E); await cast('Мильня'); await waitState('play', 5); await gw(0.5);
+  check('герой у Мильні', (await zoneNow()) === 24);
+  await tp(95, 6, E); await gw(1.5);
+  for (let i = 0; i < 160 && (await g(() => window.__g.soap.pops)) < 30; i++) {
+    const ok = await g(() => { const G = window.__g, bs = G.soap.list.filter(b => b.m.visible && b.y < 3.2); if (!bs.length) return false;
+      const b = bs.sort((a, c) => Math.hypot(a.m.position.x - G.hero.x, a.m.position.z - G.hero.z) - Math.hypot(c.m.position.x - G.hero.x, c.m.position.z - G.hero.z))[0];
+      const y = Math.atan2(b.m.position.x - G.hero.x, b.m.position.z - G.hero.z); G.hero.yaw = y; G.cam.yaw = y; G.hero.cool = 0; return true; });
+    if (!ok) { await gw(0.3); continue; }
+    await gw(0.1);
+    if (/бульбашка/i.test(await g(() => (window.__g.target && window.__g.target.name) || ''))) await page.keyboard.press('Space');
+    await gw(0.35);
+  }
+  check('тридцять бульбашок лопнуло', await has('bub30'), String(await g(() => window.__g.soap.pops)));
+  await snap('37-soap');
+  await gw(1.5); await tp(95, 8, N); await hold('KeyW', 0.3);
+  check('картка 27: Мильня', await hasCard(27));
+  await tp(92, 8, W); await cast('До Портретної зали'); await waitState('play', 5); await gw(0.5);
+  check('двері Мильні ведуть у Портретну залу', (await zoneNow()) === 22);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -508,7 +530,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує тринадцять кімнат', (await page.locator('#diaryList .dy').count()) === 13);
+  check('щоденник показує чотирнадцять кімнат', (await page.locator('#diaryList .dy').count()) === 14);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -550,6 +572,7 @@ try {
   await kitchen();
   await beamHall();
   await backwater();
+  await soapRoom();
   await portraits();
   await pauseAndSave();
 } catch (e) {

@@ -335,6 +335,22 @@ const EN={
   "Зала променів": "Hall of Beams",
   "Портретна зала": "Portrait Hall",
   "Тиха заводь": "Quiet Backwater",
+  "Мильня": "Soap Room",
+  "«Мильня». З-під дверей вилітають бульбашки й лопаються від цікавості.": "The Soap Room. Bubbles drift out from under the door and pop out of curiosity.",
+  "До Портретної зали": "To the Portrait Hall",
+  "Бульбашка": "Bubble",
+  "Золота бульбашка": "Golden bubble",
+  "Золота бульбашка! Дві іскри.": "A golden bubble! Two sparks.",
+  "П’ять поспіль! Бульбашки аж переговорюються.": "Five in a row! The bubbles are whispering about it.",
+  "Десять бульбашок! Мильня вже тебе впізнає.": "Ten bubbles! The Soap Room knows you now.",
+  "Двадцять! У повітрі пахне м’ятою й успіхом.": "Twenty! The air smells of mint and success.",
+  "Тридцять бульбашок! Одна з них не лопнула, а лягла на підлогу карткою.": "Thirty bubbles! One of them did not pop but settled on the floor as a card.",
+  "Бульбашки з ночов лопаються від Іскри. Чим швидше, тим вища нота.": "Bubbles from the tubs pop at a touch of Spark. The faster you go, the higher the note.",
+  "Десять бульбашок": "Ten bubbles",
+  "Двадцять бульбашок": "Twenty bubbles",
+  "Тридцять бульбашок": "Thirty bubbles",
+  "Зося Піна": "Zosia Foam",
+  "Видувала бульбашки такі міцні, що в них можна було переночувати.": "Blew bubbles so sturdy you could spend the night in one.",
   "«Тиха заводь». Чути, як хтось тихенько хлюпає папером по воді.": "The Quiet Backwater. You can hear paper softly splashing on water.",
   "До Зали променів": "To the Hall of Beams",
   "Золотий човник": "Gold boat",
@@ -694,7 +710,8 @@ const ZONE={
   20:{name:'Кухня',ceil:6,floor:'flag',amb:.6},
   21:{name:'Зала променів',ceil:7,floor:'marble',amb:.35},
   22:{name:'Портретна зала',ceil:7,floor:'wood',amb:.55},
-  23:{name:'Тиха заводь',ceil:7,floor:'flag',amb:.5}
+  23:{name:'Тиха заводь',ceil:7,floor:'flag',amb:.5},
+  24:{name:'Мильня',ceil:6,floor:'marble',amb:.6}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -736,6 +753,8 @@ rect(74,30,86,40,21);
 rect(76,2,88,10,22);
 /* backwater (zone 23): east of the beam hall; a pool with a walkable rim */
 rect(90,30,98,44,23); rect(92,32,96,42,23,-.8);
+/* soap room (zone 24): east of the portrait hall */
+rect(91,2,98,12,24);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -1016,7 +1035,8 @@ const CARDS=[
   {n:23,name:'Христя Галушка',lore:'Варила юшку з туману. Привиди приходили на запах і лишалися на десерт.',icon:'pot',hue:28},
   {n:24,name:'Злата Відблиск',lore:'Ловила сонячних зайчиків і випускала їх у найтемніших коридорах.',icon:'prism',hue:48},
   {n:25,name:'Ілько Пензлик',lore:'Малював портрети так живо, що ті виходили з рам попити чаю.',icon:'frame',hue:12},
-  {n:26,name:'Марко Паперовий',lore:'Складав човники з контрольних і пускав їх калюжами. Жоден не потонув.',icon:'boat',hue:200}
+  {n:26,name:'Марко Паперовий',lore:'Складав човники з контрольних і пускав їх калюжами. Жоден не потонув.',icon:'boat',hue:200},
+  {n:27,name:'Зося Піна',lore:'Видувала бульбашки такі міцні, що в них можна було переночувати.',icon:'bubble',hue:185}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1044,6 +1064,7 @@ const ICON={
   prism(g){ g.beginPath(); g.moveTo(0,-40); g.lineTo(34,26); g.lineTo(-34,26); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-56,-4); g.lineTo(-16,-2); g.stroke(); for(const a of [-.28,0,.28]){ g.beginPath(); g.moveTo(16,-2); g.lineTo(16+Math.cos(a)*42,-2+Math.sin(a)*42+a*30); g.stroke(); } },
   frame(g){ g.strokeRect(-38,-50,76,100); g.lineWidth=2.5; g.strokeRect(-30,-42,60,84); g.lineWidth=5; g.beginPath(); g.arc(0,-10,14,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-22,36); g.quadraticCurveTo(-22,8,0,8); g.quadraticCurveTo(22,8,22,36); g.stroke(); for(const x of [-5,5]){ g.beginPath(); g.arc(x,-12,2.2,0,TAU); g.fill(); } },
   boat(g){ g.beginPath(); g.moveTo(-50,14); g.lineTo(50,14); g.lineTo(30,38); g.lineTo(-30,38); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,14); g.lineTo(0,-46); g.lineTo(-30,6); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-54,52); g.quadraticCurveTo(-27,44,0,52); g.quadraticCurveTo(27,60,54,52); g.stroke(); },
+  bubble(g){ for(const [x,y,r] of [[-14,8,30],[26,-26,16],[30,26,11],[-34,-36,9]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); } g.beginPath(); g.arc(-22,-2,8,Math.PI*1.1,Math.PI*1.6); g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1051,7 +1072,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1064,6 +1085,7 @@ const ICON_FX={
   cup:(g,t)=>{ const k=(t*.7)%1; dot(g,-24+k*48,-46,4,Math.sin(k*Math.PI)); },
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
+  bubble:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.3+i/3)%1; g.globalAlpha=Math.sin(k*Math.PI)*.7; g.beginPath(); g.arc(-40+i*36,60-k*120,4+i*2,0,TAU); g.stroke(); } g.globalAlpha=1; },
   boat:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.4+i/3)%1; dot(g,-40+k*80,58,2.5,Math.sin(k*Math.PI)*.8); } },
   frame:(g,t)=>{ if((t%3.5)<.15){ const c=g.fillStyle; g.fillStyle='hsl(12,42%,20%)'; g.fillRect(-9,-16,18,8); g.fillStyle=c; } },
   prism:(g,t)=>{ const k=(t*.6)%1; dot(g,-56+k*40,-4+k*2,4,Math.sin(k*Math.PI)); for(const [a,ph] of [[-.28,0],[0,.33],[.28,.66]]){ const q=(t*.6+ph)%1; dot(g,16+Math.cos(a)*42*q,-2+(Math.sin(a)*42+a*30)*q,3,Math.sin(q*Math.PI)); } },
@@ -1954,6 +1976,39 @@ defMech('boatsAll',inst=>{ if(!inst){ Snd.card(); toast('Три човники �
 hints.push({x:P(90,38).x,z:P(90,38).z,r:3,text:'Три паперові човники й три буйки їхніх кольорів. Іскра штовхає човник від тебе.',unless:'boatsAll'});
 [[90,32],[97,32],[97,43],[90,43]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= soap room: Мильня, бульбашки ================= */
+/* Three soapy tubs breathe out bubbles that float up and wobble. Іскра pops a bubble with a note; quick pops climb the
+   scale. Every tenth pop is a saved milestone (bub10, bub20, bub30), so a reload never costs more than nine pops.
+   Now and then a golden bubble drifts up and gives two sparks, until the card is found; after that the room is a toy. */
+addPortalDoor(88,8,'E','Мильня',()=>warp(P(92,8).x,P(92,8).z,Math.PI/2),'«Мильня». З-під дверей вилітають бульбашки й лопаються від цікавості.');
+addPortalDoor(91,8,'W','До Портретної зали',()=>warp(P(87,8).x,P(87,8).z,-Math.PI/2));
+for(const c of [[94,2,'N'],[94,12,'S'],[98,7,'E']]) addTorch(c[0],c[1],c[2],{y:2.7,power:1.3,dist:9,color:0xffd0a0});
+const TUBS=[[94,5],[96,9],[93,10]];
+const matSoap=new T.MeshLambertMaterial({color:0xe8f4ff,emissive:0x5a7aa0,emissiveIntensity:.4,transparent:true,opacity:.35,depthWrite:false}), matGoldSoap=new T.MeshLambertMaterial({color:0xffe08a,emissive:0xc08a20,emissiveIntensity:.8,transparent:true,opacity:.6,depthWrite:false});
+for(const [cx,cz] of TUBS){ const p=P(cx,cz); cyl(.85,.7,.7,14,matWood,p.x,.35,p.z); const foam=cyl(.8,.8,.08,14,L({color:0xf4f8ff,emissive:0x4a5a70}),p.x,.72,p.z); circles.push({x:p.x,z:p.z,r:.9});
+  for(let i=0;i<5;i++){ const s=new T.Mesh(new T.SphereGeometry(.16+i*.03,8,6),matSoap); s.position.set(p.x+Math.cos(i*1.3)*.45,.78,p.z+Math.sin(i*1.3)*.45); scene.add(s); } }
+const soap={pops:0,combo:0,lastPop:-9,spawned:0,list:[]};
+function bubSpawn(b){ const t=TUBS[Math.floor(Math.random()*TUBS.length)], p=P(t[0],t[1]); soap.spawned++;
+  b.gold=!mech.bub30.done&&soap.spawned%7===0; b.m.material=b.gold?matGoldSoap:matSoap; b.it.name=b.gold?'Золота бульбашка':'Бульбашка';
+  b.x=p.x+(Math.random()-.5)*.8; b.z=p.z+(Math.random()-.5)*.8; b.y=.9; b.vy=.35+Math.random()*.3; b.ph=Math.random()*TAU; b.r=.25+Math.random()*.2; b.m.scale.setScalar(b.r); b.m.visible=true; b.it.enabled=true; }
+for(let i=0;i<9;i++){ const m=new T.Mesh(new T.SphereGeometry(1,12,9),matSoap); m.visible=false; scene.add(m); const b={m,y:9,wait:i*.9};
+  b.it=addIt({name:'Бульбашка',pos:new T.Vector3(),range:11,cone:.8,onHit(){ popBubble(b); }}); b.it.enabled=false; soap.list.push(b); }
+function popBubble(b){ if(!b.m.visible) return; b.m.visible=false; b.it.enabled=false; b.wait=.6+Math.random()*1.2;
+  soap.combo=time-soap.lastPop<2.2?soap.combo+1:0; soap.lastPop=time; const sc=[72,74,76,79,81,84,86,88,91,93];
+  Snd.note(sc[Math.min(soap.combo,sc.length-1)],.11); burst(b.x,b.y,b.z,b.gold?0xffe08a:0xdff0ff,b.gold?26:12,1.6,.5,0);
+  if(b.gold){ giveSparks(2,b.x,b.y,b.z); toast('Золота бульбашка! Дві іскри.',2600); }
+  if(soap.combo===4) toast('П’ять поспіль! Бульбашки аж переговорюються.',2600);
+  soap.pops++; for(const [n,id] of [[10,'bub10'],[20,'bub20'],[30,'bub30']]) if(soap.pops>=n&&!mech[id].done) trigger(id); }
+updaters.push((t,dt)=>{ if(zone[idx(cellOf(hero.x),cellOf(hero.z))]!==24&&!soap.list.some(b=>b.m.visible)) return;
+  for(const b of soap.list){ if(!b.m.visible){ b.wait-=dt; if(b.wait<=0) bubSpawn(b); continue; }
+    b.y+=b.vy*dt; const wx=Math.sin(t*1.7+b.ph)*.35, wz=Math.cos(t*1.3+b.ph)*.35; b.m.position.set(b.x+wx,b.y,b.z+wz); b.it.pos.copy(b.m.position); b.it.cell=idx(cellOf(b.m.position.x),cellOf(b.m.position.z));
+    if(b.y>5.4){ b.m.visible=false; b.it.enabled=false; b.wait=.3; } } });
+defMech('bub10',inst=>{ soap.pops=Math.max(soap.pops,10); if(!inst) toast('Десять бульбашок! Мильня вже тебе впізнає.',3200); });
+defMech('bub20',inst=>{ soap.pops=Math.max(soap.pops,20); if(!inst) toast('Двадцять! У повітрі пахне м’ятою й успіхом.',3200); });
+defMech('bub30',inst=>{ soap.pops=Math.max(soap.pops,30); if(!inst){ Snd.card(); toast('Тридцять бульбашок! Одна з них не лопнула, а лягла на підлогу карткою.',5200); } spawnCard(27,P(95,7).x,1.25,P(95,7).z,{rise:inst?0:1}); });
+hints.push({x:P(92,8).x,z:P(92,8).z,r:3,text:'Бульбашки з ночов лопаються від Іскри. Чим швидше, тим вища нота.',unless:'bub30'});
+[[92,3],[97,3],[97,11],[92,11]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -2200,6 +2255,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Зала променів',[['beamOn','Мідний ліхтар засвітився'],['beam1','Рожевий кристал'],['beam2','Зелений кристал'],['beam3','Блакитний кристал']]],
   ['Портретна зала',[['pt0','Орина Сутінкова'],['pt1','Савка Дзвонар'],['pt2','Мар\'яна Зореока'],['pt3','Панас Відсіч'],['pt4','Христя Галушка'],['pt5','Килина Росинка']]],
   ['Тиха заводь',[['boat1','Золотий човник'],['boat2','Синій човник'],['boat3','Червоний човник']]],
+  ['Мильня',[['bub10','Десять бульбашок'],['bub20','Двадцять бульбашок'],['bub30','Тридцять бульбашок']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
@@ -2305,7 +2361,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,foes,foeBolts,shield,club};
+window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
