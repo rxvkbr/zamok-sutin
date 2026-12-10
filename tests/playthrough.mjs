@@ -424,6 +424,28 @@ async function kitchen() {
   check('двері кухні ведуть у комору', (await zoneNow()) === 7);
 }
 
+// ---------- Зала променів: ліхтар, дзеркала й кристали ----------
+const mirrorS = () => g(() => window.__g.beam.mirrors.map(m => m.s).join(''));
+async function beamHall() {
+  await tp(93, 18, E); await cast('Зала променів'); await waitState('play', 5); await gw(0.5);
+  check('герой у Залі променів', (await zoneNow()) === 21);
+  const s0 = await mirrorS(); await tp(77, 38, E); await cast('Дзеркало'); await gw(0.4);
+  check('дзеркало крутиться й без світла', (await mirrorS()) !== s0);
+  await tp(77, 38, E); await cast('Дзеркало'); await gw(0.4);
+  await tp(76, 35, W); await cast('Мідний ліхтар'); await gw(0.4);
+  check('ліхтар дає промінь', await g(() => window.__g.beam.on && window.__g.beam.group.children.length >= 4));
+  check('промінь спершу б’є в стіну, а не в кристал', !(await has('beam1')) && !(await has('beam2')) && !(await has('beam3')));
+  for (const [cx, cz, id] of [[78, 38, 'beam2'], [82, 38, 'beam3'], [78, 35, null], [78, 32, null], [82, 32, 'beam1']]) {
+    await tp(cx - 1, cz, E); await cast('Дзеркало'); await gw(0.5);
+    if (id) check('кристал ' + id + ' спалахнув', await has(id));
+  }
+  await snap('33-beam');
+  await gw(1.5); await tp(80, 36, N); await hold('KeyW', 0.2);
+  check('картка 24: Зала променів', await hasCard(24));
+  await tp(75, 39, W); await cast('До кухні'); await waitState('play', 5); await gw(0.5);
+  check('двері зали ведуть на кухню', (await zoneNow()) === 20);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -444,7 +466,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує десять кімнат', (await page.locator('#diaryList .dy').count()) === 10);
+  check('щоденник показує одинадцять кімнат', (await page.locator('#diaryList .dy').count()) === 11);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -484,6 +506,7 @@ try {
   await winter();
   await foxFriend();
   await kitchen();
+  await beamHall();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
