@@ -666,6 +666,27 @@ async function lanternHall() {
   check('двері зали ведуть у Музичну кімнату', (await zoneNow()) === 25);
 }
 
+async function fireflies() {
+  await tp(91, 44, W); await cast('Світлякова галявина'); await waitState('play', 5); await gw(0.5);
+  check('герой на Світляковій галявині', (await zoneNow()) === 30);
+  const wild = () => g(() => window.__g.ff.list.filter(f => f.st === 0).map(f => [Math.round(f.home.x / 2 - .5), Math.round(f.home.z / 2 - .5)]));
+  const ffN = () => g(() => window.__g.ff.n);
+  let caught = 0;
+  for (let i = 0; i < 20; i++) { const w = await wild(); if (!w.length) break; const [hx, hz] = w[0];
+    if (hz + 2 <= 46) await tp(hx, hz + 2, N); else await tp(hx, hz - 2, S);
+    const before = w.length; await cast('Світлячок'); if ((await wild()).length < before) caught++; }
+  check('усі дванадцять світлячків летять за героєм', caught === 12 && (await g(() => window.__g.ff.followers.length + window.__g.ff.n)) === 12, 'спіймано: ' + caught);
+  await tp(72, 44, E); await hold('KeyW', 0.8); await gw(1.2); await snap('45-fireflies');
+  for (let i = 0; i < 30 && (await ffN()) < 12; i++) { await tp(79, 43, S); await hold('KeyW', 0.4); await hold('KeyS', 0.6); }
+  check('світлячки злетілися в банку', (await ffN()) === 12, 'у банці: ' + (await ffN()));
+  for (let t = 0; t < 40 && !(await has('ff3')); t++) await page.waitForTimeout(100);
+  check('банка світить: чотири, вісім, дванадцять', (await has('ff1')) && (await has('ff2')) && (await has('ff3')));
+  await grabCard(36, 79, 46);
+  check('картка 36: Світлякова галявина', await hasCard(36));
+  await tp(87, 44, E); await cast('До Тихої заводі'); await waitState('play', 5); await gw(0.5);
+  check('двері галявини ведуть у Тиху заводь', (await zoneNow()) === 23);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -686,7 +707,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує двадцять два розділи', (await page.locator('#diaryList .dy').count()) === 22);
+  check('щоденник показує двадцять три розділи', (await page.locator('#diaryList .dy').count()) === 23);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -737,6 +758,7 @@ try {
   await rink();
   await clockTower();
   await lanternHall();
+  await fireflies();
   await portraits();
   await pauseAndSave();
 } catch (e) {
