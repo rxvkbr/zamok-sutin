@@ -461,6 +461,7 @@ async function portraits() {
   await snap('34-portraits'); await talkThrough(); await waitState('play', 3);
   await gw(1.5); await tp(82, 7, N); await hold('KeyW', 0.2);
   check('картка 25: Портретна зала', await hasCard(25));
+  await gw(5.5); check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
   await tp(77, 6, W); await cast('До холу'); await waitState('play', 5); await gw(0.5);
   check('двері зали ведуть у хол', (await zoneNow()) === 2);
 }

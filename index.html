@@ -265,7 +265,8 @@ const EN={
   "Будував мости з місячного сяйва. Удень ними не ходять.": "Built bridges out of moonlight. Nobody walks them by day.",
   "Зоряна Нічниця": "Zoriana Nightling",
   "Полічила всі зорі над замком і одну додала від себе.": "Counted every star above the castle and added one of her own.",
-  "Усі картки зібрано. Більше в цій версії замку немає.": "All cards found. That is everything in this version of the castle.",
+  "Усі картки зібрано! Замок святкує тебе, і це щиро.": "Every card found! The castle is celebrating you, and it means it.",
+  "Більше карток у цій версії замку немає. Але замок і далі твій: гуляй, грайся, загадуй.": "There are no more cards in this version of the castle. But it is still yours: wander, play, make wishes.",
   "Головна брама": "Main Gate",
   "Брама зачинена на ніч. Замок не випускає до ранку.": "The gate is shut for the night. The castle lets no one out before morning.",
   "Ліхтар статуї": "Statue's lantern",
@@ -1069,7 +1070,15 @@ function spawnCard(n,x,y,z,o){ if(S.cards.has(n)||cardEnts[n]) return; o=o||{}; 
   const e={n,g,m,x,z,y0:y,r:o.r||1.05,rise:o.rise?0:1,ph:Math.random()*6}; if(o.rise) g.position.y=y-o.rise; e.riseFrom=o.rise||0; cardEnts[n]=e; pickups.push({card:e}); }
 function collectCard(e){ S.cards.add(e.n); foxJoy(); scene.remove(e.g); delete cardEnts[e.n]; const c=CARDS[e.n-1]; Snd.card(); burst(e.x,e.g.position.y,e.z,0xffd27a,40,3.6,1.1,2.5);
   showReveal(c); updHud(); save();
-  if(S.cards.size===CARDS.length) setTimeout(()=>toast('Усі картки зібрано. Більше в цій версії замку немає.',9000),4800); }
+  if(S.cards.size===CARDS.length) setTimeout(()=>trigger('finale'),4800); }
+/* finale: once every card is found, the castle throws a salute of coloured sparks around the hero for about twenty seconds */
+const finale={t:0,next:0};
+defMech('finale',inst=>{ if(inst) return; finale.t=20; finale.next=0; Snd.secret(); toast('Усі картки зібрано! Замок святкує тебе, і це щиро.',9000);
+  setTimeout(()=>toast('Більше карток у цій версії замку немає. Але замок і далі твій: гуляй, грайся, загадуй.',8000),9500); });
+updaters.push((t,dt)=>{ if(finale.t<=0) return; finale.t-=dt; finale.next-=dt; if(finale.next>0) return; finale.next=.28+Math.random()*.3;
+  const a=Math.random()*TAU, r=2.5+Math.random()*4, x=hero.x+Math.cos(a)*r, z=hero.z+Math.sin(a)*r, y=(hero.y||0)+2.6+Math.random()*2;
+  const col=[0xffd27a,0xff7aa8,0x6aff9a,0x6ab8ff,0xc08aff,0xffffff][Math.floor(Math.random()*6)]; burst(x,y,z,col,34,3.2,1.2,1.4);
+  Snd.note([72,76,79,84,88][Math.floor(Math.random()*5)],.06); });
 
 /* ================= sparks ================= */
 const sparkList=[];
