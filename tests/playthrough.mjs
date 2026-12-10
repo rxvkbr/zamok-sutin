@@ -404,6 +404,26 @@ async function foxFriend() {
   await tp(6, 38, N); await cast('До дворика'); await waitState('play', 5); await gw(0.5);
 }
 
+
+// ---------- Кухня: глечики з фарбами й три казанки ----------
+const JAR = { R: ['Червоний глечик', 85], B: ['Синій глечик', 88], Y: ['Жовтий глечик', 91] };
+const paint = async (col, potCx) => { const [name, jx] = JAR[col]; await tp(potCx, 22, Math.atan2((jx - potCx) * 2, -12.3)); await cast(name); await gw(0.6); };
+async function kitchen() {
+  await tp(36, 23, E); await cast('Кухня'); await waitState('play', 5); await gw(0.5);
+  check('герой на Кухні', (await zoneNow()) === 20);
+  await paint('R', 85); await paint('Y', 85); await gw(0.8);
+  check('не та страва нічого не забирає', !(await has('dish1')));
+  for (const [cx, a, b, id] of [[85, 'B', 'R', 'dish1'], [88, 'B', 'Y', 'dish2'], [91, 'R', 'Y', 'dish3']]) {
+    await paint(a, cx); await paint(b, cx); await gw(0.4);
+    check('страва ' + id + ' готова', await has(id));
+  }
+  await snap('32-kitchen');
+  await gw(1.5); await tp(88, 22, N); await hold('KeyW', 0.2);
+  check('картка 23: Кухня', await hasCard(23));
+  await tp(83, 21, W); await cast('До комори'); await waitState('play', 5); await gw(0.5);
+  check('двері кухні ведуть у комору', (await zoneNow()) === 7);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -424,7 +444,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує дев’ять кімнат', (await page.locator('#diaryList .dy').count()) === 9);
+  check('щоденник показує десять кімнат', (await page.locator('#diaryList .dy').count()) === 10);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -463,6 +483,7 @@ try {
   await observatory();
   await winter();
   await foxFriend();
+  await kitchen();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);

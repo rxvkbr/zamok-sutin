@@ -139,7 +139,7 @@ button,input{font:inherit;color:inherit}
 #cardsPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:14px}
 #cardsPanel h3,#mapPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
 #mapPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:10px}
-#mapCv{width:100%;max-width:640px;height:auto;aspect-ratio:75/48;background:rgba(5,7,13,.55);border:1px solid rgba(147,166,189,.3);border-radius:4px}
+#mapCv{width:100%;max-width:640px;height:auto;aspect-ratio:100/48;background:rgba(5,7,13,.55);border:1px solid rgba(147,166,189,.3);border-radius:4px}
 #mapNote{margin:0;color:var(--mist);font-size:.95rem}
 #diaryPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:12px}
 #diaryPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
@@ -195,7 +195,7 @@ button,input{font:inherit;color:inherit}
   </div>
   <div id="mapPanel" hidden>
     <h3>Мапа</h3>
-    <canvas id="mapCv" width="750" height="480"></canvas>
+    <canvas id="mapCv" width="1000" height="480"></canvas>
     <p id="mapNote">Мапа малюється там, де ти вже був. Стрілка це ти.</p>
   </div>
   <div id="cardView" hidden><div class="in"><div id="cvCard"><canvas id="cvCanvas" width="512" height="732"></canvas></div><div class="tx"><h3 id="cvName"></h3><p id="cvLore"></p><button id="cvClose" type="button">Назад до карток</button></div></div></div>
@@ -330,6 +330,30 @@ const EN={
   "Підійди до доріжки й торкни манекена Іскрою, щоб кинути виклик.": "Step up to a piste and touch a mannequin with the Spark to challenge it.",
   "Кам’яна маска": "Stone mask",
   "Оранжерея": "Greenhouse",
+  "Кухня": "Kitchen",
+  "«Кухня». Звідти пахне корицею й чимось, що хоче, аби його доварили.": "The Kitchen. It smells of cinnamon and of something that wants to be finished cooking.",
+  "До комори": "To the storeroom",
+  "Червоний глечик": "Red jar",
+  "Синій глечик": "Blue jar",
+  "Жовтий глечик": "Yellow jar",
+  "Фіалкове варення": "Violet jam",
+  "Зелена юшка": "Green soup",
+  "Помаранчевий кисіль": "Orange jelly",
+  "Лівий казанок": "Left cauldron",
+  "Середній казанок": "Middle cauldron",
+  "Правий казанок": "Right cauldron",
+  "Тут уже звариться саме. Пахне чудово.": "This one will finish cooking by itself. It smells wonderful.",
+  "Казанок порожній. Табличка над ним каже, якого кольору має бути страва.": "The cauldron is empty. The plate above says what colour the dish should be.",
+  "Казанок вичищено. Можна знову.": "The cauldron is clean. Try again.",
+  "Крапля летить у найближчий до тебе казанок.": "The drop flies into the cauldron nearest to you.",
+  "Вийшла каламуть. Вона ображено булькнула й зникла. Спробуй ще.": "It turned to muddle. It bubbled in a huff and vanished. Try again.",
+  "Вийшло щось смачне, але не те, що на табличці. Воно втекло з казанка.": "It came out tasty, but not what the plate asks for. It ran off out of the cauldron.",
+  "«": "“",
+  "» готове! Пахне на весь замок.": "” is ready! The whole castle can smell it.",
+  "Три страви з трьох. На столі з’явилось частування й картка.": "Three dishes out of three. A treat and a card have appeared on the table.",
+  "Три казанки й три таблички з кольорами страв. Глечики з фарбами на полиці.": "Three cauldrons and three plates with the colours of the dishes. The paint jars are on the shelf.",
+  "Христя Галушка": "Khrystia Dumpling",
+  "Варила юшку з туману. Привиди приходили на запах і лишалися на десерт.": "Made soup out of fog. Ghosts came for the smell and stayed for dessert.",
   "Сонна лисичка": "Sleepy fox",
   "Жарівка": "Ember",
   "Лисичка-вогник": "Fire fox",
@@ -583,7 +607,7 @@ function resize(){ const w=window.innerWidth||1,h=window.innerHeight||1; rendere
 window.addEventListener('resize',resize); resize();
 
 /* ================= level grid ================= */
-const CS=2, GW=75, GH=48;
+const CS=2, GW=100, GH=48;
 const ZN={WALL:0,CORW:1,HALL:2,GAL:3,LIB:4,YARD:5,BRAZ:6,STORE:7,SECRET:8,CORE:9};
 const ZONE={
   1:{name:'Західний коридор',ceil:4.6,floor:'flag'},
@@ -604,7 +628,8 @@ const ZONE={
   16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22},
   17:{name:'Дуельний клуб',ceil:8,floor:'wood',amb:.7},
   18:{name:'Оранжерея',ceil:7,floor:'grass',open:true,amb:.55},
-  19:{name:'Обсерваторія',ceil:9,floor:'marble',open:true,amb:.45}
+  19:{name:'Обсерваторія',ceil:9,floor:'marble',open:true,amb:.45},
+  20:{name:'Кухня',ceil:6,floor:'flag',amb:.6}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -638,6 +663,8 @@ rect(52,35,68,45,17);
 rect(2,37,20,46,18); rect(15,38,19,45,18,-.8); rect(19,40,20,42,18);
 /* observatory (zone 19): open to the sky, south of the storeroom */
 rect(31,38,45,47,19);
+/* kitchen (zone 20): far east, behind the storeroom door */
+rect(82,16,94,26,20);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -914,7 +941,8 @@ const CARDS=[
   {n:19,name:'Лука Латаття',lore:'Ходив ставком по лататтю, бо мости вважав надто гучними.',icon:'lily',hue:150},
   {n:20,name:'Тарас Зорелік',lore:'Рахував зорі на пальцях і щоразу збивався на найцікавішій.',icon:'scope',hue:220},
   {n:21,name:'Мирослава Зорепад',lore:'Загадала стільки бажань, що зорі почали падати їй назустріч.',icon:'comet',hue:200},
-  {n:22,name:'Ганна Хуртовина',lore:'Носила сніг у кишенях і висипала там, де бракувало тиші.',icon:'snow',hue:205}
+  {n:22,name:'Ганна Хуртовина',lore:'Носила сніг у кишенях і висипала там, де бракувало тиші.',icon:'snow',hue:205},
+  {n:23,name:'Христя Галушка',lore:'Варила юшку з туману. Привиди приходили на запах і лишалися на десерт.',icon:'pot',hue:28}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -938,6 +966,7 @@ const ICON={
   scope(g){ g.save(); g.rotate(-.6); g.beginPath(); g.rect(-50,-12,80,24); g.stroke(); g.beginPath(); g.rect(30,-16,16,32); g.stroke(); g.restore(); g.beginPath(); g.moveTo(0,8); g.lineTo(-22,50); g.moveTo(0,8); g.lineTo(22,50); g.moveTo(0,8); g.lineTo(0,50); g.stroke(); g.beginPath(); g.arc(40,-44,5,0,TAU); g.fill(); },
   comet(g){ g.beginPath(); g.arc(24,-24,14,0,TAU); g.fill(); for(const [o,l] of [[-8,70],[0,84],[8,66]]){ g.beginPath(); g.moveTo(24-o,-24+o); g.lineTo(24-o-l*.7,-24+o+l*.7); g.stroke(); } },
   snow(g){ for(let i=0;i<6;i++){ g.save(); g.rotate(i/6*TAU); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-46); g.moveTo(0,-26); g.lineTo(-11,-36); g.moveTo(0,-26); g.lineTo(11,-36); g.stroke(); g.restore(); } g.beginPath(); g.arc(0,0,6,0,TAU); g.fill(); },
+  pot(g){ g.beginPath(); g.moveTo(-40,-6); g.quadraticCurveTo(-40,44,0,44); g.quadraticCurveTo(40,44,40,-6); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-48,-6); g.lineTo(48,-6); g.stroke(); for(const x of [-14,4,20]){ g.beginPath(); g.arc(x,-22,5,0,TAU); g.stroke(); } g.beginPath(); g.moveTo(-30,44); g.lineTo(-36,56); g.moveTo(30,44); g.lineTo(36,56); g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -945,7 +974,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05),
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05),
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -961,6 +990,7 @@ const ICON_FX={
   mask:(g,t)=>{ if((t%4)<.18){ const c=g.fillStyle; g.fillStyle='rgba(0,0,0,.85)'; g.fillRect(-26,-17,22,14); g.fillRect(4,-17,22,14); g.fillStyle=c; } },
   ghost:(g,t)=>{ for(let i=0;i<2;i++) dot(g,-40+i*80,20+Math.sin(t*2+i*3)*10,3,.4+.3*Math.sin(t*2.5+i)); },
   shadow:(g,t)=>{}, wind:(g,t)=>{}, key:(g,t)=>dot(g,-28,0,6,.3+.3*Math.sin(t*2)), moon:(g,t)=>{}, sun:(g,t)=>dot(g,0,0,26,.15+.1*Math.sin(t*2)), shield:(g,t)=>{},
+  pot:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.45+i/3)%1; dot(g,-14+i*17+Math.sin(t*2+i)*3,-24-k*36,4,1-k); } },
   snow:(g,t)=>{ for(let i=0;i<4;i++){ const k=(t*.25+i/4)%1; dot(g,-50+i*30+Math.sin(t+i)*6,-70+k*140,2.5,Math.sin(k*Math.PI)*.8); } },
   flower:(g,t)=>{ const k=(t*.3)%1; dot(g,30-k*10,-30-k*30,3,1-k); }, lily:(g,t)=>{ g.globalAlpha=.3; g.beginPath(); g.ellipse(0,30,30+Math.sin(t*1.3)*8,6,0,0,TAU); g.stroke(); g.globalAlpha=1; }, comet:(g,t)=>{} };
 function drawCard(c,g,w,h,t){ const live=t!=null; t=t||0; const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'hsl('+c.hue+',42%,22%)'); gr.addColorStop(1,'hsl('+c.hue+',50%,8%)'); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -1634,6 +1664,62 @@ PSTARS.forEach(([cx,cz,hidden],k)=>{ const p=P(cx,cz), id='ps'+k, g=new T.Group(
 defMech('psAll',inst=>{ if(!inst){ Snd.card(); toast('Сім паперових зірочок! Під ялинкою в дворику щось лежить.',5600); } spawnCard(22,P(6,26).x,1.25,P(6,26).z,{rise:inst?0:1}); });
 hints.push({x:P(16,19).x,z:P(16,19).z,r:2.5,text:'Паперова зірочка! Їх сім по всьому замку, а деякі ховаються в темряві.',unless:'ps0'});
 
+
+/* ================= kitchen: Кухня, казанки й глечики з фарбами ================= */
+/* Each cauldron has a plate on the wall with the colour of the dish it wants. Jars of red, blue and yellow drop their paint
+   into the cauldron nearest the hero. Two different colours make a dish: the right one is a success, any other just
+   bubbles away with a joke. Nothing is lost. */
+addPortalDoor(37,23,'E','Кухня',()=>warp(P(83,21).x,P(83,21).z,Math.PI/2),'«Кухня». Звідти пахне корицею й чимось, що хоче, аби його доварили.');
+addPortalDoor(82,21,'W','До комори',()=>warp(P(36,23).x,P(36,23).z,-Math.PI/2));
+for(const c of [[83,17,'N'],[93,17,'N'],[83,26,'S']]) addTorch(c[0],c[1],c[2],{y:2.4});
+addTable(88,20); addBarrel(93,25); addBarrel(92,26); addCrate(83,25,1);
+(function crockery(){ const cols=[0xd8d0c0,0x8a5a3a,0x4a6a8a,0xc0a050];   // hanging pans on the north wall and plates on a west-wall rack
+  for(const cx of [84,87,90,93]){ const f=wallFace(cx,16,'N'); for(let i=0;i<2;i++){ const x=f.x-.4+i*.8; cyl(.01,.01,.5,4,matIron,x,3.35,f.z+.15); const pan=cyl(.22,.18,.08,10,L({color:cols[(cx+i)%4]}),x,3.05,f.z+.18); pan.rotation.x=Math.PI/2; } }
+  const f=wallFace(82,23,'W'); for(let r=0;r<3;r++){ box(.4,.05,1.8,matDarkWood,f.x+.2,1+r*.7,f.z); for(let k=0;k<4;k++){ const pl=cyl(.14,.14,.03,10,L({color:cols[(r+k)%4]}),f.x+.25,1.18+r*.7,f.z-.6+k*.4); pl.rotation.z=Math.PI/2; } } })();
+(function hearth(){ const f=wallFace(94,21,'E'); const g=new T.Group(); g.position.set(f.x,0,f.z); g.rotation.y=f.rot; scene.add(g);
+  box(3,3.2,.9,matStone,0,1.6,.1,g); box(2,1.5,.6,L({color:0x120c08}),0,.75,.4,g); box(3.3,.3,1.1,matStone,0,3.3,.15,g);
+  const fl=glow(0xff8a3c,2.2,1), core=glow(0xffe0a0,.8,1); fl.position.set(f.x+f.nx*.5,.9,f.z); core.position.set(f.x+f.nx*.5,.7,f.z); scene.add(fl,core);
+  lightsC.push({x:f.x+f.nx*1.2,y:1.4,z:f.z,color:0xff8a40,power:2.2,dist:14,lit:true,ph:4,spr:fl,core,base:1.6}); solid[idx(94,21)]|=1;
+  updaters.push((t,dt)=>{ if(Math.random()<dt*6) spawnP(f.x+f.nx*.5+(Math.random()-.5)*.8,.9,f.z+(Math.random()-.5)*.6,0,1.2,0,1.2,0xff9a4a,-.5); }); })();
+const PAINT={R:{hex:0xd8403a,name:'Червоний глечик'},B:{hex:0x3a62d8,name:'Синій глечик'},Y:{hex:0xf0d040,name:'Жовтий глечик'}};
+const MIX={R:0xd8403a,B:0x3a62d8,Y:0xf0d040,BR:0x8a3ad2,BY:0x3ab05a,RY:0xf08a30};
+const DISHES=[{name:'Фіалкове варення',want:'BR',cx:85,id:'dish1'},{name:'Зелена юшка',want:'BY',cx:88,id:'dish2'},{name:'Помаранчевий кисіль',want:'RY',cx:91,id:'dish3'}];
+const pots=DISHES.map((d,k)=>{ const p=P(d.cx,24);
+  const body=new T.Mesh(new T.SphereGeometry(.65,12,9,0,TAU,Math.PI*.3,Math.PI*.7),new T.MeshLambertMaterial({color:0x26262c,side:T.DoubleSide})); body.position.set(p.x,.75,p.z); scene.add(body);
+  for(let i=0;i<3;i++){ const a=i/3*TAU; cyl(.04,.04,.4,5,matIron,p.x+Math.cos(a)*.45,.2,p.z+Math.sin(a)*.45); }
+  const liq=new T.Mesh(new T.CircleGeometry(.55,16),new T.MeshLambertMaterial({color:0x2a3a4a,emissive:0x000000})); liq.rotation.x=-Math.PI/2; liq.position.set(p.x,1.05,p.z); scene.add(liq);
+  circles.push({x:p.x,z:p.z,r:.7});
+  const f=wallFace(d.cx,26,'S'), plate=new T.Mesh(new T.PlaneGeometry(1.7,1.3),new T.MeshBasicMaterial({map:ctex(256,196,(g,w,h)=>{ g.fillStyle='#22170e'; g.fillRect(0,0,w,h); g.strokeStyle='#c9a24a'; g.lineWidth=6; g.strokeRect(4,4,w-8,h-8);
+    g.fillStyle='#'+MIX[d.want].toString(16).padStart(6,'0'); g.beginPath(); g.arc(w/2,78,44,0,TAU); g.fill(); g.strokeStyle='#ecd9a8'; g.lineWidth=3; g.stroke();
+    g.fillStyle='#ecd9a8'; g.textAlign='center'; let fs=26; const tt=tr(d.name); do{ g.font='italic '+fs+'px Georgia, serif'; fs-=2; }while(g.measureText(tt).width>w-24&&fs>14); g.fillText(tt,w/2,164); },false)}));
+  plate.position.set(f.x+f.nx*.04,2.4,f.z+f.nz*.04); plate.rotation.y=f.rot; scene.add(plate);
+  const pot={d,p,liq,drops:[],done:false};
+  pot.it=addIt({name:['Лівий казанок','Середній казанок','Правий казанок'][k],pos:new T.Vector3(p.x,1.1,p.z),range:9,cell:idx(d.cx,24),onHit(){ if(pot.done){ Snd.ghost(); toast('Тут уже звариться саме. Пахне чудово.'); return; } if(!pot.drops.length){ toast('Казанок порожній. Табличка над ним каже, якого кольору має бути страва.'); return; } pot.drops.length=0; tint(pot); Snd.slide(); toast('Казанок вичищено. Можна знову.'); }});
+  updaters.push((t,dt)=>{ if(pot.drops.length||pot.done){ if(Math.random()<dt*3) spawnP(p.x+(Math.random()-.5)*.6,1.1,p.z+(Math.random()-.5)*.6,0,.6,0,.9,pot.liq.material.color.getHex(),-.2); } });
+  return pot; });
+function tint(pot){ const key=[...new Set(pot.drops)].sort().join(''), c=MIX[key]; pot.liq.material.color.setHex(c==null?(pot.drops.length?0x5a4030:0x2a3a4a):c); pot.liq.material.emissive.setHex(c==null?0:c); pot.liq.material.emissiveIntensity=.25; }
+let kitchenHint=false;
+function addPaint(col,from){ let best=null,bd=1e9; for(const pt of pots){ const d=Math.hypot(pt.p.x-hero.x,pt.p.z-hero.z); if(d<bd){ bd=d; best=pt; } }
+  if(!kitchenHint){ kitchenHint=true; toast('Крапля летить у найближчий до тебе казанок.',3600); }
+  const pot=best, s=glow(PAINT[col].hex,.6,1); scene.add(s); const a=from.clone(), b=new T.Vector3(pot.p.x,1.1,pot.p.z);
+  tween(.7,k=>{ s.position.lerpVectors(a,b,k); s.position.y+=Math.sin(k*Math.PI)*1.6; },()=>{ scene.remove(s); dropIn(pot,col); },false); }
+function dropIn(pot,col){ Snd.note({R:72,B:76,Y:79}[col],.12); burst(pot.p.x,1.15,pot.p.z,PAINT[col].hex,12,1.4,.5,1); if(pot.done) return; pot.drops.push(col); tint(pot);
+  const set=[...new Set(pot.drops)].sort().join('');
+  if(set.length<2) return;
+  if(set===pot.d.want){ pot.done=true; trigger(pot.d.id); return; }
+  setTimeout(()=>{ Snd.fizz(); burst(pot.p.x,1.3,pot.p.z,0x8a7a6a,24,2,.9,-1); toast(set.length>2?'Вийшла каламуть. Вона ображено булькнула й зникла. Спробуй ще.':'Вийшло щось смачне, але не те, що на табличці. Воно втекло з казанка.',4200); pot.drops.length=0; tint(pot); },500); }
+for(const [col,cx] of [['R',85],['B',88],['Y',91]]){ const f=wallFace(cx,16,'N'), p=new T.Vector3(f.x+f.nx*.35,1.35,f.z+f.nz*.35);
+  box(1.6,.08,.5,matDarkWood,f.x+f.nx*.25,1,f.z+f.nz*.25);
+  const jar=cyl(.36,.42,.85,12,new T.MeshLambertMaterial({color:PAINT[col].hex,emissive:PAINT[col].hex,emissiveIntensity:.3}),p.x,1.45,p.z); cyl(.2,.2,.14,8,matDarkWood,p.x,1.94,p.z);
+  const jg=glow(PAINT[col].hex,1.4,.35); jg.position.set(p.x,1.5,p.z+.0); scene.add(jg);
+  addIt({name:PAINT[col].name,pos:p,range:18,cone:.95,cell:idx(cx,16),onHit(){ burst(p.x,1.5,p.z,PAINT[col].hex,10,1.2,.4,0); addPaint(col,p); }}); }
+for(const d of DISHES) defMech(d.id,inst=>{ const pot=pots.find(q=>q.d===d); pot.done=true; pot.liq.material.color.setHex(MIX[d.want]); pot.liq.material.emissive.setHex(MIX[d.want]);
+  if(!inst){ Snd.secret(); burst(pot.p.x,1.4,pot.p.z,MIX[d.want],36,2.6,1,1); toast(tr('«')+tr(d.name)+tr('» готове! Пахне на весь замок.'),4200); giveSparks(4,pot.p.x,1.5,pot.p.z); }
+  if(DISHES.every(q=>mech[q.id].done)) (inst?trigger('kitchenAll',true):setTimeout(()=>trigger('kitchenAll'),1200)); });
+defMech('kitchenAll',inst=>{ if(!inst){ Snd.card(); toast('Три страви з трьох. На столі з’явилось частування й картка.',5200); } spawnCard(23,P(88,21).x,1.25,P(88,21).z,{rise:inst?0:1}); });
+hints.push({x:P(84,21).x,z:P(84,21).z,r:3,text:'Три казанки й три таблички з кольорами страв. Глечики з фарбами на полиці.',unless:'kitchenAll'});
+[[84,18],[92,18],[86,22],[90,22]].forEach(c=>addSpark(c[0],c[1]));
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -1782,7 +1868,7 @@ function seenB64(){ let s=''; for(const b of seen) s+=String.fromCharCode(b); re
 function seenLoad(b){ try{ const s=atob(b); for(let i=0;i<s.length&&i<seen.length;i++) seen[i]=s.charCodeAt(i); }catch(e){} }
 const FLOORC={flag:'#5b6274',marble:'#356a72',wood:'#6b5038',grass:'#36603f',dark:'#424560'};
 const mg=$('mapCv').getContext('2d'), mapFont=getComputedStyle(document.body).fontFamily;
-function drawMap(t){ const W=750,H=480,k=W/GW; mg.clearRect(0,0,W,H);
+function drawMap(t){ const W=GW*10,H=GH*10,k=10; mg.clearRect(0,0,W,H);
   for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){ const i=idx(x,z); if(!zone[i]||!isSeen(i)) continue; const h=baseH[i];
     mg.fillStyle=h<-.5?'#141a27':FLOORC[ZONE[zone[i]].floor]||'#555'; mg.fillRect(x*k,z*k,k+.5,k+.5);
     if(solid[i]&1){ mg.fillStyle='rgba(5,7,13,.55)'; mg.fillRect(x*k+2,z*k+2,k-4,k-4); } }
@@ -1876,6 +1962,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Клас заклять',[['learn','Руна «Сяйва»'],['lite:b56_15','Міст через провалля'],['r2gate','Місячна руна'],['lite:d3','Схованка в саду'],['r5done','Чотири зоряні жаровні']]],
   ['Дуельний клуб',[['shieldLearn','«Щит» вивчено'],['duel1','Солом’яний манекен'],['duel2','Мідний учень'],['duel3','Срібний вартовий']]],
   ['Оранжерея',[['song1','Перший куплет'],['song2','Другий куплет'],['song3','Пісню доспівано'],['lite:l15_41','Латаття на ставку'],['fox','Лисичка Жарівка прокинулась']]],
+  ['Кухня',[['dish1','Фіалкове варення'],['dish2','Зелена юшка'],['dish3','Помаранчевий кисіль']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
