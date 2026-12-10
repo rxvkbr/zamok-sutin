@@ -338,6 +338,34 @@ const EN={
   "Мильня": "Soap Room",
   "Музична кімната": "Music Room",
   "Бюро знахідок": "Lost and Found",
+  "Книжка казок": "Book of tales",
+  "Казки замку": "Castle tales",
+  "Як засвітився перший ліхтар": "How the first lantern was lit",
+  "Колись замок стояв у тумані такому густому, що сови ходили пішки.": "Once the castle stood in a fog so thick that the owls went on foot.",
+  "Орина Сутінкова не мала ні вогню, ні кресала. Вона мала лише терпіння й одну теплу думку.": "Oryna of the Dusk had neither fire nor flint. She had only patience and one warm thought.",
+  "Думку вона поклала в ліхтар. Відтоді він світить кожному, хто повертається додому.": "She put the thought into a lantern. Ever since, it has shone for everyone coming home.",
+  "Чому дзвін чують ті, хто спізнюється": "Why the late ones hear the bell",
+  "Савка Дзвонар сам завжди спізнювався: на обід, на уроки, навіть на власні іменини.": "Savka the Bellman was always late himself: for lunch, for lessons, even for his own name day.",
+  "Тож він зачарував дзвін так, щоб той кликав саме тих, хто запізнюється, і ніколи не сварив.": "So he enchanted the bell to call exactly those who were running late, and never to scold them.",
+  "Відтоді в замку ніхто не спізнюється. Просто деякі приходять у свій час.": "Since then nobody in the castle is late. Some simply arrive in their own time.",
+  "Лисичка, що вкрала іскру": "The fox who stole a spark",
+  "Одного зимового вечора руда лисичка вкрала з Чаші іскор одну іскорку.": "One winter evening a red fox stole a single spark from the Bowl of Sparks.",
+  "Вона хотіла лише погрітися, але іскра так їй сподобалась, що лишилася в хвості.": "She only wanted to warm up, but she liked the spark so much that it stayed in her tail.",
+  "Відтоді лисичка світиться й ходить за тими, хто ділиться теплом. Можливо, ти її вже бачиш.": "Since then the fox glows and follows those who share their warmth. Perhaps you can see her already.",
+  "Дощ, що заблукав": "The rain that lost its way",
+  "Одна маленька хмарка відбилась від зграї й залетіла в замок через кухонну трубу.": "A little cloud strayed from its flock and drifted into the castle through the kitchen chimney.",
+  "Вона так розгубилась, що почала дощити просто в залі, і внизу утворилась тиха заводь.": "It was so flustered that it started raining right in a hall, and a quiet backwater formed below.",
+  "Хмарка досі там, під стелею. Не кажи їй, що вона загубилась: їй там добре.": "The cloud is still there under the ceiling. Do not tell it that it is lost: it is happy there.",
+  "Найтихіша нота": "The quietest note",
+  "Мелася Дзвінка шукала ноту, тихішу за сніг і лагіднішу за котяче муркотіння.": "Melasia Chime searched for a note quieter than snow and gentler than a cat's purr.",
+  "Вона шукала її сто років і знайшла в останньому місці, де додумалась глянути: у паузі між двома звуками.": "She searched for a hundred years and found it in the last place she thought to look: in the pause between two sounds.",
+  "Тепер, коли в замку тихо, це не тиша. Це найтихіша нота, і вона грає для тебе.": "Now, when the castle is quiet, it is not silence. It is the quietest note, and it plays for you.",
+  "Прочитано казок: ": "Tales read: ",
+  " із 5.": " of 5.",
+  "П’ять казок із п’яти! Казки шепочуть, що в бібліотеці на тебе щось чекає.": "Five tales of five! The tales whisper that something is waiting for you in the library.",
+  "Книжка казок на підставці. По замку їх п’ять.": "A book of tales on a stand. There are five around the castle.",
+  "Параска Казкарка": "Paraska the Storyteller",
+  "Розповідала казки так, що навіть замок не засинав до кінця.": "Told tales so well that even the castle stayed awake until the end.",
   "Шкарпетка": "A sock",
   "Ложка": "A spoon",
   "Окуляри": "Glasses",
@@ -1086,7 +1114,8 @@ const CARDS=[
   {n:26,name:'Марко Паперовий',lore:'Складав човники з контрольних і пускав їх калюжами. Жоден не потонув.',icon:'boat',hue:200},
   {n:27,name:'Зося Піна',lore:'Видувала бульбашки такі міцні, що в них можна було переночувати.',icon:'bubble',hue:185},
   {n:28,name:'Мелася Дзвінка',lore:'Настроювала дзвіночки за скрипом дверей. Двері досі тримають тон.',icon:'chimes',hue:95},
-  {n:29,name:'Хома Знахідько',lore:'Знаходив загублене раніше, ніж його встигали загубити.',icon:'sock',hue:340}
+  {n:29,name:'Хома Знахідько',lore:'Знаходив загублене раніше, ніж його встигали загубити.',icon:'sock',hue:340},
+  {n:30,name:'Параска Казкарка',lore:'Розповідала казки так, що навіть замок не засинав до кінця.',icon:'book',hue:30}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1117,6 +1146,7 @@ const ICON={
   bubble(g){ for(const [x,y,r] of [[-14,8,30],[26,-26,16],[30,26,11],[-34,-36,9]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); } g.beginPath(); g.arc(-22,-2,8,Math.PI*1.1,Math.PI*1.6); g.stroke(); },
   chimes(g){ g.beginPath(); g.moveTo(-50,-46); g.lineTo(50,-46); g.stroke(); for(let i=0;i<5;i++){ const x=-36+i*18, l=80-i*12; g.beginPath(); g.moveTo(x,-46); g.lineTo(x,-38); g.stroke(); g.strokeRect(x-5,-38,10,l); } },
   sock(g){ g.beginPath(); g.moveTo(-14,-50); g.lineTo(16,-50); g.lineTo(16,14); g.lineTo(40,30); g.quadraticCurveTo(50,48,30,52); g.lineTo(-6,38); g.quadraticCurveTo(-14,34,-14,24); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-14,-36); g.lineTo(16,-36); g.moveTo(-14,-24); g.lineTo(16,-24); g.stroke(); },
+  book(g){ g.beginPath(); g.moveTo(0,-30); g.quadraticCurveTo(-26,-42,-50,-34); g.lineTo(-50,34); g.quadraticCurveTo(-26,26,0,38); g.quadraticCurveTo(26,26,50,34); g.lineTo(50,-34); g.quadraticCurveTo(26,-42,0,-30); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,-30); g.lineTo(0,38); for(const y of [-14,0,14]){ g.moveTo(-40,y-6); g.lineTo(-10,y-2); g.moveTo(10,y-2); g.lineTo(40,y-6); } g.stroke(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1124,7 +1154,7 @@ const ICON={
 const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
-  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
+  lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1137,6 +1167,7 @@ const ICON_FX={
   cup:(g,t)=>{ const k=(t*.7)%1; dot(g,-24+k*48,-46,4,Math.sin(k*Math.PI)); },
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
+  book:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.35+i/3)%1; dot(g,-20+i*20+Math.sin(t+i)*6,-34-k*40,3,Math.sin(k*Math.PI)*.8); } },
   sock:(g,t)=>{ const k=(t*.5)%1; dot(g,-40,40-k*60,3,Math.sin(k*Math.PI)*.7); dot(g,44,-30+k*30,2.5,Math.sin(k*Math.PI)*.6); },
   chimes:(g,t)=>{ const k=Math.floor(t*1.5)%5, q=(t*1.5)%1; dot(g,-36+k*18,-38+(80-k*12)+8,6,1-q); },
   bubble:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.3+i/3)%1; g.globalAlpha=Math.sin(k*Math.PI)*.7; g.beginPath(); g.arc(-40+i*36,60-k*120,4+i*2,0,TAU); g.stroke(); } g.globalAlpha=1; },
@@ -2146,6 +2177,31 @@ addIt({name:'Хома Знахідько',pos:new T.Vector3(clerk.p.x+.2,1.8,cle
 defMech('lostAll',inst=>{ if(!inst){ Snd.card(); toast('Хома дістав з-під столу картку: «Це теж хтось загубив. Тепер вона твоя».',5600); } spawnCard(29,P(17,17).x,1.25,P(17,17).z,{rise:inst?0:1}); });
 hints.push({x:P(17,17).x,z:P(17,17).z,r:2.4,text:'Бюро знахідок. Привид за столом радий будь-якій знайденій речі.',unless:'lostAll'});
 
+/* ================= tales: п'ять книжок казок на підставках по замку ================= */
+/* Five lecterns hold five short tales about the castle. Іскра opens a book and the tale is told in three lines; each read
+   tale is saved (taleN) and the fifth gives card 30. Re-reading is always allowed. */
+const TALES=[
+  {cx:6,cz:14,d:'S',title:'Як засвітився перший ліхтар',lines:['Колись замок стояв у тумані такому густому, що сови ходили пішки.','Орина Сутінкова не мала ні вогню, ні кресала. Вона мала лише терпіння й одну теплу думку.','Думку вона поклала в ліхтар. Відтоді він світить кожному, хто повертається додому.']},
+  {cx:12,cz:21,d:'E',title:'Чому дзвін чують ті, хто спізнюється',lines:['Савка Дзвонар сам завжди спізнювався: на обід, на уроки, навіть на власні іменини.','Тож він зачарував дзвін так, щоб той кликав саме тих, хто запізнюється, і ніколи не сварив.','Відтоді в замку ніхто не спізнюється. Просто деякі приходять у свій час.']},
+  {cx:35,cz:19,d:'N',title:'Лисичка, що вкрала іскру',lines:['Одного зимового вечора руда лисичка вкрала з Чаші іскор одну іскорку.','Вона хотіла лише погрітися, але іскра так їй сподобалась, що лишилася в хвості.','Відтоді лисичка світиться й ходить за тими, хто ділиться теплом. Можливо, ти її вже бачиш.']},
+  {cx:10,cz:46,d:'S',title:'Дощ, що заблукав',lines:['Одна маленька хмарка відбилась від зграї й залетіла в замок через кухонну трубу.','Вона так розгубилась, що почала дощити просто в залі, і внизу утворилась тиха заводь.','Хмарка досі там, під стелею. Не кажи їй, що вона загубилась: їй там добре.']},
+  {cx:9,cz:5,d:'N',title:'Найтихіша нота',lines:['Мелася Дзвінка шукала ноту, тихішу за сніг і лагіднішу за котяче муркотіння.','Вона шукала її сто років і знайшла в останньому місці, де додумалась глянути: у паузі між двома звуками.','Тепер, коли в замку тихо, це не тиша. Це найтихіша нота, і вона грає для тебе.']}];
+const matBook=L({color:0xf2e8cc,emissive:0x8a7a50,emissiveIntensity:.35});
+let talesRead=0;
+TALES.forEach((tl,k)=>{ const f=wallFace(tl.cx,tl.cz,tl.d), p=P(tl.cx,tl.cz), x=p.x+f.nx*-.25, z=p.z+f.nz*-.25, g=new T.Group(); g.position.set(x,p.h,z); g.rotation.y=f.rot; scene.add(g);
+  box(.12,1,.12,matDarkWood,0,.5,0,g); const top=box(.7,.06,.5,matDarkWood,0,1.05,0,g); top.rotation.x=-.35;
+  for(const s of [-1,1]){ const pg=box(.3,.03,.4,matBook,s*.16,1.1,0,g); pg.rotation.x=-.35; pg.rotation.z=s*-.08; }
+  const gl=glow(0xffe8b0,.9,.4); gl.position.set(x,p.h+1.35,z); scene.add(gl); circles.push({x,z,r:.4}); tl.gl=gl;
+  updaters.push(t=>{ gl.material.opacity=mech['tale'+k].done?.15:.3+.15*Math.sin(t*2+k); });
+  addIt({name:'Книжка казок',pos:new T.Vector3(x,p.h+1.15,z),range:6,cell:idx(tl.cx,tl.cz),onHit(){ const first=!mech['tale'+k].done;
+    Snd.ui(); burst(x,p.h+1.3,z,0xffe8b0,10,1,.5,0);
+    say(tr('«')+tr(tl.title)+tr('»'),tl.lines,()=>{ if(first) trigger('tale'+k); }); }}); });
+for(let k=0;k<TALES.length;k++) defMech('tale'+k,inst=>{ talesRead++;
+  if(!inst){ Snd.reveal(talesRead+1); toast(talesRead<TALES.length?tr('Прочитано казок: ')+talesRead+tr(' із 5.'):'П’ять казок із п’яти! Казки шепочуть, що в бібліотеці на тебе щось чекає.',3600); giveSparks(2,hero.x,1.6,hero.z); }
+  if(talesRead>=TALES.length) (inst?trigger('talesAll',true):setTimeout(()=>trigger('talesAll'),900)); });
+defMech('talesAll',inst=>{ if(!inst) Snd.card(); spawnCard(30,P(6,12).x,1.25,P(6,12).z,{rise:inst?0:1}); });
+hints.push({x:P(6,13).x,z:P(6,13).z,r:2.2,text:'Книжка казок на підставці. По замку їх п’ять.',unless:'tale0'});
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -2395,6 +2451,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Мильня',[['bub10','Десять бульбашок'],['bub20','Двадцять бульбашок'],['bub30','Тридцять бульбашок']]],
   ['Музична кімната',[['tune1','Перша мелодія'],['tune2','Друга мелодія'],['tune3','Третя мелодія']]],
   ['Бюро знахідок',[['ret0','Шкарпетка'],['ret1','Ложка'],['ret2','Окуляри'],['ret3','Рукавичка'],['ret4','Парасолька'],['ret5','Шарф']]],
+  ['Казки замку',[['tale0','Як засвітився перший ліхтар'],['tale1','Чому дзвін чують ті, хто спізнюється'],['tale2','Лисичка, що вкрала іскру'],['tale3','Дощ, що заблукав'],['tale4','Найтихіша нота']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
