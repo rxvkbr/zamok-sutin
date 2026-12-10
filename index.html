@@ -2600,7 +2600,10 @@ const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({ma
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
 const moon=glow(0xdfe8ff,46,1); moon.material.fog=false; moon.renderOrder=-1; scene.add(moon);
 (function towers(){ const m=new T.MeshBasicMaterial({color:0x080b14,fog:false}), wm=new T.MeshBasicMaterial({color:0xffc878,fog:false});
-  for(const t of [[-8,40,5,26],[10,66,4,20],[36,62,6,30],[-10,58,3.2,17],[22,70,3.5,23]]){ cyl(t[2],t[2]*1.08,t[3],8,m,t[0],t[3]/2,t[1]); const roof=new T.Mesh(new T.ConeGeometry(t[2]*1.25,t[2]*2.2,8),m); roof.position.set(t[0],t[3]+t[2]*1.1,t[1]); scene.add(roof);
+  /* These silhouettes predate the rooms built south of the courtyard: the big one stood right in the middle of the rink
+     as a black unlit column (the "black void" on the ice). Any tower whose footprint touches a room now slides west until clear. */
+  const clear=(x,z,r)=>{ for(let cz=cellOf(z-r-2);cz<=cellOf(z+r+2);cz++) for(let cx=cellOf(x-r-2);cx<=cellOf(x+r+2);cx++) if(inb(cx,cz)&&zone[idx(cx,cz)]) return false; return true; };
+  for(const t of [[-8,40,5,26],[10,66,4,20],[36,62,6,30],[-10,58,3.2,17],[22,70,3.5,23]]){ while(!clear(t[0],t[1],t[2])&&t[0]>-60) t[0]-=2; cyl(t[2],t[2]*1.08,t[3],8,m,t[0],t[3]/2,t[1]); const roof=new T.Mesh(new T.ConeGeometry(t[2]*1.25,t[2]*2.2,8),m); roof.position.set(t[0],t[3]+t[2]*1.1,t[1]); scene.add(roof);
     for(let k=0;k<3;k++){ const a=R()*TAU, y=t[3]*(.45+R()*.4); const w=box(.5,.9,.1,wm,t[0]+Math.cos(a)*t[2]*1.02,y,t[1]+Math.sin(a)*t[2]*1.02); w.rotation.y=-a+Math.PI/2; } } })();
 const dust=(function(){ const n=240, base=new Float32Array(n*3), a=new Float32Array(n*3); for(let i=0;i<n;i++){ base[i*3]=R()*18; base[i*3+1]=.3+R()*5.5; base[i*3+2]=R()*18; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xaec4e8,size:.05,map:texGlow,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.4})); p.frustumCulled=false; scene.add(p);
   return function(t,hx,hy,hz){ for(let i=0;i<n;i++){ const j=i*3; let x=base[j]+t*.12+Math.sin(t*.3+i)*.4, z=base[j+2]+t*.07+Math.cos(t*.25+i*1.7)*.4; x=((x-hx)%18+27)%18-9; z=((z-hz)%18+27)%18-9; a[j]=hx+x; a[j+1]=hy+base[j+1]+Math.sin(t*.4+i*2.1)*.3; a[j+2]=hz+z; } g.attributes.position.needsUpdate=true; }; })();
@@ -2732,6 +2735,11 @@ function buildTouch(){
   '#tCast{width:88px!important;height:88px!important;font-size:34px!important;box-shadow:0 0 24px rgba(240,165,88,.35)}'+
   '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:46px!important;height:46px!important;pointer-events:auto;font-size:16px!important}'+
   'html,body{touch-action:none;-webkit-text-size-adjust:100%}.veil,.veil *{touch-action:pan-y}'+
+  /* Dynamic Island and rounded corners: keep the HUD, card reveal, dialogue and full-screen views inside the safe area */
+  '#hud{left:max(0px,env(safe-area-inset-left),var(--sa-l,0px));right:max(0px,env(safe-area-inset-right),var(--sa-r,0px))}'+
+  '#reveal{right:max(18px,env(safe-area-inset-right),var(--sa-r,0px))}'+
+  '#talk{max-width:calc(100% - max(0px,env(safe-area-inset-left),var(--sa-l,0px)) - max(0px,env(safe-area-inset-right),var(--sa-r,0px)) - 24px)}'+
+  '#cardView,#rune{padding-left:max(0px,env(safe-area-inset-left),var(--sa-l,0px));padding-right:max(0px,env(safe-area-inset-right),var(--sa-r,0px));box-sizing:border-box}'+
   '.veil{align-items:safe center}.veil .col{padding-left:max(24px,env(safe-area-inset-left),var(--sa-l,0px));padding-right:max(16px,env(safe-area-inset-right),var(--sa-r,0px))}'+
   '@media (max-height:520px){.veil h1{font-size:3rem}.lead{font-size:1rem}.veil .col{padding-top:14px;padding-bottom:14px}}'+
   /* A phone on its side: the title screen becomes two columns, story and button on the left, controls on the right, with no scrolling. */
