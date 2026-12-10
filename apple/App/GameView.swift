@@ -73,6 +73,11 @@ final class GameWebView: WKWebView {
     func resendInsets() { sent = nil; setNeedsLayout() }
     override func layoutSubviews() {
         super.layoutSubviews()
+        // A game, not a page: no pinch or double-tap zoom, and snap back if anything zoomed anyway.
+        scrollView.minimumZoomScale = 1
+        scrollView.maximumZoomScale = 1
+        scrollView.pinchGestureRecognizer?.isEnabled = false
+        if scrollView.zoomScale != 1 { scrollView.setZoomScale(1, animated: false) }
         guard let insets = window?.safeAreaInsets else { return }
         // Which edge holds the Dynamic Island in landscape ('l' or 'r'), so the game can make it glow
         // when a spell is cast. Only island iPhones have side insets this deep.
