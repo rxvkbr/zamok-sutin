@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Замок Сутінь</title>
 <meta name="claude:search" content="Замок Сутінь: чернетка 3D-гри в браузері. Керуєш учнем у каптурі від третьої особи, ходиш нічним магічним замком, пускаєш закляття «Іскра», відкриваєш тайники за стінами, збираєш картки чаклунів і вчиш закляття «Сяйво» на уроці в привида-вчительки. Темні кам'яні зали, смолоскипи, місячне світло, меню паузи з моторошною музикою. Пригодницька гра про школу магії, дослідження замку, low-poly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2705,8 +2705,16 @@ function buildTouch(){
   '#touch button[hidden]{display:none}#touch button:active{transform:scale(.9);background:rgba(240,165,88,.4)}'+
   '#tCast{width:88px!important;height:88px!important;font-size:34px!important;box-shadow:0 0 24px rgba(240,165,88,.35)}'+
   '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:46px!important;height:46px!important;pointer-events:auto;font-size:16px!important}'+
+  'html,body{touch-action:none;-webkit-text-size-adjust:100%}.veil,.veil *{touch-action:pan-y}'+
   '.veil{align-items:safe center}.veil .col{padding-left:max(24px,env(safe-area-inset-left),var(--sa-l,0px));padding-right:max(16px,env(safe-area-inset-right),var(--sa-r,0px))}'+
-  '@media (max-height:520px){.veil h1{font-size:3rem}.lead{font-size:1rem}.veil .col{padding-top:14px;padding-bottom:14px}}';
+  '@media (max-height:520px){.veil h1{font-size:3rem}.lead{font-size:1rem}.veil .col{padding-top:14px;padding-bottom:14px}}'+
+  /* A phone on its side: the title screen becomes two columns, story and button on the left, controls on the right, with no scrolling. */
+  '@media (max-height:520px) and (orientation:landscape){#start{align-items:center;overflow:hidden}'+
+  '#start .col{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.85fr);column-gap:clamp(24px,5vw,56px);row-gap:6px;align-items:start;width:100%;max-width:none;box-sizing:border-box}'+
+  '#start .col>*{grid-column:1}#start h1{font-size:clamp(2.4rem,9vh,3.2rem)}#start .lead{font-size:.95rem;line-height:1.35}'+
+  '#start .keys{grid-column:2;grid-row:1/span 8;align-self:center;gap:0;padding:6px 16px;font-size:.88rem;background:rgba(5,7,13,.55);border:1px solid rgba(240,200,140,.22);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}'+
+  '#start .keys li{padding:8px 0}#start .keys li+li{border-top:1px solid rgba(240,200,140,.12)}'+
+  '#start .go,#start .lang{justify-self:start}#start .go{margin-top:4px;padding:10px 24px;font-size:1.25rem}#start .note{font-size:.78rem}}';
   document.body.appendChild(st); // after the page's own <style> blocks, so these rules win at equal specificity
   const keysEl=document.querySelector('#start .keys');
   if(keysEl) keysEl.innerHTML=['Тягни пальцем у лівій половині: ходити','Тягни праворуч: оглянутись','Кнопка ✦ або дотик: закляття «Іскра»','«Сяйво» і «Щит» стануть кнопками, коли їх вивчиш','Клавіатура й геймпад теж працюють'].map(t=>'<li>'+tr(t)+'</li>').join('');
@@ -2910,7 +2918,7 @@ function buildDiary(){ const L=$('diaryList'); L.textContent='';
     const left=items.length-got.length; if(left){ const li=document.createElement('li'); li.textContent=got.length?tr('Ще ')+left+tr(' чекають на тебе.'):tr('Тут ще ніхто нічого не знайшов. Поки що.'); ul.append(li); } else { const li=document.createElement('li'); li.textContent=tr('Усе знайдено. Кімната тобі вдячна.'); ul.append(li); }
     d.append(ul); L.append(d); } }
 function modeLabel(){ $('mModeV').textContent=tr(S.mode==='classic'?'класичне':'відносно камери'); }
-$('mMode').addEventListener('click',()=>{ S.mode=S.mode==='classic'?'relative':'classic'; if(S.mode==='relative'){ cam.yaw+=cam.off; cam.off=0; } modeLabel(); Snd.ui(); save(); });
+$('mMode').addEventListener('click',()=>{ S.modePicked=true; S.mode=S.mode==='classic'?'relative':'classic'; if(S.mode==='relative'){ cam.yaw+=cam.off; cam.off=0; } modeLabel(); Snd.ui(); save(); });
 $('vMusic').addEventListener('input',e=>{ Snd.setVol('music',e.target.value/100); save(); });
 $('vSfx').addEventListener('input',e=>{ Snd.setVol('sfx',e.target.value/100); Snd.ui(); save(); });
 $('mFull').addEventListener('click',()=>{ try{ if(document.fullscreenElement){ document.exitFullscreen(); } else { const p=document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>toast('Сторінка не дозволила повний екран.')); } }catch(e){} });
@@ -2922,7 +2930,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -2933,6 +2941,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     trg.forEach(id=>trigger(id,true));
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
+    if(d.modePicked) S.modePicked=true;
     if(typeof d.seen==='string') seenLoad(d.seen);
     if(d.outfit>0&&d.outfit<OUTFITS.length&&(d.sparks|0)>=OUTFITS[d.outfit].need) wearOutfit(d.outfit|0);
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
@@ -3007,7 +3016,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
-  applySave(d); checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
+  applySave(d); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
 window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
