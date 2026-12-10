@@ -46,6 +46,7 @@ const hold = async (key, sec) => { await page.keyboard.down(key); await gw(sec);
 const tp = async (cx, cz, yaw) => { await g(([cx, cz, yaw]) => { const G = window.__g, p = G.P(cx, cz); G.hero.x = p.x; G.hero.z = p.z; G.hero.y = G.heightAt(p.x, p.z); G.hero.yaw = yaw; G.cam.yaw = yaw; G.cam.off = 0; G.hero.aim = null; G.hero.cool = 0; G.hero.castT = 0; }, [cx, cz, yaw]); await gw(0.25); };
 /** Пустити Іскру; перевіряє, що автоприціл бачить очікувану ціль. */
 const cast = async expected => { const t = await g(() => window.__g.target && window.__g.target.name); check('ціль «' + expected + '»', t === expected, t === expected ? '' : 'бачу: ' + t); await page.keyboard.press('Space'); await gw(1.0); };
+const waitCard = async n => { for (let i = 0; i < 100; i++) { if (await g(n => !!window.__g.cardEnts[n] || window.__g.S.cards.has(n), n)) break; await page.waitForTimeout(100); } await gw(0.8); };   // картка з'являється за setTimeout, тобто в реальному, а не ігровому часі
 const cards = () => g(() => [...window.__g.S.cards].sort((a, b) => a - b).join(','));
 const has = id => g(id => window.__g.S.trig.has(id), id);
 const hasCard = async n => (await cards()).split(',').includes(String(n));
@@ -441,7 +442,7 @@ async function beamHall() {
     if (id) check('кристал ' + id + ' спалахнув', await has(id));
   }
   await snap('33-beam');
-  await gw(1.5); await tp(80, 36, N); await hold('KeyW', 0.2);
+  await waitCard(24); await tp(80, 36, N); await hold('KeyW', 0.2);
   check('картка 24: Зала променів', await hasCard(24));
   await tp(75, 39, W); await cast('До кухні'); await waitState('play', 5); await gw(0.5);
   check('двері зали ведуть на кухню', (await zoneNow()) === 20);
@@ -463,7 +464,7 @@ async function backwater() {
   await pushFrom(91, 36, 'Синій човник'); await pushFrom(91, 32, 'Синій човник'); check('синій човник удома', await has('boat2'));
   await pushFrom(91, 36, 'Червоний човник'); check('червоний човник удома', await has('boat3'));
   await snap('36-boats');
-  await gw(1.5); await tp(91, 38, N); await hold('KeyW', 0.2);
+  await waitCard(26); await tp(91, 38, N); await hold('KeyW', 0.2);
   check('картка 26: Тиха заводь', await hasCard(26));
   await tp(90, 40, W); await cast('До Зали променів'); await waitState('play', 5); await gw(0.5);
   check('двері заводі ведуть у Залу променів', (await zoneNow()) === 21);
@@ -482,9 +483,10 @@ async function portraits() {
   await tp(82, 8, S); await cast('Христя Галушка'); check('портрет говорить і вдруге', await waitState('talk', 3)); await gw(1.5);
   check('похвала знає про кухню', /Усі три страви/.test(await page.textContent('#talk')), await page.textContent('#talk'));
   await snap('34-portraits'); await talkThrough(); await waitState('play', 3);
-  await gw(1.5); await tp(82, 7, N); await hold('KeyW', 0.2);
+  await waitCard(25); await tp(82, 7, N); await hold('KeyW', 0.2);
   check('картка 25: Портретна зала', await hasCard(25));
-  await gw(5.5); check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
+  for (let i = 0; i < 120 && !(await has('finale')); i++) await page.waitForTimeout(100);   // салют стартує за setTimeout
+  check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
   await tp(77, 6, W); await cast('До холу'); await waitState('play', 5); await gw(0.5);
   check('двері зали ведуть у хол', (await zoneNow()) === 2);
 }
@@ -505,7 +507,7 @@ async function soapRoom() {
   }
   check('тридцять бульбашок лопнуло', await has('bub30'), String(await g(() => window.__g.soap.pops)));
   await snap('37-soap');
-  await gw(1.5); await tp(95, 8, N); await hold('KeyW', 0.3);
+  await waitCard(27); await tp(95, 8, N); await hold('KeyW', 0.3);
   check('картка 27: Мильня', await hasCard(27));
   await tp(92, 8, W); await cast('До Портретної зали'); await waitState('play', 5); await gw(0.5);
   check('двері Мильні ведуть у Портретну залу', (await zoneNow()) === 22);
@@ -528,7 +530,7 @@ async function musicRoom() {
   for (const k of [6, 5, 4, 2, 4, 5, 6]) await chime(k);
   check('третя мелодія', await has('tune3'));
   await snap('38-music');
-  await gw(1.5); await tp(45, 25, N); await hold('KeyW', 0.3);
+  await waitCard(28); await tp(45, 25, N); await hold('KeyW', 0.3);
   check('картка 28: Музична кімната', await hasCard(28));
   await tp(42, 25, W); await cast('До комори'); await waitState('play', 5); await gw(0.5);
   check('двері музичної кімнати ведуть у комору', (await zoneNow()) === 7);
@@ -545,7 +547,7 @@ async function lostFound() {
   for (const [cx, cz] of [[3, 38], [97, 44], [87, 9]]) { await tp(cx, cz, N); await gw(0.4); }
   await tp(18, 17, W); await cast('Хома Знахідько'); await waitState('talk', 4); await gw(1); await snap('39-lost'); await talkThrough(); await waitState('play', 3);
   check('усі шість речей удома', await has('ret5'));
-  await gw(1.5); await tp(18, 17, W); await hold('KeyA', 0.1); await tp(17, 17, W); await gw(0.4);
+  await waitCard(29); await tp(17, 17, W); await gw(0.4);
   check('картка 29: Бюро знахідок', await hasCard(29));
 }
 
@@ -556,7 +558,7 @@ async function tales() {
     await tp(cx, cz, yaw); await cast('Книжка казок');
     check('казка відкривається біля ' + cx + ',' + cz, await waitState('talk', 4)); await talkThrough(); await waitState('play', 3);
   }
-  await gw(1.5); check('п’ять казок прочитано', await has('talesAll'));
+  await waitCard(30); check('п’ять казок прочитано', await has('talesAll'));
   await tp(6, 12, N); await gw(0.4);
   check('картка 30: Казки замку', await hasCard(30));
 }
