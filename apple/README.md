@@ -1,0 +1,26 @@
+# Застосунок для Apple
+
+Проєкт Xcode `ZamokSutin.xcodeproj`: застосунок для iPhone, iPad і Mac та розширення `SutinWidgets` з віджетами й Live Activity.
+
+| Тека | Що там |
+| --- | --- |
+| `App/` | застосунок: `WKWebView` з грою, міст `Bridge`, Live Activity |
+| `Widgets/` | віджети «Остання картка», «Колекція» і Dynamic Island |
+| `Shared/` | спільні типи й шляхи App Group |
+| `Web/three.min.js` | Three.js 0.149.0, щоб гра йшла без мережі |
+| `Config/` | Info.plist розширення й entitlements |
+| `tools/make-icon.swift` | малює іконку: `swift tools/make-icon.swift out.png` |
+
+## Зібрати
+
+Відкрити проєкт у Xcode й натиснути Run, або з термінала:
+
+```bash
+xcodebuild -project ZamokSutin.xcodeproj -scheme ZamokSutin -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+```
+
+`index.html` з кореня репозиторію копіюється в пакет під час кожного збирання, тож зміни гри потрапляють у застосунок самі.
+
+## Викласти в TestFlight
+
+Команда розробника `G52558SB6U`, ідентифікатори `com.rxvkbr.zamoksutin` і `com.rxvkbr.zamoksutin.widgets`, App Group `group.com.rxvkbr.zamoksutin`. Перед першим викладанням у App Store Connect має бути запис застосунку з ідентифікатором `com.rxvkbr.zamoksutin`. Далі: Product → Archive, потім Distribute App → TestFlight & App Store. Для Mac Xcode ще просить зареєструвати цей Mac у команді (Signing & Capabilities → Register Device).
