@@ -1,5 +1,8 @@
 import SwiftUI
 import WebKit
+#if os(iOS)
+import AVFoundation
+#endif
 
 /// The game itself: index.html from the repository, served from the app bundle under sutin://game/.
 /// A custom scheme gives the page a stable origin, so localStorage (the save) persists between launches.
@@ -36,6 +39,18 @@ struct GameView {
         config.userContentController.addUserScript(WKUserScript(source: hook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         #endif
         web.navigationDelegate = context.coordinator
+        #if os(iOS)
+        // iOS can leave WebAudio silent after the app goes to the background. Tell the page directly,
+        // so it rebuilds its AudioContext on return even if visibilitychange never arrives.
+        let center = NotificationCenter.default
+        center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak web] _ in
+            web?.evaluateJavaScript("window.__sutinAudio&&window.__sutinAudio.sleep()", completionHandler: nil)
+        }
+        center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak web] _ in
+            try? AVAudioSession.sharedInstance().setActive(true)
+            web?.evaluateJavaScript("window.__sutinAudio&&window.__sutinAudio.wake()", completionHandler: nil)
+        }
+        #endif
         web.load(URLRequest(url: Self.start))
         return web
     }

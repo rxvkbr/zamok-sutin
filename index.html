@@ -1061,9 +1061,10 @@ const Snd=(function(){
     {r:44,p:[56,61,63,66],s:[68,73,75,78,80,85]}];                   // соль-дієз, затримання
   const ANEXT=[[1,2,4],[3,0,2,4],[3,5,0],[0,1,5],[0,1,3],[0,0,2]], ASTEP=.62, ACH=16;
   function impulse(sec,decay){ const len=ctx.sampleRate*sec|0,b=ctx.createBuffer(2,len,ctx.sampleRate); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<len;i++){ const t=i/len; lp+=((Math.random()*2-1)-lp)*(.2+.65*(1-t)); d[i]=lp*Math.pow(1-t,decay); } } return b; }
+  const apple=!!(window.webkit&&window.webkit.messageHandlers)||/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
+  let timer=0, hidden=false;
   function init(){ if(ctx) return true; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
     // На iPhone, iPad і в застосунку беремо більший аудіобуфер: під навантаженням гри малий буфер не встигає наповнитись, і звук тріщить, як рація.
-    const apple=!!(window.webkit&&window.webkit.messageHandlers)||/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
     try{ ctx=apple?new AC({latencyHint:'playback'}):new AC(); }catch(e){ try{ ctx=new AC(); }catch(e2){ ctx=null; return false; } }
     master=ctx.createGain(); master.gain.value=.9; const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; master.connect(comp); comp.connect(ctx.destination);
     musicG=ctx.createGain(); musicG.gain.value=vol.music; musicG.connect(master);
@@ -1081,7 +1082,7 @@ const Snd=(function(){
     chimeG.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); const dw=ctx.createGain(); dw.gain.value=.5; dlf.connect(dw); dw.connect(ambG);
     ambG.gain.setTargetAtTime(1,ctx.currentTime,1.5);
     aNext=ctx.currentTime+.4; aStep=0; aChord=0;
-    setInterval(tick,110);
+    clearInterval(timer); timer=setInterval(tick,110); hidden=false;
     return true; }
   function tone(o){ const os=ctx.createOscillator(), g=ctx.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(o.f,o.t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); if(o.det) os.detune.value=o.det; const a=o.a==null?.005:o.a, rel=o.rel==null?.25:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); os.connect(g); g.connect(o.dest); os.onended=()=>{ os.disconnect(); g.disconnect(); if(o.done) o.done(); }; os.start(o.t); os.stop(o.t+Math.max(a,o.dur)+rel+.05); return os; }
   function noise(o){ const s=ctx.createBufferSource(); s.buffer=nbuf; s.loop=true; const f=ctx.createBiquadFilter(); f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f,o.t); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); f.Q.value=o.q||1; const g=ctx.createGain(), a=o.a==null?.005:o.a, rel=o.rel==null?.08:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); s.connect(f); f.connect(g); g.connect(o.dest); s.onended=()=>{ s.disconnect(); f.disconnect(); g.disconnect(); }; s.start(o.t,Math.random()*1.5); s.stop(o.t+Math.max(a,o.dur)+rel+.05); }
@@ -1105,6 +1106,25 @@ const Snd=(function(){
     else if(Math.random()<(ph%4===0?.3:.14)+(aOpen?.06:0)){ const m=sc[(Math.random()*sc.length)|0]; chime(m,w,.045+Math.random()*.03); if(aOpen&&Math.random()<.35) chime(m+12,w+ASTEP*.5,.02); }
     if(ph===6&&Math.random()<.3) hum(sc[(Math.random()*4)|0],t,ASTEP*7,.012+(aOpen?.004:0));
     aStep++; }
+  // Закляття звучать щоразу трохи інакше: п'ять «голосів» по черзі (без повтору підряд), ноти беруться з акорду, який зараз грає фонова музика.
+  let lastCast=-1, lastHit=-1;
+  function spellScale(){ return (AMB[aChord]||AMB[0]).s; }
+  function pickVar(n,last){ let k=(Math.random()*n)|0; if(k===last) k=(k+1+((Math.random()*(n-1))|0))%n; return k; }
+  function castVoice(t){ const sc=spellScale(), d=(Math.random()-.5)*30, k=pickVar(5,lastCast); lastCast=k;
+    tone({type:'triangle',f:480+Math.random()*120,to:1400+Math.random()*300,t,dur:.12,rel:.15,vol:.07,det:d,dest:sfxG});   // спільний «змах», щоб закляття впізнавалось
+    const n=i=>mtof(sc[Math.min(sc.length-1,i)]+12);
+    if(k===0){ const st=(Math.random()*3)|0; for(let i=0;i<4;i++){ tone({f:n(st+i),t:t+.03+i*.035,dur:.02,rel:.32,vol:.04,dest:sfxG}); } }                    // пробіжка вгору
+    else if(k===1){ const f=n((Math.random()*3)|0); tone({f:f/2,to:f*2,t,dur:.2,rel:.25,vol:.045,dest:sfxG}); tone({f:f*2,t:t+.19,dur:.02,rel:.6,vol:.035,dest:sfxG}); }   // глісандо з дзвоником нагорі
+    else if(k===2){ const f=n(2+((Math.random()*3)|0)); for(const [r,v,dd] of [[1,.05,.7],[2.01,.025,.45],[2.76,.015,.3]]) tone({f:f*r,t:t+.04,dur:.01,rel:dd,vol:v,dest:sfxG}); }   // дзвіночок
+    else if(k===3){ const a=n(3+((Math.random()*2)|0)), b=n(5+((Math.random()*2)|0)); for(let i=0;i<6;i++) tone({f:i%2?b:a,t:t+.02+i*.028,dur:.012,rel:.12,vol:.03,dest:sfxG}); }   // трель
+    else { const st=4+((Math.random()*3)|0); for(let i=0;i<3;i++) tone({type:'triangle',f:n(st-i*2),t:t+.05+i*.05,dur:.02,rel:.4,vol:.035,dest:sfxG}); tone({f:n(0)/2,to:n(0),t,dur:.15,rel:.2,vol:.04,dest:sfxG}); }   // зорепад униз
+  }
+  function hitVoice(t){ const sc=spellScale(), k=pickVar(3,lastHit); lastHit=k;
+    tone({type:'triangle',f:mtof(sc[(Math.random()*sc.length)|0]+12),t,dur:.02,rel:.25,vol:.05,dest:sfxG});
+    if(k===0){ for(let i=0;i<5;i++) tone({f:1300+Math.random()*2200,t:t+i*.025,dur:.02,rel:.3,vol:.045,dest:sfxG}); }                 // розсип іскор
+    else if(k===1){ for(let i=0;i<4;i++) tone({f:mtof(sc[(Math.random()*sc.length)|0]+24),t:t+i*.03,dur:.015,rel:.35,vol:.035,dest:sfxG}); }   // іскри в тональності
+    else { const m=sc[(Math.random()*4)|0]+24; tone({f:mtof(m),t,dur:.02,rel:.45,vol:.045,dest:sfxG}); tone({f:mtof(m+7),t:t+.05,dur:.02,rel:.45,vol:.035,dest:sfxG}); }   // квінта-«дзень»
+  }
   function scheduleBar(b,t0){ const k=b%4, second=(b%8)>=4, o=OST[k];
     for(let i=0;i<10;i++){ const t=t0+i*E8, acc=i===0?1:(i%2===0?.72:.48); box(o[i],t,.22*acc,menuG); if(second&&(i===0||i===4||i===6)) box(o[i]+12,t+.01,.085,menuG); }
     pad(PAD[k],t0,BAR+.5,second?.042:.03); sub(BASS[k],t0,BAR);
@@ -1121,11 +1141,19 @@ const Snd=(function(){
   function setOpen(open){ aOpen=!!open; }
   function mute(){ muted=!muted; if(ctx) master.gain.setTargetAtTime(muted?0:.9,ctx.currentTime,.03); return muted; }
   const sf=fn=>function(a,b){ if(!ctx||ctx.state!=='running') return; fn(ctx.currentTime+.005,a,b); };
+  // Новий AudioContext замість «перерваного»: старий закриваємо, таймер планувальника не дублюємо, стан меню й тиші відновлюємо.
+  function fresh(){ const old=ctx, wasMenu=menuOn; ctx=null; menuOn=false; clearInterval(timer); try{ if(old) old.close().catch(()=>{}); }catch(e){}
+    if(!init()) return; if(muted) master.gain.value=0; if(wasMenu) menu(true); if(ctx.state!=='running') ctx.resume().catch(()=>{}); }
   return {init,menu,setVol,setOpen,mute,vol,
-    suspend(){ if(ctx&&ctx.state==='running') ctx.suspend(); }, resume(){ if(ctx&&ctx.state!=='running'&&ctx.state!=='closed') ctx.resume().catch(()=>{}); },
+    suspend(){ hidden=true; if(ctx&&ctx.state==='running') ctx.suspend(); },
+    resume(gesture){ if(!ctx) return;
+      if(hidden&&!gesture){ hidden=false; if(apple){ fresh(); return; } }   // iOS після згортання часто лишає старий контекст німим, хоч той і каже «running»: будуємо звук заново
+      if(ctx.state==='running') return;
+      ctx.resume().catch(()=>{});
+      if(apple) setTimeout(()=>{ if(ctx&&ctx.state!=='running'&&!document.hidden) fresh(); },500); },
     step:sf((t,grass)=>{ const f=(grass?95:135)+Math.random()*25; tone({type:'triangle',f,to:f*.6,t,dur:.03,rel:.09,vol:grass?.07:.06,dest:sfxG}); tone({f:f*2.02,t,dur:.01,rel:.05,vol:.015,dest:sfxG}); }),   // м'який «тук» без шуму
-    cast:sf(t=>{ tone({type:'triangle',f:520,to:1500,t,dur:.18,rel:.2,vol:.12,dest:sfxG}); tone({f:880,to:2640,t,dur:.16,rel:.25,vol:.05,dest:sfxG}); [85,88,92].forEach((m,i)=>tone({f:mtof(m),t:t+.03+i*.04,dur:.02,rel:.3,vol:.035,dest:sfxG})); }),
-    hit:sf(t=>{ for(let i=0;i<5;i++) tone({f:1300+Math.random()*2200,t:t+i*.025,dur:.02,rel:.3,vol:.05,dest:sfxG}); tone({type:'triangle',f:mtof(88),t,dur:.02,rel:.25,vol:.05,dest:sfxG}); }),
+    cast:sf(t=>{ castVoice(t); }),
+    hit:sf(t=>{ hitVoice(t); }),
     fizz:sf(t=>{ tone({f:1300,to:480,t,dur:.12,rel:.15,vol:.04,dest:sfxG}); }),
     spark:sf((t,n)=>{ const m=80+((n||0)%8)*2; tone({f:mtof(m),t,dur:.03,rel:.35,vol:.09,dest:sfxG}); tone({f:mtof(m+7),t:t+.05,dur:.03,rel:.4,vol:.06,dest:sfxG}); }),
     card:sf(t=>{ [73,76,80,85,88].forEach((m,i)=>box(m,t+i*.11,.14,sfxG)); [97,100,104].forEach((m,i)=>tone({f:mtof(m),t:t+.5+i*.07,dur:.02,rel:.9,vol:.02,dest:sfxG})); }),
@@ -1140,7 +1168,8 @@ const Snd=(function(){
     note:sf((t,m,v)=>{ box(m,t,v||.12,sfxG); }),
     reveal:sf((t,n)=>{ const sc=[76,80,83,85,88,92,95], m=sc[(n||0)%sc.length]; box(m,t,.13,sfxG); box(m+7,t+.09,.07,sfxG); }),
     ghost:sf(t=>{ [61,68,73,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
-    shield:sf(t=>{ tone({f:1200,to:2400,t,dur:.1,rel:.25,vol:.05,dest:sfxG}); tone({type:'triangle',f:mtof(81),to:mtof(88),t,dur:.1,rel:.35,vol:.07,dest:sfxG}); }),
+    shield:sf(t=>{ const sc=spellScale(), m=sc[(Math.random()*3)|0]+12; tone({type:'triangle',f:mtof(m-7),to:mtof(m),t,dur:.1,rel:.35,vol:.07,dest:sfxG}); tone({f:mtof(m+12),t:t+.06,dur:.02,rel:.5,vol:.035,dest:sfxG}); tone({f:mtof(m+7)*1.003,t:t+.06,dur:.02,rel:.5,vol:.025,dest:sfxG}); }),
+    radiance:sf(t=>{ const sc=spellScale(); tone({type:'triangle',f:mtof(sc[0]),to:mtof(sc[0]+12),t,dur:.35,a:.05,rel:.6,vol:.06,dest:sfxG}); [0,2,4,6].forEach((k,i)=>{ const m=sc[Math.min(k,sc.length-1)]+12; tone({f:mtof(m),t:t+.08+i*.07,dur:.25,a:.05,rel:1.1,vol:.03,dest:sfxG}); tone({f:mtof(m)*2.003,t:t+.1+i*.07,dur:.02,rel:.6,vol:.012,dest:sfxG}); }); }),
     block:sf((t,perfect)=>{ const m=perfect?92:85; box(m,t,.16,sfxG); box(m+7,t+.06,.09,sfxG); if(perfect) box(m+12,t+.13,.07,sfxG); }),
     puff:sf(t=>{ tone({f:620,to:300,t,dur:.1,rel:.2,vol:.045,dest:sfxG}); tone({f:mtof(76),t:t+.05,dur:.02,rel:.3,vol:.03,dest:sfxG}); }),
     charge:sf(t=>{ tone({type:'triangle',f:330,to:660,t,dur:.45,a:.08,rel:.08,vol:.028,dest:sfxG}); }),
@@ -1520,7 +1549,7 @@ function addLite(id,x,z,fn,r){ defMech(id,fn); lites.push({id,x,z,r2:(r||7)*(r||
 const orb={t:0,spr:glow(0xcfe6ff,2.6,0),core:glow(0xffffff,.5,0),light:new T.PointLight(0xcfe2ff,0,18,1.2)};
 scene.add(orb.spr,orb.core,orb.light);
 function castOrb(){ if(state!=='play') return; if(!mech.learn.done){ toast('Цього закляття ти ще не знаєш. Його вчать у Класі заклять.'); return; }
-  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.cast(); Snd.note(85,.1); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
+  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.radiance(); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
 updaters.push((t,dt)=>{
   const k=orb.t>0?Math.min(1,orb.t/2)*Math.min(1,(16-orb.t)*4+.2):0;
   if(orb.t>0&&state==='play'){ orb.t-=dt; if(orb.t<=0){ orb.t=0; $('cOrb').classList.add('idle'); } }
@@ -2670,7 +2699,9 @@ window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 window.addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play') setPaused(true); Snd.suspend(); } else Snd.resume(); });
 // iOS після згортання може лишити звук «перерваним», і resume() без дотику не спрацює: пробуємо ще раз на першому дотику чи клавіші.
-['pointerdown','keydown','focus'].forEach(ev=>window.addEventListener(ev,()=>{ if(!document.hidden) Snd.resume(); },{capture:true,passive:true}));
+['pointerdown','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(!document.hidden) Snd.resume(true); },{capture:true,passive:true}));
+window.addEventListener('pageshow',()=>{ if(!document.hidden) Snd.resume(); });
+window.__sutinAudio={ sleep(){ Snd.suspend(); }, wake(){ Snd.resume(); } };   // застосунок для iOS кличе це сам, коли його згортають і відкривають
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{ if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
 canvas.addEventListener('pointermove',e=>{ if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
