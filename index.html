@@ -1110,18 +1110,19 @@ const Snd=(function(){
     else if(Math.random()<(ph%4===0?.3:.14)+(aOpen?.06:0)){ const m=sc[(Math.random()*sc.length)|0]; chime(m,w,.045+Math.random()*.03); if(aOpen&&Math.random()<.35) chime(m+12,w+ASTEP*.5,.02); }
     if(ph===6&&Math.random()<.3) hum(sc[(Math.random()*4)|0],t,ASTEP*7,.012+(aOpen?.004:0));
     aStep++; }
-  // Закляття звучать щоразу трохи інакше: п'ять «голосів» по черзі (без повтору підряд), ноти беруться з акорду, який зараз грає фонова музика.
+  // Закляття звучать щоразу трохи інакше: п'ять «голосів» по черзі (без повтору підряд), ноти зі світлої мажорної пентатоніки.
   let lastCast=-1, lastHit=-1;
-  function spellScale(){ return (AMB[aChord]||AMB[0]).s; }
+  const BRIGHT=[76,78,80,83,85,88,90,92];   // мі-мажорна пентатоніка: світла й не фальшивить із жодним акордом фону
+  function spellScale(){ return BRIGHT; }
   function pickVar(n,last){ let k=(Math.random()*n)|0; if(k===last) k=(k+1+((Math.random()*(n-1))|0))%n; return k; }
   function castVoice(t){ const sc=spellScale(), d=(Math.random()-.5)*30, k=pickVar(5,lastCast); lastCast=k;
-    tone({type:'triangle',f:480+Math.random()*120,to:1400+Math.random()*300,t,dur:.12,rel:.15,vol:.07,det:d,dest:sfxG});   // спільний «змах», щоб закляття впізнавалось
+    tone({type:'triangle',f:700+Math.random()*150,to:2000+Math.random()*400,t,dur:.11,rel:.15,vol:.06,det:d,dest:sfxG});   // спільний «змах», щоб закляття впізнавалось
     const n=i=>mtof(sc[Math.min(sc.length-1,i)]+12);
     if(k===0){ const st=(Math.random()*3)|0; for(let i=0;i<4;i++){ tone({f:n(st+i),t:t+.03+i*.035,dur:.02,rel:.32,vol:.04,dest:sfxG}); } }                    // пробіжка вгору
-    else if(k===1){ const f=n((Math.random()*3)|0); tone({f:f/2,to:f*2,t,dur:.2,rel:.25,vol:.045,dest:sfxG}); tone({f:f*2,t:t+.19,dur:.02,rel:.6,vol:.035,dest:sfxG}); }   // глісандо з дзвоником нагорі
+    else if(k===1){ const f=n((Math.random()*3)|0); tone({f,to:f*2,t,dur:.18,rel:.2,vol:.04,dest:sfxG}); tone({f:f*2,t:t+.17,dur:.02,rel:.6,vol:.032,dest:sfxG}); tone({f:f*3,t:t+.2,dur:.01,rel:.4,vol:.012,dest:sfxG}); }   // глісандо з дзвоником нагорі
     else if(k===2){ const f=n(2+((Math.random()*3)|0)); for(const [r,v,dd] of [[1,.05,.7],[2.01,.025,.45],[2.76,.015,.3]]) tone({f:f*r,t:t+.04,dur:.01,rel:dd,vol:v,dest:sfxG}); }   // дзвіночок
     else if(k===3){ const a=n(3+((Math.random()*2)|0)), b=n(5+((Math.random()*2)|0)); for(let i=0;i<6;i++) tone({f:i%2?b:a,t:t+.02+i*.028,dur:.012,rel:.12,vol:.03,dest:sfxG}); }   // трель
-    else { const st=4+((Math.random()*3)|0); for(let i=0;i<3;i++) tone({type:'triangle',f:n(st-i*2),t:t+.05+i*.05,dur:.02,rel:.4,vol:.035,dest:sfxG}); tone({f:n(0)/2,to:n(0),t,dur:.15,rel:.2,vol:.04,dest:sfxG}); }   // зорепад униз
+    else { const st=4+((Math.random()*3)|0); for(let i=0;i<3;i++) tone({type:'triangle',f:n(st-i*2),t:t+.05+i*.05,dur:.02,rel:.4,vol:.035,dest:sfxG}); tone({f:n(0),to:n(5),t,dur:.12,rel:.2,vol:.035,dest:sfxG}); }   // злет і зорепад
   }
   function hitVoice(t){ const sc=spellScale(), k=pickVar(3,lastHit); lastHit=k;
     tone({type:'triangle',f:mtof(sc[(Math.random()*sc.length)|0]+12),t,dur:.02,rel:.25,vol:.05,dest:sfxG});
@@ -1173,7 +1174,7 @@ const Snd=(function(){
     reveal:sf((t,n)=>{ const sc=[76,80,83,85,88,92,95], m=sc[(n||0)%sc.length]; box(m,t,.13,sfxG); box(m+7,t+.09,.07,sfxG); }),
     ghost:sf(t=>{ [61,68,73,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
     shield:sf(t=>{ const sc=spellScale(), m=sc[(Math.random()*3)|0]+12; tone({type:'triangle',f:mtof(m-7),to:mtof(m),t,dur:.1,rel:.35,vol:.07,dest:sfxG}); tone({f:mtof(m+12),t:t+.06,dur:.02,rel:.5,vol:.035,dest:sfxG}); tone({f:mtof(m+7)*1.003,t:t+.06,dur:.02,rel:.5,vol:.025,dest:sfxG}); }),
-    radiance:sf(t=>{ const sc=spellScale(); tone({type:'triangle',f:mtof(sc[0]),to:mtof(sc[0]+12),t,dur:.35,a:.05,rel:.6,vol:.06,dest:sfxG}); [0,2,4,6].forEach((k,i)=>{ const m=sc[Math.min(k,sc.length-1)]+12; tone({f:mtof(m),t:t+.08+i*.07,dur:.25,a:.05,rel:1.1,vol:.03,dest:sfxG}); tone({f:mtof(m)*2.003,t:t+.1+i*.07,dur:.02,rel:.6,vol:.012,dest:sfxG}); }); }),
+    radiance:sf(t=>{ const sc=spellScale(); tone({type:'triangle',f:mtof(sc[0]),to:mtof(sc[0]+12),t,dur:.35,a:.05,rel:.6,vol:.06,dest:sfxG}); [0,2,3,5].forEach((k,i)=>{ const m=sc[Math.min(k,sc.length-1)]+12; tone({f:mtof(m),t:t+.08+i*.07,dur:.25,a:.05,rel:1.1,vol:.03,dest:sfxG}); tone({f:mtof(m)*2.003,t:t+.1+i*.07,dur:.02,rel:.6,vol:.012,dest:sfxG}); }); }),
     block:sf((t,perfect)=>{ const m=perfect?92:85; box(m,t,.16,sfxG); box(m+7,t+.06,.09,sfxG); if(perfect) box(m+12,t+.13,.07,sfxG); }),
     puff:sf(t=>{ tone({f:620,to:300,t,dur:.1,rel:.2,vol:.045,dest:sfxG}); tone({f:mtof(76),t:t+.05,dur:.02,rel:.3,vol:.03,dest:sfxG}); }),
     charge:sf(t=>{ tone({type:'triangle',f:330,to:660,t,dur:.45,a:.08,rel:.08,vol:.028,dest:sfxG}); }),
