@@ -687,6 +687,20 @@ async function fireflies() {
   check('двері галявини ведуть у Тиху заводь', (await zoneNow()) === 23);
 }
 
+async function decorBarrels() {
+  const d = await g(() => window.__g.decor);
+  check('у кімнатах нові бра, гобелени, килими й люстри', d.sconces > 40 && d.banners > 30 && d.rugs >= 8 && d.chandeliers >= 8 && d.motes > 300, JSON.stringify(d));
+  await tp(93, 23, S); const sp0 = await g(() => window.__g.S.sparks);
+  await cast('Бочка'); const c1 = await g(() => window.__g.sparkCol);
+  check('бочка розлітається від Іскри', await g(() => window.__g.barrels.some(b => b.broken)));
+  for (let i = 0; i < 20 && (await g(() => window.__g.S.sparks)) <= sp0; i++) await page.waitForTimeout(100);
+  check('перша бочка дає іскру', (await g(() => window.__g.S.sparks)) === sp0 + 1 && (await g(() => window.__g.S.barrels.size)) >= 1);
+  await tp(92, 24, S); await cast('Бочка'); const c2 = await g(() => window.__g.sparkCol);
+  check('Іскра щоразу іншого кольору', c1 !== c2, c1 + ' / ' + c2);
+  await tp(85, 18, W); await gw(32);
+  check('розбиті бочки згодом збираються назад', await g(() => !window.__g.barrels.some(b => b.broken)));
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -747,6 +761,7 @@ try {
   await winter();
   await foxFriend();
   await kitchen();
+  await decorBarrels();
   await beamHall();
   await backwater();
   await soapRoom();
