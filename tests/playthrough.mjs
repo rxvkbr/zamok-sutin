@@ -702,6 +702,60 @@ async function decorBarrels() {
   check('розбиті бочки згодом збираються назад', await g(() => !window.__g.barrels.some(b => b.broken)));
 }
 
+async function grounds() {
+  await tp(20, 19, S); await cast('Головна брама'); await waitState('play', 5); await gw(0.5);
+  check('Головна брама веде в нічний сад', (await zoneNow()) === 31);
+  await tp(40, 62, N); await cast('Кам’яна сова'); await waitState('talk', 5); await talkThrough(); await gw(0.5);
+  check('сова Ухна знайомиться', await has('owl'));
+  await tp(46, 66, N); await cast('Фонтан');
+  check('фонтан приймає бажання', await has('wish'));
+  for (const [cx, cz, fx, fz, yaw] of [[38, 59, 38, 61, N], [54, 59, 54, 61, N], [38, 67, 38, 65, S], [54, 67, 54, 65, S], [43, 66, 43, 64, S], [50, 61, 50, 63, N]]) {
+    await tp(fx, fz, yaw); await cast('Садовий ліхтар'); }
+  for (let t = 0; t < 30 && !(await has('glampAll')); t++) await page.waitForTimeout(100);
+  check('усі шість садових ліхтарів світять', await has('glampAll'));
+  await snap('46-garden');
+  await tp(52, 64, S); await cast('Лавка');
+  check('на лавці можна перепочити', await has('bench0'));
+
+  // лабіринт: живоплоти не пускають і не дають цілитись крізь себе
+  await tp(29, 64, W); await hold('KeyW', 1.2);
+  check('герой у лабіринті', (await zoneNow()) === 32);
+  check('живопліт стоїть стіною', await g(() => { const G = window.__g; return (G.solid[G.idx(6, 57)] & 1) === 1; }));
+  const buns = await g(() => window.__g.bunnies.map(b => b.from));
+  check('у лабіринті четверо зайчиків', buns.length === 4);
+  for (const [k, [fx, fz, yaw]] of buns.entries()) { await tp(fx, fz, yaw); await cast('Кам’яний зайчик'); check('зайчик ' + (k + 1) + ' знайшовся', await has('bun' + k)); }
+  await snap('47-maze');
+  await grabCard(37, 17, 70);
+  check('картка 37: лабіринт', await hasCard(37));
+
+  // озеро: три важелі піднімають дошки до альтанки
+  await tp(46, 69, S); await hold('KeyW', 0.6);
+  check('герой на березі Місячного озера', (await zoneNow()) === 33);
+  check('вода не пускає на острів', await g(() => window.__g.baseH[window.__g.idx(46, 73)] < -0.5));
+  await tp(39, 71, S); await cast('Озеро');
+  check('риба вистрибує з озера', await has('fish'));
+  for (const [fx, fz, yaw] of [[35, 74, S], [57, 74, S], [44, 82, E]]) { await tp(fx, fz, yaw); await cast('Важіль'); }
+  for (let t = 0; t < 30 && !(await has('bridgeAll')); t++) await page.waitForTimeout(100);
+  check('три дошки піднялися з води', (await has('bridgeAll')) && (await g(() => [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0))));
+  await tp(46, 71, S); await hold('KeyW', 2.2);
+  check('містком можна дійти до острова', (await g(() => Math.floor(window.__g.hero.z / 2))) >= 75);
+  await snap('48-lake');
+  await grabCard(38, 46, 78);
+  check('картка 38: Місячне озеро', await hasCard(38));
+
+  // город: шість грядок і опудало
+  await tp(75, 63, E); await cast('Опудало'); await waitState('talk', 5); await talkThrough(); await gw(0.5);
+  check('опудало Гарбузик знайомиться', await has('scare'));
+  for (const [fx, fz, yaw] of [[65, 63, N], [70, 63, N], [75, 63, N], [65, 64, S], [70, 64, S], [75, 64, S]]) { await tp(fx, fz, yaw); await cast('Грядка'); }
+  for (let t = 0; t < 30 && !(await has('herbsAll')); t++) await page.waitForTimeout(100);
+  check('усі шість трав розказали запах', await has('herbsAll') && (await g(() => window.__g.herbs.length)) === 6);
+  await snap('49-herbs');
+  await grabCard(39, 70, 63);
+  check('картка 39: Трав’яний город', await hasCard(39));
+  await tp(46, 60, N); await cast('До замку'); await waitState('play', 5); await gw(0.5);
+  check('двері саду ведуть назад у хол', (await zoneNow()) === 2);
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -722,7 +776,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує двадцять три розділи', (await page.locator('#diaryList .dy').count()) === 23);
+  check('щоденник показує двадцять сім розділів', (await page.locator('#diaryList .dy').count()) === 27);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -776,6 +830,7 @@ try {
   await lanternHall();
   await fireflies();
   await portraits();
+  await grounds();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
