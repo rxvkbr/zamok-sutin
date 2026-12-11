@@ -24,6 +24,8 @@ final class Bridge: NSObject, WKScriptMessageHandler {
             #endif
         case "progress": GameCenter.shared.update(body)
         case "gc": GameCenter.shared.showDashboard()
+        case "friends": GameCenter.shared.loadFriends()
+        case "addFriend": GameCenter.shared.addFriend()
         case "log": NSLog("sutin-js: %@", body["m"] as? String ?? "")
         default: break
         }

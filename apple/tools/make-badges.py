@@ -103,6 +103,35 @@ def glyph(d,name,c,w):
     elif name=="jar":
         d.rounded_rectangle((C-160,C-150,C+160,C+240),60,outline=c,width=w); L([(C-120,C-200),(C+120,C-200)]); L([(C-100,C-200),(C-100,C-150)]); L([(C+100,C-200),(C+100,C-150)])
         for x,y in ((C-60,C),(C+60,C+60),(C,C+150),(C+40,C-60),(C-80,C+120)): E((x-20,y-20,x+20,y+20),fill=c)
+    elif name=="bell":
+        d.arc((C-170,C-220,C+170,C+120),180,360,fill=c,width=w); L([(C-170,C-50),(C-200,C+150),(C+200,C+150),(C+170,C-50)]); E((C-40,C+160,C+40,C+240),fill=c); L([(C,C-220),(C,C-260)])
+    elif name=="door":
+        d.arc((C-170,C-250,C+170,C+90),180,360,fill=c,width=w); L([(C-170,C-80),(C-170,C+240),(C+170,C+240),(C+170,C-80)]); L([(C,C-250),(C,C+240)],w-16); E((C+60,C+40,C+100,C+80),fill=c)
+    elif name=="fire":
+        d.polygon([(C,C-250),(C+150,C-20),(C+160,C+120),(C+60,C+230),(C-60,C+230),(C-160,C+120),(C-150,C-20)],outline=c,width=w)
+        d.polygon([(C,C-40),(C+70,C+90),(C,C+190),(C-70,C+90)],fill=c)
+    elif name=="block":
+        d.polygon([(C-150,C-120),(C+60,C-220),(C+220,C-120),(C+220,C+80),(C+10,C+180),(C-150,C+80)],outline=c,width=w); L([(C-150,C-120),(C+10,C-30),(C+220,C-120)]); L([(C+10,C-30),(C+10,C+180)])
+        L([(C-250,C+240),(C+250,C+240)],w-10)
+    elif name=="moon":
+        d.chord((C-220,C-220,C+220,C+220),60,300,fill=c); d.ellipse((C-120,C-260,C+300,C+180),fill=(0,0,0,0))
+        ld=d; ld.ellipse((C-110,C-250,C+290,C+170),fill=(0,0,0,0))
+    elif name=="scroll":
+        d.rounded_rectangle((C-170,C-200,C+170,C+200),20,outline=c,width=w)
+        for k in range(4): L([(C-110,C-110+k*70),(C+110,C-110+k*70)],w-18)
+        star(d,C+110,C+150,60,24,5,c)
+    elif name=="barrel" or name=="barrels":
+        def brl(x,y,sc):
+            d.rounded_rectangle((x-130*sc,y-190*sc,x+130*sc,y+190*sc),int(90*sc),outline=c,width=int(w*sc) or 8)
+            for k in (-1,1): L([(x-140*sc,y+k*100*sc),(x+140*sc,y+k*100*sc)],int((w-10)*sc))
+        if name=="barrel": brl(C,C,1)
+        else:
+            brl(C-110,C+40,.7); brl(C+110,C+40,.7); brl(C,C-150,.6)
+    elif name=="cloak":
+        d.polygon([(C,C-220),(C+90,C-170),(C+230,C+230),(C-230,C+230),(C-90,C-170)],outline=c,width=w); E((C-30,C-160,C+30,C-100),fill=c); L([(C,C-100),(C,C+230)],w-18)
+    elif name=="map":
+        pts=[(C-240,C-170),(C-80,C-230),(C+80,C-170),(C+240,C-230),(C+240,C+170),(C+80,C+230),(C-80,C+170),(C-240,C+230)]
+        L(pts+[pts[0]]); L([(C-80,C-230),(C-80,C+170)],w-14); L([(C+80,C-170),(C+80,C+230)],w-14); star(d,C+150,C-20,50,20,4,c)
     else: raise SystemExit("no glyph "+name)
 d=json.load(open(man))
 for a in d["achievements"]:

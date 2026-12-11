@@ -2,7 +2,7 @@
  "achievements": [
   {
    "id": "sutin.cards.1",
-   "points": 10,
+   "points": 5,
    "cards": 1,
    "glyph": "card",
    "hue": 42,
@@ -19,7 +19,7 @@
   },
   {
    "id": "sutin.cards.6",
-   "points": 20,
+   "points": 10,
    "cards": 6,
    "glyph": "cards",
    "hue": 195,
@@ -36,7 +36,7 @@
   },
   {
    "id": "sutin.cards.12",
-   "points": 30,
+   "points": 15,
    "cards": 12,
    "glyph": "cards",
    "hue": 150,
@@ -53,7 +53,7 @@
   },
   {
    "id": "sutin.cards.18",
-   "points": 40,
+   "points": 20,
    "cards": 18,
    "glyph": "cards",
    "hue": 265,
@@ -70,7 +70,7 @@
   },
   {
    "id": "sutin.cards.24",
-   "points": 50,
+   "points": 25,
    "cards": 24,
    "glyph": "cards",
    "hue": 330,
@@ -87,7 +87,7 @@
   },
   {
    "id": "sutin.cards.30",
-   "points": 60,
+   "points": 30,
    "cards": 30,
    "glyph": "cards",
    "hue": 228,
@@ -104,7 +104,7 @@
   },
   {
    "id": "sutin.cards.all",
-   "points": 100,
+   "points": 50,
    "mech": "finale",
    "glyph": "crown",
    "hue": 48,
@@ -121,7 +121,7 @@
   },
   {
    "id": "sutin.bowl",
-   "points": 20,
+   "points": 10,
    "mech": "bowl",
    "glyph": "bowl",
    "hue": 185,
@@ -138,7 +138,7 @@
   },
   {
    "id": "sutin.glow",
-   "points": 20,
+   "points": 10,
    "mech": "learn",
    "glyph": "orb",
    "hue": 175,
@@ -155,7 +155,7 @@
   },
   {
    "id": "sutin.shield",
-   "points": 20,
+   "points": 10,
    "mech": "shieldLearn",
    "glyph": "shield",
    "hue": 215,
@@ -172,7 +172,7 @@
   },
   {
    "id": "sutin.fox",
-   "points": 25,
+   "points": 10,
    "mech": "fox",
    "glyph": "fox",
    "hue": 28,
@@ -189,7 +189,7 @@
   },
   {
    "id": "sutin.duels",
-   "points": 25,
+   "points": 10,
    "mech": "duel3",
    "glyph": "sword",
    "hue": 210,
@@ -206,7 +206,7 @@
   },
   {
    "id": "sutin.masks",
-   "points": 25,
+   "points": 10,
    "mech": "masksAll",
    "glyph": "mask",
    "hue": 0,
@@ -223,7 +223,7 @@
   },
   {
    "id": "sutin.song",
-   "points": 25,
+   "points": 10,
    "mech": "song3",
    "glyph": "flower",
    "hue": 320,
@@ -240,7 +240,7 @@
   },
   {
    "id": "sutin.meteor",
-   "points": 25,
+   "points": 10,
    "mech": "meteor",
    "glyph": "comet",
    "hue": 235,
@@ -257,7 +257,7 @@
   },
   {
    "id": "sutin.tree",
-   "points": 15,
+   "points": 10,
    "mech": "xmasTree",
    "glyph": "tree",
    "hue": 130,
@@ -274,7 +274,7 @@
   },
   {
    "id": "sutin.paperstars",
-   "points": 25,
+   "points": 10,
    "mech": "psAll",
    "glyph": "star",
    "hue": 52,
@@ -291,7 +291,7 @@
   },
   {
    "id": "sutin.kitchen",
-   "points": 25,
+   "points": 10,
    "mech": "kitchenAll",
    "glyph": "pot",
    "hue": 18,
@@ -308,7 +308,7 @@
   },
   {
    "id": "sutin.beam",
-   "points": 25,
+   "points": 10,
    "mech": "beamAll",
    "glyph": "crystal",
    "hue": 190,
@@ -325,7 +325,7 @@
   },
   {
    "id": "sutin.portraits",
-   "points": 25,
+   "points": 10,
    "mech": "ptAll",
    "glyph": "frame",
    "hue": 36,
@@ -342,7 +342,7 @@
   },
   {
    "id": "sutin.boats",
-   "points": 25,
+   "points": 10,
    "mech": "boatsAll",
    "glyph": "boat",
    "hue": 200,
@@ -359,7 +359,7 @@
   },
   {
    "id": "sutin.bubbles",
-   "points": 25,
+   "points": 10,
    "mech": "bub30",
    "glyph": "bubble",
    "hue": 290,
@@ -376,7 +376,7 @@
   },
   {
    "id": "sutin.tunes",
-   "points": 25,
+   "points": 10,
    "mech": "tunesAll",
    "glyph": "note",
    "hue": 48,
@@ -393,7 +393,7 @@
   },
   {
    "id": "sutin.lost",
-   "points": 25,
+   "points": 10,
    "mech": "lostAll",
    "glyph": "key",
    "hue": 95,
@@ -410,7 +410,7 @@
   },
   {
    "id": "sutin.tales",
-   "points": 25,
+   "points": 10,
    "mech": "talesAll",
    "glyph": "book",
    "hue": 30,
@@ -427,7 +427,7 @@
   },
   {
    "id": "sutin.bread",
-   "points": 25,
+   "points": 10,
    "mech": "breadAll",
    "glyph": "bread",
    "hue": 34,
@@ -444,7 +444,7 @@
   },
   {
    "id": "sutin.hide",
-   "points": 25,
+   "points": 10,
    "mech": "hideAll",
    "glyph": "leaf",
    "hue": 110,
@@ -461,7 +461,7 @@
   },
   {
    "id": "sutin.flakes",
-   "points": 25,
+   "points": 10,
    "mech": "flakesAll",
    "glyph": "flake",
    "hue": 205,
@@ -478,7 +478,7 @@
   },
   {
    "id": "sutin.clock",
-   "points": 25,
+   "points": 10,
    "mech": "clockAll",
    "glyph": "clock",
    "hue": 40,
@@ -495,7 +495,7 @@
   },
   {
    "id": "sutin.lanterns",
-   "points": 25,
+   "points": 10,
    "mech": "lampAll",
    "glyph": "lantern",
    "hue": 44,
@@ -512,7 +512,7 @@
   },
   {
    "id": "sutin.fireflies",
-   "points": 25,
+   "points": 10,
    "mech": "ffAll",
    "glyph": "jar",
    "hue": 75,
@@ -525,6 +525,219 @@
     "name": "A Jar of Fireflies",
     "before": "Lead all twelve fireflies into the jar.",
     "after": "The jar glows like a little moon."
+   }
+  },
+  {
+   "id": "sutin.founder",
+   "points": 10,
+   "mech": "statue",
+   "glyph": "lantern",
+   "hue": 35,
+   "uk": {
+    "name": "Ліхтар засновниці",
+    "before": "Запали ліхтар статуї засновниці.",
+    "after": "Ліхтар засновниці знову світить."
+   },
+   "en": {
+    "name": "The Founder's Lantern",
+    "before": "Light the lantern of the founder's statue.",
+    "after": "The founder's lantern shines again."
+   }
+  },
+  {
+   "id": "sutin.well",
+   "points": 10,
+   "mech": "bell",
+   "glyph": "bell",
+   "hue": 215,
+   "uk": {
+    "name": "Дзвін у криниці",
+    "before": "Подзвони в дзвін біля мовчазної криниці.",
+    "after": "Криниця відгукнулась дзвоном."
+   },
+   "en": {
+    "name": "The Well Bell",
+    "before": "Ring the bell by the silent well.",
+    "after": "The well answered the bell."
+   }
+  },
+  {
+   "id": "sutin.secrets",
+   "points": 10,
+   "mechs": [
+    "illus",
+    "tap",
+    "book"
+   ],
+   "glyph": "door",
+   "hue": 160,
+   "uk": {
+    "name": "Таємні проходи",
+    "before": "Відкрий три таємні проходи: стіну, гобелен і книжкову шафу.",
+    "after": "Стіна, гобелен і шафа більше не мають від тебе таємниць."
+   },
+   "en": {
+    "name": "Secret Passages",
+    "before": "Open three secret passages: a wall, a tapestry and a bookcase.",
+    "after": "The wall, the tapestry and the bookcase keep no secrets from you."
+   }
+  },
+  {
+   "id": "sutin.braziers",
+   "points": 10,
+   "mech": "gateH",
+   "glyph": "fire",
+   "hue": 20,
+   "uk": {
+    "name": "Чотири жаровні",
+    "before": "Запали всі чотири жаровні в темній залі.",
+    "after": "Усі чотири жаровні горять, ґрати піднялися."
+   },
+   "en": {
+    "name": "Four Braziers",
+    "before": "Light all four braziers in the dark hall.",
+    "after": "All four braziers burn, and the gate is up."
+   }
+  },
+  {
+   "id": "sutin.vault",
+   "points": 10,
+   "mech": "gateG",
+   "glyph": "block",
+   "hue": 100,
+   "uk": {
+    "name": "Плита комори",
+    "before": "Посунь брилу на плиту, щоб відчинити комору.",
+    "after": "Плита клацнула, комора відчинена."
+   },
+   "en": {
+    "name": "The Storeroom Plate",
+    "before": "Push the block onto the plate to open the storeroom.",
+    "after": "The plate clicked, and the storeroom is open."
+   }
+  },
+  {
+   "id": "sutin.moonrune",
+   "points": 10,
+   "mech": "r2gate",
+   "glyph": "moon",
+   "hue": 180,
+   "uk": {
+    "name": "Місячна руна",
+    "before": "Знайди серед трьох рун на стіні ту, що прокинеться.",
+    "after": "Місячна руна прокинулась."
+   },
+   "en": {
+    "name": "The Moon Rune",
+    "before": "Find the one rune of three on the wall that wakes.",
+    "after": "The moon rune is awake."
+   }
+  },
+  {
+   "id": "sutin.exam",
+   "points": 10,
+   "mech": "r5done",
+   "glyph": "scroll",
+   "hue": 225,
+   "uk": {
+    "name": "Залік із сяйвом",
+    "before": "Запали чотири зоряні жаровні й склади залік.",
+    "after": "Заліковка: зараховано з сяйвом."
+   },
+   "en": {
+    "name": "Passed with Radiance",
+    "before": "Light the four star braziers and pass the test.",
+    "after": "Record book: passed with radiance."
+   }
+  },
+  {
+   "id": "sutin.barrel",
+   "points": 10,
+   "count": "barrels",
+   "need": 1,
+   "glyph": "barrel",
+   "hue": 30,
+   "uk": {
+    "name": "Клепки врізнобіч",
+    "before": "Розбий першу бочку Іскрою.",
+    "after": "Бочка розлетілась, а в ній знайшлася іскра."
+   },
+   "en": {
+    "name": "Staves Everywhere",
+    "before": "Break your first barrel with the Spark.",
+    "after": "The barrel burst, and there was a spark inside."
+   }
+  },
+  {
+   "id": "sutin.barrels",
+   "points": 10,
+   "count": "barrels",
+   "all": true,
+   "glyph": "barrels",
+   "hue": 26,
+   "uk": {
+    "name": "Бочкар",
+    "before": "Розбий усі бочки в замку.",
+    "after": "Жодна бочка не втримала своєї іскри."
+   },
+   "en": {
+    "name": "Cooper's Nightmare",
+    "before": "Break every barrel in the castle.",
+    "after": "Not one barrel kept its spark."
+   }
+  },
+  {
+   "id": "sutin.outfit",
+   "points": 10,
+   "count": "outfit",
+   "need": 1,
+   "glyph": "cloak",
+   "hue": 350,
+   "uk": {
+    "name": "Новий плащ",
+    "before": "Приміряй інший плащ біля дзеркала вбрань.",
+    "after": "Новий плащ тобі личить."
+   },
+   "en": {
+    "name": "A New Cloak",
+    "before": "Try on another cloak at the wardrobe mirror.",
+    "after": "The new cloak suits you."
+   }
+  },
+  {
+   "id": "sutin.wardrobe",
+   "points": 10,
+   "count": "sparks",
+   "need": 110,
+   "glyph": "cloak",
+   "hue": 210,
+   "uk": {
+    "name": "Уся шафа",
+    "before": "Набери 110 іскор, щоб відкрити всі плащі.",
+    "after": "Усі шість плащів твої."
+   },
+   "en": {
+    "name": "The Whole Wardrobe",
+    "before": "Gather 110 sparks to unlock every cloak.",
+    "after": "All six cloaks are yours."
+   }
+  },
+  {
+   "id": "sutin.explorer",
+   "points": 10,
+   "count": "zones",
+   "all": true,
+   "glyph": "map",
+   "hue": 45,
+   "uk": {
+    "name": "Мапа замку",
+    "before": "Побувай у кожній залі замку.",
+    "after": "На мапі не лишилось білих плям."
+   },
+   "en": {
+    "name": "Map of the Castle",
+    "before": "Visit every hall of the castle.",
+    "after": "No blank spots left on the map."
    }
   }
  ],
