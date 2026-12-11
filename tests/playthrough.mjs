@@ -39,7 +39,8 @@ await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 const g = (fn, arg) => page.evaluate(fn, arg);
 const snap = async name => { if (shots) await page.screenshot({ path: path.join(outDir, name + '.png') }); };
 /** Чекати sec секунд ігрового часу. */
-const gw = async sec => { const t0 = await g(() => window.__g.time); for (let i = 0; i < 900; i++) { await page.waitForTimeout(80); if ((await g(() => window.__g.time)) >= t0 + sec) return; } throw new Error('ігровий час не рухається'); };
+// gw: довгі очікування на повільному CI отримують більше часу (не менше 60 спроб на ігрову секунду).
+const gw = async sec => { const t0 = await g(() => window.__g.time); for (let i = 0, n = Math.max(900, sec * 60); i < n; i++) { await page.waitForTimeout(80); if ((await g(() => window.__g.time)) >= t0 + sec) return; } throw new Error('ігровий час не рухається'); };
 /** Тримати клавішу sec секунд ігрового часу (біг це 5 м/с). */
 const hold = async (key, sec) => { await page.keyboard.down(key); await gw(sec); await page.keyboard.up(key); };
 /** Поставити героя в центр клітинки (cx, cz) обличчям у напрямку yaw. */
@@ -654,7 +655,7 @@ async function lanternHall() {
   for (const [i, ks] of ROUNDS.entries()) {
     for (let t = 0; t < 50 && (await lit()) === 9; t++) await page.waitForTimeout(100);   // новий раунд ставиться за setTimeout
     check('загадка ' + (i + 1) + ' починається з погаслих', (await lit()) < 9);
-    await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9 || (await has('lamp1')));   // на повільній машині наступна загадка (setTimeout, реальний час) встигає погасити ліхтарі до перевірки
+    await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9 || (await g(() => window.__g.lampG.round)) >= 1);   // на повільній машині нова загадка може встигнути з’явитися
     for (const k of ks.slice(1)) await press(k);
     for (let t = 0; t < 30 && !(await has('lamp' + (i + 1))); t++) await page.waitForTimeout(100);
     check('загадку ' + (i + 1) + ' розгадано', await has('lamp' + (i + 1)));
@@ -685,6 +686,20 @@ async function fireflies() {
   check('картка 36: Світлякова галявина', await hasCard(36));
   await tp(87, 44, E); await cast('До Тихої заводі'); await waitState('play', 5); await gw(0.5);
   check('двері галявини ведуть у Тиху заводь', (await zoneNow()) === 23);
+}
+
+async function decorBarrels() {
+  const d = await g(() => window.__g.decor);
+  check('у кімнатах нові бра, гобелени, килими й люстри', d.sconces > 40 && d.banners > 30 && d.rugs >= 8 && d.chandeliers >= 8 && d.motes > 300, JSON.stringify(d));
+  await tp(93, 23, S); const sp0 = await g(() => window.__g.S.sparks);
+  await cast('Бочка'); const c1 = await g(() => window.__g.sparkCol);
+  check('бочка розлітається від Іскри', await g(() => window.__g.barrels.some(b => b.broken)));
+  for (let i = 0; i < 20 && (await g(() => window.__g.S.sparks)) <= sp0; i++) await page.waitForTimeout(100);
+  check('перша бочка дає іскру', (await g(() => window.__g.S.sparks)) === sp0 + 1 && (await g(() => window.__g.S.barrels.size)) >= 1);
+  await tp(92, 24, S); await cast('Бочка'); const c2 = await g(() => window.__g.sparkCol);
+  check('Іскра щоразу іншого кольору', c1 !== c2, c1 + ' / ' + c2);
+  await tp(85, 18, W); await gw(32);
+  check('розбиті бочки згодом збираються назад', await g(() => !window.__g.barrels.some(b => b.broken)));
 }
 
 // ---------- пауза і збереження ----------
@@ -747,6 +762,7 @@ try {
   await winter();
   await foxFriend();
   await kitchen();
+  await decorBarrels();
   await beamHall();
   await backwater();
   await soapRoom();

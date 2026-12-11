@@ -9,10 +9,12 @@
 | `Shared/` | спільні типи й шляхи App Group |
 | `Web/three.min.js` | Three.js 0.149.0, щоб гра йшла без мережі |
 | `Config/` | Info.plist розширення й entitlements |
-| `tools/make-icon.swift` | малює іконку: `swift tools/make-icon.swift out.png` |
 | `App/GameCenter.json` | досягнення й таблиці лідерів: ідентифікатори, бали, тексти, з якою подією гри пов’язані |
 | `GameCenter/images/` | значки досягнень 512 × 512, малює `tools/make-badges.py` |
 | `tools/gamecenter.swift` | заносить досягнення, таблиці й значки в App Store Connect |
+| `tools/make-icon.py` | малює іконку й усі її розміри: `python3 tools/make-icon.py` (потрібен Pillow) |
+| `tools/store-shots.mjs` | знімає скриншоти для App Store з підписами: `node apple/tools/store-shots.mjs` |
+| `AppStore/` | тексти сторінки в App Store, політика приватності, готові скриншоти |
 
 ## Зібрати
 

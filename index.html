@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Замок Сутінь</title>
 <meta name="claude:search" content="Замок Сутінь: чернетка 3D-гри в браузері. Керуєш учнем у каптурі від третьої особи, ходиш нічним магічним замком, пускаєш закляття «Іскра», відкриваєш тайники за стінами, збираєш картки чаклунів і вчиш закляття «Сяйво» на уроці в привида-вчительки. Темні кам'яні зали, смолоскипи, місячне світло, меню паузи з моторошною музикою. Пригодницька гра про школу магії, дослідження замку, low-poly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -349,6 +349,9 @@ const EN={
   "Мильня": "Soap Room",
   "Музична кімната": "Music Room",
   "Пекарня": "Bakery",
+  "Бочка": "Barrel",
+  "Бочка лише похитнулась. Поки брила не на плиті, комора тримається купи.": "The barrel only wobbles. Until the block is on its plate, the storeroom holds together.",
+  "Бочка розлетілась на клепки! А всередині знайшлася іскра.": "The barrel burst into staves! And there was a spark inside.",
   "Світлякова галявина": "Firefly Meadow",
   "«Світлякова галявина». У шпарині блимає щось маленьке й дуже зайняте.": "The Firefly Meadow. Something tiny and very busy blinks through the crack.",
   "До Тихої заводі": "To the Quiet Backwater",
@@ -958,7 +961,8 @@ function heightAt(x,z){ const cx=cellOf(x),cz=cellOf(z); if(!inb(cx,cz)) return 
 function edgeH(cx,cz,d){ const i=idx(cx,cz), r=ramps[i]; if(!r) return baseH[i]; return d==='W'?r.h0:d==='E'?r.h1:Math.min(r.h0,r.h1); }
 const topOf=zn=>ZONE[zn].ceil;
 const DIRS=[['N',0,-1],['S',0,1],['W',-1,0],['E',1,0]], OPP={N:'S',S:'N',W:'E',E:'W'};
-function wallFace(cx,cz,d){ let x,z,nx=0,nz=0; if(d==='N'){x=(cx+.5)*CS;z=cz*CS;nz=1;} else if(d==='S'){x=(cx+.5)*CS;z=(cz+1)*CS;nz=-1;} else if(d==='W'){x=cx*CS;z=(cz+.5)*CS;nx=1;} else {x=(cx+1)*CS;z=(cz+.5)*CS;nx=-1;} return {x,z,nx,nz,rot:Math.atan2(nx,nz),h:baseH[idx(cx,cz)]}; }
+const WALLUSED=new Set(), CHANDZ=new Set(); let WALLREC=false;   // WALLUSED records wall faces that props take (after the walls are built)
+function wallFace(cx,cz,d){ if(WALLREC) WALLUSED.add(cx+','+cz+','+d); let x,z,nx=0,nz=0; if(d==='N'){x=(cx+.5)*CS;z=cz*CS;nz=1;} else if(d==='S'){x=(cx+.5)*CS;z=(cz+1)*CS;nz=-1;} else if(d==='W'){x=cx*CS;z=(cz+.5)*CS;nx=1;} else {x=(cx+1)*CS;z=(cz+.5)*CS;nx=-1;} return {x,z,nx,nz,rot:Math.atan2(nx,nz),h:baseH[idx(cx,cz)]}; }
 const P=(cx,cz)=>({x:(cx+.5)*CS,z:(cz+.5)*CS,h:baseH[idx(cx,cz)]});
 
 /* ================= textures ================= */
@@ -1046,7 +1050,7 @@ function glow(color,size,op){ const s=new T.Sprite(new T.SpriteMaterial({map:tex
 
 /* ================= audio ================= */
 const Snd=(function(){
-  let ctx=null,master,musicG,sfxG,ambG,menuG,windG,windF,droneG,nbuf,menuOn=false,nextBar=0,bar=0,nextGlass=0,muted=false;
+  let ctx=null,master,musicG,sfxG,ambG,menuG,padG,chimeG,nbuf,menuOn=false,nextBar=0,bar=0,muted=false,aNext=0,aStep=0,aChord=0,aRun=0,aOpen=false;
   const vol={music:.8,sfx:.8};
   const mtof=m=>440*Math.pow(2,(m-69)/12);
   const BEAT=60/58, E8=BEAT/2, BAR=BEAT*5;
@@ -1054,33 +1058,88 @@ const Snd=(function(){
   const BASS=[37,37,33,31];
   const PAD=[[49,56,61,64],[49,56,61,64],[45,52,61,68],[43,50,59,61]];
   const VOICE=[[[80,0,5]],[[76,0,3],[74,3,2]],[[73,0,3],[76,3,2]],[[79,0,2],[78,2,1],[74,3,2]]];
+  // Нічний ембієнт: повільні акорди (пад, бас), рідкі дзвіночки з луною, інколи далекий голос. Без шуму.
+  const AMB=[{r:37,p:[56,61,63,64],s:[68,71,73,75,76,80,83,85]},   // до-дієз мінор із ноною
+    {r:33,p:[57,61,64,68],s:[68,69,71,73,76,80,81,85]},              // ля мажор септ
+    {r:42,p:[57,61,64,66],s:[66,68,69,73,76,78,80,85]},              // фа-дієз мінор
+    {r:40,p:[56,59,63,66],s:[68,71,75,78,80,83,87]},                 // мі мажор із ноною
+    {r:38,p:[57,61,62,68],s:[66,68,69,73,74,78,80,85]},              // ре лідійський: таємничий
+    {r:44,p:[56,61,63,66],s:[68,73,75,78,80,85]}];                   // соль-дієз, затримання
+  const ANEXT=[[1,2,4],[3,0,2,4],[3,5,0],[0,1,5],[0,1,3],[0,0,2]], ASTEP=.62, ACH=16;
   function impulse(sec,decay){ const len=ctx.sampleRate*sec|0,b=ctx.createBuffer(2,len,ctx.sampleRate); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<len;i++){ const t=i/len; lp+=((Math.random()*2-1)-lp)*(.2+.65*(1-t)); d[i]=lp*Math.pow(1-t,decay); } } return b; }
+  const apple=!!(window.webkit&&window.webkit.messageHandlers)||/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
+  let timer=0, hidden=false;
   function init(){ if(ctx) return true; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
-    try{ ctx=new AC(); }catch(e){ ctx=null; return false; }
+    // На iPhone, iPad і в застосунку беремо більший аудіобуфер: під навантаженням гри малий буфер не встигає наповнитись, і звук тріщить, як рація.
+    try{ ctx=apple?new AC({latencyHint:'playback'}):new AC(); }catch(e){ try{ ctx=new AC(); }catch(e2){ ctx=null; return false; } }
     master=ctx.createGain(); master.gain.value=.9; const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; master.connect(comp); comp.connect(ctx.destination);
     musicG=ctx.createGain(); musicG.gain.value=vol.music; musicG.connect(master);
     sfxG=ctx.createGain(); sfxG.gain.value=vol.sfx; sfxG.connect(master);
-    const rev=ctx.createConvolver(); rev.buffer=impulse(4.4,2.3); const revOut=ctx.createGain(); revOut.gain.value=1.0; rev.connect(revOut); revOut.connect(master);
+    const rev=ctx.createConvolver(); rev.buffer=impulse(3.2,2.3); const revOut=ctx.createGain(); revOut.gain.value=1.0; rev.connect(revOut); revOut.connect(master);
     const sm=ctx.createGain(); sm.gain.value=.55; musicG.connect(sm); sm.connect(rev);
     const ss=ctx.createGain(); ss.gain.value=.28; sfxG.connect(ss); ss.connect(rev);
     ambG=ctx.createGain(); ambG.gain.value=0; ambG.connect(musicG);
     menuG=ctx.createGain(); menuG.gain.value=0; menuG.connect(musicG);
     const n=ctx.sampleRate*2; nbuf=ctx.createBuffer(1,n,ctx.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
-    const ws=ctx.createBufferSource(); ws.buffer=nbuf; ws.loop=true; windF=ctx.createBiquadFilter(); windF.type='bandpass'; windF.frequency.value=420; windF.Q.value=.6; windG=ctx.createGain(); windG.gain.value=.07; ws.connect(windF); windF.connect(windG); windG.connect(ambG); ws.start();
-    droneG=ctx.createGain(); droneG.gain.value=.07; droneG.connect(ambG);
-    for(const [f,g,type] of [[69.3,.6,'sine'],[103.8,.4,'sine'],[138.9,.34,'triangle'],[207.7,.12,'sine']]){ const o=ctx.createOscillator(), og=ctx.createGain(); o.type=type; o.frequency.value=f; og.gain.value=g; o.connect(og); og.connect(droneG); o.start(); }
-    ambG.gain.setTargetAtTime(1,ctx.currentTime,.8);
-    nextGlass=ctx.currentTime+5;
-    setInterval(tick,110);
+    padG=ctx.createGain(); padG.gain.value=1; padG.connect(ambG);
+    const br=ctx.createOscillator(), brG=ctx.createGain(); br.frequency.value=.07; brG.gain.value=.22; br.connect(brG); brG.connect(padG.gain); br.start();   // пад повільно дихає
+    chimeG=ctx.createGain(); chimeG.gain.value=1; chimeG.connect(ambG);
+    const dl=ctx.createDelay(2), fb=ctx.createGain(), dlf=ctx.createBiquadFilter(); dl.delayTime.value=ASTEP*1.5; fb.gain.value=.36; dlf.type='lowpass'; dlf.frequency.value=2400;
+    chimeG.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); const dw=ctx.createGain(); dw.gain.value=.5; dlf.connect(dw); dw.connect(ambG);
+    ambG.gain.setTargetAtTime(1,ctx.currentTime,1.5);
+    aNext=ctx.currentTime+.4; aStep=0; aChord=0;
+    clearInterval(timer); timer=setInterval(tick,110); hidden=false;
     return true; }
-  function tone(o){ const os=ctx.createOscillator(), g=ctx.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(o.f,o.t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); if(o.det) os.detune.value=o.det; const a=o.a==null?.005:o.a, rel=o.rel==null?.25:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); os.connect(g); g.connect(o.dest); os.start(o.t); os.stop(o.t+Math.max(a,o.dur)+rel+.05); return os; }
-  function noise(o){ const s=ctx.createBufferSource(); s.buffer=nbuf; s.loop=true; const f=ctx.createBiquadFilter(); f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f,o.t); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); f.Q.value=o.q||1; const g=ctx.createGain(), a=o.a==null?.005:o.a, rel=o.rel==null?.08:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); s.connect(f); f.connect(g); g.connect(o.dest); s.start(o.t,Math.random()*1.5); s.stop(o.t+Math.max(a,o.dur)+rel+.05); }
+  function tone(o){ const os=ctx.createOscillator(), g=ctx.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(o.f,o.t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); if(o.det) os.detune.value=o.det; const a=o.a==null?.005:o.a, rel=o.rel==null?.25:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); os.connect(g); g.connect(o.dest); os.onended=()=>{ os.disconnect(); g.disconnect(); if(o.done) o.done(); }; os.start(o.t); os.stop(o.t+Math.max(a,o.dur)+rel+.05); return os; }
+  function noise(o){ const s=ctx.createBufferSource(); s.buffer=nbuf; s.loop=true; const f=ctx.createBiquadFilter(); f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f,o.t); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); f.Q.value=o.q||1; const g=ctx.createGain(), a=o.a==null?.005:o.a, rel=o.rel==null?.08:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); s.connect(f); f.connect(g); g.connect(o.dest); s.onended=()=>{ s.disconnect(); f.disconnect(); g.disconnect(); }; s.start(o.t,Math.random()*1.5); s.stop(o.t+Math.max(a,o.dur)+rel+.05); }
   function box(m,t,v,dest){ const f=mtof(m); tone({f,t,dur:.04,rel:1.7,vol:v,dest}); tone({f:f*2.01,t,dur:.02,rel:.9,vol:v*.32,dest}); tone({f:f*5.43,t,dur:.01,rel:.22,vol:v*.1,dest}); }
   function pad(notes,t,dur,v){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(380,t); f.frequency.linearRampToValueAtTime(720,t+dur*.6); f.frequency.linearRampToValueAtTime(360,t+dur+1.5); f.Q.value=.7; f.connect(menuG); for(const m of notes){ for(const det of [-8,7]){ tone({type:'sawtooth',f:mtof(m),det,t,dur,a:1.5,rel:1.9,vol:v,dest:f}); } } }
   function sub(m,t,dur){ tone({f:mtof(m),t,dur,a:.5,rel:1.4,vol:.1,dest:menuG}); tone({type:'triangle',f:mtof(m+12),t,dur,a:.8,rel:1.4,vol:.075,dest:menuG}); }
   function thump(t,v){ tone({f:74,to:36,t,dur:.5,rel:.5,vol:v,dest:menuG}); noise({type:'lowpass',f:160,t,dur:.08,rel:.3,vol:v*.5,dest:menuG}); }
-  function voice(m,t,dur,v){ const f=mtof(m); const o1=tone({f,t,dur,a:.5,rel:.9,vol:v,dest:menuG}), o2=tone({type:'triangle',f:f*1.003,t,dur,a:.6,rel:.9,vol:v*.3,dest:menuG}); const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=5.1; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.007,t+.7); lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); lfo.start(t); lfo.stop(t+dur+1.2); }
+  function voice(m,t,dur,v){ const f=mtof(m); const lfo=ctx.createOscillator(), lg=ctx.createGain(); const o1=tone({f,t,dur,a:.5,rel:.9,vol:v,dest:menuG}), o2=tone({type:'triangle',f:f*1.003,t,dur,a:.6,rel:.9,vol:v*.3,dest:menuG,done:()=>{ lfo.disconnect(); lg.disconnect(); }}); lfo.frequency.value=5.1; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.007,t+.7); lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); lfo.start(t); lfo.stop(t+dur+1.2); }
   function swell(t,dur){ noise({type:'bandpass',f:500,to:2400,q:1.4,t,dur,a:dur,rel:.25,vol:.035,dest:menuG}); }
+  function pan(x,dest){ if(!ctx.createStereoPanner) return dest; const p=ctx.createStereoPanner(); p.pan.value=x; p.connect(dest); return p; }
+  function chime(m,t,v){ const f=mtof(m), d=pan(Math.random()*1.3-.65,chimeG); tone({f,t,dur:.03,a:.004,rel:2.6,vol:v,dest:d,done:()=>{ if(d!==chimeG) d.disconnect(); }}); tone({f:f*2,t,dur:.02,a:.004,rel:1.1,vol:v*.22,dest:d}); tone({f:f*3.01,t,dur:.01,a:.003,rel:.45,vol:v*.07,dest:d}); }
+  function apad(c,t,dur){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.Q.value=.4; f.frequency.setValueAtTime(420,t); f.frequency.linearRampToValueAtTime(1050,t+dur*.55); f.frequency.linearRampToValueAtTime(520,t+dur+4); f.connect(padG);
+    for(const m of c.p){ tone({type:'triangle',f:mtof(m),det:(Math.random()-.5)*8,t,dur,a:3.5,rel:4.5,vol:.03,dest:f}); }
+    tone({f:mtof(c.r),t,dur,a:3,rel:4.5,vol:.05,dest:padG}); tone({f:mtof(c.r+12),t,dur,a:3.5,rel:4.5,vol:.022,dest:padG,done:()=>f.disconnect()}); }
+  function hum(m,t,dur,v){ const f=mtof(m), d=pan(Math.random()*.8-.4,ambG); const lfo=ctx.createOscillator(), lg=ctx.createGain(); const o1=tone({f,t,dur,a:2.2,rel:3,vol:v,dest:d}), o2=tone({f:f*1.004,t,dur,a:2.6,rel:3,vol:v*.6,dest:d,done:()=>{ lfo.disconnect(); lg.disconnect(); if(d!==ambG) d.disconnect(); }}); lfo.frequency.value=4.6; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.006,t+2.5); lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); lfo.start(t); lfo.stop(t+dur+3.2); }
+  function ambStep(t){ const ph=aStep%ACH;
+    if(ph===0){ if(aStep>0){ const nx=ANEXT[aChord]; aChord=nx[(Math.random()*nx.length)|0]; } apad(AMB[aChord],t,ASTEP*ACH); }
+    const c=AMB[aChord], sc=c.s, w=t+(Math.random()-.5)*.04;
+    if(aRun){ chime(sc[Math.min(sc.length-1,aRun.i)],w,.04+aRun.i*.005); aRun.i+=1+(Math.random()<.3?1:0); if(aRun.i>=aRun.end) aRun=0; }
+    else if(ph>1&&Math.random()<(aOpen?.05:.03)){ const st=(Math.random()*3)|0; aRun={i:st,end:st+3+((Math.random()*3)|0)}; }
+    else if(Math.random()<(ph%4===0?.3:.14)+(aOpen?.06:0)){ const m=sc[(Math.random()*sc.length)|0]; chime(m,w,.045+Math.random()*.03); if(aOpen&&Math.random()<.35) chime(m+12,w+ASTEP*.5,.02); }
+    if(ph===6&&Math.random()<.3) hum(sc[(Math.random()*4)|0],t,ASTEP*7,.012+(aOpen?.004:0));
+    aStep++; }
+  // Закляття: живий тембр замість синтетичних «біпів». Арфа це щипкова струна (алгоритм Карплуса-Стронга, буфер рахується раз на ноту),
+  // скло це м'який FM-дзвіночок. Ноти зі світлої мі-мажорної пентатоніки, тож вони лягають на будь-який акорд фону. Форма акорду щоразу інша.
+  const BRIGHT=[76,78,80,83,85,88,90,92,95,97,100];
+  let lastCast=-1, lastHit=-1, spellStyle=window.__sutinSpellStyle||'harp'; const pluckCache={};
+  function spellScale(){ return BRIGHT; }
+  function pickVar(n,last){ let k=(Math.random()*n)|0; if(k===last) k=(k+1+((Math.random()*(n-1))|0))%n; return k; }
+  function pluckBuf(m){ if(pluckCache[m]) return pluckCache[m]; const sr=ctx.sampleRate, f=mtof(m), P=Math.max(2,Math.round(sr/f-.5)), n=(sr*1.8)|0, b=ctx.createBuffer(1,n,sr), d=b.getChannelData(0), ring=new Float32Array(P);
+    let lp=0; for(let i=0;i<P;i++){ lp+=((Math.random()*2-1)-lp)*.35; ring[i]=lp; }   // м'яке збудження: щипок пучкою, не нігтем
+    let j=0, mx=0; for(let i=0;i<n;i++){ const a=ring[j], c=ring[(j+1)%P]; ring[j]=.9985*.5*(a+c); d[i]=a; if(Math.abs(a)>mx) mx=Math.abs(a); j=(j+1)%P; }
+    let dc=0; for(let i=0;i<n;i++){ dc+=(d[i]-dc)*.002; d[i]=(d[i]-dc)/mx; }
+    b.rate=f*(P+.5)/sr; return pluckCache[m]=b; }
+  function pluck(m,t,v,dest){ const b=pluckBuf(m), s=ctx.createBufferSource(), g=ctx.createGain(), lp=ctx.createBiquadFilter(); s.buffer=b; s.playbackRate.value=b.rate*(1+(Math.random()-.5)*.004);
+    lp.type='lowpass'; lp.frequency.value=Math.min(6000,mtof(m)*3.2); g.gain.value=v; s.connect(lp); lp.connect(g); g.connect(dest||sfxG); s.onended=()=>{ s.disconnect(); lp.disconnect(); g.disconnect(); }; s.start(t); s.stop(t+1.8); }
+  function glass(m,t,v,dur){ const f=mtof(m), c=ctx.createOscillator(), mo=ctx.createOscillator(), mg=ctx.createGain(), g=ctx.createGain(); dur=dur||1.4;
+    c.frequency.value=f; mo.frequency.value=f*3.5; mg.gain.setValueAtTime(f*1.6,t); mg.gain.exponentialRampToValueAtTime(f*.05,t+.35);
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    mo.connect(mg); mg.connect(c.frequency); c.connect(g); g.connect(sfxG); c.onended=()=>{ c.disconnect(); mo.disconnect(); mg.disconnect(); g.disconnect(); }; c.start(t); mo.start(t); c.stop(t+dur+.05); mo.stop(t+dur+.05); }
+  const SHAPES=[[0,2,4],[1,3,5],[0,3,5],[2,4,7],[0,2,5],[1,4,6]];
+  function castVoice(t){ const sc=BRIGHT, k=pickVar(SHAPES.length,lastCast); lastCast=k; const sh=SHAPES[k], up=Math.random()<.75, gap=.035+Math.random()*.03;
+    const notes=up?sh:sh.slice().reverse();
+    if(spellStyle==='glass'){ notes.forEach((i,n)=>glass(sc[i]+12,t+n*gap*1.3,.045,1.1)); return; }
+    if(spellStyle==='chime'){ const m=sc[sh[2]]+12; for(const [r,v,d] of [[1,.05,1.6],[2.76,.02,.9],[5.4,.008,.5],[8.93,.004,.3]]) tone({f:mtof(m)*r,t,dur:.005,a:.003,rel:d,vol:v,dest:sfxG}); glass(sc[sh[0]]+12,t+.07,.02,.8); return; }
+    notes.forEach((i,n)=>pluck(sc[i],t+n*gap,.27-n*.035));
+    glass(sc[notes[notes.length-1]]+24,t+notes.length*gap,.016,.9); }
+  function hitVoice(t){ const sc=BRIGHT, k=pickVar(4,lastHit); lastHit=k; const m=sc[5+k];
+    if(spellStyle==='glass'){ glass(m+12,t,.05,.9); return; }
+    if(spellStyle==='chime'){ for(const [r,v,d] of [[1,.04,1],[2.76,.014,.5],[5.4,.006,.3]]) tone({f:mtof(m)*r,t,dur:.005,a:.003,rel:d,vol:v,dest:sfxG}); return; }
+    pluck(m,t,.28); glass(m+12,t+.02,.022,.7); }
   function scheduleBar(b,t0){ const k=b%4, second=(b%8)>=4, o=OST[k];
     for(let i=0;i<10;i++){ const t=t0+i*E8, acc=i===0?1:(i%2===0?.72:.48); box(o[i],t,.22*acc,menuG); if(second&&(i===0||i===4||i===6)) box(o[i]+12,t+.01,.085,menuG); }
     pad(PAD[k],t0,BAR+.5,second?.042:.03); sub(BASS[k],t0,BAR);
@@ -1090,35 +1149,44 @@ const Snd=(function(){
     if(k===3) swell(t0+BAR-1.7,1.7); }
   function tick(){ if(!ctx||ctx.state!=='running') return; const now=ctx.currentTime;
     if(menuOn){ while(nextBar<now+.6){ scheduleBar(bar,nextBar); nextBar+=BAR; bar++; } }
-    else if(now>nextGlass){ const set=[73,76,80,83,86,68]; box(set[(Math.random()*set.length)|0],now+.05,.05,ambG); if(Math.random()<.4) box(set[(Math.random()*set.length)|0]+12,now+.6+Math.random(),.03,ambG); nextGlass=now+7+Math.random()*12; }
-    windF.frequency.setTargetAtTime(260+Math.random()*520,now,1.6); droneG.gain.setTargetAtTime(.05+Math.random()*.045,now,2.2); }
-  function menu(on){ if(!ctx) return; const t=ctx.currentTime; if(on&&!menuOn){ menuOn=true; bar=0; nextBar=t+.12; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(1,t,.2); ambG.gain.setTargetAtTime(.28,t,.4); } else if(!on&&menuOn){ menuOn=false; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(0,t,.22); ambG.gain.setTargetAtTime(1,t,.6); } }
+    if(aNext<now-2) aNext=now+.1;   // після паузи вкладки не доганяємо пропущене
+    while(aNext<now+.6){ if(!menuOn) ambStep(aNext); aNext+=ASTEP; } }
+  function menu(on){ if(!ctx) return; const t=ctx.currentTime; if(on&&!menuOn){ menuOn=true; bar=0; nextBar=t+.12; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(1,t,.2); ambG.gain.setTargetAtTime(0,t,.5); } else if(!on&&menuOn){ menuOn=false; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(0,t,.22); ambG.gain.setTargetAtTime(1,t,1.4); aStep=0; aRun=0; } }
   function setVol(kind,v){ vol[kind]=v; if(!ctx) return; (kind==='music'?musicG:sfxG).gain.setTargetAtTime(v,ctx.currentTime,.04); }
-  function setOpen(open){ if(!ctx) return; windG.gain.setTargetAtTime(open?.16:.07,ctx.currentTime,.9); }
+  function setOpen(open){ aOpen=!!open; }
   function mute(){ muted=!muted; if(ctx) master.gain.setTargetAtTime(muted?0:.9,ctx.currentTime,.03); return muted; }
   const sf=fn=>function(a,b){ if(!ctx||ctx.state!=='running') return; fn(ctx.currentTime+.005,a,b); };
+  // Новий AudioContext замість «перерваного»: старий закриваємо, таймер планувальника не дублюємо, стан меню й тиші відновлюємо.
+  function fresh(){ const old=ctx, wasMenu=menuOn; ctx=null; menuOn=false; clearInterval(timer); try{ if(old) old.close().catch(()=>{}); }catch(e){}
+    if(!init()) return; if(muted) master.gain.value=0; if(wasMenu) menu(true); if(ctx.state!=='running') ctx.resume().catch(()=>{}); }
   return {init,menu,setVol,setOpen,mute,vol,
-    suspend(){ if(ctx&&ctx.state==='running') ctx.suspend(); }, resume(){ if(ctx&&ctx.state==='suspended') ctx.resume(); },
-    step:sf((t,grass)=>{ noise({type:grass?'lowpass':'bandpass',f:grass?520:900+Math.random()*500,q:1.2,t,dur:.03,rel:.07,vol:grass?.1:.075,dest:sfxG}); }),
-    cast:sf(t=>{ noise({f:700,to:3600,q:2.2,t,dur:.2,rel:.12,vol:.22,dest:sfxG}); tone({type:'triangle',f:520,to:1500,t,dur:.18,rel:.2,vol:.13,dest:sfxG}); }),
-    hit:sf(t=>{ for(let i=0;i<5;i++) tone({f:1300+Math.random()*2200,t:t+i*.025,dur:.02,rel:.3,vol:.05,dest:sfxG}); noise({f:2600,q:.8,t,dur:.04,rel:.16,vol:.07,dest:sfxG}); }),
-    fizz:sf(t=>{ noise({f:1800,to:500,q:1,t,dur:.08,rel:.14,vol:.06,dest:sfxG}); }),
+    suspend(){ hidden=true; if(ctx&&ctx.state==='running') ctx.suspend(); },
+    resume(gesture){ if(!ctx) return;
+      if(hidden&&!gesture){ hidden=false; if(apple){ fresh(); return; } }   // iOS після згортання часто лишає старий контекст німим, хоч той і каже «running»: будуємо звук заново
+      if(ctx.state==='running') return;
+      ctx.resume().catch(()=>{});
+      if(apple) setTimeout(()=>{ if(ctx&&ctx.state!=='running'&&!document.hidden) fresh(); },500); },
+    step:sf((t,grass)=>{ const f=(grass?95:135)+Math.random()*25; tone({type:'triangle',f,to:f*.6,t,dur:.03,rel:.09,vol:grass?.07:.06,dest:sfxG}); tone({f:f*2.02,t,dur:.01,rel:.05,vol:.015,dest:sfxG}); }),   // м'який «тук» без шуму
+    cast:sf(t=>{ castVoice(t); }),
+    hit:sf(t=>{ hitVoice(t); }),
+    fizz:sf(t=>{ tone({f:1300,to:480,t,dur:.12,rel:.15,vol:.04,dest:sfxG}); }),
     spark:sf((t,n)=>{ const m=80+((n||0)%8)*2; tone({f:mtof(m),t,dur:.03,rel:.35,vol:.09,dest:sfxG}); tone({f:mtof(m+7),t:t+.05,dur:.03,rel:.4,vol:.06,dest:sfxG}); }),
-    card:sf(t=>{ [73,76,80,85,88].forEach((m,i)=>box(m,t+i*.11,.14,sfxG)); noise({f:5200,q:.7,t:t+.5,dur:.3,a:.25,rel:.8,vol:.03,dest:sfxG}); }),
+    card:sf(t=>{ [73,76,80,85,88].forEach((m,i)=>box(m,t+i*.11,.14,sfxG)); [97,100,104].forEach((m,i)=>tone({f:mtof(m),t:t+.5+i*.07,dur:.02,rel:.9,vol:.02,dest:sfxG})); }),
     secret:sf(t=>{ [80,76,73,79,85].forEach((m,i)=>box(m,t+.25+i*.17,.11,sfxG)); }),
     rumble:sf((t,dur)=>{ dur=dur||1.6; noise({type:'lowpass',f:110,q:.8,t,dur,a:.25,rel:.4,vol:.42,dest:sfxG}); tone({f:46,to:38,t,dur,a:.2,rel:.4,vol:.2,dest:sfxG}); tone({f:60,to:30,t:t+dur,dur:.12,rel:.3,vol:.3,dest:sfxG}); }),
-    ignite:sf(t=>{ noise({type:'lowpass',f:300,to:1900,t,dur:.28,a:.06,rel:.5,vol:.2,dest:sfxG}); }),
+    ignite:sf(t=>{ noise({type:'lowpass',f:250,to:850,t,dur:.28,a:.06,rel:.5,vol:.2,dest:sfxG}); tone({type:'triangle',f:mtof(64),to:mtof(76),t,dur:.25,rel:.4,vol:.05,dest:sfxG}); }),
     bell:sf(t=>{ for(const [r,v,d] of [[1,.2,3.2],[2.01,.11,2.4],[2.76,.08,1.8],[5.4,.035,.9]]) tone({f:392*r,t,dur:.02,rel:d,vol:v,dest:sfxG}); }),
     chest:sf(t=>{ tone({type:'sawtooth',f:180,to:330,t,dur:.34,rel:.1,vol:.045,dest:sfxG}); noise({type:'lowpass',f:200,t:t+.32,dur:.03,rel:.16,vol:.2,dest:sfxG}); }),
     deny:sf(t=>{ tone({type:'triangle',f:150,to:105,t,dur:.14,rel:.18,vol:.16,dest:sfxG}); noise({type:'lowpass',f:240,t,dur:.04,rel:.12,vol:.14,dest:sfxG}); }),
-    dissolve:sf(t=>{ noise({f:3000,to:420,q:1.6,t,dur:.9,a:.05,rel:.4,vol:.1,dest:sfxG}); tone({f:880,to:220,t,dur:.9,rel:.3,vol:.05,dest:sfxG}); }),
+    dissolve:sf(t=>{ [92,88,85,80,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.12,dur:.02,rel:.6,vol:.04,dest:sfxG})); tone({f:880,to:220,t,dur:.9,rel:.3,vol:.05,dest:sfxG}); }),
     slide:sf(t=>{ noise({type:'lowpass',f:420,q:.7,t,dur:.3,a:.03,rel:.12,vol:.2,dest:sfxG}); }),
     note:sf((t,m,v)=>{ box(m,t,v||.12,sfxG); }),
     reveal:sf((t,n)=>{ const sc=[76,80,83,85,88,92,95], m=sc[(n||0)%sc.length]; box(m,t,.13,sfxG); box(m+7,t+.09,.07,sfxG); }),
-    ghost:sf(t=>{ noise({f:400,to:1800,q:1.2,t,dur:.9,a:.5,rel:.8,vol:.06,dest:sfxG}); [61,68,73,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
-    shield:sf(t=>{ noise({f:900,to:3200,q:1.8,t,dur:.12,a:.01,rel:.2,vol:.1,dest:sfxG}); tone({type:'triangle',f:mtof(81),to:mtof(88),t,dur:.1,rel:.35,vol:.07,dest:sfxG}); }),
-    block:sf((t,perfect)=>{ const m=perfect?92:85; box(m,t,.16,sfxG); box(m+7,t+.06,.09,sfxG); if(perfect) box(m+12,t+.13,.07,sfxG); noise({f:3800,q:1,t,dur:.03,rel:.18,vol:.08,dest:sfxG}); }),
-    puff:sf(t=>{ noise({type:'lowpass',f:1400,to:400,q:.7,t,dur:.12,a:.01,rel:.25,vol:.07,dest:sfxG}); tone({f:mtof(76),t:t+.05,dur:.02,rel:.3,vol:.03,dest:sfxG}); }),
+    ghost:sf(t=>{ [61,68,73,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
+    shield:sf(t=>{ const sc=BRIGHT; if(spellStyle!=='harp'){ glass(sc[7],t,.045,.8); glass(sc[4],t+.06,.035,.8); return; } [7,5,3].forEach((i,n)=>pluck(sc[i],t+n*.03,.26-n*.04)); glass(sc[7]+12,t,.018,.6); }),
+    radiance:sf(t=>{ const sc=BRIGHT; tone({type:'triangle',f:mtof(sc[0]-12),t,dur:.5,a:.25,rel:1.2,vol:.035,dest:sfxG}); [0,2,3,5,7].forEach((i,n)=>{ if(spellStyle==='harp') pluck(sc[i],t+n*.06,.26); else glass(sc[i]+12,t+n*.07,.035,1.2); }); glass(sc[10],t+.36,.022,1.6); }),
+    block:sf((t,perfect)=>{ const m=perfect?92:85; box(m,t,.16,sfxG); box(m+7,t+.06,.09,sfxG); if(perfect) box(m+12,t+.13,.07,sfxG); }),
+    puff:sf(t=>{ tone({f:620,to:300,t,dur:.1,rel:.2,vol:.045,dest:sfxG}); tone({f:mtof(76),t:t+.05,dur:.02,rel:.3,vol:.03,dest:sfxG}); }),
     charge:sf(t=>{ tone({type:'triangle',f:330,to:660,t,dur:.45,a:.08,rel:.08,vol:.028,dest:sfxG}); }),
     touch:sf((t,n)=>{ const sc=[73,76,80,83,85,88,92], m=sc[((n||1)-1)%sc.length]; box(m,t,.15,sfxG); box(m+12,t+.08,.06,sfxG); for(let i=0;i<3;i++) tone({f:1500+Math.random()*1800,t:t+i*.03,dur:.02,rel:.25,vol:.04,dest:sfxG}); }),
     ping:sf(t=>{ tone({type:'triangle',f:1760,to:1320,t,dur:.05,rel:.22,vol:.05,dest:sfxG}); }),
@@ -1131,7 +1199,7 @@ const Snd=(function(){
 const circles=[], interactables=[], pickups=[], tweens=[], updaters=[], hints=[];
 function tween(dur,fn,done,instant){ if(instant||dur<=0){ fn(1); if(done) done(); return; } tweens.push({t:0,dur,fn,done}); }
 function addIt(o){ o.enabled=o.enabled!==false; o.range=o.range||10; o.cone=o.cone==null?.72:o.cone; interactables.push(o); return o; }
-const S={cards:new Set(),sparks:0,sparkIds:new Set(),trig:new Set(),mode:'classic'};
+const S={cards:new Set(),sparks:0,sparkIds:new Set(),trig:new Set(),mode:'classic',barrels:new Set()};
 const mech={};
 function defMech(id,fn){ mech[id]={done:false,fn}; }
 function trigger(id,instant){ const m=mech[id]; if(!m||m.done) return false; m.done=true; S.trig.add(id); m.fn(!!instant); if(!instant) save(); return true; }
@@ -1149,12 +1217,13 @@ function updP(dt){ for(let i=0;i<PMAX;i++){ if(pLife[i]<=0) continue; pLife[i]-=
 /* ================= prop helpers ================= */
 function box(w,h,d,mat,x,y,z,parent){ const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); (parent||scene).add(m); return m; }
 function cyl(rt,rb,h,seg,mat,x,y,z,parent){ const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),mat); m.position.set(x,y,z); (parent||scene).add(m); return m; }
+WALLREC=true;
 function addTorch(cx,cz,d,o){ o=o||{}; const f=wallFace(cx,cz,d), y=f.h+(o.y||2.5);
   const g=new T.Group(); g.position.set(f.x,y,f.z); g.rotation.y=f.rot; scene.add(g);
   box(.07,.07,.36,matIron,0,-.06,.18,g); cyl(.1,.05,.26,6,matIron,0,.06,.34,g);
   const fl=glow(o.color||0xff7a1e,1.25,1), core=glow(0xffd890,.34,1); fl.position.set(f.x+f.nx*.34,y+.4,f.z+f.nz*.34); core.position.set(f.x+f.nx*.34,y+.3,f.z+f.nz*.34); scene.add(fl,core);
   lightsC.push({x:f.x+f.nx*.75,y:y+.5,z:f.z+f.nz*.75,color:o.color||0xffa040,power:o.power||1.7,dist:o.dist||10,lit:true,ph:Math.random()*20,spr:fl,core,base:1}); }
-function addChandelier(cx,cz,y){ const p=P(cx,cz), top=topOf(zone[idx(cx,cz)]); cyl(.03,.03,top-y,5,matIron,p.x,(top+y)/2,p.z);
+function addChandelier(cx,cz,y){ CHANDZ.add(zone[idx(cx,cz)]); const p=P(cx,cz), top=topOf(zone[idx(cx,cz)]); cyl(.03,.03,top-y,5,matIron,p.x,(top+y)/2,p.z);
   const ring=new T.Mesh(new T.TorusGeometry(1.15,.06,6,18),matIron); ring.rotation.x=Math.PI/2; ring.position.set(p.x,y,p.z); scene.add(ring);
   for(let i=0;i<8;i++){ const a=i/8*TAU, x=p.x+Math.cos(a)*1.15, z=p.z+Math.sin(a)*1.15; cyl(.035,.035,.2,5,L({color:0xe8dcc0}),x,y+.14,z); const s=glow(0xffb866,.5,.9); s.position.set(x,y+.32,z); scene.add(s); }
   lightsC.push({x:p.x,y:y-.3,z:p.z,color:0xffa850,power:2.1,dist:20,lit:true,ph:Math.random()*20,spr:null,base:1}); }
@@ -1179,7 +1248,24 @@ function addTable(cx,cz,candle){ let lc=null; const p=P(cx,cz), g=new T.Group();
   if(candle!==false){ cyl(.04,.04,.24,6,L({color:0xe8dcc0}),-.4,.98,-.1,g); const s=glow(0xffb866,.55,.95); s.position.set(p.x-.4,p.h+1.2,p.z-.1); scene.add(s); lc={x:p.x-.4,y:p.h+1.5,z:p.z-.1,color:0xffa860,power:.8,dist:8,lit:true,ph:Math.random()*20,spr:s,base:.55}; lightsC.push(lc); }
   circles.push({x:p.x,z:p.z,r:.82}); return lc; }
 function addCrate(cx,cz,s){ const p=P(cx,cz); s=s||1.25; const m=box(s,s,s,matWood,p.x,s/2,p.z); m.rotation.y=R()*.5-.25; solid[idx(cx,cz)]|=1; }
-function addBarrel(cx,cz){ const p=P(cx,cz); cyl(.42,.42,1.1,10,matWood,p.x,.55,p.z); for(const y of [.25,.85]){ const r=new T.Mesh(new T.TorusGeometry(.43,.03,5,12),matIron); r.rotation.x=Math.PI/2; r.position.set(p.x,y,p.z); scene.add(r); } circles.push({x:p.x,z:p.z,r:.5}); }
+/* Barrels break into staves from an Іскра and quietly rebuild half a minute later once the hero is away. The first break at
+   each place gives a spark (S.barrels keeps the places). Storeroom barrels stay whole until the block puzzle is done. */
+const BARRELS=[], geoBarrel=new T.CylinderGeometry(.42,.42,1.1,10), geoHoop=new T.TorusGeometry(.43,.03,5,12), geoStave=new T.BoxGeometry(.13,.55,.05), debris=[];
+function addBarrel(cx,cz,ox,oz){ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x+(ox||0),0,p.z+(oz||0)); scene.add(g);
+  const body=new T.Mesh(geoBarrel,matWood); body.position.y=.55; g.add(body); for(const y of [.25,.85]){ const r=new T.Mesh(geoHoop,matIron); r.rotation.x=Math.PI/2; r.position.y=y; g.add(r); }
+  const c={x:g.position.x,z:g.position.z,r:.5}; circles.push(c); const b={id:idx(cx,cz),cx,cz,g,c,broken:false,t:0};
+  b.it=addIt({name:'Бочка',pos:new T.Vector3(c.x,.7,c.z),range:6,cone:.8,w:2.2,cell:idx(cx,cz),onHit(){ breakBarrel(b); }}); BARRELS.push(b); return b; }
+function breakBarrel(b){ if(b.broken) return; const x=b.c.x, z=b.c.z;
+  if(zone[idx(b.cx,b.cz)]===ZN.STORE&&!(mech.gateG&&mech.gateG.done)){ tween(.4,k=>{ b.g.rotation.z=Math.sin(k*Math.PI*4)*.08*(1-k); }); burst(x,.9,z,0xc89a5a,6,1,.3,0); toast('Бочка лише похитнулась. Поки брила не на плиті, комора тримається купи.',2600); return; }
+  b.broken=true; b.t=30; b.g.visible=false; b.it.enabled=false; const ci=circles.indexOf(b.c); if(ci>=0) circles.splice(ci,1);
+  burst(x,.7,z,0xa0703a,22,2.6,.6,4); burst(x,.9,z,0xffd890,10,2,.4,0);
+  for(let i=0;i<8;i++){ const m=new T.Mesh(geoStave,matWood), a=i/8*TAU+Math.random()*.4, sp=2+Math.random()*1.6; m.position.set(x+Math.cos(a)*.35,.6,z+Math.sin(a)*.35); m.rotation.y=-a; scene.add(m);
+    debris.push({m,vx:Math.cos(a)*sp,vy:2.5+Math.random()*2,vz:Math.sin(a)*sp,spin:(Math.random()-.5)*12,life:1.8}); }
+  if(!S.barrels.has(b.id)){ S.barrels.add(b.id); giveSparks(1,x,1,z); if(S.barrels.size===1) toast('Бочка розлетілась на клепки! А всередині знайшлася іскра.',3200); } }
+updaters.push((t,dt)=>{ for(let i=debris.length-1;i>=0;i--){ const d=debris[i]; d.life-=dt; d.vy-=12*dt; d.m.position.x+=d.vx*dt; d.m.position.y+=d.vy*dt; d.m.position.z+=d.vz*dt;
+    if(d.m.position.y<.05){ d.m.position.y=.05; d.vy*=-.3; d.vx*=.6; d.vz*=.6; d.spin*=.6; } d.m.rotation.x+=d.spin*dt; if(d.life<.4) d.m.scale.setScalar(Math.max(.01,d.life/.4)); if(d.life<=0){ scene.remove(d.m); debris.splice(i,1); } }
+  for(const b of BARRELS){ if(!b.broken) continue; b.t-=dt; if(b.t>0||Math.hypot(hero.x-b.c.x,hero.z-b.c.z)<5) continue;
+    b.broken=false; b.g.visible=true; b.it.enabled=true; circles.push(b.c); b.g.scale.setScalar(.01); tween(.6,k=>b.g.scale.setScalar(Math.max(.01,ease(k)))); burst(b.c.x,.8,b.c.z,0xffe8b0,8,1,.4,0); } });
 function addTree(cx,cz,s){ const p=P(cx,cz); s=s||1; const bark=L({color:0x2a2018,flatShading:true}), pine=L({color:0x163a30,flatShading:true}); cyl(.1*s,.2*s,1.6*s,6,bark,p.x,.8*s,p.z);
   for(let i=0;i<3;i++){ const c=new T.Mesh(new T.ConeGeometry((1.25-i*.32)*s,1.5*s,7),pine); c.position.set(p.x,(1.7+i*.9)*s,p.z); c.rotation.y=R()*3; scene.add(c); } circles.push({x:p.x,z:p.z,r:.4}); }
 function addGate(cx,cz){ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g); const H=6.4;
@@ -1496,7 +1582,7 @@ function addLite(id,x,z,fn,r){ defMech(id,fn); lites.push({id,x,z,r2:(r||7)*(r||
 const orb={t:0,spr:glow(0xcfe6ff,2.6,0),core:glow(0xffffff,.5,0),light:new T.PointLight(0xcfe2ff,0,18,1.2)};
 scene.add(orb.spr,orb.core,orb.light);
 function castOrb(){ if(state!=='play') return; if(!mech.learn.done){ toast('Цього закляття ти ще не знаєш. Його вчать у Класі заклять.'); return; }
-  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.cast(); Snd.note(85,.1); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
+  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.radiance(); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
 updaters.push((t,dt)=>{
   const k=orb.t>0?Math.min(1,orb.t/2)*Math.min(1,(16-orb.t)*4+.2):0;
   if(orb.t>0&&state==='play'){ orb.t-=dt; if(orb.t<=0){ orb.t=0; $('cOrb').classList.add('idle'); } }
@@ -2578,7 +2664,10 @@ const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({ma
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
 const moon=glow(0xdfe8ff,46,1); moon.material.fog=false; moon.renderOrder=-1; scene.add(moon);
 (function towers(){ const m=new T.MeshBasicMaterial({color:0x080b14,fog:false}), wm=new T.MeshBasicMaterial({color:0xffc878,fog:false});
-  for(const t of [[-8,40,5,26],[10,66,4,20],[36,62,6,30],[-10,58,3.2,17],[22,70,3.5,23]]){ cyl(t[2],t[2]*1.08,t[3],8,m,t[0],t[3]/2,t[1]); const roof=new T.Mesh(new T.ConeGeometry(t[2]*1.25,t[2]*2.2,8),m); roof.position.set(t[0],t[3]+t[2]*1.1,t[1]); scene.add(roof);
+  /* These silhouettes predate the rooms built south of the courtyard: the big one stood right in the middle of the rink
+     as a black unlit column (the "black void" on the ice). Any tower whose footprint touches a room now slides west until clear. */
+  const clear=(x,z,r)=>{ for(let cz=cellOf(z-r-2);cz<=cellOf(z+r+2);cz++) for(let cx=cellOf(x-r-2);cx<=cellOf(x+r+2);cx++) if(inb(cx,cz)&&zone[idx(cx,cz)]) return false; return true; };
+  for(const t of [[-8,40,5,26],[10,66,4,20],[36,62,6,30],[-10,58,3.2,17],[22,70,3.5,23]]){ while(!clear(t[0],t[1],t[2])&&t[0]>-60) t[0]-=2; cyl(t[2],t[2]*1.08,t[3],8,m,t[0],t[3]/2,t[1]); const roof=new T.Mesh(new T.ConeGeometry(t[2]*1.25,t[2]*2.2,8),m); roof.position.set(t[0],t[3]+t[2]*1.1,t[1]); scene.add(roof);
     for(let k=0;k<3;k++){ const a=R()*TAU, y=t[3]*(.45+R()*.4); const w=box(.5,.9,.1,wm,t[0]+Math.cos(a)*t[2]*1.02,y,t[1]+Math.sin(a)*t[2]*1.02); w.rotation.y=-a+Math.PI/2; } } })();
 const dust=(function(){ const n=240, base=new Float32Array(n*3), a=new Float32Array(n*3); for(let i=0;i<n;i++){ base[i*3]=R()*18; base[i*3+1]=.3+R()*5.5; base[i*3+2]=R()*18; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xaec4e8,size:.05,map:texGlow,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.4})); p.frustumCulled=false; scene.add(p);
   return function(t,hx,hy,hz){ for(let i=0;i<n;i++){ const j=i*3; let x=base[j]+t*.12+Math.sin(t*.3+i)*.4, z=base[j+2]+t*.07+Math.cos(t*.25+i*1.7)*.4; x=((x-hx)%18+27)%18-9; z=((z-hz)%18+27)%18-9; a[j]=hx+x; a[j+1]=hy+base[j+1]+Math.sin(t*.4+i*2.1)*.3; a[j+2]=hz+z; } g.attributes.position.needsUpdate=true; }; })();
@@ -2632,7 +2721,7 @@ function updCamera(dt,orbiting){ const tx=hero.x, ty=hero.y+1.5, tz=hero.z, yaw=
 
 /* ================= input ================= */
 const keys=Object.create(null); let state='title', pad={lx:0,ly:0,rx:0,ry:0,prev:{}}, padSeen=false;
-const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1};
+const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1,KeyQ:1,KeyE:1,KeyF:1,ShiftLeft:1,ShiftRight:1}; // walking keys too: in the Mac app an unhandled held key made the system beep
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
   if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyC') raiseShield(); } }
   else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if(viewing&&c==='Escape'){ closeView(); } else if(panelOpen()&&c==='Escape'){ closePanels(); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
@@ -2642,6 +2731,10 @@ window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return
 window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 window.addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play') setPaused(true); Snd.suspend(); } else Snd.resume(); });
+// iOS після згортання може лишити звук «перерваним», і resume() без дотику не спрацює: пробуємо ще раз на першому дотику чи клавіші.
+['pointerdown','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(!document.hidden) Snd.resume(true); },{capture:true,passive:true}));
+window.addEventListener('pageshow',()=>{ if(!document.hidden) Snd.resume(); });
+window.__sutinAudio={ sleep(){ Snd.suspend(); }, wake(){ Snd.resume(); } };   // застосунок для iOS кличе це сам, коли його згортають і відкривають
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{ if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
 canvas.addEventListener('pointermove',e=>{ if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
@@ -2715,6 +2808,12 @@ function buildTouch(){
   '#touch button[hidden]{display:none}#touch button:active{transform:scale(.9);background:rgba(240,165,88,.4)}'+
   '#tCast{width:88px!important;height:88px!important;font-size:34px!important;box-shadow:0 0 24px rgba(240,165,88,.35)}'+
   '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:46px!important;height:46px!important;pointer-events:auto;font-size:16px!important}'+
+  'html,body{touch-action:none;-webkit-text-size-adjust:100%}.veil,.veil *{touch-action:pan-y}'+
+  /* Dynamic Island and rounded corners: keep the HUD, card reveal, dialogue and full-screen views inside the safe area */
+  '#hud{left:max(0px,env(safe-area-inset-left),var(--sa-l,0px));right:max(0px,env(safe-area-inset-right),var(--sa-r,0px))}'+
+  '#reveal{right:max(18px,env(safe-area-inset-right),var(--sa-r,0px))}'+
+  '#talk{max-width:calc(100% - max(0px,env(safe-area-inset-left),var(--sa-l,0px)) - max(0px,env(safe-area-inset-right),var(--sa-r,0px)) - 24px)}'+
+  '#cardView,#rune{padding-left:max(0px,env(safe-area-inset-left),var(--sa-l,0px));padding-right:max(0px,env(safe-area-inset-right),var(--sa-r,0px));box-sizing:border-box}'+
   '.veil{align-items:safe center}.veil .col{padding-left:max(24px,env(safe-area-inset-left),var(--sa-l,0px));padding-right:max(16px,env(safe-area-inset-right),var(--sa-r,0px))}'+
   '@media (max-height:520px){.veil h1{font-size:3rem}.lead{font-size:1rem}.veil .col{padding-top:14px;padding-bottom:14px}}'+
   /* A phone on its side: the title screen becomes two columns, story and button on the left, controls on the right, with no scrolling. */
@@ -2759,19 +2858,20 @@ if(touchOn) buildTouch();
 const bolts=[]; let target=null;
 const reticle=new T.Sprite(new T.SpriteMaterial({map:texRing,color:0x72e2d2,transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending})); reticle.visible=false; reticle.renderOrder=5; scene.add(reticle);
 function findTarget(){ let best=null, bs=1e9; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), ey=hero.y+1.3;
-  for(const it of interactables){ if(!it.enabled) continue; const dx=it.pos.x-hero.x, dz=it.pos.z-hero.z, d=Math.sqrt(dx*dx+dz*dz); if(d>it.range||d<.25) continue; if(Math.abs(it.pos.y-ey)>5) continue; const dot=(dx*fx+dz*fz)/d; if(dot<it.cone) continue; if(!los(hero.x,ey,hero.z,it.pos.x,it.pos.y,it.pos.z,it.cell)) continue; const s=d*(1.7-dot); if(s<bs){ bs=s; best=it; } }
+  for(const it of interactables){ if(!it.enabled) continue; const dx=it.pos.x-hero.x, dz=it.pos.z-hero.z, d=Math.sqrt(dx*dx+dz*dz); if(d>it.range||d<.25) continue; if(Math.abs(it.pos.y-ey)>5) continue; const dot=(dx*fx+dz*fz)/d; if(dot<it.cone) continue; if(!los(hero.x,ey,hero.z,it.pos.x,it.pos.y,it.pos.z,it.cell)) continue; const s=d*(1.7-dot)*(it.w||1); if(s<bs){ bs=s; best=it; } }
   return best; }
-function cast(){ if(state!=='play'||hero.cool>0) return; castGlow('spark',0x8ff0e0); hero.cool=.48; hero.castT=.34; Snd.cast();
+const SPARK_COLS=[0x8ff0e0,0xff8ad8,0xffd36a,0xb0a4ff,0x8dff9a,0xff9a5a]; let sparkN=0;
+function cast(){ if(state!=='play'||hero.cool>0) return; const col=SPARK_COLS[sparkN++%SPARK_COLS.length]; castGlow('spark',col); hero.cool=.48; hero.castT=.34; Snd.cast();
   const tg=target; if(tg) hero.aim=Math.atan2(tg.pos.x-hero.x,tg.pos.z-hero.z);
   const yaw=tg?hero.aim:hero.yaw, o=wandTip();
-  const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,s:glow(0x8ff0e0,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,0x8ff0e0,8,1.6,.3,0); }
+  const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,col,s:glow(col,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,col,8,1.6,.3,0); }
 function updBolts(dt){ let lit=null;
   for(let i=bolts.length-1;i>=0;i--){ const b=bolts[i], step=17*dt; let done=false;
-    if(b.tg){ const vx=b.tg.pos.x-b.x, vy=b.tg.pos.y-b.y, vz=b.tg.pos.z-b.z, d=Math.sqrt(vx*vx+vy*vy+vz*vz); if(d<=step+.2){ b.x=b.tg.pos.x; b.y=b.tg.pos.y; b.z=b.tg.pos.z; burst(b.x,b.y,b.z,0x8ff0e0,22,3.4,.6,0); Snd.hit(); const ddx=b.tg.pos.x-b.fx, ddz=b.tg.pos.z-b.fz; if(b.tg.enabled) b.tg.onHit({x:ddx,z:ddz},b); done=true; } else { b.dx=vx/d; b.dy=vy/d; b.dz=vz/d; } }
-    if(!done){ b.x+=b.dx*step; b.y+=b.dy*step; b.z+=b.dz*step; b.dist+=step; if(!b.tg&&(b.dist>15||sightBlocked(b.x,b.y,b.z))){ burst(b.x-b.dx*.2,b.y,b.z-b.dz*.2,0x8ff0e0,14,2.4,.45,0); Snd.fizz(); done=true; } else if(b.dist>40) done=true; }
+    if(b.tg){ const vx=b.tg.pos.x-b.x, vy=b.tg.pos.y-b.y, vz=b.tg.pos.z-b.z, d=Math.sqrt(vx*vx+vy*vy+vz*vz); if(d<=step+.2){ b.x=b.tg.pos.x; b.y=b.tg.pos.y; b.z=b.tg.pos.z; burst(b.x,b.y,b.z,b.col,22,3.4,.6,0); Snd.hit(); const ddx=b.tg.pos.x-b.fx, ddz=b.tg.pos.z-b.fz; if(b.tg.enabled) b.tg.onHit({x:ddx,z:ddz},b); done=true; } else { b.dx=vx/d; b.dy=vy/d; b.dz=vz/d; } }
+    if(!done){ b.x+=b.dx*step; b.y+=b.dy*step; b.z+=b.dz*step; b.dist+=step; if(!b.tg&&(b.dist>15||sightBlocked(b.x,b.y,b.z))){ burst(b.x-b.dx*.2,b.y,b.z-b.dz*.2,b.col,14,2.4,.45,0); Snd.fizz(); done=true; } else if(b.dist>40) done=true; }
     if(done){ scene.remove(b.s,b.c); bolts.splice(i,1); continue; }
-    b.s.position.set(b.x,b.y,b.z); b.c.position.set(b.x,b.y,b.z); spawnP(b.x,b.y,b.z,(Math.random()-.5)*.8,(Math.random()-.5)*.8,(Math.random()-.5)*.8,.38,0x72e2d2,0); lit=b; }
-  if(lit){ spellLight.position.set(lit.x,lit.y,lit.z); spellLight.intensity=1.5; } else spellLight.intensity=damp(spellLight.intensity,0,9,dt); }
+    b.s.position.set(b.x,b.y,b.z); b.c.position.set(b.x,b.y,b.z); spawnP(b.x,b.y,b.z,(Math.random()-.5)*.8,(Math.random()-.5)*.8,(Math.random()-.5)*.8,.38,b.col,0); lit=b; }
+  if(lit){ spellLight.position.set(lit.x,lit.y,lit.z); spellLight.color.setHex(lit.col); spellLight.intensity=1.5; } else spellLight.intensity=damp(spellLight.intensity,0,9,dt); }
 
 /* ================= HUD ================= */
 let toastT=0, zoneT=0, revealT=0, lastZone=0;
@@ -2939,10 +3039,11 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels]}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
+    (d.barrels||[]).forEach(n=>S.barrels.add(n));
     (d.cards||[]).forEach(n=>{ S.cards.add(n); const e=cardEnts[n]; if(e){ scene.remove(e.g); delete cardEnts[n]; } });
     (d.sparkIds||[]).forEach(id=>{ const e=sparkList[id]; if(e) takeSpark(e,true); });
     S.sparks=d.sparks|0;
@@ -3027,7 +3128,77 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); nativeProgress(); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
-window.__g={lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club};
+/* ================= decor pass: світло й оздоби в кожній кімнаті ================= */
+/* One deterministic pass after every room is built. It walks each zone's free wall slots (WALLUSED marks faces already
+   taken by doors, torches, windows and boards) and corners, and adds candle sconces (pooled lights), tapestries, a rug,
+   a chandelier, corner candles, plants or breakable barrels, and drifting dust. Repeated meshes are instanced, so the
+   whole pass costs a handful of draw calls. Zones whose floor is a puzzle get no floor props. */
+const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0,chandeliers:0,corners:0,barrels:0,motes:0};
+  const NOFLOOR=new Set([ZN.STORE,23,27]), NORUG=new Set([ZN.HALL,10,12,17]);
+  const cells={}; for(let z=0;z<GH;z++) for(let x=0;x<GW;x++){ const i=idx(x,z), zn=zone[i]; if(!zn||!ZONE[zn]||solid[i]) continue; (cells[zn]=cells[zn]||[]).push([x,z]); }
+  const occ=new Set(), mark=(x,z,r)=>{ for(let dz=-r;dz<=r;dz++) for(let dx=-r;dx<=r;dx++) occ.add(idx(x+dx,z+dz)); };
+  for(const it of interactables){ if(it.cell!=null) mark(it.cell%GW,Math.floor(it.cell/GW),1); else if(it.pos) mark(cellOf(it.pos.x),cellOf(it.pos.z),1); }
+  for(const e of sparkList) mark(cellOf(e.x),cellOf(e.z),0);
+  for(const c of circles) mark(cellOf(c.x),cellOf(c.z),0);
+  const isWall=(x,z)=>!inb(x,z)||(zone[idx(x,z)]===0&&solid[idx(x,z)]);
+  const DIRS={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]};
+  const near=(x,z,r)=>lightsC.some(l=>Math.hypot(l.x-x,l.z-z)<r);
+  const taken=(x,z,d)=>{ for(let k=-1;k<=1;k++){ const a=d==='N'||d==='S'?[x+k,z]:[x,z+k]; if(WALLUSED.has(a[0]+','+a[1]+','+d)) return true; } return false; };
+  const L_sconce=[], L_candle=[], L_banner=[], L_rug=[], L_pot=[], L_leaf=[], flames=[];
+  const HUES=[0x8a2a3a,0x2a4a8a,0x2a6a4a,0x6a3a8a,0x8a6a2a,0x2a6a7a,0x7a3a2a];
+  function flame(x,y,z,size){ const f=glow(0xffa040,size,.9), c=glow(0xffe0a0,size*.35,1); f.position.set(x,y,z); c.position.set(x,y-.03,z); scene.add(f,c); flames.push({f,c,ph:Rd()*20,size}); }
+  for(const zk of Object.keys(cells)){ const zn=+zk, Z=ZONE[zn], list=cells[zn], nC=list.length; if(nC<6) continue;
+    const top=topOf(zn), slots=[];
+    for(const [x,z] of list) for(const d of ['N','S','W','E']){ const v=DIRS[d]; if(isWall(x+v[0],z+v[1])) slots.push([x,z,d]); }
+    let nS=0, nB=0; const capS=Math.max(2,Math.min(8,Math.round(nC/14))), capB=top>=5.2&&Z.floor!=='grass'?Math.min(4,Math.round(nC/20)+1):0, hue=HUES[zn%HUES.length];
+    for(const [x,z,d] of slots){ const along=d==='N'||d==='S'?x:z; if(taken(x,z,d)) continue; const f=wallFace(x,z,d); WALLUSED.delete(x+','+z+','+d);
+      if(along%5===2&&nS<capS&&!near(f.x+f.nx,f.z+f.nz,4.5)){ const y=f.h+2.3; L_sconce.push({x:f.x+f.nx*.12,y,z:f.z+f.nz*.12,ry:f.rot}); L_candle.push({x:f.x+f.nx*.3,y:y+.2,z:f.z+f.nz*.3,sy:1});
+        const fl=glow(0xff8a2a,.9,1), core=glow(0xffe0a0,.26,1); fl.position.set(f.x+f.nx*.3,y+.45,f.z+f.nz*.3); core.position.set(f.x+f.nx*.3,y+.4,f.z+f.nz*.3); scene.add(fl,core);
+        lightsC.push({x:f.x+f.nx*.7,y:y+.4,z:f.z+f.nz*.7,color:0xffa850,power:1.25,dist:8,lit:true,ph:Rd()*20,spr:fl,core,base:.75}); WALLUSED.add(x+','+z+','+d); nS++; out.sconces++; }
+      else if(along%5===0&&nB<capB){ L_banner.push({x:f.x+f.nx*.06,y:f.h+Math.min(3.2,top-1.4),z:f.z+f.nz*.06,ry:f.rot,col:hue}); WALLUSED.add(x+','+z+','+d); nB++; out.banners++; } }
+    if(Z.open) continue;
+    if(Z.floor!=='grass'&&!NOFLOOR.has(zn)&&!NORUG.has(zn)&&nC>=24){ let x0=1e9,x1=-1,z0=1e9,z1=-1; for(const [x,z] of list){ x0=Math.min(x0,x); x1=Math.max(x1,x); z0=Math.min(z0,z); z1=Math.max(z1,z); }
+      const cx=(x0+x1)/2, cz=(z0+z1)/2, ok=(w,h)=>{ for(let z=Math.floor(cz-h/2);z<=Math.ceil(cz+h/2)-1;z++) for(let x=Math.floor(cx-w/2);x<=Math.ceil(cx+w/2)-1;x++){ const i=idx(x,z); if(!inb(x,z)||zone[i]!==zn||solid[i]||baseH[i]!==0) return false; } return true; };
+      let w=Math.min(x1-x0-2,x1-x0>z1-z0?5:3), h=Math.min(z1-z0-2,x1-x0>z1-z0?3:5); while(w>=2&&h>=2&&!ok(w,h)){ w--; h--; }
+      if(w>=2&&h>=2){ L_rug.push({x:(cx+.5)*CS,y:.025,z:(cz+.5)*CS,sx:w*CS-.4,sz:h*CS-.4,col:new T.Color(hue).multiplyScalar(.6).getHex()}); out.rugs++; }
+      if(!CHANDZ.has(zn)&&nC>=40&&top>=5.6){ const ci=list.reduce((b,c)=>Math.hypot(c[0]-cx,c[1]-cz)<Math.hypot(b[0]-cx,b[1]-cz)?c:b,list[0]); const p=P(ci[0],ci[1]), y=Math.max(3.8,top-1.8);
+        cyl(.03,.03,top-y,5,matIron,p.x,(top+y)/2,p.z); const ring=new T.Mesh(new T.TorusGeometry(.95,.05,6,16),matIron); ring.rotation.x=Math.PI/2; ring.position.set(p.x,y,p.z); scene.add(ring);
+        for(let k=0;k<6;k++){ const a=k/6*TAU, x=p.x+Math.cos(a)*.95, z=p.z+Math.sin(a)*.95; L_candle.push({x,y:y+.12,z,sy:.9}); flame(x,y+.32,z,.42); }
+        lightsC.push({x:p.x,y:y-.3,z:p.z,color:0xffb060,power:1.9,dist:16,lit:true,ph:Rd()*20,spr:null,base:1}); CHANDZ.add(zn); out.chandeliers++; } }
+    if(NOFLOOR.has(zn)) continue;
+    let nK=0; for(const [x,z] of list){ if(nK>=4||occ.has(idx(x,z))) continue; const wx=isWall(x-1,z)?-1:isWall(x+1,z)?1:0, wz=isWall(x,z-1)?-1:isWall(x,z+1)?1:0; if(!wx||!wz) continue;
+      const p=P(x,z); if(p.h!==0) continue; const px=p.x+wx*.45, pz=p.z+wz*.45, pick=Rd();
+      if((Z.floor==='flag'||Z.floor==='dark')&&pick<.45){ addBarrel(x,z,wx*.4,wz*.4); out.barrels++; }
+      else if(Z.floor!=='dark'&&pick<.75){ L_pot.push({x:px,y:.3,z:pz}); for(let k=0;k<3;k++){ const a=k*2.1+Rd(); L_leaf.push({x:px+Math.cos(a)*.16,y:.78+k*.12,z:pz+Math.sin(a)*.16,sx:.32,sy:.42,sz:.32}); } circles.push({x:px,z:pz,r:.35}); }
+      else { for(let k=0;k<3;k++){ const a=k*2.1+Rd(), r=k?.18:0, hh=.5+Rd()*.5; L_candle.push({x:px+Math.cos(a)*r,y:hh/2,z:pz+Math.sin(a)*r,sy:hh/.3}); flame(px+Math.cos(a)*r,hh+.12,pz+Math.sin(a)*r,.38); } }
+      nK++; out.corners++; } }
+  const M=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), sv=new T.Vector3(), pv=new T.Vector3();
+  function inst(geo,mat,list){ if(!list.length) return null; const m=new T.InstancedMesh(geo,mat,list.length);
+    list.forEach((o,i)=>{ e.set(0,o.ry||0,0); q.setFromEuler(e); M.compose(pv.set(o.x,o.y,o.z),q,sv.set(o.sx||1,o.sy||1,o.sz||1)); m.setMatrixAt(i,M); if(o.col!=null) m.setColorAt(i,new T.Color(o.col)); });
+    m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; m.frustumCulled=false; scene.add(m); return m; }
+  const bc=document.createElement('canvas'); bc.width=128; bc.height=256; { const g=bc.getContext('2d'); g.fillStyle='#fff'; g.beginPath(); g.moveTo(8,0); g.lineTo(120,0); g.lineTo(120,236); g.lineTo(64,200); g.lineTo(8,236); g.closePath(); g.fill();
+    g.strokeStyle='#e8c070'; g.lineWidth=7; g.beginPath(); g.moveTo(16,12); g.lineTo(112,12); g.lineTo(112,222); g.lineTo(64,190); g.lineTo(16,222); g.closePath(); g.stroke();
+    g.fillStyle='#f4d890'; g.beginPath(); for(let k=0;k<10;k++){ const a=k/10*TAU-Math.PI/2, r=k%2?14:32; g.lineTo(64+Math.cos(a)*r,96+Math.sin(a)*r); } g.closePath(); g.fill(); }
+  const tb=new T.CanvasTexture(bc); tb.encoding=T.sRGBEncoding;
+  inst(new T.PlaneGeometry(1.15,2.3),new T.MeshLambertMaterial({map:tb,alphaTest:.5,side:T.DoubleSide}),L_banner);
+  const rc=document.createElement('canvas'); rc.width=rc.height=256; { const g=rc.getContext('2d'); g.fillStyle='#d8d0c8'; g.fillRect(0,0,256,256); g.strokeStyle='#f0e0b0'; g.lineWidth=10; g.strokeRect(14,14,228,228);
+    g.strokeStyle='#8a8078'; g.lineWidth=5; g.strokeRect(30,30,196,196); g.fillStyle='#f0e0b0'; g.beginPath(); g.moveTo(128,62); g.lineTo(194,128); g.lineTo(128,194); g.lineTo(62,128); g.closePath(); g.fill();
+    g.fillStyle='#8a8078'; g.beginPath(); g.moveTo(128,92); g.lineTo(164,128); g.lineTo(128,164); g.lineTo(92,128); g.closePath(); g.fill(); }
+  const tr2=new T.CanvasTexture(rc); tr2.encoding=T.sRGBEncoding; const rugGeo=new T.PlaneGeometry(1,1); rugGeo.rotateX(-Math.PI/2);
+  inst(rugGeo,new T.MeshLambertMaterial({map:tr2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),L_rug);
+  inst(new T.BoxGeometry(.12,.1,.3),matIron,L_sconce);
+  inst(new T.CylinderGeometry(.05,.05,.3,6),L({color:0xf0e6d0,emissive:0x3a2a10}),L_candle);
+  inst(new T.CylinderGeometry(.24,.18,.6,8),matPot,L_pot); inst(new T.IcosahedronGeometry(1,0),matLeaf,L_leaf);
+  // dust drifting in the light of closed rooms
+  const motes=[]; for(const zk of Object.keys(cells)){ const zn=+zk, Z=ZONE[zn]; if(Z.open) continue; const list=cells[zn], n=Math.min(36,Math.round(list.length*.6));
+    for(let k=0;k<n&&motes.length<900;k++){ const c=list[Math.floor(Rd()*list.length)], p=P(c[0],c[1]); motes.push([p.x+(Rd()-.5)*CS,p.h+.6+Rd()*Math.max(.5,topOf(zn)-1.6),p.z+(Rd()-.5)*CS,Rd()*TAU]); } }
+  const mg=new T.BufferGeometry(), mp=new Float32Array(motes.length*3); mg.setAttribute('position',new T.BufferAttribute(mp,3));
+  const mpts=new T.Points(mg,new T.PointsMaterial({color:0xffe2b8,size:.07,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false})); mpts.frustumCulled=false; scene.add(mpts); out.motes=motes.length;
+  updaters.push((t,dt)=>{ for(let i=0;i<motes.length;i++){ const m=motes[i], ph=m[3]; mp[i*3]=m[0]+Math.sin(t*.21+ph)*.5; mp[i*3+1]=m[1]+Math.sin(t*.13+ph*1.7)*.35; mp[i*3+2]=m[2]+Math.cos(t*.17+ph)*.5; } mg.attributes.position.needsUpdate=true;
+    for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
+  for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
+  return out; })();
+window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
