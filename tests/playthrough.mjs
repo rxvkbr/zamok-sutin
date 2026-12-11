@@ -28,6 +28,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 640, height: 360 }, locale: 'uk-UA' });   // гра обирає мову за мовою браузера
+await page.addInitScript(() => { window.__sutinDtMax = 0.1; });   // безголовий браузер малює повільно: більший крок пришвидшує проходження вдвічі
 const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|fonts\.g/.test(m.text())) errors.push('console: ' + m.text()); });
@@ -45,6 +46,8 @@ const hold = async (key, sec) => { await page.keyboard.down(key); await gw(sec);
 const tp = async (cx, cz, yaw) => { await g(([cx, cz, yaw]) => { const G = window.__g, p = G.P(cx, cz); G.hero.x = p.x; G.hero.z = p.z; G.hero.y = G.heightAt(p.x, p.z); G.hero.yaw = yaw; G.cam.yaw = yaw; G.cam.off = 0; G.hero.aim = null; G.hero.cool = 0; G.hero.castT = 0; }, [cx, cz, yaw]); await gw(0.25); };
 /** Пустити Іскру; перевіряє, що автоприціл бачить очікувану ціль. */
 const cast = async expected => { const t = await g(() => window.__g.target && window.__g.target.name); check('ціль «' + expected + '»', t === expected, t === expected ? '' : 'бачу: ' + t); await page.keyboard.press('Space'); await gw(1.0); };
+const waitCard = async n => { for (let i = 0; i < 100; i++) { if (await g(n => !!window.__g.cardEnts[n] || window.__g.S.cards.has(n), n)) break; await page.waitForTimeout(100); } await gw(0.8); };   // картка з'являється за setTimeout, тобто в реальному, а не ігровому часі
+const grabCard = async (n, cx, cz) => { await waitCard(n); await tp(cx, cz, N); for (let i = 0; i < 20 && !(await g(n => window.__g.S.cards.has(n), n)); i++) await gw(0.3); };   // чекаємо, поки картка підніметься й дасться в руки
 const cards = () => g(() => [...window.__g.S.cards].sort((a, b) => a - b).join(','));
 const has = id => g(id => window.__g.S.trig.has(id), id);
 const hasCard = async n => (await cards()).split(',').includes(String(n));
@@ -192,7 +195,7 @@ async function lesson() {
   check('зоряні жаровні горять', await has('r5done'));
   await snap('13-stars');
   await talkThrough(); await waitState('play', 3);
-  await tp(67, 5, N); await gw(1.5); await hold('KeyW', 0.4);
+  await tp(67, 5, N); await gw(1.5); await hold('KeyW', 0.8);   // the dais stops the hero right next to the card
   check('картка 11: Зоряна зала', await hasCard(11));
   check('у меню паузи з’явилась заліковка', await g(() => !document.getElementById('bookNote').hidden));
   await tp(65, 4, W); await cast('До замку');
@@ -200,17 +203,537 @@ async function lesson() {
   check('двері повертають до замку', (await zoneNow()) === 1);
 }
 
+// ---------- «Сяйво» в старому замку ----------
+async function radianceCastle() {
+  await tp(3, 9, W); await orbOn();
+  check('Сяйво проявило напис у бібліотеці', await has('lite:libw'));
+  await snap('15-lib-writing');
+  const s0 = await g(() => window.__g.S.sparks);
+  await tp(21, 10, N); await orbOn();
+  check('Сяйво проявило міст за галереєю', await has('lite:b21_9'));
+  await hold('KeyW', 1.6); await gw(0.5); await snap('16-niche');
+  check('міст веде в нішу на висоті галереї', (await hz()) < 18 && Math.abs((await g(() => window.__g.hero.y)) - 3) < 0.1, 'z=' + (await hz()).toFixed(1));
+  check('у ніші три іскри', (await g(() => window.__g.S.sparks)) - s0 >= 3);
+  await orbOff(); await tp(3, 25, W); await hold('KeyW', 0.6);
+  check('без світла стіна дворика не пускає', (await hx()) > 5.4);
+  await orbOn(); await gw(2.4); await hold('KeyW', 1.3);
+  check('картка 12: кімната за стіною дворика', await hasCard(12));
+}
+
+
+// ---------- Дуельний клуб: Щит, вправа майстра й три манекени ----------
+/** Стан дуелі для тесту: найближча чужа куля, стан манекена, чи можна пустити Іскру. */
+const duelInfo = i => g(i => { const G = window.__g, f = G.foes[i], h = G.hero; let near = 99;
+  for (const b of G.foeBolts) { if (b.back) continue; const d = Math.hypot(b.x - h.x, b.y - h.y - 1.2, b.z - h.z); near = Math.min(near, d); }
+  return { near, st: f.state, active: f.active, touches: f.touches, cool: h.cool, shieldCool: G.shield.cool, state: G.state }; }, i);
+/** Грати дуель справжніми клавішами: C, коли куля близько, Пробіл, коли манекен відкритий. */
+async function duel(i, until, sec = 90) {
+  const t0 = await g(() => window.__g.time);
+  while ((await g(() => window.__g.time)) < t0 + sec) {
+    if (await has(until)) return true;
+    const d = await duelInfo(i);
+    if (d.state === 'talk') { await talkThrough(); continue; }
+    if (d.near < 3.2 && d.shieldCool <= 0) await page.keyboard.press('KeyC');
+    else if (d.st === 'open' && d.cool <= 0 && i > 0) await page.keyboard.press('Space');
+    await page.waitForTimeout(20);
+  }
+  return has(until);
+}
+async function club() {
+  await tp(36, 16, E); await cast('Дуельний клуб');
+  check('майстер клубу заговорив', await waitState('talk', 15));
+  check('герой у Дуельному клубі', (await zoneNow()) === 17);
+  await snap('17-club-talk');
+  await page.keyboard.press('KeyC'); await page.waitForTimeout(100);
+  await talkThrough(); await waitState('play', 5); await gw(1.0);
+  // вправа: майстер кидає пір'їнки; промах лише лоскоче
+  const s0 = await g(() => window.__g.S.sparks);
+  for (let k = 0; k < 400; k++) { const d = await duelInfo(0); if (d.near < 1.0) break; await page.waitForTimeout(20); }
+  await gw(0.6);
+  check('промах нічого не забирає', (await g(() => window.__g.S.sparks)) === s0 && !(await has('shieldLearn')));
+  check('вправа почалася з першого промаху', await duel(0, 'shieldLearn', 60));
+  await snap('18-club-drill');
+  await gw(1.2); await talkThrough(); await waitState('play', 3);
+  await tp(57, 40, E); await hold('KeyW', 0.8);
+  check('картка 13: Панас Відсіч', await hasCard(13));
+  // замкнений манекен не карає, лише пояснює
+  await tp(57, 40, E); await cast('Мідний учень');
+  check('Мідний учень спершу дрімає', !(await g(() => window.__g.foes[2].active)));
+  // 1. Солом'яний манекен
+  await tp(57, 37, E); await cast('Солом’яний манекен');
+  check('виклик приймається', await g(() => window.__g.foes[1].active));
+  await gw(2.0); await snap('19-duel');
+  check('перемога над Солом’яним манекеном', await duel(1, 'duel1'));
+  // 2. Мідний учень
+  await gw(1.5); await tp(57, 40, E); await cast('Мідний учень');
+  check('перемога над Мідним учнем', await duel(2, 'duel2'));
+  await gw(1.5); await tp(60, 42, N); await hold('KeyW', 0.4);
+  check('картка 14: Мідний учень', await hasCard(14));
+  // відхід посеред дуелі: пауза, рахунок на місці
+  await tp(57, 43, E); await cast('Срібний вартовий'); await gw(0.5);
+  await g(() => { window.__g.foes[3].touches = 2; });
+  await tp(53, 40, W); await gw(0.5);
+  await tp(36, 16, W); await gw(0.6);
+  check('відхід ставить дуель на паузу', !(await g(() => window.__g.foes[3].active)) && (await g(() => window.__g.foes[3].touches)) === 2);
+  await tp(57, 43, E); await cast('Срібний вартовий');
+  check('після паузи рахунок той самий', (await g(() => window.__g.foes[3].touches)) === 2);
+  check('перемога над Срібним вартовим', await duel(3, 'duel3'));
+  check('майстер каже фінальне слово', await waitState('talk', 8));
+  await snap('20-club-cup');
+  await talkThrough(); await waitState('play', 3);
+  await tp(66, 40, E); await gw(1.5); await hold('KeyW', 0.5);
+  check('картка 15: кубок клубу', await hasCard(15));
+  await tp(53, 40, W); await cast('До коридору'); await waitState('play', 5); await gw(0.5);
+  check('двері клубу повертають до коридору', (await zoneNow()) === 9);
+}
+
+
+// ---------- «Щит» у старому замку: три кам'яні маски ----------
+async function masks() {
+  // поки маска не відповіла, Іскра її не бере; Щит повертає її закляття
+  for (const [k, cx, cz, yaw] of [[4, 8, 9, E], [5, 10, 25, E], [6, 31, 21, N]]) {
+    await tp(cx, cz, yaw); await gw(0.4);
+    check('маска ' + (k - 3) + ' прокинулась', await g(k => window.__g.foes[k].active, k));
+    check('маску ' + (k - 3) + ' розбито Щитом', await duel(k, 'mask' + (k - 4), 40));
+    await gw(1.6);
+  }
+  await snap('21-mask');
+  await tp(31, 21, N); await hold('KeyW', 0.3);
+  check('картка 16: маска комори', await hasCard(16));
+  await gw(1.5); await tp(20, 17, S); await hold('KeyW', 0.75);
+  check('картка 17: усі маски замовкли', await hasCard(17));
+}
+
+
+// ---------- Оранжерея: співочі квіти й латаття ----------
+const FL = { 'Біла квітка': [8, 41], 'Жовта квітка': [9, 43], 'Рожева квітка': [11, 44], 'Синя квітка': [13, 43], 'Фіалкова квітка': [14, 41] };
+const FLN = Object.keys(FL);
+/** Стати в (11, 39) обличчям до квітки й торкнути її Іскрою. */
+const hitFlower = async k => { const [cx, cz] = FL[FLN[k]], yaw = Math.atan2(cx - 11, cz - 39); await tp(11, 39, yaw); await cast(FLN[k]); };
+async function garden() {
+  await tp(6, 26, S); await cast('Оранжерея'); await waitState('play', 5); await gw(0.5);
+  check('герой в Оранжереї', (await zoneNow()) === 18);
+  await snap('22-greenhouse');
+  await hitFlower(0);
+  check('квітка без пісні лише підказує', !(await has('song1')));
+  const songs = [[0, 2, 4], [4, 2, 3, 1], [0, 1, 2, 4, 3]];
+  await tp(11, 39, N); await cast('Співоча квітка'); await gw(0.7 + 3 * 0.62 + 0.4);
+  await hitFlower(1);                                      // хибна нота: квітка хихикає й співає знову
+  check('хибна нота нічого не забирає', !(await has('song1')));
+  await gw(1.3 + 3 * 0.62 + 0.5);
+  for (let r = 0; r < 3; r++) {
+    for (const k of songs[r]) await hitFlower(k);
+    check('куплет ' + (r + 1) + ' заспівано', await has('song' + (r + 1)));
+    if (r < 2) await gw(2.4 + songs[r + 1].length * 0.62 + 0.5);
+  }
+  await gw(1.5); await tp(11, 39, S); await hold('KeyW', 0.3);
+  check('картка 18: співоча квітка', await hasCard(18));
+  // ставок: без Сяйва не пройти, з ним латаття тримає
+  await orbOff(); await tp(14, 41, E); await hold('KeyW', 0.6);
+  check('у ставок не можна ступити', (await hx()) < 30, 'x=' + (await hx()).toFixed(1));
+  await orbOn(); await snap('23-lilies'); await hold('KeyW', 2.2);
+  check('картка 19: острів на ставку', await hasCard(19));
+  await tp(6, 38, N); await cast('До дворика'); await waitState('play', 5); await gw(0.5);
+  check('двері оранжереї ведуть у дворик', (await zoneNow()) === 5);
+}
+
+
+// ---------- Дзеркало вбрань ----------
+async function wardrobe() {
+  const sp = await g(() => window.__g.S.sparks);
+  check('іскор вистачає на друге вбрання', sp >= 30, 'іскор: ' + sp);
+  await tp(16, 15, W); await cast('Дзеркало вбрань');
+  check('дзеркало вдягає новий плащ', (await g(() => window.__g.S.outfit)) === 1 && (await g(() => window.__g.heroParts.cloakM.color.getHex())) === 0x7a2a3a);
+  await snap('25-wardrobe');
+}
+
+
+// ---------- Обсерваторія: карти в Сяйві, сузір'я з зоряних каменів, телескоп ----------
+/** Стати на дві клітинки ближче до телескопа від зорі k, обличчям до неї, і торкнути Іскрою. */
+const hitStar = async k => { const st = await g(k => { const s = window.__g.stars[k]; return [s.cx, s.cz, s.name]; }, k);
+  const dx = st[0] - 38, dz = st[1] - 42, L = Math.hypot(dx, dz), sx = Math.round(st[0] - dx / L * 2), sz = Math.round(st[1] - dz / L * 2);
+  await tp(sx, sz, Math.atan2(st[0] - sx, st[1] - sz)); await cast(st[2]); };
+async function observatory() {
+  await tp(24, 11, E); await cast('Обсерваторія'); await waitState('play', 5); await gw(0.5);
+  check('герой в Обсерваторії', (await zoneNow()) === 19);
+  await tp(38, 39, N); await orbOn(); await tp(44, 42, E); await gw(0.3); await tp(38, 46, S); await gw(0.3);
+  check('Сяйво проявило три карти', (await has('lite:ch1')) && (await has('lite:ch2')) && (await has('lite:ch3')));
+  await tp(38, 39, N); await gw(1.2); await snap('26-chart');
+  await hitStar(3);
+  check('хибна зоря нічого не забирає', !(await has('star1')));
+  const seqs = [[0, 3, 5, 1], [6, 2, 4, 1, 5], [2, 0, 4, 6, 3, 5]];
+  for (let c = 0; c < 3; c++) { for (const k of seqs[c]) await hitStar(k); check('сузір’я ' + (c + 1) + ' засвітилось', await has('star' + (c + 1))); await gw(1.0); }
+  await gw(1.8); await tp(38, 45, N); await snap('27-sky'); await grabCard(20, 38, 44);
+  check('картка 20: три сузір’я', await hasCard(20));
+  await tp(38, 44, N); await cast('Телескоп'); await gw(2.5);
+  await grabCard(21, 38, 40);
+  check('картка 21: зорепад', await hasCard(21));
+  await tp(32, 42, W); await cast('До галереї'); await waitState('play', 5); await gw(0.5);
+  check('двері обсерваторії ведуть на галерею', (await zoneNow()) === 3);
+}
+
+
+// ---------- Зимова ніч: ялинка, сніг і сім паперових зірочок ----------
+async function winter() {
+  await tp(7, 25, W); await gw(0.6);
+  check('у дворику падає сніг', await g(() => window.__g.snowOn()));
+  await cast('Ялинка'); await gw(1.5);
+  check('ялинка засвітилась', await has('xmasTree'));
+  await snap('29-tree');
+  await orbOff();
+  await tp(37, 10, N); await gw(0.5);
+  check('схована зірочка без світла не дається', !(await has('ps4')));
+  for (const [cx, cz, hidden] of [[16, 19, 0], [9, 12, 0], [8, 15, 0], [36, 21, 0], [37, 10, 1], [10, 27, 1], [27, 12, 1]]) {
+    await tp(cx, cz, N); if (hidden) await orbOn(); await gw(0.6);
+  }
+  check('усі сім паперових зірочок', await has('psAll'));
+  await grabCard(22, 6, 26);
+  check('картка 22: під ялинкою', await hasCard(22));
+}
+
+
+// ---------- Лисичка-вогник Жарівка ----------
+async function foxFriend() {
+  await tp(6, 26, S); await cast('Оранжерея'); await waitState('play', 5); await gw(0.5);
+  await tp(5, 44, Math.atan2(-4, 2)); await cast('Сонна лисичка');
+  check('лисичка прокидається', await waitState('talk', 6)); await talkThrough(); await waitState('play', 3);
+  check('Жарівка йде з тобою', await g(() => window.__g.fox.awake));
+  await tp(10, 40, E); await hold('KeyW', 1.2); await gw(2.5);
+  const d = await g(() => Math.hypot(window.__g.fox.x - window.__g.hero.x, window.__g.fox.z - window.__g.hero.z));
+  check('Жарівка тримається поруч', d < 3, 'd=' + d.toFixed(1));
+  const fp = await g(() => [window.__g.fox.x, window.__g.fox.z, window.__g.hero.x, window.__g.hero.z]);
+  await g(y => { const G = window.__g; G.hero.yaw = y; G.cam.yaw = y; }, Math.atan2(fp[0] - fp[2], fp[1] - fp[3])); await gw(0.4);
+  await snap('31-fox'); await cast('Жарівка');
+  await tp(6, 38, N); await cast('До дворика'); await waitState('play', 5); await gw(0.5);
+}
+
+
+// ---------- Кухня: глечики з фарбами й три казанки ----------
+const JAR = { R: ['Червоний глечик', 85], B: ['Синій глечик', 88], Y: ['Жовтий глечик', 91] };
+const paint = async (col, potCx) => { const [name, jx] = JAR[col]; await tp(potCx, 22, Math.atan2((jx - potCx) * 2, -12.3)); await cast(name); await gw(0.6); };
+async function kitchen() {
+  await tp(36, 23, E); await cast('Кухня'); await waitState('play', 5); await gw(0.5);
+  check('герой на Кухні', (await zoneNow()) === 20);
+  await paint('R', 85); await paint('Y', 85); await gw(0.8);
+  check('не та страва нічого не забирає', !(await has('dish1')));
+  for (const [cx, a, b, id] of [[85, 'B', 'R', 'dish1'], [88, 'B', 'Y', 'dish2'], [91, 'R', 'Y', 'dish3']]) {
+    await paint(a, cx); await paint(b, cx); await gw(0.4);
+    check('страва ' + id + ' готова', await has(id));
+  }
+  await snap('32-kitchen');
+  await grabCard(23, 88, 21);
+  check('картка 23: Кухня', await hasCard(23));
+  await tp(83, 21, W); await cast('До комори'); await waitState('play', 5); await gw(0.5);
+  check('двері кухні ведуть у комору', (await zoneNow()) === 7);
+}
+
+// ---------- Зала променів: ліхтар, дзеркала й кристали ----------
+const mirrorS = () => g(() => window.__g.beam.mirrors.map(m => m.s).join(''));
+async function beamHall() {
+  await tp(93, 18, E); await cast('Зала променів'); await waitState('play', 5); await gw(0.5);
+  check('герой у Залі променів', (await zoneNow()) === 21);
+  const s0 = await mirrorS(); await tp(77, 38, E); await cast('Дзеркало'); await gw(0.4);
+  check('дзеркало крутиться й без світла', (await mirrorS()) !== s0);
+  await tp(77, 38, E); await cast('Дзеркало'); await gw(0.4);
+  await tp(76, 35, W); await cast('Мідний ліхтар'); await gw(0.4);
+  check('ліхтар дає промінь', await g(() => window.__g.beam.on && window.__g.beam.group.children.length >= 4));
+  check('промінь спершу б’є в стіну, а не в кристал', !(await has('beam1')) && !(await has('beam2')) && !(await has('beam3')));
+  for (const [cx, cz, id] of [[78, 38, 'beam2'], [82, 38, 'beam3'], [78, 35, null], [78, 32, null], [82, 32, 'beam1']]) {
+    await tp(cx - 1, cz, E); await cast('Дзеркало'); await gw(0.5);
+    if (id) check('кристал ' + id + ' спалахнув', await has(id));
+  }
+  await snap('33-beam');
+  await grabCard(24, 80, 35);
+  check('картка 24: Зала променів', await hasCard(24));
+  await tp(75, 39, W); await cast('До кухні'); await waitState('play', 5); await gw(0.5);
+  check('двері зали ведуть на кухню', (await zoneNow()) === 20);
+}
+
+// ---------- Тиха заводь: паперові човники ----------
+const boatAt = name => g(n => { const b = window.__g.boats.find(o => o.name === n); return [b.cx, b.cz]; }, name);
+const pushFrom = async (cx, cz, name) => { const [bx, bz] = await boatAt(name); await tp(cx, cz, Math.atan2(bx - cx, bz - cz)); await cast(name); await gw(2.2); };
+async function backwater() {
+  await tp(85, 39, E); await cast('Тиха заводь'); await waitState('play', 5); await gw(0.5);
+  check('герой у Тихій заводі', (await zoneNow()) === 23);
+  await pushFrom(91, 40, 'Червоний човник');
+  check('човник пливе від героя до берега', (await boatAt('Червоний човник')).join() === '96,38', (await boatAt('Червоний човник')).join());
+  await pushFrom(91, 38, 'Червоний човник');
+  check('у берег човник не пливе, але відповідає', (await boatAt('Червоний човник')).join() === '96,38', (await boatAt('Червоний човник')).join());
+  await pushFrom(97, 38, 'Червоний човник');
+  check('човник пливе назад через усю заводь', (await boatAt('Червоний човник')).join() === '92,38', (await boatAt('Червоний човник')).join());
+  await pushFrom(94, 43, 'Золотий човник'); check('золотий човник удома', await has('boat1'));
+  await pushFrom(91, 36, 'Синій човник'); await pushFrom(91, 32, 'Синій човник'); check('синій човник удома', await has('boat2'));
+  await pushFrom(91, 36, 'Червоний човник'); check('червоний човник удома', await has('boat3'));
+  await snap('36-boats');
+  await grabCard(26, 91, 37);
+  check('картка 26: Тиха заводь', await hasCard(26));
+  await tp(90, 40, W); await cast('До Зали променів'); await waitState('play', 5); await gw(0.5);
+  check('двері заводі ведуть у Залу променів', (await zoneNow()) === 21);
+}
+
+// ---------- Портретна зала: шість сонних портретів ----------
+async function portraits() {
+  await tp(24, 17, E); await cast('Портретна зала'); await waitState('play', 5); await gw(0.5);
+  check('герой у Портретній залі', (await zoneNow()) === 22);
+  const P6 = [['Орина Сутінкова', 78, 2], ['Савка Дзвонар', 82, 2], ["Мар'яна Зореока", 86, 2], ['Панас Відсіч', 78, 10], ['Христя Галушка', 82, 10], ['Килина Росинка', 86, 10]];
+  for (const [name, cx, cz] of P6) {
+    await tp(cx, cz === 2 ? 4 : 8, cz === 2 ? N : S); await cast(name);
+    check(name + ' прокидається й говорить', await waitState('talk', 4)); await talkThrough(); await waitState('play', 3);
+  }
+  check('усі шість портретів не сплять', await has('pt0') && await has('pt5'));
+  await tp(82, 8, S); await cast('Христя Галушка'); check('портрет говорить і вдруге', await waitState('talk', 3)); await gw(1.5);
+  check('похвала знає про кухню', /Усі три страви/.test(await page.textContent('#talk')), await page.textContent('#talk'));
+  await snap('34-portraits'); await talkThrough(); await waitState('play', 3);
+  await grabCard(25, 82, 6);
+  check('картка 25: Портретна зала', await hasCard(25));
+  for (let i = 0; i < 120 && !(await has('finale')); i++) await page.waitForTimeout(100);   // салют стартує за setTimeout
+  check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
+  await tp(77, 6, W); await cast('До холу'); await waitState('play', 5); await gw(0.5);
+  check('двері зали ведуть у хол', (await zoneNow()) === 2);
+}
+
+// ---------- Мильня: бульбашки ----------
+async function soapRoom() {
+  await tp(87, 8, E); await cast('Мильня'); await waitState('play', 5); await gw(0.5);
+  check('герой у Мильні', (await zoneNow()) === 24);
+  await tp(95, 6, E); await gw(1.5);
+  for (let i = 0; i < 160 && (await g(() => window.__g.soap.pops)) < 30; i++) {
+    const ok = await g(() => { const G = window.__g, bs = G.soap.list.filter(b => b.m.visible && b.y < 3.2); if (!bs.length) return false;
+      const b = bs.sort((a, c) => Math.hypot(a.m.position.x - G.hero.x, a.m.position.z - G.hero.z) - Math.hypot(c.m.position.x - G.hero.x, c.m.position.z - G.hero.z))[0];
+      const y = Math.atan2(b.m.position.x - G.hero.x, b.m.position.z - G.hero.z); G.hero.yaw = y; G.cam.yaw = y; G.hero.cool = 0; return true; });
+    if (!ok) { await gw(0.3); continue; }
+    await gw(0.1);
+    if (/бульбашка/i.test(await g(() => (window.__g.target && window.__g.target.name) || ''))) await page.keyboard.press('Space');
+    await gw(0.35);
+  }
+  check('тридцять бульбашок лопнуло', await has('bub30'), String(await g(() => window.__g.soap.pops)));
+  await snap('37-soap');
+  await grabCard(27, 95, 7);
+  check('картка 27: Мильня', await hasCard(27));
+  await tp(92, 8, W); await cast('До Портретної зали'); await waitState('play', 5); await gw(0.5);
+  check('двері Мильні ведуть у Портретну залу', (await zoneNow()) === 22);
+}
+
+// ---------- Музична кімната: дзвіночки й нотна табличка ----------
+const NOTE = ['До', 'Ре', 'Мі', 'Фа', 'Соль', 'Ля', 'Сі'];
+const chime = async k => { await tp(42 + k, 23, N); await cast('Дзвіночок «' + NOTE[k] + '»'); };
+async function musicRoom() {
+  await tp(36, 20, E); await cast('Музична кімната'); await waitState('play', 5); await gw(0.5);
+  check('герой у Музичній кімнаті', (await zoneNow()) === 25);
+  for (const k of [0, 2, 6]) await chime(k);
+  check('фальшива нота нічого не забирає', !(await has('tune1')));
+  for (const k of [0, 2, 4]) await chime(k);
+  check('табличка бачить, скільки вже зіграно', (await g(() => window.__g.music.match)) === 3);
+  for (const k of [2, 0]) await chime(k);
+  check('перша мелодія', await has('tune1'));
+  for (const k of [4, 4, 5, 4, 2, 0]) await chime(k);
+  check('друга мелодія', await has('tune2'));
+  for (const k of [6, 5, 4, 2, 4, 5, 6]) await chime(k);
+  check('третя мелодія', await has('tune3'));
+  await snap('38-music');
+  await grabCard(28, 45, 24);
+  check('картка 28: Музична кімната', await hasCard(28));
+  await tp(42, 25, W); await cast('До комори'); await waitState('play', 5); await gw(0.5);
+  check('двері музичної кімнати ведуть у комору', (await zoneNow()) === 7);
+}
+
+// ---------- Бюро знахідок: шість загублених речей ----------
+async function lostFound() {
+  await tp(18, 17, W); await cast('Хома Знахідько');
+  check('Хома вітається', await waitState('talk', 4)); await talkThrough(); await waitState('play', 3);
+  for (const [cx, cz] of [[86, 19], [47, 27], [44, 46]]) { await tp(cx, cz, N); await gw(0.4); }
+  check('речі підбираються ходою', await has('lost0') && await has('lost2'));
+  await tp(18, 17, W); await cast('Хома Знахідько'); await waitState('talk', 4); await talkThrough(); await waitState('play', 3);
+  check('Хома приймає принесене', await has('ret0') && await has('ret2') && !(await has('ret3')));
+  for (const [cx, cz] of [[3, 38], [97, 44], [87, 9]]) { await tp(cx, cz, N); await gw(0.4); }
+  await tp(18, 17, W); await cast('Хома Знахідько'); await waitState('talk', 4); await gw(1); await snap('39-lost'); await talkThrough(); await waitState('play', 3);
+  check('усі шість речей удома', await has('ret5'));
+  await grabCard(29, 17, 17);
+  check('картка 29: Бюро знахідок', await hasCard(29));
+}
+
+// ---------- Казки замку: п'ять книжок на підставках ----------
+async function tales() {
+  const T5 = [[6, 13, S], [11, 21, E], [35, 20, N], [10, 45, S], [9, 6, N]];
+  for (const [cx, cz, yaw] of T5) {
+    await tp(cx, cz, yaw); await cast('Книжка казок');
+    check('казка відкривається біля ' + cx + ',' + cz, await waitState('talk', 4)); await talkThrough(); await waitState('play', 3);
+  }
+  await waitCard(30); check('п’ять казок прочитано', await has('talesAll'));
+  await grabCard(30, 6, 12);
+  check('картка 30: Казки замку', await hasCard(30));
+}
+
+// ---------- Пекарня: піч і три хліби ----------
+const bakeT = () => g(() => window.__g.bake.t);
+const waitBake = async (lo) => { for (let i = 0; i < 200 && (await bakeT()) < lo; i++) await gw(0.1); };
+async function bakery() {
+  await tp(83, 18, W); await cast('Пекарня'); await waitState('play', 5); await gw(0.5);
+  check('герой у Пекарні', (await zoneNow()) === 26);
+  await tp(76, 21, W); await cast('Піч');
+  check('хліб у печі', await g(() => window.__g.bake.on));
+  await page.keyboard.press('Space'); await gw(0.6);
+  check('зарано дістати нічого не забирає', await g(() => window.__g.bake.on));
+  await waitBake(7); await page.keyboard.press('Space'); await gw(0.6);
+  check('підгорілий хліб лише жарт', !(await has('bread1')) && !(await g(() => window.__g.bake.on)));
+  for (const id of ['bread1', 'bread2', 'bread3']) {
+    await cast('Піч'); await waitBake(5.2); await page.keyboard.press('Space'); await gw(0.6);
+    check('ідеальний хліб ' + id, await has(id));
+  }
+  await snap('40-bakery');
+  await grabCard(31, 77, 26);
+  check('картка 31: Пекарня', await hasCard(31));
+  await tp(78, 18, E); await cast('До кухні'); await waitState('play', 5); await gw(0.5);
+  check('двері пекарні ведуть на кухню', (await zoneNow()) === 20);
+}
+
+// ---------- Хованки з Жарівкою в дворику ----------
+const HIDE = [[4, 19], [10, 19], [12, 23], [3, 22], [9, 27]];
+const STAND = [[4, 20, N], [10, 20, N], [11, 23, E], [4, 22, W], [9, 26, S]];
+const bushAt = async k => { const [cx, cz, yaw] = STAND[k]; await tp(cx, cz, yaw); await cast('Кущ'); };
+async function hideSeek() {
+  await tp(8, 20, N); await cast('Кошик Жарівки');
+  check('Жарівка ховається', await g(() => window.__g.fox.hiding && window.__g.hide.spot >= 0));
+  for (let r = 1; r <= 3; r++) {
+    if (r > 1) { await tp(8, 20, N); await cast('Кошик Жарівки'); }
+    const spot = await g(() => window.__g.hide.spot);
+    if (r === 1) { await bushAt((spot + 1) % 5); check('хибний кущ нічого не забирає', await g(() => window.__g.fox.hiding)); }
+    await bushAt(spot); check('Жарівку знайдено, раунд ' + r, await has('hide' + r));
+    if (r === 3) await snap('41-hide');
+  }
+  await waitCard(32); await grabCard(32, 8, 21);
+  check('картка 32: Хованки', await hasCard(32));
+}
+
+// ---------- Ковзанка: лід і вісім сніжинок ----------
+async function rink() {
+  await tp(11, 26, S); await cast('Ковзанка'); await waitState('play', 5); await gw(0.5);
+  check('герой на Ковзанці', (await zoneNow()) === 27);
+  await tp(17, 32, E); await hold('KeyW', 0.6);
+  const x0 = await g(() => window.__g.hero.x); await gw(0.5); const x1 = await g(() => window.__g.hero.x);
+  check('на льоду герой котиться й без клавіші', x1 - x0 > 0.3, 'dx=' + (x1 - x0).toFixed(2));
+  for (const [cx, cz] of [[18, 30], [22, 31], [26, 30], [27, 33], [24, 34], [20, 33], [17, 34], [22, 32]]) { await tp(cx, cz, E); await gw(0.3); }
+  check('вісім сніжинок', await has('flake7') && await has('flake0'));
+  await snap('42-rink');
+  await waitCard(33); await grabCard(33, 15, 33);
+  check('картка 33: Ковзанка', await hasCard(33));
+  await tp(15, 30, N); await cast('До дворика'); await waitState('play', 5); await gw(0.5);
+  check('двері ковзанки ведуть у дворик', (await zoneNow()) === 5);
+}
+
+// ---------- Годинникова вежа: колеса й розклад ----------
+const clk = () => g(() => [window.__g.clk.h, window.__g.clk.m]);
+const turnTo = async (h, m) => {
+  for (let i = 0; i < 12 && (await clk())[0] !== h; i++) { await tp(36, 31, E); await cast('Велике колесо'); }
+  for (let i = 0; i < 4 && (await clk())[1] !== m; i++) { await tp(36, 35, E); await cast('Мале колесо'); }
+  await gw(0.8);
+};
+async function clockTower() {
+  await tp(27, 33, E); await cast('Годинникова вежа'); await waitState('play', 5); await gw(0.5);
+  check('герой у Годинниковій вежі', (await zoneNow()) === 28);
+  await tp(36, 31, E); await cast('Велике колесо');
+  check('велике колесо крутить години', (await clk()).join(':') === '10:30', (await clk()).join(':'));
+  await turnTo(12, 0); check('обід вибито', await has('clock1'));
+  await turnTo(5, 45); check('вечірній чай вибито', await has('clock2'));
+  await turnTo(9, 15); check('колискову вибито', await has('clock3'));
+  await snap('43-clock');
+  await grabCard(34, 35, 33);
+  check('картка 34: Годинникова вежа', await hasCard(34));
+  await tp(32, 33, W); await cast('До ковзанки'); await waitState('play', 5); await gw(0.5);
+  check('двері вежі ведуть на ковзанку', (await zoneNow()) === 27);
+}
+
+async function lanternHall() {
+  await tp(43, 19, N); await cast('Зала ліхтариків'); await waitState('play', 5); await gw(0.5);
+  check('герой у Залі ліхтариків', (await zoneNow()) === 29);
+  const lit = () => g(() => window.__g.lampG.on.filter(Boolean).length);
+  const press = async k => { const cx = 43 + (k % 3) * 2, cz = 6 + Math.floor(k / 3) * 2; await tp(cx, cz + 1, N);
+    const ok = await g(([cx, cz]) => window.__g.target && window.__g.target.cell === window.__g.idx(cx, cz), [cx, cz]);
+    check('ціль: ліхтарик ' + k, ok); await cast('Ліхтарик'); };
+  const ROUNDS = [[4], [0, 8], [1, 3, 5, 7]];
+  for (const [i, ks] of ROUNDS.entries()) {
+    for (let t = 0; t < 50 && (await lit()) === 9; t++) await page.waitForTimeout(100);   // новий раунд ставиться за setTimeout
+    check('загадка ' + (i + 1) + ' починається з погаслих', (await lit()) < 9);
+    await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9 || (await g(() => window.__g.lampG.round)) >= 1);   // на повільній машині нова загадка може встигнути з’явитися
+    for (const k of ks.slice(1)) await press(k);
+    for (let t = 0; t < 30 && !(await has('lamp' + (i + 1))); t++) await page.waitForTimeout(100);
+    check('загадку ' + (i + 1) + ' розгадано', await has('lamp' + (i + 1)));
+  }
+  await snap('44-lanterns');
+  await grabCard(35, 44, 11);
+  check('картка 35: Зала ліхтариків', await hasCard(35));
+  await tp(43, 12, S); await cast('До Музичної кімнати'); await waitState('play', 5); await gw(0.5);
+  check('двері зали ведуть у Музичну кімнату', (await zoneNow()) === 25);
+}
+
+async function fireflies() {
+  await tp(91, 44, W); await cast('Світлякова галявина'); await waitState('play', 5); await gw(0.5);
+  check('герой на Світляковій галявині', (await zoneNow()) === 30);
+  const wild = () => g(() => window.__g.ff.list.filter(f => f.st === 0).map(f => [Math.round(f.home.x / 2 - .5), Math.round(f.home.z / 2 - .5)]));
+  const ffN = () => g(() => window.__g.ff.n);
+  let caught = 0;
+  for (let i = 0; i < 20; i++) { const w = await wild(); if (!w.length) break; const [hx, hz] = w[0];
+    if (hz + 2 <= 46) await tp(hx, hz + 2, N); else await tp(hx, hz - 2, S);
+    const before = w.length; await cast('Світлячок'); if ((await wild()).length < before) caught++; }
+  check('усі дванадцять світлячків летять за героєм', caught === 12 && (await g(() => window.__g.ff.followers.length + window.__g.ff.n)) === 12, 'спіймано: ' + caught);
+  await tp(72, 44, E); await hold('KeyW', 0.8); await gw(1.2); await snap('45-fireflies');
+  for (let i = 0; i < 30 && (await ffN()) < 12; i++) { await tp(79, 43, S); await hold('KeyW', 0.4); await hold('KeyS', 0.6); }
+  check('світлячки злетілися в банку', (await ffN()) === 12, 'у банці: ' + (await ffN()));
+  for (let t = 0; t < 40 && !(await has('ff3')); t++) await page.waitForTimeout(100);
+  check('банка світить: чотири, вісім, дванадцять', (await has('ff1')) && (await has('ff2')) && (await has('ff3')));
+  await grabCard(36, 79, 46);
+  check('картка 36: Світлякова галявина', await hasCard(36));
+  await tp(87, 44, E); await cast('До Тихої заводі'); await waitState('play', 5); await gw(0.5);
+  check('двері галявини ведуть у Тиху заводь', (await zoneNow()) === 23);
+}
+
+async function decorBarrels() {
+  const d = await g(() => window.__g.decor);
+  check('у кімнатах нові бра, гобелени, килими й люстри', d.sconces > 40 && d.banners > 30 && d.rugs >= 8 && d.chandeliers >= 8 && d.motes > 300, JSON.stringify(d));
+  await tp(93, 23, S); const sp0 = await g(() => window.__g.S.sparks);
+  await cast('Бочка'); const c1 = await g(() => window.__g.sparkCol);
+  check('бочка розлітається від Іскри', await g(() => window.__g.barrels.some(b => b.broken)));
+  for (let i = 0; i < 20 && (await g(() => window.__g.S.sparks)) <= sp0; i++) await page.waitForTimeout(100);
+  check('перша бочка дає іскру', (await g(() => window.__g.S.sparks)) === sp0 + 1 && (await g(() => window.__g.S.barrels.size)) >= 1);
+  await tp(92, 24, S); await cast('Бочка'); const c2 = await g(() => window.__g.sparkCol);
+  check('Іскра щоразу іншого кольору', c1 !== c2, c1 + ' / ' + c2);
+  await tp(85, 18, W); await gw(32);
+  check('розбиті бочки згодом збираються назад', await g(() => !window.__g.barrels.some(b => b.broken)));
+}
+
 // ---------- пауза і збереження ----------
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
   await page.click('#mCards'); await page.waitForTimeout(300); await snap('05-pause');
-  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('у галереї кожна знайдена картка жива', (await page.locator('#cardsGrid canvas').count()) === (await g(() => window.__g.S.cards.size)));
+  const px = () => page.evaluate(() => { const c = document.querySelector('#cardsGrid canvas'); return c.toDataURL().length + ':' + c.getContext('2d').getImageData(0, 0, 256, 366).data.reduce((a, v, i) => (a + v * (i % 97)) % 1000003, 0); });
+  const f1 = await px(); await page.waitForTimeout(700); const f2 = await px();
+  check('картки в галереї рухаються', f1 !== f2);
+  await page.click('#cardsGrid .lc'); await page.waitForTimeout(500); await snap('28-card-view');
+  check('картку можна розглянути зблизька', await page.isVisible('#cardView'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('Esc закриває перегляд, галерея лишається', !(await page.isVisible('#cardView')) && (await page.isVisible('#cardsPanel')));
+  await page.click('#mMap'); await page.waitForTimeout(400); await snap('24-map');
+  check('мапа відкривається замість карток', (await page.isVisible('#mapCanvas, #mapCv')) && !(await page.isVisible('#cardsPanel')));
+  const seenN = await g(() => { let n = 0; for (const b of window.__g.seen) for (let k = 0; k < 8; k++) n += (b >> k) & 1; return n; });
+  check('мапа пам’ятає побачене', seenN > 400, 'клітинок: ' + seenN);
+  const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
+  check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
+  await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
+  check('щоденник показує двадцять три розділи', (await page.locator('#diaryList .dy').count()) === 23);
+  const full = await page.locator('#diaryList .dy.full').count();
+  check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  check('Esc закриває щоденник, пауза лишається', !(await page.isVisible('#diaryPanel')) && (await g(() => window.__g.state)) === 'pause');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc повертає в гру', (await g(() => window.__g.state)) === 'play');
   const before = await cards();
   await gw(5.5);                                   // автозбереження раз на 5 с
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
+  check('плащ пережив перезавантаження', (await g(() => window.__g.S.outfit)) === 1);
+  check('мапа пережила перезавантаження', (await g(() => { let n = 0; for (const b of window.__g.seen) n += b ? 1 : 0; return n; })) > 50);
   // перемикач мови: стартовий екран, перезавантаження, англійські тексти, поступ на місці
   check('з українським браузером гра українською', (await g(() => window.__g.lang)) === 'uk');
   await page.click('#btnLang'); await page.waitForTimeout(1500);
@@ -229,6 +752,29 @@ async function pauseAndSave() {
 try {
   await castle();
   await lesson();
+  await radianceCastle();
+  await club();
+  await masks();
+  await garden();
+  await wardrobe();
+  await observatory();
+  await winter();
+  await foxFriend();
+  await kitchen();
+  await decorBarrels();
+  await beamHall();
+  await backwater();
+  await soapRoom();
+  await musicRoom();
+  await lostFound();
+  await tales();
+  await bakery();
+  await hideSeek();
+  await rink();
+  await clockTower();
+  await lanternHall();
+  await fireflies();
+  await portraits();
   await pauseAndSave();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
