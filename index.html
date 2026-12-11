@@ -2831,7 +2831,7 @@ $('mFriends').addEventListener('click',()=>showFriends($('friendsPanel').hidden)
 $('fAdd').addEventListener('click',()=>{ Snd.ui(); toNative({type:'addFriend'}); });
 const hasBit=(mask,n)=>Math.floor(mask/2**(n-1))%2===1;
 window.sutinFriends=r=>{ if(!r||$('friendsPanel').hidden) return; const L=$('friendsList'); L.textContent='';
-  const others=(r.list||[]).filter(f=>!f.me);
+  const others=(r.list||[]).filter(f=>!f.me), hinted=new Set();   // each friend hints at a different card where they can
   $('friendsNote').textContent=tr(r.state==='denied'?'Game Center не показав друзів. Дозволити це можна в налаштуваннях Game Center.':
     r.state==='error'?'Game Center зараз не відповідає. Спробуй трохи згодом.':
     others.length?'Друзі з Game Center, які теж гуляють замком.':'Поки тут нікого. Друзі з Game Center, які грають у Замок Сутінь, з’являться тут разом зі своїми картками.');
@@ -2839,7 +2839,7 @@ window.sutinFriends=r=>{ if(!r||$('friendsPanel').hidden) return; const L=$('fri
     const sp=document.createElement('span'); sp.textContent=(f.cards|0)+' / '+CARDS.length; h.append(sp); d.append(h);
     const dots=document.createElement('div'); dots.className='fdots';
     for(const c of CARDS){ const i=document.createElement('i'); if(hasBit(f.mask||0,c.n)) i.style.background='hsl('+c.hue+',75%,62%)'; dots.append(i); } d.append(dots);
-    const ul=document.createElement('ul'), li=document.createElement('li'), gift=CARDS.find(c=>hasBit(f.mask||0,c.n)&&!S.cards.has(c.n));
+    const ul=document.createElement('ul'), li=document.createElement('li'), gift=CARDS.find(c=>hasBit(f.mask||0,c.n)&&!S.cards.has(c.n)&&!hinted.has(c.n))||CARDS.find(c=>hasBit(f.mask||0,c.n)&&!S.cards.has(c.n)); if(gift) hinted.add(gift.n);
     li.textContent=gift?tr('Має картку, якої в тебе ще немає: «')+tr(gift.name)+tr('». Може, підкаже, де шукати.'):(f.cards|0)?tr('Усі їхні картки є і в тебе. Можна порівняти, хто де знайшов.'):tr('Ще тільки зайшли в замок.');
     ul.append(li); d.append(ul); L.append(d); } };
 const touchOn=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/touch/.test(location.hash);
