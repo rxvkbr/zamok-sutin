@@ -39,7 +39,8 @@ await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 const g = (fn, arg) => page.evaluate(fn, arg);
 const snap = async name => { if (shots) await page.screenshot({ path: path.join(outDir, name + '.png') }); };
 /** Чекати sec секунд ігрового часу. */
-const gw = async sec => { const t0 = await g(() => window.__g.time); for (let i = 0; i < 900; i++) { await page.waitForTimeout(80); if ((await g(() => window.__g.time)) >= t0 + sec) return; } throw new Error('ігровий час не рухається'); };
+// gw: довгі очікування на повільному CI отримують більше часу (не менше 60 спроб на ігрову секунду).
+const gw = async sec => { const t0 = await g(() => window.__g.time); for (let i = 0, n = Math.max(900, sec * 60); i < n; i++) { await page.waitForTimeout(80); if ((await g(() => window.__g.time)) >= t0 + sec) return; } throw new Error('ігровий час не рухається'); };
 /** Тримати клавішу sec секунд ігрового часу (біг це 5 м/с). */
 const hold = async (key, sec) => { await page.keyboard.down(key); await gw(sec); await page.keyboard.up(key); };
 /** Поставити героя в центр клітинки (cx, cz) обличчям у напрямку yaw. */
