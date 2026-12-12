@@ -3399,7 +3399,7 @@ const gdCan=(function(){ const p=P(18,46), g=new T.Group(); g.position.set(p.x,0
   updaters.push(t=>{ gl.material.opacity=mech.gdLearn&&mech.gdLearn.done?.25:.45+Math.sin(t*2)*.15; });
   hints.push({x:p.x,z:p.z-1.5,r:3,text:'Срібна лійка на краю ставка. Торкни її Іскрою.',unless:'gdLearn'});
   return {p,it}; })();
-defMech('gdAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість рослин цвіли! Біля срібної лійки в оранжереї з’явилася картка.',5200); } spawnCard(GD_CARD_CAN,P(17,46).x-.6,1.25,P(17,46).z-.9,{rise:inst?0:1}); });
+defMech('gdAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість рослин цвіли! Біля срібної лійки в оранжереї з’явилася картка.',5200); } spawnCard(GD_CARD_CAN,P(17,46).x,1.25,P(17,46).z,{rise:inst?0:1}); });
 /* the founder's flower stand: a low stone table in front of the statue; it lights up after the founder's lantern does */
 const gdVase=(function(){ const p=P(22,13), g=new T.Group(); g.position.set(p.x-.4,0,p.z-.4); scene.add(g);
   box(1.5,.55,.8,matStone,0,.275,0,g); box(1.7,.08,.95,matStone,0,.59,0,g);
@@ -3427,7 +3427,7 @@ BOUQUETS.forEach((bq,i)=>defMech('gdBq'+(i+1),inst=>{ const s=gdVase.slots[i]; s
   giveSparks(i===2?5:3,gdVase.x,1.4,gdVase.z);
   setTimeout(()=>{ if(state==='play') say('Орина Сутінкова',bq.say,()=>{ if(BOUQUETS.every((q,k)=>mech['gdBq'+(k+1)].done)) setTimeout(()=>trigger('gdBqAll'),600); else toast('Букет склався! Засновниця ще мугикає щось собі під ніс.',3400); });
     else if(BOUQUETS.every((q,k)=>mech['gdBq'+(k+1)].done)) trigger('gdBqAll'); },900); }));
-defMech('gdBqAll',inst=>{ if(!inst){ Snd.secret(); toast('Усі три букети біля засновниці. Під квітником з’явилася картка.',5200); } spawnCard(GD_CARD_BQ,gdVase.x,1.25,gdVase.z+1.4,{rise:inst?0:1}); });
+defMech('gdBqAll',inst=>{ if(!inst){ Snd.secret(); toast('Усі три букети біля засновниці. Під квітником з’явилася картка.',5200); } spawnCard(GD_CARD_BQ,P(22,14).x,1.25,P(22,14).z,{rise:inst?0:1}); });
 function gdLoad(d){ if(!d||typeof d!=='object') return; GD_PLANTS.forEach((pl,k)=>{ const st=Array.isArray(d.st)?d.st[k]|0:0, fl=Array.isArray(d.fl)?d.fl[k]|0:0;
     S.garden.st[k]=clamp(st,0,2); if(mech['gdBloom'+k].done&&S.garden.st[k]===0) S.garden.st[k]=1; S.garden.fl[k]=clamp(fl,0,99); gdShow(GD.plants[k],true); }); }
 
