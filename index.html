@@ -1356,11 +1356,11 @@ const Snd=(function(){
   function tone(o){ const os=ctx.createOscillator(), g=ctx.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(o.f,o.t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); if(o.det) os.detune.value=o.det; const a=o.a==null?.005:o.a, rel=o.rel==null?.25:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); os.connect(g); g.connect(o.dest); os.onended=()=>{ os.disconnect(); g.disconnect(); if(o.done) o.done(); }; os.start(o.t); os.stop(o.t+Math.max(a,o.dur)+rel+.05); return os; }
   function noise(o){ const s=ctx.createBufferSource(); s.buffer=nbuf; s.loop=true; const f=ctx.createBiquadFilter(); f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f,o.t); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); f.Q.value=o.q||1; const g=ctx.createGain(), a=o.a==null?.005:o.a, rel=o.rel==null?.08:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); s.connect(f); f.connect(g); g.connect(o.dest); s.onended=()=>{ s.disconnect(); f.disconnect(); g.disconnect(); }; s.start(o.t,Math.random()*1.5); s.stop(o.t+Math.max(a,o.dur)+rel+.05); }
   function box(m,t,v,dest){ const f=mtof(m); tone({f,t,dur:.04,rel:1.7,vol:v,dest}); tone({f:f*2.01,t,dur:.02,rel:.9,vol:v*.32,dest}); tone({f:f*5.43,t,dur:.01,rel:.22,vol:v*.1,dest}); }
-  function pad(notes,t,dur,v){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(380,t); f.frequency.linearRampToValueAtTime(720,t+dur*.6); f.frequency.linearRampToValueAtTime(360,t+dur+1.5); f.Q.value=.7; f.connect(menuG); for(const m of notes){ for(const det of [-8,7]){ tone({type:'sawtooth',f:mtof(m),det,t,dur,a:1.5,rel:1.9,vol:v,dest:f}); } } }
-  function sub(m,t,dur){ tone({f:mtof(m),t,dur,a:.5,rel:1.4,vol:.1,dest:menuG}); tone({type:'triangle',f:mtof(m+12),t,dur,a:.8,rel:1.4,vol:.075,dest:menuG}); }
-  function thump(t,v){ tone({f:74,to:36,t,dur:.5,rel:.5,vol:v,dest:menuG}); noise({type:'lowpass',f:160,t,dur:.08,rel:.3,vol:v*.5,dest:menuG}); }
-  function voice(m,t,dur,v){ const f=mtof(m); const lfo=ctx.createOscillator(), lg=ctx.createGain(); const o1=tone({f,t,dur,a:.5,rel:.9,vol:v,dest:menuG}), o2=tone({type:'triangle',f:f*1.003,t,dur,a:.6,rel:.9,vol:v*.3,dest:menuG,done:()=>{ lfo.disconnect(); lg.disconnect(); }}); lfo.frequency.value=5.1; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.007,t+.7); lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); lfo.start(t); lfo.stop(t+dur+1.2); }
-  function swell(t,dur){ noise({type:'bandpass',f:500,to:2400,q:1.4,t,dur,a:dur,rel:.25,vol:.035,dest:menuG}); }
+  function pad(notes,t,dur,v){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(380,t); f.frequency.linearRampToValueAtTime(720,t+dur*.6); f.frequency.linearRampToValueAtTime(360,t+dur+1.5); f.Q.value=.7; f.connect(bus); for(const m of notes){ for(const det of [-8,7]){ tone({type:'sawtooth',f:mtof(m),det,t,dur,a:1.5,rel:1.9,vol:v,dest:f}); } } }
+  function sub(m,t,dur){ tone({f:mtof(m),t,dur,a:.5,rel:1.4,vol:.1,dest:bus}); tone({type:'triangle',f:mtof(m+12),t,dur,a:.8,rel:1.4,vol:.075,dest:bus}); }
+  function thump(t,v){ tone({f:74,to:36,t,dur:.5,rel:.5,vol:v,dest:bus}); noise({type:'lowpass',f:160,t,dur:.08,rel:.3,vol:v*.5,dest:bus}); }
+  function voice(m,t,dur,v){ const f=mtof(m); const lfo=ctx.createOscillator(), lg=ctx.createGain(); const o1=tone({f,t,dur,a:.5,rel:.9,vol:v,dest:bus}), o2=tone({type:'triangle',f:f*1.003,t,dur,a:.6,rel:.9,vol:v*.3,dest:bus,done:()=>{ lfo.disconnect(); lg.disconnect(); }}); lfo.frequency.value=5.1; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.007,t+.7); lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); lfo.start(t); lfo.stop(t+dur+1.2); }
+  function swell(t,dur){ noise({type:'bandpass',f:500,to:2400,q:1.4,t,dur,a:dur,rel:.25,vol:.035,dest:bus}); }
   function pan(x,dest){ if(!ctx.createStereoPanner) return dest; const p=ctx.createStereoPanner(); p.pan.value=x; p.connect(dest); return p; }
   function chime(m,t,v){ const f=mtof(m), d=pan(Math.random()*1.3-.65,chimeG); tone({f,t,dur:.03,a:.004,rel:2.6,vol:v,dest:d,done:()=>{ if(d!==chimeG) d.disconnect(); }}); tone({f:f*2,t,dur:.02,a:.004,rel:1.1,vol:v*.22,dest:d}); tone({f:f*3.01,t,dur:.01,a:.003,rel:.45,vol:v*.07,dest:d}); }
   function apad(c,t,dur){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.Q.value=.4; f.frequency.setValueAtTime(420,t); f.frequency.linearRampToValueAtTime(1050,t+dur*.55); f.frequency.linearRampToValueAtTime(520,t+dur+4); f.connect(padG);
@@ -1398,26 +1398,30 @@ const Snd=(function(){
     if(spellStyle==='glass'){ glass(m+12,t,.05,.9); return; }
     if(spellStyle==='chime'){ for(const [r,v,d] of [[1,.04,1],[2.76,.014,.5],[5.4,.006,.3]]) tone({f:mtof(m)*r,t,dur:.005,a:.003,rel:d,vol:v,dest:sfxG}); return; }
     pluck(m,t,.08); glass(m+12,t+.02,.014,.8); }
-  function scheduleBar(b,t0){ const k=b%4, second=(b%8)>=4, o=OST[k];
-    for(let i=0;i<10;i++){ const t=t0+i*E8, acc=i===0?1:(i%2===0?.72:.48); box(o[i],t,.22*acc,menuG); if(second&&(i===0||i===4||i===6)) box(o[i]+12,t+.01,.085,menuG); }
+  // Кожен захід у меню грає через власну шину bus. Вихід із меню гасить і відрізає її, тож такти, заплановані наперед,
+  // не дограють поверх нового заходу. Без цього часті Esc накладали музику меню саму на себе.
+  let sess=0, bus=null; const bars=[], gone=new Set();   // які такти меню ще звучать і з якого заходу в меню вони
+  function scheduleBar(b,t0){ const k=b%4, second=(b%8)>=4, o=OST[k]; bars.push({end:t0+BAR+2.5,sess}); if(bars.length>16) bars.shift();
+    for(let i=0;i<10;i++){ const t=t0+i*E8, acc=i===0?1:(i%2===0?.72:.48); box(o[i],t,.22*acc,bus); if(second&&(i===0||i===4||i===6)) box(o[i]+12,t+.01,.085,bus); }
     pad(PAD[k],t0,BAR+.5,second?.042:.03); sub(BASS[k],t0,BAR);
     if(k===0||k===2) thump(t0,k===0?.2:.12);
     if(second) for(const v of VOICE[k]) voice(v[0],t0+v[1]*BEAT,v[2]*BEAT,.105);
-    if(Math.random()<.4) box(85+(Math.random()<.5?0:7),t0+BEAT*(1+Math.floor(Math.random()*3))+E8*.5,.045,menuG);
+    if(Math.random()<.4) box(85+(Math.random()<.5?0:7),t0+BEAT*(1+Math.floor(Math.random()*3))+E8*.5,.045,bus);
     if(k===3) swell(t0+BAR-1.7,1.7); }
   function tick(){ if(!ctx||ctx.state!=='running') return; const now=ctx.currentTime;
     if(menuOn){ while(nextBar<now+.6){ scheduleBar(bar,nextBar); nextBar+=BAR; bar++; } }
     if(aNext<now-2) aNext=now+.1;   // після паузи вкладки не доганяємо пропущене
     while(aNext<now+.6){ if(!menuOn) ambStep(aNext); aNext+=ASTEP; } }
-  function menu(on){ if(!ctx) return; const t=ctx.currentTime; if(on&&!menuOn){ menuOn=true; bar=0; nextBar=t+.12; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(1,t,.2); ambG.gain.setTargetAtTime(0,t,.5); } else if(!on&&menuOn){ menuOn=false; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(0,t,.22); ambG.gain.setTargetAtTime(1,t,1.4); aStep=0; aRun=0; } }
+  function menu(on){ if(!ctx) return; const t=ctx.currentTime; if(on&&!menuOn){ menuOn=true; sess++; bus=ctx.createGain(); bus.connect(menuG); bar=0; nextBar=t+.12; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(1,t,.2); ambG.gain.setTargetAtTime(0,t,.5); } else if(!on&&menuOn){ menuOn=false; const old=bus; old.gain.setTargetAtTime(0,t,.12); gone.add(sess); setTimeout(()=>{ try{ old.disconnect(); }catch(e){} },900); menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(0,t,.22); ambG.gain.setTargetAtTime(1,t,1.4); aStep=0; aRun=0; } }
   function setVol(kind,v){ vol[kind]=v; if(!ctx) return; (kind==='music'?musicG:sfxG).gain.setTargetAtTime(v,ctx.currentTime,.04); }
   function setOpen(open){ aOpen=!!open; }
   function mute(){ muted=!muted; if(ctx) master.gain.setTargetAtTime(muted?0:.9,ctx.currentTime,.03); return muted; }
   const sf=fn=>function(a,b){ if(!ctx||ctx.state!=='running') return; fn(ctx.currentTime+.005,a,b); };
   // Новий AudioContext замість «перерваного»: старий закриваємо, таймер планувальника не дублюємо, стан меню й тиші відновлюємо.
-  function fresh(){ const old=ctx, wasMenu=menuOn; ctx=null; menuOn=false; clearInterval(timer); try{ if(old) old.close().catch(()=>{}); }catch(e){}
+  function fresh(){ const old=ctx, wasMenu=menuOn; ctx=null; menuOn=false; bars.length=0; clearInterval(timer); try{ if(old) old.close().catch(()=>{}); }catch(e){}
     if(!init()) return; if(muted) master.gain.value=0; if(wasMenu) menu(true); if(ctx.state!=='running') ctx.resume().catch(()=>{}); }
   return {init,menu,setVol,setOpen,mute,vol,
+    stats(){ const now=ctx?ctx.currentTime:0; return {running:!!ctx&&ctx.state==='running',menu:menuOn,stray:bars.filter(b=>b.end>now&&b.sess!==sess&&!gone.has(b.sess)).length}; },   // для автотесту: такти з попередніх заходів у меню, які ще чути
     suspend(){ hidden=true; if(ctx&&ctx.state==='running') ctx.suspend(); },
     resume(gesture){ if(!ctx) return;
       if(hidden&&!gesture){ hidden=false; if(apple){ fresh(); return; } }   // iOS після згортання часто лишає старий контекст німим, хоч той і каже «running»: будуємо звук заново
@@ -3301,7 +3305,12 @@ function updCamera(dt,orbiting){ const tx=hero.x, ty=hero.y+1.5, tz=hero.z, yaw=
 /* ================= input ================= */
 const keys=Object.create(null); let state='title', pad={lx:0,ly:0,rx:0,ry:0,prev:{}}, padSeen=false;
 const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1,KeyQ:1,KeyE:1,KeyF:1,ShiftLeft:1,ShiftRight:1}; // walking keys too: in the Mac app an unhandled held key made the system beep
+// Esc у повному екрані лише виводить із нього. Браузер на Mac віддає той самий Esc і сторінці, а Safari буває виходить із повного екрана ще до того, тож Esc за пів секунди після виходу теж не чіпаємо.
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement; let fsLeftAt=-1e9;
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ if(!fsEl()) fsLeftAt=performance.now(); }));
+function escLeavesFullscreen(){ if(fsEl()){ try{ const x=document.exitFullscreen||document.webkitExitFullscreen, p=x&&x.call(document); if(p&&p.catch) p.catch(()=>{}); }catch(e){} return true; } return performance.now()-fsLeftAt<500; }
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
+  if(c==='Escape'&&escLeavesFullscreen()){ e.preventDefault(); return; }
   if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyC') raiseShield(); else if(c==='Digit1'||c==='Digit2'||c==='Digit3') myEmote(+c.slice(5)-1); } }
   else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if(viewing&&c==='Escape'){ closeView(); } else if(panelOpen()&&c==='Escape'){ closePanels(); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
   else if(state==='talk'){ if(c==='Space'||c==='Enter'||c==='KeyF'){ e.preventDefault(); if(!e.repeat) talkNext(); } }
@@ -3996,7 +4005,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
+window.__g={Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
