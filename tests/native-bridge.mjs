@@ -32,6 +32,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 640, height: 360 }, locale: 'uk-UA' });
 // Підробний міст застосунку: усе, що гра шле в webkit.messageHandlers.sutin, складається в window.__native.
 await page.addInitScript(() => {
+  window.__sutinNoDom = true;
   window.__native = [];
   window.webkit = { messageHandlers: { sutin: { postMessage: m => window.__native.push(JSON.parse(JSON.stringify(m))) } } };
 });

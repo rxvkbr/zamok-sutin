@@ -4140,6 +4140,110 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
+/* ================= domovyk: домовичок Пічурко з гостинцями ================= */
+/* A small house sprite who now and then pops up near the player in a cosy indoor room (never on a puzzle floor, never
+   during a duel or hide-and-seek): first after about two minutes of play, then every two to three minutes. He stands a
+   few steps ahead, in sight, for about half a minute, then leaves quietly if nobody noticed him; nothing is lost. Іскра
+   at him gets a gift: a warm line and two sparks. The first seven gifts are counted by the mechs dom1…dom7 (so there is
+   no new save field); the seventh brings a card of its own. After that he still drops by with a spark. Tests set
+   window.__sutinNoDom so he never turns up on his own in the middle of a scripted check; window.__sutinNight.domVisit
+   calls him on purpose. */
+Object.assign(EN,{
+  "Домовичок Пічурко": "Pichurko the House Sprite",
+  "У кутку хтось шарудить. Це домовичок Пічурко! Торкни його Іскрою, і він дасть гостинець.": "Something is rustling in the corner. It is Pichurko the house sprite! Touch him with the Spark and he will give you a gift.",
+  "Пічурко дав тобі теплий горішок і дві іскри. Він рідко показується, тож це добрий знак.": "Pichurko gave you a warm hazelnut and two sparks. He rarely shows himself, so this is a good sign.",
+  "Пічурко витрусив із кишені дві іскри й засміявся, що знайшов тебе першим.": "Pichurko shook two sparks out of his pocket and laughed that he found you first.",
+  "Пічурко приніс клаптик теплої вовни, щоб руки не мерзли, коли чаклуєш.": "Pichurko brought a scrap of warm wool, so your hands stay warm while you cast.",
+  "Пічурко каже, що чує, як тихо ти ходиш замком. Йому це подобається.": "Pichurko says he hears how quietly you walk through the castle. He likes that.",
+  "Пічурко лишив тобі медяник у формі зірки й дві іскри.": "Pichurko left you a star-shaped honey cake and two sparks.",
+  "Пічурко шепоче, що замок став затишніший, відколи ти тут.": "Pichurko whispers that the castle has grown cosier since you came.",
+  "Пічурко віддав тобі найцінніше, що мав: картку своєї давньої подруги.": "Pichurko gave you the most precious thing he had: the card of an old friend of his.",
+  "Пічурко просто зайшов привітатися. Ось тобі іскра.": "Pichurko just dropped by to say hello. Here is a spark.",
+  "Пічурко підморгнув і поправив шапочку. Іскра твоя.": "Pichurko winked and straightened his cap. The spark is yours.",
+  "Пічурко каже, що скучав. Тримай іскру.": "Pichurko says he missed you. Have a spark.",
+  " Гостинець ": " Gift ",
+  " з 7.": " of 7.",
+  "Явдоха Затишна": "Yavdokha Cosy",
+  "Пекла пиріжки для домовичків, а ті ночами лагодили сходи, що рипіли.": "Baked pies for the house sprites, and at night they mended the creaky stairs.",
+  "Перший гостинець від Пічурка": "First gift from Pichurko",
+  "Сім гостинців і картка від Пічурка": "Seven gifts and a card from Pichurko"
+});
+const DOM_CARD=CARDS.length+1;
+ICON.dom=g=>{ g.beginPath(); g.arc(0,26,32,0,TAU); g.stroke(); g.beginPath(); g.arc(0,-18,21,0,TAU); g.stroke();
+  g.beginPath(); g.moveTo(-20,-28); g.lineTo(20,-28); g.lineTo(8,-80); g.closePath(); g.fill(); dot(g,9,-82,6,1);
+  g.beginPath(); g.moveTo(-14,-8); g.quadraticCurveTo(0,26,14,-8); g.stroke(); dot(g,-8,-20,3,1); dot(g,8,-20,3,1);
+  g.beginPath(); g.arc(44,30,12,0,TAU); g.fill(); g.beginPath(); g.moveTo(40,18); g.lineTo(44,10); g.lineTo(48,18); g.stroke(); };
+ICON_ANIM.dom=(g,t)=>{ g.translate(0,60); g.rotate(Math.sin(t*1.6)*.06); g.translate(0,-60+Math.abs(Math.sin(t*1.6))*-4); };
+ICON_FX.dom=ICON_FX.bread;
+CARDS.push({n:DOM_CARD,name:'Явдоха Затишна',lore:'Пекла пиріжки для домовичків, а ті ночами лагодили сходи, що рипіли.',icon:'dom',hue:28});
+{ const c=CARDS[DOM_CARD-1]; c.tex=ctex(256,366,(g,w,h)=>drawCard(c,g,w,h),false); c.url=c.tex.userData.canvas.toDataURL('image/png'); }
+DIARY.push(['Домовичок Пічурко',[['dom1','Перший гостинець від Пічурка'],['dom7','Сім гостинців і картка від Пічурка']]]);
+const domovyk=(function(){ const ROOMS=new Set([1,2,3,4,9,10,20,22,24,25,26,40]), CARD_SPOT=[22,18];
+  const GIFTS=['Пічурко дав тобі теплий горішок і дві іскри. Він рідко показується, тож це добрий знак.','Пічурко витрусив із кишені дві іскри й засміявся, що знайшов тебе першим.',
+    'Пічурко приніс клаптик теплої вовни, щоб руки не мерзли, коли чаклуєш.','Пічурко каже, що чує, як тихо ти ходиш замком. Йому це подобається.',
+    'Пічурко лишив тобі медяник у формі зірки й дві іскри.','Пічурко шепоче, що замок став затишніший, відколи ти тут.','Пічурко віддав тобі найцінніше, що мав: картку своєї давньої подруги.'];
+  const LATER=['Пічурко просто зайшов привітатися. Ось тобі іскра.','Пічурко підморгнув і поправив шапочку. Іскра твоя.','Пічурко каже, що скучав. Тримай іскру.'];
+  const g=new T.Group(); g.visible=false; scene.add(g); const body=new T.Group(); g.add(body);
+  const matFur=L({color:0x7a5434,emissive:0x2a160a,emissiveIntensity:.5,flatShading:true}), matBelly=L({color:0xc09468,emissive:0x2a1a0a,emissiveIntensity:.4,flatShading:true});
+  const matBeard=L({color:0xe0d4bc,emissive:0x302a20,emissiveIntensity:.5,flatShading:true}), matCap=L({color:0xb83a3a,emissive:0x3a0a0a,emissiveIntensity:.5});
+  const matBoot=L({color:0x2a1a14}), matBundle=L({color:0xe8c060,emissive:0x4a3008,emissiveIntensity:.5});
+  const torso=new T.Mesh(new T.SphereGeometry(.26,9,7),matFur); torso.scale.y=1.1; torso.position.y=.32; body.add(torso);
+  const belly=new T.Mesh(new T.SphereGeometry(.17,8,6),matBelly); belly.position.set(0,.3,.13); belly.scale.z=.6; body.add(belly);
+  const head=new T.Mesh(new T.SphereGeometry(.2,9,7),matFur); head.position.y=.68; body.add(head);
+  const beard=new T.Mesh(new T.ConeGeometry(.15,.26,8),matBeard); beard.rotation.x=Math.PI; beard.position.set(0,.53,.12); body.add(beard);
+  for(const sx of [-1,1]){ const e=new T.Mesh(new T.SphereGeometry(.035,6,5),new T.MeshBasicMaterial({color:0xffd27a})); e.position.set(sx*.075,.72,.17); body.add(e);
+    const b=box(.1,.07,.16,matBoot,sx*.1,.035,.03,body); b.userData.sx=sx; }
+  const nose=new T.Mesh(new T.SphereGeometry(.045,6,5),L({color:0xd8907a})); nose.position.set(0,.66,.2); body.add(nose);
+  const cap=new T.Mesh(new T.ConeGeometry(.19,.42,9),matCap); cap.position.set(0,.98,-.02); cap.rotation.x=-.25; body.add(cap);
+  const capTip=new T.Mesh(new T.SphereGeometry(.045,6,5),matBundle); capTip.position.set(0,1.17,-.08); body.add(capTip);
+  const arm=new T.Group(); arm.position.set(.24,.42,0); body.add(arm);
+  const hand=new T.Mesh(new T.SphereGeometry(.06,6,5),matFur); hand.position.set(.06,-.1,.08); arm.add(hand);
+  const bundle=new T.Mesh(new T.SphereGeometry(.1,7,6),matBundle); bundle.position.set(.1,-.2,.12); arm.add(bundle);
+  const arm2=new T.Mesh(new T.SphereGeometry(.06,6,5),matFur); arm2.position.set(-.27,.34,.06); body.add(arm2);
+  const d={on:false,leaving:0,life:0,next:120,x:0,z:0,y:0,cell:-1,hop:0,appear:0,later:0,g,visits:0};
+  d.it=addIt({name:'Домовичок Пічурко',pos:new T.Vector3(0,-50,0),range:10,w:1.4,enabled:false,onHit(){ gift(); }});
+  const given=()=>{ let n=0; for(let k=1;k<=7;k++) if(S.trig.has('dom'+k)) n++; return n; };
+  const heroZone=()=>{ const cx=cellOf(hero.x), cz=cellOf(hero.z); return inb(cx,cz)?zone[idx(cx,cz)]:0; };
+  function spotFree(cx,cz,zn){ if(!inb(cx,cz)) return false; const i=idx(cx,cz); if(zone[i]!==zn||solid[i]) return false; const p=P(cx,cz);
+    if(Math.abs(heightAt(p.x,p.z)-hero.y)>.3) return false;
+    for(const c of circles) if(Math.hypot(c.x-p.x,c.z-p.z)<(c.r||0)+.9) return false;
+    for(const it of interactables) if(it!==d.it&&it.enabled&&it.pos&&Math.hypot(it.pos.x-p.x,it.pos.z-p.z)<2.4) return false;
+    return true; }
+  function pick(){ const zn=heroZone(); if(!ROOMS.has(zn)) return null; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), hx=cellOf(hero.x), hz=cellOf(hero.z), ok=[];
+    for(let dz=-5;dz<=5;dz++) for(let dx=-5;dx<=5;dx++){ const cx=hx+dx, cz=hz+dz; if(!spotFree(cx,cz,zn)) continue; const p=P(cx,cz), vx=p.x-hero.x, vz=p.z-hero.z, dd=Math.hypot(vx,vz);
+      if(dd<3.5||dd>8.5||(vx*fx+vz*fz)/dd<.75) continue; if(!los(hero.x,hero.y+1.3,hero.z,p.x,hero.y+.5,p.z,idx(cx,cz))) continue; ok.push([cx,cz]); }
+    return ok.length?ok[Math.floor(Math.random()*ok.length)]:null; }
+  function show(cx,cz){ const p=P(cx,cz); d.x=p.x; d.z=p.z; d.y=heightAt(p.x,p.z); d.cell=idx(cx,cz); d.on=true; d.leaving=0; d.life=0; d.appear=0; d.hop=0; d.visits++;
+    g.position.set(d.x,d.y,d.z); g.rotation.y=Math.atan2(hero.x-d.x,hero.z-d.z); g.scale.setScalar(.01); g.visible=true;
+    d.it.pos.set(d.x,d.y+.6,d.z); d.it.cell=d.cell; d.it.enabled=true;
+    burst(d.x,d.y+.5,d.z,0xe8c060,16,1.6,.5,.6); Snd.puff(); setTimeout(()=>Snd.note(86,.06),120);
+    if(!S.trig.has('dom1')) toast('У кутку хтось шарудить. Це домовичок Пічурко! Торкни його Іскрою, і він дасть гостинець.',5200);
+    return true; }
+  function appear(){ if(state!=='play'||d.on) return false; if(hide.spot>=0||foes.some(f=>f.active)) return false; const c=pick(); return c?show(c[0],c[1]):false; }
+  function leave(){ if(!d.on||d.leaving) return; d.leaving=.01; d.it.enabled=false; d.it.pos.set(0,-50,0); }
+  function gift(){ if(!d.on||d.leaving) return; d.it.enabled=false; d.hop=1; const n=given()+1;
+    burst(d.x,d.y+.9,d.z,0xffd27a,26,2,.8,1.2); [76,81,84,88].forEach((m,i)=>setTimeout(()=>Snd.note(m,.09),i*95)); foxJoy();
+    if(n<=7) trigger('dom'+n); else { toast(LATER[d.later++%LATER.length],3800); giveSparks(1,d.x,d.y+1,d.z); }
+    setTimeout(leave,1500); }
+  for(let k=1;k<=7;k++) defMech('dom'+k,inst=>{ const cp=P(CARD_SPOT[0],CARD_SPOT[1]);
+    if(inst){ if(k===7) spawnCard(DOM_CARD,cp.x,1.25,cp.z,{rise:0}); return; }
+    if(k<7){ toast(tr(GIFTS[k-1])+tr(' Гостинець ')+k+tr(' з 7.'),4600); giveSparks(2,d.x,d.y+1,d.z); return; }
+    toast(GIFTS[6],5200); Snd.secret(); burst(d.x,d.y+1,d.z,0xffe08a,50,2.8,1,1); giveSparks(3,d.x,d.y+1,d.z);
+    const fx=d.x+Math.sin(g.rotation.y)*.9, fz=d.z+Math.cos(g.rotation.y)*.9; spawnCard(DOM_CARD,fx,d.y+1.25,fz,{rise:1}); });
+  updaters.push((t,dt)=>{
+    if(!d.on){ if(state!=='play'||window.__sutinNoDom) return; d.next-=dt; if(d.next<=0) d.next=appear()?0:15; return; }
+    d.life+=dt;
+    if(!d.leaving){ d.appear=Math.min(1,d.appear+dt*3); const e=1-Math.pow(1-d.appear,3); g.scale.setScalar(Math.max(.01,e*(1+Math.sin(d.appear*Math.PI)*.15)));
+      if(d.life>32||heroZone()!==zone[d.cell]||Math.hypot(hero.x-d.x,hero.z-d.z)>18) leave(); }
+    else { d.leaving+=dt; const s=Math.max(0,1-d.leaving*2.4); g.scale.setScalar(Math.max(.01,s));
+      if(s<=0){ g.visible=false; d.on=false; d.leaving=0; d.next=100+Math.random()*80; burst(d.x,d.y+.4,d.z,0xe8c060,12,1.4,.4,.4); Snd.puff(); return; } }
+    g.rotation.y+=angDiff(g.rotation.y,Math.atan2(hero.x-d.x,hero.z-d.z))*Math.min(1,dt*3);
+    if(d.hop>0) d.hop=Math.max(0,d.hop-dt*1.5);
+    body.position.y=Math.abs(Math.sin(d.hop*Math.PI*3))*.3*d.hop+Math.abs(Math.sin(t*2.2))*.03;
+    body.rotation.z=Math.sin(t*1.7)*.06; arm.rotation.x=-.3+Math.sin(t*2.4)*.15-(d.hop>0?.9*d.hop:0); cap.rotation.z=Math.sin(t*2.2+1)*.08; });
+  d.visit=(cx,cz)=>{ if(d.on){ g.visible=false; d.on=false; d.leaving=0; d.it.enabled=false; } return show(cx,cz); };
+  return d; })();
+window.__sutinNight=Object.assign(window.__sutinNight||{},{domCard:DOM_CARD,domovyk,domVisit:(cx,cz)=>domovyk.visit(cx,cz),domGiven:()=>{ let n=0; for(let k=1;k<=7;k++) if(S.trig.has('dom'+k)) n++; return n; }});
 window.__g={Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}

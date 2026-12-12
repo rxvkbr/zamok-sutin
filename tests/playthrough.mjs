@@ -28,7 +28,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 640, height: 360 }, locale: 'uk-UA' });   // гра обирає мову за мовою браузера
-await page.addInitScript(() => { window.__sutinDtMax = 0.1; });   // безголовий браузер малює повільно: більший крок пришвидшує проходження вдвічі
+await page.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; });   // домовичок сам не з'являється: інакше він часом краде ціль у перевірках; його крок нижче кличе його навмисно   // безголовий браузер малює повільно: більший крок пришвидшує проходження вдвічі
 const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|fonts\.g/.test(m.text())) errors.push('console: ' + m.text()); });
@@ -52,6 +52,19 @@ const grabCard = async (n, cx, cz) => { await waitCard(n); await tp(cx, cz, N); 
 const cards = () => g(() => [...window.__g.S.cards].sort((a, b) => a - b).join(','));
 const has = id => g(id => window.__g.S.trig.has(id), id);
 const hasCard = async n => (await cards()).split(',').includes(String(n));
+
+// ---------- Домовичок Пічурко: сім гостинців і картка ----------
+async function domovyk() {
+  const n = await g(() => window.__sutinNight.domCard);
+  for (let k = 1; k <= 7; k++) {
+    await tp(20, 17, N); await g(() => window.__sutinNight.domVisit(20, 15)); await gw(0.4);
+    if (k === 1) await snap('61-domovyk');
+    await cast('Домовичок Пічурко'); await gw(1.6);
+  }
+  check('домовичок дав сім гостинців', await g(() => window.__sutinNight.domGiven() === 7));
+  await grabCard(n, 20, 15);
+  check('картка ' + n + ': домовичок Пічурко', await hasCard(n));
+}
 
 // ---------- старт ----------
 await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
@@ -821,7 +834,7 @@ async function grounds() {
 async function together() {
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, locale: 'uk-UA' });
   const pb = await ctx.newPage();
-  await pb.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNetRoad = 'loop'; });
+  await pb.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNetRoad = 'loop'; window.__sutinNoDom = true; });
   pb.on('pageerror', e => errors.push('B pageerror: ' + e.message));
   pb.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|fonts\.g/.test(m.text())) errors.push('B console: ' + m.text()); });
   if (fs.existsSync(threeLocal)) await pb.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
@@ -901,7 +914,7 @@ async function together() {
 async function touchScreen() {
   await page.goto('about:blank');   // головна сторінка вже не потрібна, а її рендер на повільному CI не дає завантажитись другій
   const tp_ = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, locale: 'uk-UA' });
-  await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; });
+  await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; });
   if (fs.existsSync(threeLocal)) await tp_.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
   await tp_.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   tp_.on('pageerror', e => errors.push('pageerror (дотик): ' + e.message));
@@ -1046,6 +1059,7 @@ try {
   await fireflies();
   await potions();
   await portraits();
+  await domovyk();
   await grounds();
   await together();
   await escAndMusic();
