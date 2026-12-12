@@ -166,12 +166,14 @@ async function lesson() {
   await snap('10-writing');
   await tp(58, 25, S); await cast('Руна: місяць'); await gw(2.6);
   check('місячна руна підняла ґрати', await has('r2gate'));
-  await tp(60, 24, E); await hold('KeyW', 1.4);
+  // Сяйво з Зали письмен ще світить 16 с: гасимо його до входу в сад, інакше на повільному Windows-CI герой
+  // заходить глибше й розганяє нетель раніше за перевірку.
+  await orbOff(); await tp(60, 24, E); await hold('KeyW', 1.4);
   check('герой у Саду нетель', (await zoneNow()) === 13);
 
   // 3. Сад нетель: нетлі не пускають, світло їх розганяє; місячні двері ведуть до схованки
   await orbOff(); await tp(67, 23, N); await hold('KeyW', 0.5);
-  check('нетлі тіні не пускають', (await hz()) > 46.3);
+  check('нетлі тіні не пускають', (await hz()) > 46.3, 'z=' + (await hz()).toFixed(1) + (await has('lite:mA') ? ', нетлі вже розігнані' : ''));
   await orbOn(); await gw(1.6); await snap('11-moths'); await hold('KeyW', 1.2);
   check('після світла прохід вільний', (await hz()) < 44);
   await tp(69, 25, E); await orbOn(); await gw(2.4); await hold('KeyW', 1.3);
