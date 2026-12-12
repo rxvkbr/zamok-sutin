@@ -8,6 +8,7 @@
 | `Widgets/` | віджети «Остання картка», «Колекція» і Dynamic Island |
 | `Shared/` | спільні типи й шляхи App Group |
 | `Web/three.min.js` | Three.js 0.149.0, щоб гра йшла без мережі |
+| `Web/mqtt.min.js` | mqtt.js 5.16.1 для «Гри разом»; збирання підставляє його замість адреси на CDN |
 | `Config/` | Info.plist розширення й entitlements |
 | `App/GameCenter.json` | досягнення й таблиці лідерів: ідентифікатори, бали, тексти, з якою подією гри пов’язані |
 | `GameCenter/images/` | значки досягнень 512 × 512, малює `tools/make-badges.py` |

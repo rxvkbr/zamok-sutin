@@ -791,6 +791,87 @@ async function grounds() {
 }
 
 // ---------- пауза і збереження ----------
+// ---------- гра разом: два гравці через тестову дорогу ----------
+// Другий гравець живе в окремому контексті браузера (своє збереження). Повідомлення між сторінками носить сам тест:
+// гра кладе зашифровані рядки в window.__netOut, тест переносить їх у window.__netIn іншої сторінки.
+async function together() {
+  const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, locale: 'uk-UA' });
+  const pb = await ctx.newPage();
+  await pb.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNetRoad = 'loop'; });
+  pb.on('pageerror', e => errors.push('B pageerror: ' + e.message));
+  pb.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|fonts\.g/.test(m.text())) errors.push('B console: ' + m.text()); });
+  if (fs.existsSync(threeLocal)) await pb.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
+  await pb.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  const gB = (fn, arg) => pb.evaluate(fn, arg);
+  const gwB = async sec => { const t0 = await gB(() => window.__g.time); for (let i = 0, n = Math.max(900, sec * 60); i < n; i++) { await pb.waitForTimeout(80); if ((await gB(() => window.__g.time)) >= t0 + sec) return; } throw new Error('ігровий час B не рухається'); };
+  const until = async (fn, what) => { for (let i = 0; i < 300; i++) { if (await fn()) return true; await page.waitForTimeout(100); } console.log('      не дочекався: ' + what); return false; };
+  // Перша сторінка весь час малює кадри, тож на повільному програмному WebGL (Windows CI) друга вантажиться довше за стандартні 30 с.
+  await pb.goto(pathToFileURL(path.join(root, 'index.html')).href, { timeout: 180000 }); await pb.waitForTimeout(1200);
+  await pb.click('#btnStart', { timeout: 120000 }); await gwB(0.5);
+  await g(() => { window.__sutinNetRoad = 'loop'; });
+  let pumping = true, wire = '';
+  const pump = (async () => { while (pumping) { try {
+    const a = await page.evaluate(() => (window.__netOut || []).splice(0)), b = await pb.evaluate(() => (window.__netOut || []).splice(0));
+    if (a.length) { wire = a[a.length - 1]; await pb.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, a); }
+    if (b.length) await page.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, b);
+  } catch (e) {} await new Promise(r => setTimeout(r, 120)); } })();
+  try {
+    await tp(22, 17, S);   // посеред холу, далеко від дверей і статуї: Іскра друга має знайти саме господаря
+    const homeB = await gB(() => [window.__g.hero.x, window.__g.hero.z]);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    await page.click('#mRazom'); await page.waitForTimeout(300);
+    check('панель «Гра разом» відкривається', await page.isVisible('#razomPanel'));
+    await page.click('#rzHost'); await page.waitForTimeout(300);
+    const code = (await page.textContent('#rzCodeV')) || '';
+    check('господар отримує код із шести знаків', /^[A-HJ-NP-Z2-9]{6}$/.test(code), code);
+    await snap('42-together-code');
+    await pb.keyboard.press('Escape'); await pb.waitForTimeout(300);
+    await pb.click('#mRazom'); await pb.waitForTimeout(300);
+    await pb.click('#rzCode'); await pb.keyboard.type(code.toLowerCase());
+    check('код друга вводиться з клавіатури', (await pb.inputValue('#rzCode')) === code, await pb.inputValue('#rzCode'));
+    await pb.click('#rzJoin');
+    check('друг заходить у гру за кодом', await until(() => gB(() => window.__g.net.st === 'on'), 'друг у грі'));
+    check('господар бачить друга', await until(() => g(() => window.__g.net.peers.size === 1), 'друг у господаря'));
+    const near = await gB(() => { const G = window.__g, p = [...G.net.peers.values()][0]; return Math.hypot(G.hero.x - p.tgt.x, G.hero.z - p.tgt.z); });
+    check('друг з’являється поруч із господарем', near < 3 && near > 0.5, 'відстань ' + near.toFixed(2));
+    const plain = Buffer.from(wire, 'base64').toString('latin1');
+    check('без відкритого тексту в дорозі', wire.length > 20 && /^[A-Za-z0-9+/=]+$/.test(wire) && !plain.includes('"t"') && !plain.includes(code), wire.slice(0, 40));
+    await pb.waitForTimeout(300); if (shots) await pb.screenshot({ path: path.join(outDir, '43-together-friend-panel.png') });
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await pb.keyboard.press('Escape'); await pb.keyboard.press('Escape');
+    await gw(0.6); await gwB(0.6);
+    // Іскра в друга: друг дивиться на господаря, автоприціл бачить його позивний
+    const hostName = await g(() => window.__g.csName(window.__g.S.cs));
+    await gB(() => { const G = window.__g, p = [...G.net.peers.values()][0]; G.hero.yaw = Math.atan2(p.w.x - G.hero.x, p.w.z - G.hero.z); G.cam.yaw = G.hero.yaw; G.hero.cool = 0; });
+    await gwB(0.3);
+    const tB = await gB(() => window.__g.target && window.__g.target.name);
+    check('друг бачить господаря як ціль', tB === hostName, 'бачу: ' + tB + ', чекав: ' + hostName);
+    await pb.keyboard.press('Space');
+    check('закляття друга видно в господаря', await until(() => g(() => (window.__g.net.got.c || 0) >= 1), 'закляття'));
+    check('Іскра від друга долітає', await until(() => g(() => (window.__g.net.got.z || 0) >= 1), 'іскра'));
+    await gw(0.3); await snap('44-together-spark');
+    await pb.keyboard.press('Digit3');
+    check('жест друга доходить', await until(() => g(() => (window.__g.net.got.e || 0) >= 1), 'жест'));
+    check('кнопки жестів видно в грі разом', await page.isVisible('#emotes'));
+    await gw(0.4); await snap('45-together-heart');
+    // друг іде, господар бачить, як він рухається
+    await gwB(0.2); await pb.keyboard.down('KeyW'); await gwB(0.8); await pb.keyboard.up('KeyW'); await gwB(0.4);
+    const bPos = await gB(() => [window.__g.hero.x, window.__g.hero.z]);
+    check('господар бачить, куди пішов друг', await until(() => g(([x, z]) => { const p = [...window.__g.net.peers.values()][0]; return p && Math.hypot(p.w.x - x, p.w.z - z) < 0.6; }, bPos), 'рух'));
+    // друг завершує гру разом і повертається на своє місце
+    await pb.keyboard.press('Escape'); await pb.waitForTimeout(300); await pb.click('#mRazom'); await pb.waitForTimeout(300);
+    check('друг може повернутися на своє місце', await pb.isVisible('#rzHome'));
+    await pb.click('#rzLeave'); await pb.waitForTimeout(300);
+    const backB = await gB(([x, z]) => window.__g.net.st === 'off' && Math.hypot(window.__g.hero.x - x, window.__g.hero.z - z) < 0.2, homeB);
+    check('після гри разом друг знову у своєму замку', backB);
+    check('господар бачить, що друг пішов', await until(() => g(() => window.__g.net.peers.size === 0), 'прощання'));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.click('#mRazom'); await page.waitForTimeout(300);
+    await page.click('#rzLeave'); await page.waitForTimeout(300);
+    check('господар завершує гру разом', (await g(() => window.__g.net.st)) === 'off' && !(await page.isVisible('#emotes')));
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    check('після гри разом гра триває', (await g(() => window.__g.state)) === 'play');
+  } finally { pumping = false; await pump; await ctx.close(); }
+}
+
 // ---------- сенсорний екран ----------
 // Довгий натиск на iOS виділяв усю сторінку, дотик губився, і джойстик застрягав. Тут окрема сторінка з дотиком.
 async function touchScreen() {
@@ -844,7 +925,10 @@ async function pauseAndSave() {
   const px = () => page.evaluate(() => { const c = document.querySelector('#cardsGrid canvas'); return c.toDataURL().length + ':' + c.getContext('2d').getImageData(0, 0, 256, 366).data.reduce((a, v, i) => (a + v * (i % 97)) % 1000003, 0); });
   const f1 = await px(); await page.waitForTimeout(700); const f2 = await px();
   check('картки в галереї рухаються', f1 !== f2);
-  await page.click('#cardsGrid .lc'); await page.waitForTimeout(500); await snap('28-card-view');
+  // 40 живих карток на програмному WebGL (Windows CI) надовго займають сторінку, і page.click ловив 30-секундний тайм-аут уже після самого кліку
+  await page.click('#cardsGrid .lc', { noWaitAfter: true, timeout: 120000 });
+  await page.waitForSelector('#cardView', { state: 'visible', timeout: 120000 }).catch(() => {});
+  await page.waitForTimeout(500); await snap('28-card-view');
   check('картку можна розглянути зблизька', await page.isVisible('#cardView'));
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc закриває перегляд, галерея лишається', !(await page.isVisible('#cardView')) && (await page.isVisible('#cardsPanel')));
@@ -912,6 +996,7 @@ try {
   await potions();
   await portraits();
   await grounds();
+  await together();
   await pauseAndSave();
   await touchScreen();
 } catch (e) {

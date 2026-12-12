@@ -170,6 +170,7 @@
 			inputPaths = (
 				"$(SRCROOT)/../index.html",
 				"$(SRCROOT)/Web/three.min.js",
+				"$(SRCROOT)/Web/mqtt.min.js",
 			);
 			name = "Bundle the game";
 			outputFileListPaths = (
@@ -178,7 +179,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/game\"\nmkdir -p \"$DEST\"\nsed 's#https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js#three.min.js#' \"${SRCROOT}/../index.html\" > \"$DEST/index.html\"\nif ! grep -q 'src=\"three.min.js\"' \"$DEST/index.html\"; then echo \"error: the Three.js CDN line in index.html changed; update the sed in this build phase\"; exit 1; fi\ncp \"${SRCROOT}/Web/three.min.js\" \"$DEST/three.min.js\"\n";
+			shellScript = "set -e\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/game\"\nmkdir -p \"$DEST\"\nsed -e 's#https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js#three.min.js#' -e 's#https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js#mqtt.min.js#' \"${SRCROOT}/../index.html\" > \"$DEST/index.html\"\nif ! grep -q 'src=\"three.min.js\"' \"$DEST/index.html\"; then echo \"error: the Three.js CDN line in index.html changed; update the sed in this build phase\"; exit 1; fi\ncp \"${SRCROOT}/Web/three.min.js\" \"$DEST/three.min.js\"\nif ! grep -q \"'mqtt.min.js'\" \"$DEST/index.html\"; then echo \"error: the mqtt.js CDN address in index.html changed; update the sed in this build phase\"; exit 1; fi\ncp \"${SRCROOT}/Web/mqtt.min.js\" \"$DEST/mqtt.min.js\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
