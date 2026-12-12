@@ -159,7 +159,7 @@ button,input{font:inherit;color:inherit}
 .dy h4{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--moon);display:flex;justify-content:space-between;gap:8px}
 .dy h4 span{font-family:var(--body);font-size:.9rem;color:var(--ember)}
 .dy ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:.95rem;color:var(--mist)}
-.dy li.ok{color:var(--moon)} .dy li.ok::before{content:'✦ ';color:var(--rune)}
+.dy li.tip{font-style:italic;color:var(--rune)} .dy li.ok{color:var(--moon)} .dy li.ok::before{content:'✦ ';color:var(--rune)}
 .dy.full{border-color:rgba(114,226,210,.5)}
 #cardsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;max-width:560px}
 .cd{margin:0;display:grid;gap:5px;font-size:.86rem;line-height:1.25;color:var(--mist)}
@@ -798,11 +798,23 @@ const EN={
   "Ключ": "The Key",
   "Човен": "The Boat",
   "Лелека": "The Stork",
-  "Зорі розгубились. Нічого: почни з першої зорі сузір’я.": "The stars got muddled. No matter: start again from the constellation's first star.",
+  "Зорі розгубились. Нічого: почни знову з зорі в колі.": "The stars got muddled. No matter: start again from the circled star.",
+  "Ця зоря не починає жодного з темних сузір’їв. На карті перша зоря обведена колом.": "This star does not begin any of the dark constellations. On a chart, the first star has a circle round it.",
+  "Карти сузір’їв тут видно лише в Сяйві. Його вчать у Класі заклять: повернись сюди потім.": "The star charts here only show in the Radiance. It is taught in the Spell Class: come back afterwards.",
+  "За цими дверима зорі, але читати їх уміє лише Сяйво. Спершу Клас заклять.": "There are stars behind this door, but only the Radiance can read them. The Spell Class comes first.",
+  "На трьох стінах ледь видно карти сузір’їв. Підійди до кожної й кинь Сяйво: клавіша X.": "Star charts are faintly visible on three walls. Go up to each one and cast the Radiance: the X key.",
+  "Кожна зоря на карті має колір свого каменя. Почни з зорі в колі й торкай камені Іскрою за стрілками.": "Each star on a chart has the colour of its stone. Start from the circled star and touch the stones with the Spark along the arrows.",
+  "»: ": "”: ",
+  " з ": " of ",
+  "Ще два: карти навпроти дверей і праворуч від них.": "Two more: the charts opposite the door and to its right.",
+  "Ще два: карти ліворуч від дверей і праворуч від них.": "Two more: the charts to the left of the door and to its right.",
+  "Ще два: карти ліворуч від дверей і навпроти них.": "Two more: the charts to the left of the door and opposite it.",
+  "Лишилось одне: карта ліворуч від дверей.": "One left: the chart to the left of the door.",
+  "Лишилось одне: карта навпроти дверей.": "One left: the chart opposite the door.",
+  "Лишилось одне: карта праворуч від дверей.": "One left: the chart to the right of the door.",
+  "Карти сузір’їв на стінах видно в Сяйві. Зорі на карті й камені мають однакові кольори.": "The star charts on the walls show in the Radiance. The stars on a chart and the stones share their colours.",
   "Сузір’я «": "The constellation “",
   "» засвітилось над дахом.": "” lights up above the roof.",
-  "На стінах ледь видно сріблясті риски. Сяйво покаже їх цілком.": "Faint silver lines on the walls. The Radiance will show them in full.",
-  "Карта показує дорогу від зорі до зорі. Почни з тієї, що в колі.": "A chart shows the way from star to star. Begin with the one in the circle.",
   "Телескоп": "Telescope",
   "У телескоп поки видно лише темряву. Засвіти три сузір’я.": "For now the telescope shows only darkness. Light up three constellations.",
   "Три сузір’я з трьох. Тепер варто зазирнути в телескоп.": "Three constellations out of three. Now it is worth a look through the telescope.",
@@ -1921,9 +1933,9 @@ const teacher=(function(){ const g=new T.Group(); g.visible=false; scene.add(g);
 
 /* --- building blocks of the wing --- */
 function chalk(lines,extra){ return (g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='#bff4ec'; g.strokeStyle='#bff4ec'; g.textAlign='center'; g.textBaseline='middle'; const tl=lines.map(tr); let fs=42; do{ g.font='italic '+fs+'px Georgia, "Times New Roman", serif'; fs-=2; }while(Math.max(...tl.map(x=>g.measureText(x).width))>w-36&&fs>22); tl.forEach((s,i)=>g.fillText(s,w/2,(extra?h*.72:h/2)+(i-(tl.length-1)/2)*54)); if(extra) extra(g,w,h); }; }
-function addWriting(id,cx,cz,d,w,h,y,draw){ const f=wallFace(cx,cz,d), mat=new T.MeshBasicMaterial({map:ctex(512,256,draw,false),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});
+function addWriting(id,cx,cz,d,w,h,y,draw,faint){ faint=faint||0; const f=wallFace(cx,cz,d), mat=new T.MeshBasicMaterial({map:ctex(512,256,draw,false),transparent:true,opacity:faint,blending:T.AdditiveBlending,depthWrite:false});
   const m=new T.Mesh(new T.PlaneGeometry(w,h),mat); m.position.set(f.x+f.nx*.08,y,f.z+f.nz*.08); m.rotation.y=f.rot; scene.add(m);
-  addLite(id,f.x+f.nx,f.z+f.nz,inst=>{ if(!inst) burst(f.x+f.nx*.3,y,f.z+f.nz*.3,0x9fe8e0,24,1.6,.9,0); tween(1.2,k=>{ mat.opacity=k*.95; },null,inst); }); }
+  addLite(id,f.x+f.nx,f.z+f.nz,inst=>{ if(!inst) burst(f.x+f.nx*.3,y,f.z+f.nz*.3,0x9fe8e0,24,1.6,.9,0); tween(1.2,k=>{ mat.opacity=faint+k*(.95-faint); },null,inst); }); }
 function addMoonDoor(id,cx,cz,axis,height,msg){ const p=P(cx,cz), i=idx(cx,cz), mat=new T.MeshLambertMaterial({map:texStone,transparent:true,opacity:1});
   const m=box(axis==='x'?.7:CS,height,axis==='x'?CS:.7,mat,p.x,height/2,p.z); { const uv=m.geometry.attributes.uv; for(let k=0;k<uv.count;k++) uv.setY(k,uv.getY(k)*height/2); }
   const rm=new T.MeshBasicMaterial({map:texRune,color:0x9fc4ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}), marks=[];
@@ -2266,26 +2278,34 @@ hints.push({x:P(14,41).x,z:P(14,41).z,r:2.4,text:'Ставок темний і �
 /* Seven star stones stand in a ring round the telescope. Three charts on the walls show up only in the Сяйво light;
    each draws a constellation as a path through the stones. Touch the stones with the Spark in that order and the
    constellation lights up in the sky. A wrong stone costs nothing: the stones simply wait for the first star again. */
-addPortalDoor(25,11,'E','Обсерваторія',()=>warp(P(32,42).x,P(32,42).z,Math.PI/2),'«Обсерваторія». З-за дверей тягне холодом і зорями.');
+/* without Сяйво the charts stay dark, so the room says so plainly at the door, on entry and on every stone */
+const OBS_NOLITE='Карти сузір’їв тут видно лише в Сяйві. Його вчать у Класі заклять: повернись сюди потім.';
+{ const f=wallFace(25,11,'E'); hints.push({x:f.x+f.nx,z:f.z+f.nz,r:3,text:'За цими дверима зорі, але читати їх уміє лише Сяйво. Спершу Клас заклять.',when:()=>!mech.learn.done}); }
+addPortalDoor(25,11,'E','Обсерваторія',()=>{ warp(P(32,42).x,P(32,42).z,Math.PI/2); if(!mech.learn.done) setTimeout(()=>{ if(state==='play') toast(OBS_NOLITE,7500); },900); },'«Обсерваторія». З-за дверей тягне холодом і зорями.');
 addPortalDoor(31,42,'W','До галереї',()=>warp(P(24,11).x,P(24,11).z,-Math.PI/2));
 for(const c of [[31,39,'W'],[31,46,'W'],[45,39,'E'],[45,46,'E']]) addTorch(c[0],c[1],c[2],{y:2.2,color:0x9fc4ff,power:1.1,dist:8});
 const OBS={cx:38,cz:42};
 const STAR_N=['Зоря Ясна','Зоря Вечірня','Зоря Колиска','Зоря Перо','Зоря Іскрина','Зоря Тиха','Зоря Далека'];
+/* each stone has its own colour, and the charts draw every star in the colour of its stone */
+const STAR_C=[0xffe066,0xff9a4a,0xff7fb0,0xb890ff,0x6fa8ff,0x5fe0cc,0xa6ec6a];
 const starStones=STAR_N.map((name,k)=>{ const a=k/7*TAU-Math.PI/2, cx=OBS.cx+Math.round(Math.cos(a)*4), cz=OBS.cz+Math.round(Math.sin(a)*4), p=P(cx,cz);
   cyl(.42,.55,.7,7,matStone,p.x,.35,p.z); circles.push({x:p.x,z:p.z,r:.6});
-  const gem=new T.Mesh(new T.OctahedronGeometry(.26),new T.MeshLambertMaterial({color:0xcfe2ff,emissive:0x101830,flatShading:true})); gem.position.set(p.x,1.15,p.z); scene.add(gem);
-  const gl=glow(0xcfe2ff,1.2,.2); gl.position.set(p.x,1.15,p.z); scene.add(gl);
-  const s={name,cx,cz,p,gem,gl,on:0,k};
+  const col=new T.Color(STAR_C[k]), gem=new T.Mesh(new T.OctahedronGeometry(.3),new T.MeshLambertMaterial({color:col,emissive:col.clone().multiplyScalar(.28),flatShading:true})); gem.position.set(p.x,1.15,p.z); scene.add(gem);
+  const gl=glow(STAR_C[k],1.3,.3); gl.position.set(p.x,1.15,p.z); scene.add(gl);
+  const s={name,cx,cz,p,gem,gl,on:0,k,col,dim:col.clone().multiplyScalar(.28),lit:col.clone().multiplyScalar(.85)};
   s.it=addIt({name,pos:new T.Vector3(p.x,1.15,p.z),range:12,cone:.8,cell:idx(cx,cz),onHit(){ starHit(k); }});
   return s; });
-updaters.push((t,dt)=>{ for(const s of starStones){ s.gem.rotation.y=t*.8+s.k; const want=s.on?1:0; s.gl.material.opacity=damp(s.gl.material.opacity,.2+want*.75,6,dt); s.gem.material.emissive.setHex(s.on?0x6080c0:0x101830); } });
+updaters.push((t,dt)=>{ for(const s of starStones){ s.gem.rotation.y=t*.8+s.k; const want=s.on?1:0; s.gl.material.opacity=damp(s.gl.material.opacity,.2+want*.75,6,dt); s.gem.material.emissive.copy(s.on?s.lit:s.dim); } });
 const CONST=[{name:'Ключ',id:'star1',seq:[0,3,5,1]},{name:'Човен',id:'star2',seq:[6,2,4,1,5]},{name:'Лелека',id:'star3',seq:[2,0,4,6,3,5]}];
 const starIn=[];
-function starHit(k){ const st=starStones[k]; burst(st.p.x,1.2,st.p.z,0xcfe2ff,12,1.6,.5,0);
+function starHit(k){ const st=starStones[k]; burst(st.p.x,1.2,st.p.z,STAR_C[k],12,1.6,.5,0);
+  if(CONST.every(c=>mech[c.id].done)){ Snd.note(76+k*2,.13); return; }
   const want=starIn.concat(k), cand=CONST.filter(c=>!mech[c.id].done&&want.every((v,i)=>c.seq[i]===v));
-  if(!cand.length){ for(const s of starStones) s.on=0; starIn.length=0; Snd.fizz(); toast('Зорі розгубились. Нічого: почни з першої зорі сузір’я.',3200); return; }
+  if(!cand.length){ const was=starIn.length; for(const s of starStones) s.on=0; starIn.length=0; Snd.fizz();
+    toast(!mech.learn.done?OBS_NOLITE:was?'Зорі розгубились. Нічого: почни знову з зорі в колі.':'Ця зоря не починає жодного з темних сузір’їв. На карті перша зоря обведена колом.',was?3200:4800); return; }
   starIn.push(k); st.on=1; Snd.note(76+starIn.length*2,.13);
-  const c=cand.find(c=>c.seq.length===want.length); if(c){ starIn.length=0; setTimeout(()=>{ for(const s of starStones) s.on=0; },900); trigger(c.id); } }
+  const c=cand.find(c=>c.seq.length===want.length); if(c){ starIn.length=0; setTimeout(()=>{ for(const s of starStones) s.on=0; },900); trigger(c.id); }
+  else { const c0=cand[0]; toast(tr('Сузір’я «')+tr(c0.name)+tr('»: ')+starIn.length+tr(' з ')+c0.seq.length,2200); } }
 /* the sky: each finished constellation is drawn high above the open roof, scaled up round the telescope */
 const skyLine=new T.LineBasicMaterial({color:0xcfe2ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false});
 function drawConstellation(c,inst){ const ctr=P(OBS.cx,OBS.cz), pts=c.seq.map(k=>new T.Vector3(ctr.x+(starStones[k].p.x-ctr.x)*2.4,26,ctr.z+(starStones[k].p.z-ctr.z)*2.4));
@@ -2293,18 +2313,25 @@ function drawConstellation(c,inst){ const ctr=P(OBS.cx,OBS.cz), pts=c.seq.map(k=
   for(const q of pts){ const s=glow(0xffffff,2.2,1); s.material.fog=false; s.position.copy(q); scene.add(s); }
   tween(1.6,k=>{ m.opacity=.85*k; },null,inst); }
 let constDone=0;
-for(const c of CONST) defMech(c.id,inst=>{ constDone++; drawConstellation(c,inst); if(!inst){ Snd.secret(); toast(tr('Сузір’я «')+tr(c.name)+tr('» засвітилось над дахом.'),4200); giveSparks(5,P(OBS.cx,OBS.cz).x,2,P(OBS.cx,OBS.cz).z); }
+const CONST_LEFT={'star2,star3':'Ще два: карти навпроти дверей і праворуч від них.','star1,star3':'Ще два: карти ліворуч від дверей і праворуч від них.','star1,star2':'Ще два: карти ліворуч від дверей і навпроти них.',
+  'star1':'Лишилось одне: карта ліворуч від дверей.','star2':'Лишилось одне: карта навпроти дверей.','star3':'Лишилось одне: карта праворуч від дверей.'};
+for(const c of CONST) defMech(c.id,inst=>{ constDone++; drawConstellation(c,inst); if(!inst){ Snd.secret(); const left=CONST.filter(o=>!mech[o.id].done).map(o=>o.id).join(','), more=CONST_LEFT[left];
+    toast(tr('Сузір’я «')+tr(c.name)+tr('» засвітилось над дахом.')+(more?' '+tr(more):''),more?6200:4200); giveSparks(5,P(OBS.cx,OBS.cz).x,2,P(OBS.cx,OBS.cz).z); }
   if(constDone>=3) (inst?trigger('starsAll',true):setTimeout(()=>trigger('starsAll'),1400)); });
 function chartTex(c){ return (g,w,h)=>{ g.clearRect(0,0,w,h); const ctr=P(OBS.cx,OBS.cz), X=s=>w/2+(s.p.x-ctr.x)*22, Y=s=>h*.44+(s.p.z-ctr.z)*13;
+  const hex=s=>'#'+s.col.getHexString();
   g.strokeStyle='#bff4ec'; g.fillStyle='#bff4ec'; g.lineWidth=4; g.lineJoin='round'; g.beginPath(); c.seq.forEach((k,i)=>{ const s=starStones[k]; i?g.lineTo(X(s),Y(s)):g.moveTo(X(s),Y(s)); }); g.stroke();
-  for(const s of starStones){ g.beginPath(); g.arc(X(s),Y(s),c.seq.includes(s.k)?9:4,0,TAU); g.fill(); }
-  const f=starStones[c.seq[0]]; g.lineWidth=3; g.beginPath(); g.arc(X(f),Y(f),18,0,TAU); g.stroke();
+  for(let i=1;i<c.seq.length;i++){ const a=starStones[c.seq[i-1]], b=starStones[c.seq[i]], mx=(X(a)+X(b))/2, my=(Y(a)+Y(b))/2, an=Math.atan2(Y(b)-Y(a),X(b)-X(a));
+    g.beginPath(); g.moveTo(mx+Math.cos(an)*9,my+Math.sin(an)*9); g.lineTo(mx+Math.cos(an+2.5)*9,my+Math.sin(an+2.5)*9); g.lineTo(mx+Math.cos(an-2.5)*9,my+Math.sin(an-2.5)*9); g.closePath(); g.fill(); }
+  for(const s of starStones){ g.fillStyle=hex(s); g.beginPath(); g.arc(X(s),Y(s),c.seq.includes(s.k)?11:4,0,TAU); g.fill(); }
+  const f=starStones[c.seq[0]]; g.strokeStyle=hex(f); g.lineWidth=3; g.beginPath(); g.arc(X(f),Y(f),20,0,TAU); g.stroke(); g.fillStyle='#bff4ec';
   g.font='italic 34px Georgia, "Times New Roman", serif'; g.textAlign='center'; g.fillText(tr(c.name),w/2,h-26); }; }
-addWriting('lite:ch1',38,38,'N',3.4,1.7,2.6,chartTex(CONST[0]));
-addWriting('lite:ch2',45,42,'E',3.4,1.7,2.6,chartTex(CONST[1]));
-addWriting('lite:ch3',38,47,'S',3.4,1.7,2.6,chartTex(CONST[2]));
-hints.push({x:P(33,42).x,z:P(33,42).z,r:3,text:'На стінах ледь видно сріблясті риски. Сяйво покаже їх цілком.',unless:'lite:ch1'});
-hints.push({x:P(36,42).x,z:P(36,42).z,r:2.5,text:'Карта показує дорогу від зорі до зорі. Почни з тієї, що в колі.',unless:'star1'});
+addWriting('lite:ch1',38,38,'N',3.4,1.7,2.6,chartTex(CONST[0]),.1);
+addWriting('lite:ch2',45,42,'E',3.4,1.7,2.6,chartTex(CONST[1]),.1);
+addWriting('lite:ch3',38,47,'S',3.4,1.7,2.6,chartTex(CONST[2]),.1);
+const chartLit=()=>mech['lite:ch1'].done||mech['lite:ch2'].done||mech['lite:ch3'].done, starAny=()=>CONST.some(c=>mech[c.id].done);
+hints.push({x:P(33,42).x,z:P(33,42).z,r:3,text:'На трьох стінах ледь видно карти сузір’їв. Підійди до кожної й кинь Сяйво: клавіша X.',when:()=>mech.learn.done&&!chartLit()});
+hints.push({x:P(36,42).x,z:P(36,42).z,r:3.5,text:'Кожна зоря на карті має колір свого каменя. Почни з зорі в колі й торкай камені Іскрою за стрілками.',when:()=>chartLit()&&!starAny()});
 /* the telescope: after all three constellations it shows a shower of falling starStones */
 const scope=(function(){ const p=P(OBS.cx,OBS.cz); cyl(.55,.7,.5,10,matIron,p.x,.25,p.z); cyl(.08,.1,1.3,6,matIron,p.x,1,p.z); circles.push({x:p.x,z:p.z,r:.8});
   const tube=new T.Group(); tube.position.set(p.x,1.7,p.z); scene.add(tube); const t=cyl(.16,.24,2.2,10,matGold,0,0,0,tube); t.rotation.x=-1.0; t.position.set(0,.4,-.5);
@@ -3810,12 +3837,13 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Трав’яний город',[['scare','Знайомство з Гарбузиком'],['herb0','М’ята'],['herb1','Чебрець'],['herb2','Ромашка'],['herb3','Лаванда'],['herb4','Шавлія'],['herb5','Меліса']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
+const DIARY_TIP={'Обсерваторія':'Карти сузір’їв на стінах видно в Сяйві. Зорі на карті й камені мають однакові кольори.'};
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('razomPanel').hidden=true; $('friendsPanel').hidden=true; buildDiary(); } Snd.ui(); }
 function buildDiary(){ const L=$('diaryList'); L.textContent='';
   for(const [area,items] of DIARY){ const got=items.filter(([id])=>mech[id]&&mech[id].done), d=document.createElement('section'); d.className='dy'+(got.length===items.length?' full':'');
     const h=document.createElement('h4'); h.textContent=tr(area); const sp=document.createElement('span'); sp.textContent=got.length+' / '+items.length; h.append(sp); d.append(h); const ul=document.createElement('ul');
     for(const [,text] of got){ const li=document.createElement('li'); li.className='ok'; li.textContent=tr(text); ul.append(li); }
-    const left=items.length-got.length; if(left){ const li=document.createElement('li'); li.textContent=got.length?tr('Ще ')+left+tr(' чекають на тебе.'):tr('Тут ще ніхто нічого не знайшов. Поки що.'); ul.append(li); } else { const li=document.createElement('li'); li.textContent=tr('Усе знайдено. Кімната тобі вдячна.'); ul.append(li); }
+    const left=items.length-got.length; if(left&&DIARY_TIP[area]){ const li=document.createElement('li'); li.className='tip'; li.textContent=tr(DIARY_TIP[area]); ul.append(li); } if(left){ const li=document.createElement('li'); li.textContent=got.length?tr('Ще ')+left+tr(' чекають на тебе.'):tr('Тут ще ніхто нічого не знайшов. Поки що.'); ul.append(li); } else { const li=document.createElement('li'); li.textContent=tr('Усе знайдено. Кімната тобі вдячна.'); ul.append(li); }
     d.append(ul); L.append(d); } }
 function modeLabel(){ $('mModeV').textContent=tr(S.mode==='classic'?'класичне':'відносно камери'); }
 $('mMode').addEventListener('click',()=>{ S.modePicked=true; S.mode=S.mode==='classic'?'relative':'classic'; if(S.mode==='relative'){ cam.yaw+=cam.off; cam.off=0; } modeLabel(); Snd.ui(); save(); });
@@ -3890,7 +3918,7 @@ function updPlay(dt){
   for(const n in cardEnts){ const e=cardEnts[n]; if(e.rise<1) continue; const dx=hero.x-e.x, dz=hero.z-e.z; if(dx*dx+dz*dz<e.r*e.r&&Math.abs(hero.y+1.2-e.y0)<2.2){ collectCard(e); } }
   // zone + hints
   const zn=zone[idx(cellOf(hero.x),cellOf(hero.z))]; if(zn&&zn!==lastZone){ if(!lastZone||ZONE[zn].name!==ZONE[lastZone].name) showZone(ZONE[zn].name); Snd.setOpen(!!ZONE[zn].open); lastZone=zn; }
-  hintT-=dt; if(hintT<=0){ hintT=.3; for(let i=0;i<hints.length;i++){ const h=hints[i]; if(hintSeen.has(i)) continue; if(h.unless&&mech[h.unless]&&mech[h.unless].done){ hintSeen.add(i); continue; } const dx=hero.x-h.x, dz=hero.z-h.z; if(dx*dx+dz*dz<h.r*h.r&&toastT<=0){ hintSeen.add(i); toast(h.text,5200); break; } } }
+  hintT-=dt; if(hintT<=0){ hintT=.3; for(let i=0;i<hints.length;i++){ const h=hints[i]; if(hintSeen.has(i)) continue; if(h.unless&&mech[h.unless]&&mech[h.unless].done){ hintSeen.add(i); continue; } if(h.when&&!h.when()) continue; const dx=hero.x-h.x, dz=hero.z-h.z; if(dx*dx+dz*dz<h.r*h.r&&toastT<=0){ hintSeen.add(i); toast(h.text,5200); break; } } }
 }
 /* animWizard poses one wizard from its state w (x, y, z, yaw, speed, phase, castT, emo); the hero and friends share it */
 function animWizard(P_,hg,w){ const k=clamp(w.speed/5,0,1), s=Math.sin(w.phase);

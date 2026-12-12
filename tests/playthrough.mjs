@@ -354,16 +354,30 @@ async function wardrobe() {
 const hitStar = async k => { const st = await g(k => { const s = window.__g.stars[k]; return [s.cx, s.cz, s.name]; }, k);
   const dx = st[0] - 38, dz = st[1] - 42, L = Math.hypot(dx, dz), sx = Math.round(st[0] - dx / L * 2), sz = Math.round(st[1] - dz / L * 2);
   await tp(sx, sz, Math.atan2(st[0] - sx, st[1] - sz)); await cast(st[2]); };
+/** До Сяйва: обсерваторія прямо каже, що карти читає лише Сяйво, і камені не мовчать. */
+async function observatoryEarly() {
+  await tp(24, 11, E); await cast('Обсерваторія'); await waitState('play', 5); await page.waitForTimeout(1400);
+  check('без Сяйва обсерваторія попереджає на вході', /лише в Сяйві/.test(await page.textContent('#toast')));
+  await hitStar(3);
+  check('без Сяйва камінь пояснює, чому нічого не виходить', /лише в Сяйві/.test(await page.textContent('#toast')) && !(await has('star1')));
+  await tp(32, 42, W); await cast('До галереї'); await waitState('play', 5); await gw(0.5);
+}
 async function observatory() {
   await tp(24, 11, E); await cast('Обсерваторія'); await waitState('play', 5); await gw(0.5);
   check('герой в Обсерваторії', (await zoneNow()) === 19);
   await tp(38, 39, N); await orbOn(); await tp(44, 42, E); await gw(0.3); await tp(38, 46, S); await gw(0.3);
   check('Сяйво проявило три карти', (await has('lite:ch1')) && (await has('lite:ch2')) && (await has('lite:ch3')));
   await tp(38, 39, N); await gw(1.2); await snap('26-chart');
+  check('сім каменів мають сім різних кольорів', (await g(() => new Set(window.__g.stars.map(s => s.col.getHex())).size)) === 7);
   await hitStar(3);
   check('хибна зоря нічого не забирає', !(await has('star1')));
+  check('хибна зоря підказує про зорю в колі', /обведена колом/.test(await page.textContent('#toast')));
   const seqs = [[0, 3, 5, 1], [6, 2, 4, 1, 5], [2, 0, 4, 6, 3, 5]];
-  for (let c = 0; c < 3; c++) { for (const k of seqs[c]) await hitStar(k); check('сузір’я ' + (c + 1) + ' засвітилось', await has('star' + (c + 1))); await gw(1.0); }
+  for (let c = 0; c < 3; c++) { for (const [i, k] of seqs[c].entries()) { await hitStar(k);
+      if (c === 0 && i === 1) check('камінь показує поступ «2 з 4»', /Ключ.*2 з 4/.test(await page.textContent('#toast'))); }
+    check('сузір’я ' + (c + 1) + ' засвітилось', await has('star' + (c + 1)));
+    if (c === 0) check('після першого сузір’я гра каже, де ще дві карти', /Ще два/.test(await page.textContent('#toast')));
+    await gw(1.0); }
   await gw(1.8); await tp(38, 45, N); await snap('27-sky'); await grabCard(20, 38, 44);
   check('картка 20: три сузір’я', await hasCard(20));
   await tp(38, 44, N); await cast('Телескоп'); await gw(2.5);
@@ -970,6 +984,7 @@ async function pauseAndSave() {
 
 try {
   await castle();
+  await observatoryEarly();
   await lesson();
   await radianceCastle();
   await club();
