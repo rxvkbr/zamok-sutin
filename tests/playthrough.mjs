@@ -688,6 +688,38 @@ async function fireflies() {
   check('двері галявини ведуть у Тиху заводь', (await zoneNow()) === 23);
 }
 
+async function potions() {
+  await tp(47, 27, S); await cast('Зіллярня'); await waitState('play', 5); await gw(0.5);
+  check('герой у Зіллярні', (await zoneNow()) === 40);
+  const jar = async (cx, cz, name) => { await tp(44, cz, W); await cast(name); };
+  const fx = () => g(() => { const f = window.__g.potion.fx; return { id: f.id, speed: f.speed, scale: f.scale, light: f.light, magnet: f.magnet, rainbow: f.rainbow, giggle: f.giggle }; });
+  const brew = async (a, b) => { await jar(42, a[1], a[0]); await jar(42, b[1], b[0]); for (let t = 0; t < 40 && (await g(() => window.__g.potion.busy || window.__g.potion.inCauldron.length > 0)); t++) await page.waitForTimeout(100); await gw(2.2); };
+  const M = ['Місячний мох', 31], Nm = ['Сніжна м’ята', 32], J = ['Жар-ягода', 33], R = ['Роса з латаття', 34], Sa = ['Зоряна сіль', 35], F = ['Світлячковий пилок', 36];
+  await jar(42, 33, 'Жар-ягода');
+  check('порожня баночка підказує, де шукати складник', /Залі жаровень/.test(await page.textContent('#toast')) && (await g(() => window.__g.potion.inCauldron.length)) === 0);
+  await brew(M, Nm);
+  check('мох і м’ята варять «Легкокрок»', (await has('pot1')) && (await fx()).speed > 1.5);
+  check('над героєм видно назву зілля', (await page.isVisible('#potion')) && /Легкокрок/.test(await page.textContent('#potName')));
+  await tp(47, 31, S); const z0 = await g(() => window.__g.hero.z); await hold('KeyW', 0.6);
+  check('з «Легкокроком» герой біжить швидше', (await g(() => window.__g.hero.z)) - z0 > 3.8, 'пробіг: ' + ((await g(() => window.__g.hero.z)) - z0).toFixed(2));
+  for (const [k, cx, cz] of [['J', 35, 10], ['R', 11, 39], ['S', 43, 39], ['F', 82, 44]]) { await tp(cx, cz, N); for (let t = 0; t < 20 && !(await has('ing' + k)); t++) await gw(0.2); }
+  check('чотири складники знайдено по замку', (await has('ingJ')) && (await has('ingR')) && (await has('ingS')) && (await has('ingF')));
+  await tp(47, 31, S); await gw(0.3);
+  await brew(M, J);
+  check('чужа пара дає жартівливе зілля гикавки', (await fx()).id === 'hic' && (await fx()).speed === 1);
+  await brew(M, F); check('«Пір’їнка» робить героя меншим', (await has('pot2')) && (await fx()).scale < 1);
+  await brew(F, R); check('«Світлячкове» дає світло', (await has('pot3')) && (await fx()).light > 0);
+  await brew(J, Sa); check('«Іскролов» притягує іскри', (await has('pot4')) && (await fx()).magnet);
+  await brew(R, Sa); check('«Веселкове» малює веселку', (await has('pot5')) && (await fx()).rainbow);
+  await tp(47, 31, S); await hold('KeyW', 0.5); await snap('46-potions');
+  await brew(J, Nm); check('«Сміхотливе» смішить', (await has('pot6')) && (await fx()).giggle);
+  await tp(49, 33, N); await cast('Книга зілль'); check('книга рецептів відкривається', (await state()) === 'talk'); await talkThrough();
+  await grabCard(37, 46, 35);
+  check('картка 37: Зіллярня', await hasCard(37));
+  await tp(47, 31, N); await cast('До Музичної кімнати'); await waitState('play', 5); await gw(0.5);
+  check('двері Зіллярні ведуть у Музичну кімнату', (await zoneNow()) === 25);
+}
+
 async function decorBarrels() {
   const d = await g(() => window.__g.decor);
   check('у кімнатах нові бра, гобелени, килими й люстри', d.sconces > 40 && d.banners > 30 && d.rugs >= 8 && d.chandeliers >= 8 && d.motes > 300, JSON.stringify(d));
@@ -722,7 +754,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує двадцять три розділи', (await page.locator('#diaryList .dy').count()) === 23);
+  check('щоденник показує двадцять чотири розділи', (await page.locator('#diaryList .dy').count()) === 24);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -775,6 +807,7 @@ try {
   await clockTower();
   await lanternHall();
   await fireflies();
+  await potions();
   await portraits();
   await pauseAndSave();
 } catch (e) {
