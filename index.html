@@ -59,6 +59,7 @@ button,input{font:inherit;color:inherit}
   </div>
   <div id="zone"></div>
   <div id="duel" hidden><b id="duelName"></b><span id="duelPips"></span></div>
+  <div id="potion" hidden><i></i><b id="potName"></b><span id="potSec"></span></div>
   <div id="toast" role="status"></div>
   <div id="prompt"></div>
 </div>
@@ -73,6 +74,9 @@ button,input{font:inherit;color:inherit}
 #duelPips{display:flex;gap:6px}
 #duelPips i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ember)}
 #duelPips i.on{background:var(--ember);box-shadow:0 0 10px var(--ember)}
+#potion{position:absolute;left:18px;top:58px;display:flex;align-items:center;gap:10px;padding:5px 14px;background:rgba(5,7,13,.6);border:1px solid rgba(143,240,224,.45);border-radius:3px;font-family:var(--display);font-size:1.05rem;white-space:nowrap}
+#potion i{width:10px;height:14px;border-radius:3px 3px 6px 6px;background:#8ff0e0;box-shadow:0 0 8px #8ff0e0}
+#potSec{min-width:2ch;text-align:right;opacity:.8}
 #fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .45s}
 #fade.on{opacity:1}
 #talk{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);box-sizing:border-box;width:min(680px,calc(100% - 32px));padding:14px 20px 14px;background:rgba(5,7,13,.88);border:1px solid rgba(114,226,210,.45);border-radius:4px;cursor:pointer}
@@ -605,6 +609,65 @@ const EN={
   "Вийшла каламуть. Вона ображено булькнула й зникла. Спробуй ще.": "It turned to muddle. It bubbled in a huff and vanished. Try again.",
   "Вийшло щось смачне, але не те, що на табличці. Воно втекло з казанка.": "It came out tasty, but not what the plate asks for. It ran off out of the cauldron.",
   "«": "“",
+  "Зіллярня": "Potion Room",
+  "«Зіллярня». Звідти пахне м’ятою, димком і чимось, що тихенько булькає.": "The Potion Room. It smells of mint, smoke and something quietly bubbling.",
+  "Місячний мох": "Moon moss",
+  "Сніжна м’ята": "Snow mint",
+  "Жар-ягода": "Ember berry",
+  "Роса з латаття": "Lily dew",
+  "Зоряна сіль": "Star salt",
+  "Світлячковий пилок": "Firefly dust",
+  "Жар-ягода зріє там, де жарко: у Залі жаровень.": "Ember berries ripen where it is hot: in the Brazier Hall.",
+  "Роса з латаття збирається біля ставка в Оранжереї.": "Lily dew gathers by the pond in the Greenhouse.",
+  "Зоряна сіль падає з неба над Обсерваторією.": "Star salt falls from the sky over the Observatory.",
+  "Світлячковий пилок лишається там, де живуть світлячки: на Світляковій галявині.": "Firefly dust stays where the fireflies live: in the Firefly Meadow.",
+  "Легкокрок": "Swiftstep",
+  "Ноги самі біжать!": "Your feet run all by themselves!",
+  "Легкокрок: місячний мох і сніжна м’ята. Ноги самі біжать.": "Swiftstep: moon moss and snow mint. Your feet run all by themselves.",
+  "Перша сторінка: мох, що світить уночі, і м’ята, холодна, як сніг.": "First page: moss that glows at night and mint as cold as snow.",
+  "Пір’їнка": "Featherling",
+  "Ти став маленьким і легеньким, як пір’їнка.": "You are small and light as a feather.",
+  "Пір’їнка: місячний мох і світлячковий пилок. Стаєш маленьким і легким.": "Featherling: moon moss and firefly dust. You become small and light.",
+  "Сторінка з пір’їною: мох і щось, що блимає на галявині.": "A page with a feather: moss and something that blinks in the meadow.",
+  "Світлячкове": "Glowbrew",
+  "Ти світишся, як ліхтарик. Темні кути більше не страшні.": "You glow like a little lantern. Dark corners are not scary any more.",
+  "Світлячкове: світлячковий пилок і роса з латаття. Світишся, як ліхтарик.": "Glowbrew: firefly dust and lily dew. You glow like a little lantern.",
+  "Сторінка, що світиться: пилок світлячків і краплина зі ставка.": "A glowing page: firefly dust and a drop from the pond.",
+  "Іскролов": "Sparkcatcher",
+  "Іскри тепер самі летять до тебе здалеку.": "Sparks now fly to you from far away.",
+  "Іскролов: жар-ягода і зоряна сіль. Іскри самі летять до тебе.": "Sparkcatcher: ember berry and star salt. Sparks fly to you by themselves.",
+  "Сторінка з іскрою: щось гаряче з жаровень і щось солоне з-під зір.": "A page with a spark: something hot from the braziers and something salty from under the stars.",
+  "Веселкове": "Rainbow Brew",
+  "За тобою тягнеться веселка. Красиво!": "A rainbow trails behind you. Lovely!",
+  "Веселкове: роса з латаття і зоряна сіль. За тобою тягнеться веселка.": "Rainbow Brew: lily dew and star salt. A rainbow trails behind you.",
+  "Кольорова сторінка: роса зі ставка і сіль з обсерваторії.": "A colourful page: dew from the pond and salt from the observatory.",
+  "Сміхотливе": "Giggle Brew",
+  "Хі-хі! Тебе розбирає сміх, і він заразний.": "Hee-hee! You cannot stop giggling, and it is catching.",
+  "Сміхотливе: жар-ягода і сніжна м’ята. Жарівка не може всидіти на місці.": "Giggle Brew: ember berry and snow mint. Zharivka cannot sit still.",
+  "Сторінка, що хихоче: гаряче й холодне разом.": "A giggling page: hot and cold together.",
+  "Казан": "Cauldron",
+  "Тихше, тихше. Зілля ось-ось звариться.": "Shh, shh. The potion is almost ready.",
+  "Казан чекає. Торкни Іскрою баночку на полиці, а потім другу, іншу.": "The cauldron is waiting. Touch a jar on the shelf with the Spark, then a second, different one.",
+  "Казан вичищено. Можна знову.": "The cauldron is clean. Try again.",
+  "Баночка порожня. ": "The jar is empty. ",
+  "Казан зайнятий: там уже вариться зілля.": "The cauldron is busy: a potion is already brewing.",
+  "» вже в казані. Додай щось інше.": "” is already in the cauldron. Add something else.",
+  "Один складник у казані. Додай другий, інший.": "One ingredient is in the cauldron. Add a second, different one.",
+  "Зілля гикавки": "Hiccup potion",
+  "Вийшло зілля гикавки. Ік! Минеться саме. Глянь у книгу рецептів.": "You made a hiccup potion. Hic! It will pass by itself. Have a look in the recipe book.",
+  "». ": "”. ",
+  "Ти хихочеш сам до себе. Жарівка ще спить в Оранжереї, їй би сподобалось.": "You giggle to yourself. Zharivka is still asleep in the Greenhouse; she would love this.",
+  "Зілля видихлося. Казан у Зіллярні завжди чекає.": "The potion has worn off. The cauldron in the Potion Room is always waiting.",
+  "Книга зілль": "Book of Potions",
+  "Книга зілль. Кидай у казан два різні складники: торкни Іскрою баночки на полиці. Зілля вип’єш одразу.": "The Book of Potions. Put two different ingredients in the cauldron: touch the jars on the shelf with the Spark. You drink the potion right away.",
+  "Усі шість зілль у книзі. Ти справжній зіллєвар!": "All six potions are in the book. You are a true potion maker!",
+  "»! Складник полетів на полицю в Зіллярні.": "”! The ingredient flew to the shelf in the Potion Room.",
+  "Нове зілля: «": "New potion: “",
+  "»! ": "”! ",
+  "Усі шість зілль! Над казаном з’явилась картка.": "All six potions! A card has appeared by the cauldron.",
+  "Казан, полиця зі складниками й книга рецептів. Торкни Іскрою баночку, і складник полетить у казан.": "A cauldron, a shelf of ingredients and a recipe book. Touch a jar with the Spark and the ingredient flies into the cauldron.",
+  "Явдоха Казанок": "Yavdokha Kazanok",
+  "Варила зілля, від яких хотілося танцювати. Найсильнішим у неї було какао.": "Brewed potions that made everyone want to dance. Her strongest one was cocoa.",
   "» готове! Пахне на весь замок.": "” is ready! The whole castle can smell it.",
   "Три страви з трьох. На столі з’явилось частування й картка.": "Three dishes out of three. A treat and a card have appeared on the table.",
   "Три казанки й три таблички з кольорами страв. Глечики з фарбами на полиці.": "Three cauldrons and three plates with the colours of the dishes. The paint jars are on the shelf.",
@@ -815,91 +878,6 @@ const EN={
   "Іскра сама знаходить ціль: підійди й натисни Пробіл, коли з’явиться позначка.": "The Spark finds its own target: walk up and press Space when the marker appears.",
   "<kbd>Пробіл</kbd> Іскра → ": "<kbd>Space</kbd> Spark → ",
   "Повернутися до замку": "Return to the castle",
-  "»": "”"
-  };
-const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
-function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{ location.hash=l; }catch(e){} location.reload(); }
-(function applyLang(){ document.documentElement.lang=LANG; $('btnLang').textContent=LANG==='en'?'Українською':'English'; $('mLangV').textContent=LANG==='en'?'English':'українська';
-  $('btnLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en')); $('mLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en'));
-  if(LANG!=='en') return; document.title='Castle Sutin';
-  const first=(el,t)=>{ for(const n of el.childNodes){ if(n.nodeType===3&&n.nodeValue.trim()){ n.nodeValue=t; return; } } };
-  for(const [sel,mode,t] of [
-    ['#cOrb small','t','Radiance'],['#cShield small','t','Shield'],['#reveal small','t','New card'],['#talk small','t','Space: next'],['#rune h4','t','The Radiance rune'],
-    ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
-    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
-    ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
-    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
-    ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
-    ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards'],['#cvClose','t','Back to the cards']
-  ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
-function fatal(msg){ const f=$('fatal'); f.textContent=tr(msg); f.hidden=false; $('start').hidden=true; }
-if(!window.THREE){ fatal('Не вдалося завантажити 3D-бібліотеку. Перевір інтернет і онови сторінку.'); return; }
-const T=THREE;
-if(T.ColorManagement&&'legacyMode' in T.ColorManagement) T.ColorManagement.legacyMode=false;
-
-/* ================= utils ================= */
-const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
-const damp=(a,b,l,dt)=>lerp(a,b,1-Math.exp(-l*dt));
-const TAU=Math.PI*2;
-function angDiff(a,b){ let d=(b-a)%TAU; if(d>Math.PI)d-=TAU; if(d<-Math.PI)d+=TAU; return d; }
-function rng(seed){ return function(){ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-const R=rng(20261208);
-const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-
-/* ================= renderer ================= */
-const canvas=$('view');
-let renderer;
-try{ renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}); }
-catch(e){ fatal('Браузер не дав увімкнути WebGL, тож 3D-гра не запуститься. Спробуй інший браузер або ввімкни апаратне прискорення.'); return; }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-renderer.outputEncoding=T.sRGBEncoding;
-renderer.toneMapping=T.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
-const scene=new T.Scene();
-scene.background=new T.Color(0x04060b);
-scene.fog=new T.FogExp2(0x070b18,0.043);
-const camera=new T.PerspectiveCamera(62,1,0.1,420);
-function resize(){ const w=window.innerWidth||1,h=window.innerHeight||1; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
-window.addEventListener('resize',resize); resize();
-
-/* ================= level grid ================= */
-const CS=2, GW=100, GH=84;
-const ZN={WALL:0,CORW:1,HALL:2,GAL:3,LIB:4,YARD:5,BRAZ:6,STORE:7,SECRET:8,CORE:9};
-const ZONE={
-  1:{name:'Західний коридор',ceil:4.6,floor:'flag'},
-  2:{name:'Головний хол',ceil:11,floor:'marble'},
-  3:{name:'Галерея',ceil:11,floor:'wood'},
-  4:{name:'Бібліотека',ceil:6.5,floor:'wood'},
-  5:{name:'Дворик',ceil:7,floor:'grass',open:true},
-  6:{name:'Зала жаровень',ceil:7.5,floor:'dark'},
-  7:{name:'Комора',ceil:5,floor:'flag'},
-  8:{name:'Тайник',ceil:6.4,floor:'dark'},
-  9:{name:'Східний коридор',ceil:4.6,floor:'flag'},
-  10:{name:'Клас заклять',ceil:6.5,floor:'wood',amb:.3},
-  11:{name:'Темний поріг',ceil:7,floor:'dark',amb:.22},
-  12:{name:'Зала письмен',ceil:6,floor:'flag',amb:.22},
-  13:{name:'Сад нетель',ceil:7.5,floor:'grass',amb:.24},
-  14:{name:'Місячна галерея',ceil:9,floor:'dark',amb:.2},
-  15:{name:'Зоряна зала',ceil:7,floor:'marble',open:true,amb:.6},
-  16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22},
-  17:{name:'Дуельний клуб',ceil:8,floor:'wood',amb:.7},
-  18:{name:'Оранжерея',ceil:7,floor:'grass',open:true,amb:.55},
-  19:{name:'Обсерваторія',ceil:9,floor:'marble',open:true,amb:.45},
-  20:{name:'Кухня',ceil:6,floor:'flag',amb:.6},
-  21:{name:'Зала променів',ceil:7,floor:'marble',amb:.35},
-  22:{name:'Портретна зала',ceil:7,floor:'wood',amb:.55},
-  23:{name:'Тиха заводь',ceil:7,floor:'flag',amb:.5},
-  24:{name:'Мильня',ceil:6,floor:'marble',amb:.6},
-  25:{name:'Музична кімната',ceil:6,floor:'wood',amb:.55},
-  26:{name:'Пекарня',ceil:5.5,floor:'flag',amb:.6},
-  27:{name:'Ковзанка',ceil:7,floor:'marble',open:true,amb:.5},
-  28:{name:'Годинникова вежа',ceil:8,floor:'wood',amb:.5},
-  29:{name:'Зала ліхтариків',ceil:6,floor:'dark',amb:.25},
-  30:{name:'Світлякова галявина',ceil:7,floor:'grass',open:true,amb:.3},
-  31:{name:'Нічний сад',ceil:7,floor:'grass',open:true,amb:.55},
-  32:{name:'Лабіринт',ceil:7,floor:'grass',open:true,amb:.5},
-  33:{name:'Місячне озеро',ceil:7,floor:'grass',open:true,amb:.5},
-  34:{name:'Трав’яний город',ceil:7,floor:'grass',open:true,amb:.6},
   "Нічний сад. На захід лабіринт, на південь озеро, на схід город. Кам’яна сова знає, куди далі.": "The Night Garden. The maze lies west, the lake south, the herb plot east. The stone owl knows where to go next.",
   "Лавка": "Bench",
   "Лавка тепла й рада тобі. Можна просто посидіти.": "The bench is warm and glad to see you. You can just sit for a while.",
@@ -988,7 +966,93 @@ const ZONE={
   "Друга дошка": "Second plank",
   "Третя дошка": "Third plank",
   "Риба привіталась": "A fish said hello",
-  "Знайомство з Гарбузиком": "Met Pumpkin"
+  "Знайомство з Гарбузиком": "Met Pumpkin",
+  "»": "”"
+  };
+const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
+function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{ location.hash=l; }catch(e){} location.reload(); }
+(function applyLang(){ document.documentElement.lang=LANG; $('btnLang').textContent=LANG==='en'?'Українською':'English'; $('mLangV').textContent=LANG==='en'?'English':'українська';
+  $('btnLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en')); $('mLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en'));
+  if(LANG!=='en') return; document.title='Castle Sutin';
+  const first=(el,t)=>{ for(const n of el.childNodes){ if(n.nodeType===3&&n.nodeValue.trim()){ n.nodeValue=t; return; } } };
+  for(const [sel,mode,t] of [
+    ['#cOrb small','t','Radiance'],['#cShield small','t','Shield'],['#reveal small','t','New card'],['#talk small','t','Space: next'],['#rune h4','t','The Radiance rune'],
+    ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
+    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
+    ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
+    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
+    ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
+    ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards'],['#cvClose','t','Back to the cards']
+  ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
+function fatal(msg){ const f=$('fatal'); f.textContent=tr(msg); f.hidden=false; $('start').hidden=true; }
+if(!window.THREE){ fatal('Не вдалося завантажити 3D-бібліотеку. Перевір інтернет і онови сторінку.'); return; }
+const T=THREE;
+if(T.ColorManagement&&'legacyMode' in T.ColorManagement) T.ColorManagement.legacyMode=false;
+
+/* ================= utils ================= */
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const damp=(a,b,l,dt)=>lerp(a,b,1-Math.exp(-l*dt));
+const TAU=Math.PI*2;
+function angDiff(a,b){ let d=(b-a)%TAU; if(d>Math.PI)d-=TAU; if(d<-Math.PI)d+=TAU; return d; }
+function rng(seed){ return function(){ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const R=rng(20261208);
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+
+/* ================= renderer ================= */
+const canvas=$('view');
+let renderer;
+try{ renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}); }
+catch(e){ fatal('Браузер не дав увімкнути WebGL, тож 3D-гра не запуститься. Спробуй інший браузер або ввімкни апаратне прискорення.'); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+const scene=new T.Scene();
+scene.background=new T.Color(0x04060b);
+scene.fog=new T.FogExp2(0x070b18,0.043);
+const camera=new T.PerspectiveCamera(62,1,0.1,420);
+function resize(){ const w=window.innerWidth||1,h=window.innerHeight||1; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize',resize); resize();
+
+/* ================= level grid ================= */
+const CS=2, GW=100, GH=84;
+const ZN={WALL:0,CORW:1,HALL:2,GAL:3,LIB:4,YARD:5,BRAZ:6,STORE:7,SECRET:8,CORE:9};
+const ZONE={
+  1:{name:'Західний коридор',ceil:4.6,floor:'flag'},
+  2:{name:'Головний хол',ceil:11,floor:'marble'},
+  3:{name:'Галерея',ceil:11,floor:'wood'},
+  4:{name:'Бібліотека',ceil:6.5,floor:'wood'},
+  5:{name:'Дворик',ceil:7,floor:'grass',open:true},
+  6:{name:'Зала жаровень',ceil:7.5,floor:'dark'},
+  7:{name:'Комора',ceil:5,floor:'flag'},
+  8:{name:'Тайник',ceil:6.4,floor:'dark'},
+  9:{name:'Східний коридор',ceil:4.6,floor:'flag'},
+  10:{name:'Клас заклять',ceil:6.5,floor:'wood',amb:.3},
+  11:{name:'Темний поріг',ceil:7,floor:'dark',amb:.22},
+  12:{name:'Зала письмен',ceil:6,floor:'flag',amb:.22},
+  13:{name:'Сад нетель',ceil:7.5,floor:'grass',amb:.24},
+  14:{name:'Місячна галерея',ceil:9,floor:'dark',amb:.2},
+  15:{name:'Зоряна зала',ceil:7,floor:'marble',open:true,amb:.6},
+  16:{name:'Крило випробувань',ceil:4.6,floor:'dark',amb:.22},
+  17:{name:'Дуельний клуб',ceil:8,floor:'wood',amb:.7},
+  18:{name:'Оранжерея',ceil:7,floor:'grass',open:true,amb:.55},
+  19:{name:'Обсерваторія',ceil:9,floor:'marble',open:true,amb:.45},
+  20:{name:'Кухня',ceil:6,floor:'flag',amb:.6},
+  21:{name:'Зала променів',ceil:7,floor:'marble',amb:.35},
+  22:{name:'Портретна зала',ceil:7,floor:'wood',amb:.55},
+  23:{name:'Тиха заводь',ceil:7,floor:'flag',amb:.5},
+  24:{name:'Мильня',ceil:6,floor:'marble',amb:.6},
+  25:{name:'Музична кімната',ceil:6,floor:'wood',amb:.55},
+  26:{name:'Пекарня',ceil:5.5,floor:'flag',amb:.6},
+  27:{name:'Ковзанка',ceil:7,floor:'marble',open:true,amb:.5},
+  28:{name:'Годинникова вежа',ceil:8,floor:'wood',amb:.5},
+  29:{name:'Зала ліхтариків',ceil:6,floor:'dark',amb:.25},
+  30:{name:'Світлякова галявина',ceil:7,floor:'grass',open:true,amb:.3},
+  31:{name:'Нічний сад',ceil:7,floor:'grass',open:true,amb:.55},
+  32:{name:'Лабіринт',ceil:7,floor:'grass',open:true,amb:.5},
+  33:{name:'Місячне озеро',ceil:7,floor:'grass',open:true,amb:.5},
+  34:{name:'Трав’яний город',ceil:7,floor:'grass',open:true,amb:.6},
+  40:{name:'Зіллярня',ceil:6,floor:'flag',amb:.5}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -1050,6 +1114,8 @@ rect(36,58,56,68,31); rect(29,64,35,64,31); rect(57,63,61,63,31); rect(46,69,46,
 rect(6,57,28,79,32);
 rect(34,70,58,82,33); rect(36,72,56,81,33,-.8); rect(43,75,49,80,33);
 rect(62,58,78,68,34);
+/* potion lab (zone 40): south of the music room */
+rect(42,30,50,36,40);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -1419,9 +1485,10 @@ const CARDS=[
   {n:34,name:'Кузьма Цокало',lore:'Лагодив годинники так, що вони приходили вчасно навіть туди, куди їх не кликали.',icon:'clock',hue:45},
   {n:35,name:'Петро Каганець',lore:'Запалював ліхтарі так, що вони потім самі віталися з перехожими.',icon:'lamps',hue:40},
   {n:36,name:'Олеся Мерехтінка',lore:'Носила в кишенях світлячків, щоб у темряві ніхто не губив дороги додому.',icon:'jar',hue:75},
-  {n:37,name:'Галина Стежечка',lore:'Виростила лабіринт для сумних думок: вони там гуляють, доки самі не знайдуть вихід.',icon:'hare',hue:115},
-  {n:38,name:'Данило Місточок',lore:'Умів так чемно попросити, що дошки самі виринали з води й лягали містком.',icon:'fish',hue:205},
-  {n:39,name:'Мотря Чебрецева',lore:'Вирощувала трави, що пахнуть спогадами. Найбільше любила ту, що пахне домом.',icon:'herb',hue:95}
+  {n:37,name:'Явдоха Казанок',lore:'Варила зілля, від яких хотілося танцювати. Найсильнішим у неї було какао.',icon:'flask',hue:150},
+  {n:38,name:'Галина Стежечка',lore:'Виростила лабіринт для сумних думок: вони там гуляють, доки самі не знайдуть вихід.',icon:'hare',hue:115},
+  {n:39,name:'Данило Місточок',lore:'Умів так чемно попросити, що дошки самі виринали з води й лягали містком.',icon:'fish',hue:205},
+  {n:40,name:'Мотря Чебрецева',lore:'Вирощувала трави, що пахнуть спогадами. Найбільше любила ту, що пахне домом.',icon:'herb',hue:95}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -2868,7 +2935,7 @@ const bunnies=MAZE.pick.map((e,k)=>{ const p=P(e.x,e.z), g=mkHare(1,matStatue); 
   return b; });
 addIt({name:'Зайчиха',pos:new T.Vector3(HARE.x,1.3,HARE.z),range:7,cell:idx(17,68),onHit(){ burst(HARE.x,1.6,HARE.z,0xffe0b0,10,1,.4,0); Snd.note(71,.1); const n=bunnies.filter(b=>b.found).length;
   toast(n<4?tr('Зайчиха чекає своїх. Додому вже повернулось: ')+n+tr(' з 4.'):'Зайчиха всіх перерахувала й нарешті спокійна.',3000); }});
-defMech('bunAll',inst=>{ if(!inst){ Snd.card(); toast('Усі четверо вдома! Зайчиха обняла кожного й подарувала тобі картку.',4200); } spawnCard(37,P(17,70).x,1.25,P(17,70).z,{rise:inst?0:1}); });
+defMech('bunAll',inst=>{ if(!inst){ Snd.card(); toast('Усі четверо вдома! Зайчиха обняла кожного й подарувала тобі картку.',4200); } spawnCard(38,P(17,70).x,1.25,P(17,70).z,{rise:inst?0:1}); });
 MAZE.spare.forEach(e=>addSpark(e.x,e.z));
 
 /* --- Місячне озеро (zone 33): water at -0.8, an island with a gazebo, three planks raised by three levers --- */
@@ -2893,7 +2960,7 @@ LEVERS.forEach(([cx,cz],k)=>{ const p=P(cx,cz), g=new T.Group(); g.position.set(
     tween(1.4,q=>{ pl.m.position.y=-1.05+.99*ease(q); },()=>{ baseH[i]=0; },inst);
     if(!inst){ Snd.rumble(.8); burst(pl.p.x,0,pl.p.z,0xa8dcff,24,2,.7,4); if(leverN<3) toast(LEVER_LINES[leverN-1],3200); }
     if(leverN===3) (inst?trigger('bridgeAll',true):setTimeout(()=>trigger('bridgeAll'),1500)); }); });
-defMech('bridgeAll',inst=>{ if(!inst){ Snd.card(); toast('Третя дошка стала на місце. Місток до альтанки готовий!',4200); } spawnCard(38,P(46,78).x,1.25,P(46,78).z,{rise:inst?0:1}); });
+defMech('bridgeAll',inst=>{ if(!inst){ Snd.card(); toast('Третя дошка стала на місце. Місток до альтанки готовий!',4200); } spawnCard(39,P(46,78).x,1.25,P(46,78).z,{rise:inst?0:1}); });
 hints.push({x:P(46,70).x,z:P(46,70).z,r:3,text:'Місячне озеро. Важелі на березі піднімають з води дошки до острова.',unless:'bridgeAll'});
 // a fish leaps where Іскра touches the water
 const fish=new T.Mesh(new T.SphereGeometry(.22,8,6),L({color:0xd0a050,emissive:0x302010})); fish.scale.set(.5,.6,1.4); fish.visible=false; scene.add(fish);
@@ -2922,7 +2989,7 @@ let herbN=0;
     defMech('herb'+hk,inst=>{ herbN++; if(!inst){ giveSparks(1,p.x,.8,p.z); toast(h.line,3600); }
       if(herbN===6) (inst?trigger('herbsAll',true):setTimeout(()=>trigger('herbsAll'),1600)); }); });
   m.instanceMatrix.needsUpdate=true; m.instanceColor.needsUpdate=true; scene.add(m); })();
-defMech('herbsAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість трав розказали свої запахи. Город пахне, як свято.',4200); } spawnCard(39,P(70,63).x,1.25,P(70,63).z,{rise:inst?0:1}); });
+defMech('herbsAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість трав розказали свої запахи. Город пахне, як свято.',4200); } spawnCard(40,P(70,63).x,1.25,P(70,63).z,{rise:inst?0:1}); });
 for(const [cx,cz] of [[63,59],[77,67]]) addLantern(cx,cz,true);
 grBench(72,68,Math.PI,3);
 const scareP=P(77,63);
@@ -2949,6 +3016,124 @@ function grFlowers(){ const cols=[0xffe070,0xff9ad0,0xb0d0ff,0xffffff,0xc8a0ff],
   const m=new T.Points(g,new T.PointsMaterial({size:.32,map:texGlow,vertexColors:true,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85})); m.frustumCulled=false; scene.add(m); }
 
 grFlowers();
+
+/* ================= potion lab: Зіллярня, казан і шість зілль ================= */
+/* A shelf of six ingredient jars on the west wall, a cauldron in the middle and a recipe book. Two jars are full from the
+   start; the other four ingredients lie around the castle (walk over them: mechs ingJ, ingR, ingS, ingF). A cast on a jar
+   sends its ingredient into the cauldron; two different ones brew a potion that the hero drinks at once. The six recipes
+   (pot1..pot6) give short gentle effects (potFx: speed, size, light, spark magnet, rainbow trail, fox's giggles); any other
+   pair makes a harmless hiccup potion. The active potion is not saved; the first brew of each recipe is (mechs). */
+addPortalDoor(47,28,'S','Зіллярня',()=>warp(P(47,31).x,P(47,31).z,0),'«Зіллярня». Звідти пахне м’ятою, димком і чимось, що тихенько булькає.');
+addPortalDoor(47,30,'N','До Музичної кімнати',()=>warp(P(47,27).x,P(47,27).z,Math.PI));
+for(const c of [[50,32,'E'],[44,36,'S'],[50,35,'E']]) addTorch(c[0],c[1],c[2],{y:2.6,color:0xb0ff9a,power:1.2,dist:9});
+addTable(49,35);
+const ING={M:{name:'Місячний мох',hex:0x7ad0a0,cz:31,start:true,note:72},N:{name:'Сніжна м’ята',hex:0xbff0ff,cz:32,start:true,note:74},
+  J:{name:'Жар-ягода',hex:0xff5a3a,cz:33,note:76,where:'Жар-ягода зріє там, де жарко: у Залі жаровень.'},
+  R:{name:'Роса з латаття',hex:0x7ab8ff,cz:34,note:79,where:'Роса з латаття збирається біля ставка в Оранжереї.'},
+  S:{name:'Зоряна сіль',hex:0xe8e0ff,cz:35,note:81,where:'Зоряна сіль падає з неба над Обсерваторією.'},
+  F:{name:'Світлячковий пилок',hex:0xd8ff70,cz:36,note:83,where:'Світлячковий пилок лишається там, де живуть світлячки: на Світляковій галявині.'}};
+const RECIPES=[
+  {id:'pot1',key:'MN',name:'Легкокрок',hex:0x7ff0d0,dur:60,say:'Ноги самі біжать!',
+    book:'Легкокрок: місячний мох і сніжна м’ята. Ноги самі біжать.',riddle:'Перша сторінка: мох, що світить уночі, і м’ята, холодна, як сніг.'},
+  {id:'pot2',key:'FM',name:'Пір’їнка',hex:0xf0e8ff,dur:45,say:'Ти став маленьким і легеньким, як пір’їнка.',
+    book:'Пір’їнка: місячний мох і світлячковий пилок. Стаєш маленьким і легким.',riddle:'Сторінка з пір’їною: мох і щось, що блимає на галявині.'},
+  {id:'pot3',key:'FR',name:'Світлячкове',hex:0xd8ff70,dur:75,say:'Ти світишся, як ліхтарик. Темні кути більше не страшні.',
+    book:'Світлячкове: світлячковий пилок і роса з латаття. Світишся, як ліхтарик.',riddle:'Сторінка, що світиться: пилок світлячків і краплина зі ставка.'},
+  {id:'pot4',key:'JS',name:'Іскролов',hex:0x8ff0e0,dur:75,say:'Іскри тепер самі летять до тебе здалеку.',
+    book:'Іскролов: жар-ягода і зоряна сіль. Іскри самі летять до тебе.',riddle:'Сторінка з іскрою: щось гаряче з жаровень і щось солоне з-під зір.'},
+  {id:'pot5',key:'RS',name:'Веселкове',hex:0xff8ad8,dur:60,say:'За тобою тягнеться веселка. Красиво!',
+    book:'Веселкове: роса з латаття і зоряна сіль. За тобою тягнеться веселка.',riddle:'Кольорова сторінка: роса зі ставка і сіль з обсерваторії.'},
+  {id:'pot6',key:'JN',name:'Сміхотливе',hex:0xffa050,dur:40,say:'Хі-хі! Тебе розбирає сміх, і він заразний.',
+    book:'Сміхотливе: жар-ягода і сніжна м’ята. Жарівка не може всидіти на місці.',riddle:'Сторінка, що хихоче: гаряче й холодне разом.'}];
+const potFx={id:null,name:'',t:0,dur:1,speed:1,scale:1,light:0,magnet:false,rainbow:false,giggle:false,hiccup:false,acc:0};
+const potion={fx:potFx,inCauldron:[],busy:false,told:false};
+const cauP=P(46,33);
+(function cauldron(){ const body=new T.Mesh(new T.SphereGeometry(.95,14,10,0,TAU,Math.PI*.3,Math.PI*.7),new T.MeshLambertMaterial({color:0x22242c,side:T.DoubleSide})); body.position.set(cauP.x,1,cauP.z); scene.add(body);
+  const rim=new T.Mesh(new T.TorusGeometry(.8,.07,6,18),matIron); rim.rotation.x=Math.PI/2; rim.position.set(cauP.x,1.45,cauP.z); scene.add(rim);
+  for(let i=0;i<3;i++){ const a=i/3*TAU; cyl(.05,.05,.55,5,matIron,cauP.x+Math.cos(a)*.65,.27,cauP.z+Math.sin(a)*.65); }
+  for(let i=0;i<5;i++){ const a=i/5*TAU, lg=cyl(.07,.07,.7,5,matDarkWood,cauP.x+Math.cos(a)*.3,.08,cauP.z+Math.sin(a)*.3); lg.rotation.z=Math.PI/2; lg.rotation.y=a; }
+  const fl=glow(0xff8a3c,1.6,.9), core=glow(0xffe0a0,.6,1); fl.position.set(cauP.x,.3,cauP.z); core.position.set(cauP.x,.25,cauP.z); scene.add(fl,core);
+  lightsC.push({x:cauP.x,y:1.2,z:cauP.z,color:0xff9a50,power:1.6,dist:11,lit:true,ph:2,spr:fl,core,base:1.3}); circles.push({x:cauP.x,z:cauP.z,r:1});
+  potion.liq=new T.Mesh(new T.CircleGeometry(.76,18),new T.MeshLambertMaterial({color:0x2a3a3a,emissive:0x000000}));
+  potion.liq.rotation.x=-Math.PI/2; potion.liq.position.set(cauP.x,1.38,cauP.z); scene.add(potion.liq); })();
+function potTint(hex){ potion.liq.material.color.setHex(hex==null?0x2a3a3a:hex); potion.liq.material.emissive.setHex(hex==null?0:hex); potion.liq.material.emissiveIntensity=.3; }
+updaters.push((t,dt)=>{ const n=potion.busy?14:potion.inCauldron.length?5:1.5; if(Math.random()<dt*n) spawnP(cauP.x+(Math.random()-.5)*1.1,1.4,cauP.z+(Math.random()-.5)*1.1,0,.5+Math.random()*.5,0,1,potion.liq.material.color.getHex(),-.2); });
+potion.cau=addIt({name:'Казан',pos:new T.Vector3(cauP.x,1.5,cauP.z),range:9,cell:idx(46,33),onHit(){
+  if(potion.busy){ toast('Тихше, тихше. Зілля ось-ось звариться.'); return; }
+  if(!potion.inCauldron.length){ Snd.puff(); burst(cauP.x,1.6,cauP.z,0xbfe0d0,10,1,.5,0); toast('Казан чекає. Торкни Іскрою баночку на полиці, а потім другу, іншу.',4200); return; }
+  potion.inCauldron.length=0; potTint(null); Snd.slide(); toast('Казан вичищено. Можна знову.'); }});
+const jars={};
+for(const k of Object.keys(ING)){ const ig=ING[k], f=wallFace(42,ig.cz,'W'), p=new T.Vector3(f.x+f.nx*.38,1.45,f.z+f.nz*.38);
+  box(.55,.08,1.6,matDarkWood,f.x+f.nx*.27,1.02,f.z);
+  const mat=new T.MeshLambertMaterial({color:0x3a4048,emissive:0x000000,transparent:true,opacity:.55});
+  const jar=cyl(.3,.34,.75,12,mat,p.x,1.43,p.z); cyl(.17,.17,.12,8,matDarkWood,p.x,1.88,p.z);
+  const jg=glow(ig.hex,1.2,0); jg.position.set(p.x,1.45,p.z); scene.add(jg);
+  const label=new T.Mesh(new T.PlaneGeometry(1.5,.32),new T.MeshLambertMaterial({map:signTex(ig.name),emissive:0x221a10})); label.position.set(f.x+f.nx*.05,2.35,f.z); label.rotation.y=f.rot; scene.add(label);
+  const J={k,ig,p,mat,jg,full:false}; jars[k]=J;
+  J.it=addIt({name:ig.name,pos:p,range:14,cone:.9,cell:idx(42,ig.cz),onHit(){ jarHit(J); }});
+  if(ig.start) fillJar(J,true); }
+function fillJar(J,inst){ J.full=true; J.mat.color.setHex(J.ig.hex); J.mat.emissive.setHex(J.ig.hex); J.mat.emissiveIntensity=.35; J.mat.opacity=.9; J.jg.material.opacity=.4;
+  if(!inst) burst(J.p.x,1.5,J.p.z,J.ig.hex,20,1.6,.6,0); }
+function jarHit(J){ if(!J.full){ Snd.deny(); toast(tr('Баночка порожня. ')+tr(J.ig.where),5200); return; }
+  if(potion.busy){ toast('Казан зайнятий: там уже вариться зілля.'); return; }
+  Snd.note(J.ig.note,.12); burst(J.p.x,1.5,J.p.z,J.ig.hex,10,1.2,.4,0);
+  const s=glow(J.ig.hex,.6,1); scene.add(s); const a=J.p.clone(), b=new T.Vector3(cauP.x,1.5,cauP.z);
+  tween(.7,k=>{ s.position.lerpVectors(a,b,k); s.position.y+=Math.sin(k*Math.PI)*1.6; },()=>{ scene.remove(s); potDrop(J.k); },false); }
+function potDrop(k){ const ig=ING[k]; burst(cauP.x,1.5,cauP.z,ig.hex,14,1.5,.5,1); Snd.puff(); if(potion.busy) return;
+  if(potion.inCauldron.includes(k)){ toast(tr('«')+tr(ig.name)+tr('» вже в казані. Додай щось інше.'),3200); return; }
+  potion.inCauldron.push(k); potTint(ig.hex);
+  if(potion.inCauldron.length===1){ if(!potion.told){ potion.told=true; toast('Один складник у казані. Додай другий, інший.',3200); } return; }
+  const key=[...potion.inCauldron].sort().join(''), rec=RECIPES.find(r=>r.key===key); potion.inCauldron.length=0; potion.busy=true;
+  potTint(rec?rec.hex:0x9a8a6a); Snd.charge();
+  setTimeout(()=>{ potion.busy=false; potTint(null); bottleOut(rec); },1200); }
+function bottleOut(rec){ const hex=rec?rec.hex:0x9a8a6a, g=new T.Group(); scene.add(g);
+  const gm=new T.MeshLambertMaterial({color:hex,emissive:hex,emissiveIntensity:.4,transparent:true,opacity:.85});
+  cyl(.16,.2,.32,10,gm,0,0,0,g); cyl(.06,.07,.16,8,gm,0,.24,0,g); cyl(.07,.07,.06,6,matDarkWood,0,.34,0,g); const gl=glow(hex,.9,.7); g.add(gl);
+  burst(cauP.x,1.6,cauP.z,hex,30,2.4,.8,1); Snd.chest();
+  const a=new T.Vector3(cauP.x,1.6,cauP.z);
+  tween(1,k=>{ const b=new T.Vector3(hero.x,hero.y+1.6,hero.z); g.position.lerpVectors(a,b,ease(k)); g.position.y+=Math.sin(k*Math.PI)*1.8; g.rotation.y=k*TAU*2; },()=>{ scene.remove(g); drink(rec); },false); }
+function potReset(){ potFx.speed=1; potFx.scale=1; potFx.light=0; potFx.magnet=false; potFx.rainbow=false; potFx.giggle=false; potFx.hiccup=false; }
+function drink(rec){ potReset(); const hex=rec?rec.hex:0x9a8a6a; burst(hero.x,hero.y+1.5,hero.z,hex,24,1.8,.7,0); Snd.ping();
+  if(!rec){ potFx.id='hic'; potFx.name='Зілля гикавки'; potFx.t=potFx.dur=8; potFx.hiccup=true; potFx.acc=0; Snd.fizz(); toast('Вийшло зілля гикавки. Ік! Минеться саме. Глянь у книгу рецептів.',4600); updPot(); return; }
+  potFx.id=rec.id; potFx.name=rec.name; potFx.t=potFx.dur=rec.dur; potFx.acc=0;
+  if(rec.id==='pot1') potFx.speed=1.6; else if(rec.id==='pot2') potFx.scale=.6; else if(rec.id==='pot3') potFx.light=1.6; else if(rec.id==='pot4') potFx.magnet=true; else if(rec.id==='pot5') potFx.rainbow=true; else potFx.giggle=true;
+  const first=!mech[rec.id].done;
+  if(first) trigger(rec.id); else toast(tr('«')+tr(rec.name)+tr('». ')+tr(rec.say),4200);
+  if(rec.id==='pot6'&&!fox.awake) setTimeout(()=>toast('Ти хихочеш сам до себе. Жарівка ще спить в Оранжереї, їй би сподобалось.',4200),first?4400:4300);
+  updPot(); }
+function updPot(){ const el=$('potion'); if(!potFx.id){ el.hidden=true; return; } el.hidden=false; el.style.top=$('duel').hidden?'':'104px'; const s=Math.ceil(potFx.t); if(el.dataset.s!==s+potFx.id+LANG){ el.dataset.s=s+potFx.id+LANG; $('potName').textContent=tr(potFx.name); $('potSec').textContent=s; } }
+const potHalo=glow(0xd8ff70,2.4,0); scene.add(potHalo);
+updaters.push((t,dt)=>{ const on=!!potFx.id;
+  if(on&&state==='play'){ potFx.t-=dt; if(potFx.t<=0){ const was=potFx.id; potFx.id=null; potReset(); updPot(); burst(hero.x,hero.y+1.2,hero.z,0xbfe0d0,12,1.2,.5,0); Snd.dissolve(); if(was!=='hic') toast('Зілля видихлося. Казан у Зіллярні завжди чекає.',3400); return; } updPot(); }
+  const sc=damp(hg.scale.x,potFx.scale,4,dt); hg.scale.setScalar(sc);
+  potHalo.position.set(hero.x,hero.y+1.3*sc,hero.z); potHalo.material.opacity=damp(potHalo.material.opacity,potFx.light?.55+.1*Math.sin(t*3):0,4,dt);
+  if(!on||state!=='play') return;
+  potFx.acc+=dt;
+  if(potFx.rainbow&&hero.speed>.5&&Math.random()<dt*40){ const c=new T.Color().setHSL((t*.4+Math.random()*.15)%1,.85,.6).getHex(); spawnP(hero.x+(Math.random()-.5)*.4,hero.y+.3+Math.random()*.4,hero.z+(Math.random()-.5)*.4,0,.3,0,1.4,c,-.05); }
+  if(potFx.speed>1&&hero.speed>3&&Math.random()<dt*14) spawnP(hero.x,hero.y+.15,hero.z,(Math.random()-.5)*.6,.4,(Math.random()-.5)*.6,.6,0x7ff0d0,0);
+  if(potFx.scale<1&&Math.random()<dt*3) spawnP(hero.x+(Math.random()-.5)*.6,hero.y+.6,hero.z+(Math.random()-.5)*.6,0,-.2,0,1.2,0xf0e8ff,.05);
+  if(potFx.giggle&&potFx.acc>1.8){ potFx.acc=0; burst(hero.x,hero.y+1.7*sc,hero.z,0xff9ad8,8,1,.6,-.5); Snd.note(84+((t*7)|0)%3*2,.08); if(fox.awake){ if(Math.random()<.5) fox.hop=1; else fox.spin=1; } }
+  if(potFx.hiccup&&potFx.acc>1.4){ potFx.acc=0; burst(hero.x,hero.y+1.6,hero.z,0xd0e8ff,10,1.1,.8,-.6); Snd.puff(); } });
+(function lectern(){ const p=P(49,31); cyl(.12,.18,1.1,6,matDarkWood,p.x,.55,p.z); const top=box(.9,.07,.65,matDarkWood,p.x,1.15,p.z); top.rotation.x=-.35;
+  const book=box(.7,.06,.5,L({color:0x6a3a5a,emissive:0x1a0a14}),p.x,1.21,p.z); book.rotation.x=-.35; const bg=glow(0xffd8a0,1,.35); bg.position.set(p.x,1.4,p.z); scene.add(bg); circles.push({x:p.x,z:p.z,r:.5});
+  addIt({name:'Книга зілль',pos:new T.Vector3(p.x,1.3,p.z),range:7,cell:idx(49,31),onHit(){ Snd.ui();
+    const known=RECIPES.filter(r=>mech[r.id].done).length, lines=['Книга зілль. Кидай у казан два різні складники: торкни Іскрою баночки на полиці. Зілля вип’єш одразу.'];
+    for(const r of RECIPES) lines.push(mech[r.id].done?r.book:r.riddle);
+    if(known===RECIPES.length) lines.push('Усі шість зілль у книзі. Ти справжній зіллєвар!');
+    say('Книга зілль',lines); }}); })();
+const ingPick=[];
+for(const [k,cx,cz] of [['J',35,10],['R',11,39],['S',43,39],['F',82,44]]){ const ig=ING[k], p=P(cx,cz), g=new T.Group(); g.position.set(p.x,p.h,p.z); scene.add(g);
+  const mat=new T.MeshLambertMaterial({color:ig.hex,emissive:ig.hex,emissiveIntensity:.5,flatShading:true}), gem=new T.Mesh(new T.OctahedronGeometry(.2),mat); gem.position.y=.9; g.add(gem);
+  const gl=glow(ig.hex,1.3,.7); gl.position.y=.9; g.add(gl);
+  const e={k,g,gem,p,cx,cz,id:'ing'+k}; ingPick.push(e);
+  defMech(e.id,inst=>{ g.visible=false; fillJar(jars[k],inst); if(!inst){ Snd.touch(4); burst(p.x,p.h+.9,p.z,ig.hex,24,2,.7,0); toast(tr('«')+tr(ig.name)+tr('»! Складник полетів на полицю в Зіллярні.'),4200); } }); }
+updaters.push((t,dt)=>{ for(const e of ingPick){ if(!e.g.visible) continue; e.gem.position.y=.9+Math.sin(t*2+e.cx)*.12; e.gem.rotation.y=t*1.5; if(Math.random()<dt*2) spawnP(e.p.x,e.p.h+.9,e.p.z,(Math.random()-.5)*.3,.4,(Math.random()-.5)*.3,.8,ING[e.k].hex,0);
+  if(state==='play'&&Math.hypot(hero.x-e.p.x,hero.z-e.p.z)<1.3&&Math.abs(hero.y-e.p.h)<1.5) trigger(e.id); } });
+for(const r of RECIPES) defMech(r.id,inst=>{
+  if(!inst){ Snd.secret(); giveSparks(3,cauP.x,1.6,cauP.z); toast(tr('Нове зілля: «')+tr(r.name)+tr('»! ')+tr(r.say),4600); }
+  if(RECIPES.every(q=>mech[q.id].done)) (inst?trigger('potAll',true):setTimeout(()=>trigger('potAll'),1800)); });
+defMech('potAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість зілль! Над казаном з’явилась картка.',4600); } spawnCard(37,P(46,35).x,1.25,P(46,35).z,{rise:inst?0:1}); });
+hints.push({x:P(47,31).x,z:P(47,31).z,r:3,text:'Казан, полиця зі складниками й книга рецептів. Торкни Іскрою баночку, і складник полетить у казан.',unless:'potAll'});
 
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
@@ -3300,6 +3485,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Годинникова вежа',[['clock1','Обід'],['clock2','Вечірній чай'],['clock3','Колискова']]],
   ['Зала ліхтариків',[['lamp1','Перша загадка'],['lamp2','Друга загадка'],['lamp3','Третя загадка']]],
   ['Світлякова галявина',[['ff1','Перші чотири'],['ff2','Вісім у банці'],['ff3','Усі дванадцять']]],
+  ['Зіллярня',[['ingJ','Жар-ягода'],['ingR','Роса з латаття'],['ingS','Зоряна сіль'],['ingF','Світлячковий пилок'],['pot1','Легкокрок'],['pot2','Пір’їнка'],['pot3','Світлячкове'],['pot4','Іскролов'],['pot5','Веселкове'],['pot6','Сміхотливе']]],
   ['Нічний сад',[['owl','Знайомство з совою Ухною'],['wish','Бажання біля фонтана'],['glampAll','Шість садових ліхтарів']]],
   ['Лабіринт',[['bun0','Вушко'],['bun1','Хвостик'],['bun2','Стрибунець'],['bun3','Пухнасте']]],
   ['Місячне озеро',[['lever1','Перша дошка'],['lever2','Друга дошка'],['lever3','Третя дошка'],['fish','Риба привіталась']]],
@@ -3356,15 +3542,15 @@ function updPlay(dt){
   if(hero.aim!=null){ hero.yaw+=angDiff(hero.yaw,hero.aim)*Math.min(1,16*dt); if(hero.castT<=0) hero.aim=null; }
   if(S.mode==='classic'){
     const turn=clamp(trn-pad.lx-pad.rx*.9,-1,1), fwd=clamp(mv+pad.ly,-1,1);
-    hero.yaw+=turn*2.7*dt; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), sp=fwd>0?5:2.5;
-    vx=fx*fwd*sp-fz*st*3.2; vz=fz*fwd*sp+fx*st*3.2; moving=Math.abs(fwd)>.05||st!==0;
+    hero.yaw+=turn*2.7*dt; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), sp=(fwd>0?5:2.5)*potFx.speed;
+    vx=fx*fwd*sp-fz*st*3.2*potFx.speed; vz=fz*fwd*sp+fx*st*3.2*potFx.speed; moving=Math.abs(fwd)>.05||st!==0;
     cam.yaw+=angDiff(cam.yaw,hero.yaw)*Math.min(1,7*dt);
     if(cam.manual>0) cam.manual-=dt; else if(moving||turn) cam.off=damp(cam.off,0,3,dt);
   } else {
     const ix=clamp(-trn+pad.lx,-1,1), iy=clamp(mv+pad.ly,-1,1), mag=Math.min(1,Math.hypot(ix,iy));
     cam.yaw+=(-pad.rx*2.3+(keys.KeyQ?1.9:0)-(keys.KeyE?1.9:0))*dt; if(pad.rx||keys.KeyQ||keys.KeyE) cam.manual=.9;
     cam.pitch=clamp(cam.pitch+pad.ry*1.2*dt,.04,.95);
-    if(mag>.12){ const cf=Math.sin(cam.yaw), cz=Math.cos(cam.yaw), wx=cf*iy-cz*ix, wz=cz*iy+cf*ix, want=Math.atan2(wx,wz); if(hero.aim==null) hero.yaw+=angDiff(hero.yaw,want)*Math.min(1,11*dt); vx=wx/Math.hypot(wx,wz)*mag*5; vz=wz/Math.hypot(wx,wz)*mag*5; moving=true;
+    if(mag>.12){ const cf=Math.sin(cam.yaw), cz=Math.cos(cam.yaw), wx=cf*iy-cz*ix, wz=cz*iy+cf*ix, want=Math.atan2(wx,wz); if(hero.aim==null) hero.yaw+=angDiff(hero.yaw,want)*Math.min(1,11*dt); vx=wx/Math.hypot(wx,wz)*mag*5*potFx.speed; vz=wz/Math.hypot(wx,wz)*mag*5*potFx.speed; moving=true;
       if(cam.manual>0) cam.manual-=dt; else cam.yaw+=angDiff(cam.yaw,hero.yaw)*Math.min(1,1.3*dt)*(iy>-.3?1:0); }
   }
   if(S.mode==='classic') cam.pitch=clamp(cam.pitch+pad.ry*1.2*dt,.04,.95);
@@ -3381,7 +3567,7 @@ function updPlay(dt){
   if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; if(pr.dataset.n!==target.name){ pr.dataset.n=target.name; pr.innerHTML=tr('<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
   else { reticle.visible=false; pr.classList.remove('on'); }
   // pickups
-  for(const e of sparkList){ if(e.gone) continue; const dx=hero.x-e.s.position.x, dz=hero.z-e.s.position.z, d2=dx*dx+dz*dz, dy=Math.abs(hero.y+.95-e.y); if(dy<1.6&&d2<5.3){ const d=Math.sqrt(d2)||1, k=Math.min(1,9*dt/d); e.s.position.x+=dx*k; e.s.position.z+=dz*k; if(d2<.75) takeSpark(e); } }
+  for(const e of sparkList){ if(e.gone) continue; const dx=hero.x-e.s.position.x, dz=hero.z-e.s.position.z, d2=dx*dx+dz*dz, dy=Math.abs(hero.y+.95-e.y); if(potFx.magnet&&zone[idx(cellOf(e.x),cellOf(e.z))]===zone[idx(cellOf(hero.x),cellOf(hero.z))]?dy<3.5&&d2<81:dy<1.6&&d2<5.3){ const d=Math.sqrt(d2)||1, k=Math.min(1,9*dt/d); e.s.position.x+=dx*k; e.s.position.z+=dz*k; if(d2<.75) takeSpark(e); } }
   for(const n in cardEnts){ const e=cardEnts[n]; if(e.rise<1) continue; const dx=hero.x-e.x, dz=hero.z-e.z; if(dx*dx+dz*dz<e.r*e.r&&Math.abs(hero.y+1.2-e.y0)<2.2){ collectCard(e); } }
   // zone + hints
   const zn=zone[idx(cellOf(hero.x),cellOf(hero.z))]; if(zn&&zn!==lastZone){ if(!lastZone||ZONE[zn].name!==ZONE[lastZone].name) showZone(ZONE[zn].name); Snd.setOpen(!!ZONE[zn].open); lastZone=zn; }
@@ -3402,7 +3588,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
   for(const e of sparkList){ if(e.gone) continue; e.s.position.y=e.y+Math.sin(time*2.2+e.ph)*.12; e.c.position.copy(e.s.position); const s=.46+Math.sin(time*5+e.ph)*.07; e.s.scale.set(s,s,1); }
   for(const n in cardEnts){ const e=cardEnts[n]; if(e.rise<1){ e.rise=Math.min(1,e.rise+dt*.7); } e.g.position.y=e.y0-e.riseFrom*(1-ease(e.rise))+Math.sin(time*1.6+e.ph)*.1; e.m.rotation.y=time*1.3+e.ph; }
   if(state==='play') updBolts(dt); updP(dt); animHero(dt); updLights(time,hero.x,hero.z);
-  { const zi=ZONE[zone[idx(cellOf(hero.x),cellOf(hero.z))]]; ambK=damp(ambK,(zi&&zi.amb)||1,2.5,dt); ambL.intensity=.8*ambK; hemiL.intensity=.4*ambK; moonDir.intensity=.42*ambK; heroLight.intensity=.8*(.4+.6*ambK); }
+  { const zi=ZONE[zone[idx(cellOf(hero.x),cellOf(hero.z))]]; ambK=damp(ambK,(zi&&zi.amb)||1,2.5,dt); ambL.intensity=.8*ambK; hemiL.intensity=.4*ambK; moonDir.intensity=.42*ambK; heroLight.intensity=.8*(.4+.6*ambK)+potFx.light; }
   heroLight.position.set(hero.x+Math.sin(hero.yaw)*.4,hero.y+2.1,hero.z+Math.cos(hero.yaw)*.4);
   updCamera(dt,state==='pause'||state==='title'); sky.position.copy(camera.position); stars.position.copy(camera.position); moon.position.set(camera.position.x-70,camera.position.y+120,camera.position.z+120);
   dust(time,hero.x,hero.y,hero.z); flies(time);
@@ -3485,7 +3671,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS};
+window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
