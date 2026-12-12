@@ -487,8 +487,6 @@ async function portraits() {
   await snap('34-portraits'); await talkThrough(); await waitState('play', 3);
   await grabCard(25, 82, 6);
   check('картка 25: Портретна зала', await hasCard(25));
-  for (let i = 0; i < 120 && !(await has('finale')); i++) await page.waitForTimeout(100);   // салют стартує за setTimeout
-  check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
   await tp(77, 6, W); await cast('До холу'); await waitState('play', 5); await gw(0.5);
   check('двері зали ведуть у хол', (await zoneNow()) === 2);
 }
@@ -735,8 +733,10 @@ async function grounds() {
   await tp(39, 71, S); await cast('Озеро');
   check('риба вистрибує з озера', await has('fish'));
   for (const [fx, fz, yaw] of [[35, 74, S], [57, 74, S], [44, 82, E]]) { await tp(fx, fz, yaw); await cast('Важіль'); }
-  for (let t = 0; t < 30 && !(await has('bridgeAll')); t++) await page.waitForTimeout(100);
-  check('три дошки піднялися з води', (await has('bridgeAll')) && (await g(() => [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0))));
+  const planksUp = () => g(() => [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0));
+  await gw(2);   // дошки виринають тривнем в ігровому часі, картка з'являється за setTimeout
+  for (let t = 0; t < 100 && !((await has('bridgeAll')) && (await planksUp())); t++) await page.waitForTimeout(100);
+  check('три дошки піднялися з води', (await has('bridgeAll')) && (await planksUp()));
   await tp(46, 71, S); await hold('KeyW', 2.2);
   check('містком можна дійти до острова', (await g(() => Math.floor(window.__g.hero.z / 2))) >= 75);
   await snap('48-lake');
@@ -752,6 +752,8 @@ async function grounds() {
   await snap('49-herbs');
   await grabCard(39, 70, 63);
   check('картка 39: Трав’яний город', await hasCard(39));
+  for (let i = 0; i < 120 && !(await has('finale')); i++) await page.waitForTimeout(100);   // салют стартує за setTimeout
+  check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
   await tp(46, 60, N); await cast('До замку'); await waitState('play', 5); await gw(0.5);
   check('двері саду ведуть назад у хол', (await zoneNow()) === 2);
 }
