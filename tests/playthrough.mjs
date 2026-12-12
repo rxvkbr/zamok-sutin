@@ -794,7 +794,7 @@ async function grounds() {
 async function dawnNight() {
   const day = () => g(() => window.__sutinDay.k);
   await tp(37, 33, E); await cast('Циферблат');
-  await gw(3.2);   // світанок настає за три секунди ігрового часу
+  await gw(4);   // Іскра летить до циферблата, а світанок настає за три секунди ігрового часу
   check('циферблат кличе світанок', (await has('dawn')) && (await day()) === 1, String(await day()));
   check('світанок збережено окремим ключем', (await g(() => localStorage.getItem('sutin.daytime.v1'))) === 'dawn');
   await tp(48, 65, S); await gw(0.4); await snap('62-dawn-garden');
@@ -805,7 +805,7 @@ async function dawnNight() {
   await tp(41, 64, N); await gw(0.4);
   check('метелика на світанку немає', (await g(() => window.__g.target && window.__g.target.name)) !== 'Місячний метелик');
   await tp(37, 33, E); await cast('Циферблат');
-  await gw(3.2);
+  await gw(4);
   check('циферблат повертає ніч', (await day()) === 0 && (await g(() => localStorage.getItem('sutin.daytime.v1'))) === 'night');
   await tp(41, 64, N); await gw(0.4); await cast('Місячний метелик'); await gw(0.4);
   check('місячний метелик прилітає вночі після першого світанку', await has('nightMoth'));
