@@ -803,7 +803,7 @@ const EN={
   "Карти сузір’їв тут видно лише в Сяйві. Його вчать у Класі заклять: повернись сюди потім.": "The star charts here only show in the Radiance. It is taught in the Spell Class: come back afterwards.",
   "За цими дверима зорі, але читати їх уміє лише Сяйво. Спершу Клас заклять.": "There are stars behind this door, but only the Radiance can read them. The Spell Class comes first.",
   "На трьох стінах ледь видно карти сузір’їв. Підійди до кожної й кинь Сяйво: клавіша X.": "Star charts are faintly visible on three walls. Go up to each one and cast the Radiance: the X key.",
-  "Кожна зоря на карті має колір свого каменя. Почни з зорі в колі й торкай камені Іскрою за стрілками.": "Each star on a chart has the colour of its stone. Start from the circled star and touch the stones with the Spark along the arrows.",
+  "Кожна точка на карті це камінь у колі навколо телескопа, як згори, коли стоїш лицем до карти. Почни з зорі в колі, далі за номерами, і торкай камені Іскрою.": "Each dot on a chart is a stone in the ring round the telescope, seen from above as you face the chart. Start with the circled star, then follow the numbers, touching the stones with the Spark.",
   "»: ": "”: ",
   " з ": " of ",
   "Ще два: карти навпроти дверей і праворуч від них.": "Two more: the charts opposite the door and to its right.",
@@ -812,7 +812,7 @@ const EN={
   "Лишилось одне: карта ліворуч від дверей.": "One left: the chart to the left of the door.",
   "Лишилось одне: карта навпроти дверей.": "One left: the chart opposite the door.",
   "Лишилось одне: карта праворуч від дверей.": "One left: the chart to the right of the door.",
-  "Карти сузір’їв на стінах видно в Сяйві. Зорі на карті й камені мають однакові кольори.": "The star charts on the walls show in the Radiance. The stars on a chart and the stones share their colours.",
+  "Карти сузір’їв на стінах видно в Сяйві. Точка на карті це камінь того ж кольору; іди від зорі в колі за номерами.": "The star charts on the walls show in the Radiance. A dot on a chart is the stone of the same colour; go from the circled star by the numbers.",
   "Сузір’я «": "The constellation “",
   "» засвітилось над дахом.": "” lights up above the roof.",
   "Телескоп": "Telescope",
@@ -2318,20 +2318,27 @@ const CONST_LEFT={'star2,star3':'Ще два: карти навпроти две
 for(const c of CONST) defMech(c.id,inst=>{ constDone++; drawConstellation(c,inst); if(!inst){ Snd.secret(); const left=CONST.filter(o=>!mech[o.id].done).map(o=>o.id).join(','), more=CONST_LEFT[left];
     toast(tr('Сузір’я «')+tr(c.name)+tr('» засвітилось над дахом.')+(more?' '+tr(more):''),more?6200:4200); giveSparks(5,P(OBS.cx,OBS.cz).x,2,P(OBS.cx,OBS.cz).z); }
   if(constDone>=3) (inst?trigger('starsAll',true):setTimeout(()=>trigger('starsAll'),1400)); });
-function chartTex(c){ return (g,w,h)=>{ g.clearRect(0,0,w,h); const ctr=P(OBS.cx,OBS.cz), X=s=>w/2+(s.p.x-ctr.x)*22, Y=s=>h*.44+(s.p.z-ctr.z)*13;
+/* a chart is the ring seen from above, turned the way you see the room when you face that wall: up on the chart is
+   towards the wall, right is your right. The gold ring in the middle is the telescope; numbers give the order and sit beside each star, outside the start ring. */
+function chartTex(c,d){ const n=d==='N'?[0,1]:d==='S'?[0,-1]:d==='E'?[-1,0]:[1,0], Rr=d==='N'||d==='S'?[n[1],0]:[0,-n[0]];
+  return (g,w,h)=>{ g.clearRect(0,0,w,h); const ctr=P(OBS.cx,OBS.cz), cy=h*.42, dx=s=>s.p.x-ctr.x, dz=s=>s.p.z-ctr.z,
+    X=s=>w/2+(dx(s)*Rr[0]+dz(s)*Rr[1])*22, Y=s=>cy+(dx(s)*n[0]+dz(s)*n[1])*10;
   const hex=s=>'#'+s.col.getHexString();
   g.strokeStyle='#bff4ec'; g.fillStyle='#bff4ec'; g.lineWidth=4; g.lineJoin='round'; g.beginPath(); c.seq.forEach((k,i)=>{ const s=starStones[k]; i?g.lineTo(X(s),Y(s)):g.moveTo(X(s),Y(s)); }); g.stroke();
   for(let i=1;i<c.seq.length;i++){ const a=starStones[c.seq[i-1]], b=starStones[c.seq[i]], mx=(X(a)+X(b))/2, my=(Y(a)+Y(b))/2, an=Math.atan2(Y(b)-Y(a),X(b)-X(a));
     g.beginPath(); g.moveTo(mx+Math.cos(an)*9,my+Math.sin(an)*9); g.lineTo(mx+Math.cos(an+2.5)*9,my+Math.sin(an+2.5)*9); g.lineTo(mx+Math.cos(an-2.5)*9,my+Math.sin(an-2.5)*9); g.closePath(); g.fill(); }
   for(const s of starStones){ g.fillStyle=hex(s); g.beginPath(); g.arc(X(s),Y(s),c.seq.includes(s.k)?11:4,0,TAU); g.fill(); }
-  const f=starStones[c.seq[0]]; g.strokeStyle=hex(f); g.lineWidth=3; g.beginPath(); g.arc(X(f),Y(f),20,0,TAU); g.stroke(); g.fillStyle='#bff4ec';
-  g.font='italic 34px Georgia, "Times New Roman", serif'; g.textAlign='center'; g.fillText(tr(c.name),w/2,h-26); }; }
-addWriting('lite:ch1',38,38,'N',3.4,1.7,2.6,chartTex(CONST[0]),.1);
-addWriting('lite:ch2',45,42,'E',3.4,1.7,2.6,chartTex(CONST[1]),.1);
-addWriting('lite:ch3',38,47,'S',3.4,1.7,2.6,chartTex(CONST[2]),.1);
+  const f=starStones[c.seq[0]]; g.strokeStyle=hex(f); g.lineWidth=3; g.beginPath(); g.arc(X(f),Y(f),20,0,TAU); g.stroke();
+  g.strokeStyle='#e8c46a'; g.fillStyle='#e8c46a'; g.lineWidth=3; g.beginPath(); g.arc(w/2,cy,9,0,TAU); g.stroke(); g.beginPath(); g.arc(w/2,cy,3,0,TAU); g.fill();
+  g.font='bold 24px Georgia, "Times New Roman", serif'; g.textAlign='center'; g.textBaseline='middle';
+  c.seq.forEach((k,i)=>{ const s=starStones[k], vx=X(s)-w/2, vy=Y(s)-cy, L=Math.hypot(vx,vy)||1; g.fillStyle=hex(s); g.fillText(String(i+1),X(s)+(vx>=0?34:-34),Y(s)+vy/L*8); });
+  g.fillStyle='#bff4ec'; g.textBaseline='alphabetic'; g.font='italic 34px Georgia, "Times New Roman", serif'; g.fillText(tr(c.name),w/2,h-14); }; }
+addWriting('lite:ch1',38,38,'N',3.4,1.7,2.6,chartTex(CONST[0],'N'),.1);
+addWriting('lite:ch2',45,42,'E',3.4,1.7,2.6,chartTex(CONST[1],'E'),.1);
+addWriting('lite:ch3',38,47,'S',3.4,1.7,2.6,chartTex(CONST[2],'S'),.1);
 const chartLit=()=>mech['lite:ch1'].done||mech['lite:ch2'].done||mech['lite:ch3'].done, starAny=()=>CONST.some(c=>mech[c.id].done);
 hints.push({x:P(33,42).x,z:P(33,42).z,r:3,text:'На трьох стінах ледь видно карти сузір’їв. Підійди до кожної й кинь Сяйво: клавіша X.',when:()=>mech.learn.done&&!chartLit()});
-hints.push({x:P(36,42).x,z:P(36,42).z,r:3.5,text:'Кожна зоря на карті має колір свого каменя. Почни з зорі в колі й торкай камені Іскрою за стрілками.',when:()=>chartLit()&&!starAny()});
+hints.push({x:P(OBS.cx,OBS.cz).x,z:P(OBS.cx,OBS.cz).z,r:13,ms:9000,text:'Кожна точка на карті це камінь у колі навколо телескопа, як згори, коли стоїш лицем до карти. Почни з зорі в колі, далі за номерами, і торкай камені Іскрою.',when:()=>chartLit()&&!starAny()});
 /* the telescope: after all three constellations it shows a shower of falling starStones */
 const scope=(function(){ const p=P(OBS.cx,OBS.cz); cyl(.55,.7,.5,10,matIron,p.x,.25,p.z); cyl(.08,.1,1.3,6,matIron,p.x,1,p.z); circles.push({x:p.x,z:p.z,r:.8});
   const tube=new T.Group(); tube.position.set(p.x,1.7,p.z); scene.add(tube); const t=cyl(.16,.24,2.2,10,matGold,0,0,0,tube); t.rotation.x=-1.0; t.position.set(0,.4,-.5);
@@ -3837,7 +3844,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Трав’яний город',[['scare','Знайомство з Гарбузиком'],['herb0','М’ята'],['herb1','Чебрець'],['herb2','Ромашка'],['herb3','Лаванда'],['herb4','Шавлія'],['herb5','Меліса']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
-const DIARY_TIP={'Обсерваторія':'Карти сузір’їв на стінах видно в Сяйві. Зорі на карті й камені мають однакові кольори.'};
+const DIARY_TIP={'Обсерваторія':'Карти сузір’їв на стінах видно в Сяйві. Точка на карті це камінь того ж кольору; іди від зорі в колі за номерами.'};
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('razomPanel').hidden=true; $('friendsPanel').hidden=true; buildDiary(); } Snd.ui(); }
 function buildDiary(){ const L=$('diaryList'); L.textContent='';
   for(const [area,items] of DIARY){ const got=items.filter(([id])=>mech[id]&&mech[id].done), d=document.createElement('section'); d.className='dy'+(got.length===items.length?' full':'');
@@ -3918,7 +3925,7 @@ function updPlay(dt){
   for(const n in cardEnts){ const e=cardEnts[n]; if(e.rise<1) continue; const dx=hero.x-e.x, dz=hero.z-e.z; if(dx*dx+dz*dz<e.r*e.r&&Math.abs(hero.y+1.2-e.y0)<2.2){ collectCard(e); } }
   // zone + hints
   const zn=zone[idx(cellOf(hero.x),cellOf(hero.z))]; if(zn&&zn!==lastZone){ if(!lastZone||ZONE[zn].name!==ZONE[lastZone].name) showZone(ZONE[zn].name); Snd.setOpen(!!ZONE[zn].open); lastZone=zn; }
-  hintT-=dt; if(hintT<=0){ hintT=.3; for(let i=0;i<hints.length;i++){ const h=hints[i]; if(hintSeen.has(i)) continue; if(h.unless&&mech[h.unless]&&mech[h.unless].done){ hintSeen.add(i); continue; } if(h.when&&!h.when()) continue; const dx=hero.x-h.x, dz=hero.z-h.z; if(dx*dx+dz*dz<h.r*h.r&&toastT<=0){ hintSeen.add(i); toast(h.text,5200); break; } } }
+  hintT-=dt; if(hintT<=0){ hintT=.3; for(let i=0;i<hints.length;i++){ const h=hints[i]; if(hintSeen.has(i)) continue; if(h.unless&&mech[h.unless]&&mech[h.unless].done){ hintSeen.add(i); continue; } if(h.when&&!h.when()) continue; const dx=hero.x-h.x, dz=hero.z-h.z; if(dx*dx+dz*dz<h.r*h.r&&toastT<=0){ hintSeen.add(i); toast(h.text,h.ms||5200); break; } } }
 }
 /* animWizard poses one wizard from its state w (x, y, z, yaw, speed, phase, castT, emo); the hero and friends share it */
 function animWizard(P_,hg,w){ const k=clamp(w.speed/5,0,1), s=Math.sin(w.phase);
