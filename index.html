@@ -119,10 +119,11 @@ button,input{font:inherit;color:inherit}
     <p class="lead">Нічний замок школи магії. Знайди картки чаклунів, сховані в тайниках, і зазирни на урок до Класу заклять.</p>
     <ul class="keys">
       <li><b>W A S D</b> або стрілки: рух і поворот, <b>Q E</b>: крок убік</li>
-      <li><b>Пробіл</b> або клік: закляття «Іскра»</li>
+      <li><b>Пробіл</b>: закляття «Іскра» в те, що перед тобою</li>
+      <li><b>Мишка</b>: наведи курсор на предмет і клацни, щоб пустити туди «Іскру»</li>
       <li><b>X</b>: закляття «Сяйво», коли вивчиш його в Класі заклять</li>
       <li><b>C</b> або правий клік: закляття «Щит», коли вивчиш його в Дуельному клубі</li>
-      <li><b>Тягни тачпадом</b>: оглянутись, двома пальцями: ближче й далі</li>
+      <li><b>Тягни мишкою чи тачпадом</b>: повернутись і оглянутись, коліщатко чи два пальці: ближче й далі</li>
       <li><b>Esc</b> або <b>P</b>: пауза</li>
       <li><b>Геймпад</b>: лівий стік рухає, <b>A</b>: закляття, <b>Start</b>: пауза</li>
     </ul>
@@ -923,6 +924,7 @@ const EN={
   "Сторінка не дозволила повний екран.": "The page would not allow full screen.",
   "Іскра сама знаходить ціль: підійди й натисни Пробіл, коли з’явиться позначка.": "The Spark finds its own target: walk up and press Space when the marker appears.",
   "<kbd>Пробіл</kbd> Іскра → ": "<kbd>Space</kbd> Spark → ",
+  "<kbd>Клік</kbd> Іскра → ": "<kbd>Click</kbd> Spark → ",
   "Повернутися до замку": "Return to the castle",
   "Нічний сад. На захід лабіринт, на південь озеро, на схід город. Кам’яна сова знає, куди далі.": "The Night Garden. The maze lies west, the lake south, the herb plot east. The stone owl knows where to go next.",
   "Лавка": "Bench",
@@ -1078,7 +1080,7 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
   for(const [sel,mode,t] of [
     ['#cOrb small','t','Radiance'],['#cShield small','t','Shield'],['#reveal small','t','New card'],['#talk small','t','Space: next'],['#rune h4','t','The Radiance rune'],
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
-    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
+    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b>: the Spark spell at what is in front of you</li><li><b>Mouse</b>: point at a thing and click to send the Spark there</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag with the mouse or touchpad</b>: turn and look around, wheel or two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
     ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mRazom','f','Play together '],['#razomPanel h3','t','Play together'],['#rzAbout','t','Play in one castle with friends, up to four together. Share the code only with people you know: it lasts two hours.'],['#emotes [data-k="0"] span','t','Wave'],['#emotes [data-k="1"] span','t','Bow'],['#emotes [data-k="2"] span','t','Heart'],['#mGC','t','Achievements'],['#mFriends','t','Friends'],['#friendsPanel h3','t','Friends in the castle'],['#fAdd','t','Invite a friend'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
@@ -3314,12 +3316,31 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state
 ['pointerdown','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(!document.hidden) Snd.resume(true); },{capture:true,passive:true}));
 window.addEventListener('pageshow',()=>{ if(!document.hidden) Snd.resume(); });
 window.__sutinAudio={ sleep(){ Snd.suspend(); }, wake(){ Snd.resume(); } };   // застосунок для iOS кличе це сам, коли його згортають і відкривають
-let drag=null;
-canvas.addEventListener('pointerdown',e=>{ if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
-canvas.addEventListener('pointermove',e=>{ if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
-  if(drag.moved>6){ if(S.mode==='classic') cam.off=clamp(cam.off-dx*.006,-2.6,2.6); else cam.yaw-=dx*.006; cam.pitch=clamp(cam.pitch+dy*.004,.04,.95); cam.manual=1.2; } });
-function endDrag(){ if(!drag) return; const quick=performance.now()-drag.t<320&&drag.moved<7; drag=null; if(quick&&state==='play') cast(); }
+/* Mouse and trackpad: the cursor aims. pickAt() takes the interactable nearest the cursor on screen (within its own range and in the
+   hero's sight, no facing cone), so the ring follows the cursor and a click casts there, turning the hero toward it. A click on empty
+   space casts at the ring if there is one, otherwise toward the cursor. Dragging turns the hero with the camera in classic mode, and
+   the camera alone in relative mode. Touch and the gamepad still aim by facing; a touch drag works as before. */
+let drag=null; const mouse={in:false,x:0,y:0,t:-1e9,over:null}, _pv=new T.Vector3(), _ray=new T.Raycaster();
+const isMouse=e=>e.pointerType==='mouse'||e.pointerType==='pen';
+function mouseAimOn(){ return mouse.in&&!(drag&&drag.moved>6)&&performance.now()-mouse.t<6000; }
+function pickAt(px,py){ const r=canvas.getBoundingClientRect(), R=Math.max(44,Math.min(r.width,r.height)*.085), ey=hero.y+1.3; let best=null, bs=1e9;
+  for(const it of interactables){ if(!it.enabled) continue; const dx=it.pos.x-hero.x, dz=it.pos.z-hero.z, d=Math.sqrt(dx*dx+dz*dz); if(d>it.range||d<.25) continue; if(Math.abs(it.pos.y-ey)>5) continue;
+    _pv.copy(it.pos).project(camera); if(_pv.z>1||_pv.z<-1) continue; const sd=Math.hypot(r.left+(_pv.x+1)/2*r.width-px,r.top+(1-_pv.y)/2*r.height-py); if(sd>R) continue;
+    if(!los(hero.x,ey,hero.z,it.pos.x,it.pos.y,it.pos.z,it.cell)) continue; const s=(sd+d*3)*(it.w||1); if(s<bs){ bs=s; best=it; } }
+  return best; }
+/* where a click on empty space sends the Spark: toward the point under the cursor at wand height, or along the cursor ray */
+function cursorYaw(px,py){ const r=canvas.getBoundingClientRect(); _ray.setFromCamera({x:(px-r.left)/r.width*2-1,y:1-(py-r.top)/r.height*2},camera); const o=_ray.ray.origin, d=_ray.ray.direction, h=hero.y+1.3;
+  if(d.y<-1e-3){ const t=(h-o.y)/d.y, x=o.x+d.x*t, z=o.z+d.z*t; if(t>0&&Math.hypot(x-hero.x,z-hero.z)>.6) return Math.atan2(x-hero.x,z-hero.z); }
+  return Math.atan2(d.x,d.z); }
+canvas.addEventListener('pointerdown',e=>{ if(isMouse(e)){ mouse.in=true; mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=performance.now(); } if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0,mouse:isMouse(e)}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
+canvas.addEventListener('pointermove',e=>{ if(isMouse(e)){ mouse.in=true; mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=performance.now(); }
+  if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(drag.moved>6){ if(S.mode==='classic'){ if(drag.mouse){ hero.yaw-=dx*.006; cam.yaw-=dx*.006; } else cam.off=clamp(cam.off-dx*.006,-2.6,2.6); } else cam.yaw-=dx*.006; cam.pitch=clamp(cam.pitch+dy*.004,.04,.95); cam.manual=1.2; } });
+function endDrag(){ if(!drag) return; const d=drag, quick=performance.now()-d.t<320&&d.moved<7; drag=null; if(!quick||state!=='play') return;
+  if(!d.mouse){ cast(); return; }
+  const tg=pickAt(d.sx,d.sy)||target; cast(tg?{tg}:{yaw:cursorYaw(d.sx,d.sy)}); }
 canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',()=>{ drag=null; });
+canvas.addEventListener('pointerleave',e=>{ if(isMouse(e)) mouse.in=false; });
 canvas.addEventListener('wheel',e=>{ if(state!=='play') return; e.preventDefault(); cam.want=clamp(cam.want+e.deltaY*.006,2.8,8.5); },{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('click',()=>{ if(state==='talk') talkNext(); });
@@ -3476,9 +3497,11 @@ function findTarget(){ let best=null, bs=1e9; const fx=Math.sin(hero.yaw), fz=Ma
   for(const it of interactables){ if(!it.enabled) continue; const dx=it.pos.x-hero.x, dz=it.pos.z-hero.z, d=Math.sqrt(dx*dx+dz*dz); if(d>it.range||d<.25) continue; if(Math.abs(it.pos.y-ey)>5) continue; const dot=(dx*fx+dz*fz)/d; if(dot<it.cone) continue; if(!los(hero.x,ey,hero.z,it.pos.x,it.pos.y,it.pos.z,it.cell)) continue; const s=d*(1.7-dot)*(it.w||1); if(s<bs){ bs=s; best=it; } }
   return best; }
 const SPARK_COLS=[0x8ff0e0,0xff8ad8,0xffd36a,0xb0a4ff,0x8dff9a,0xff9a5a]; let sparkN=0;
-function cast(){ if(state!=='play'||hero.cool>0) return; const col=SPARK_COLS[sparkN++%SPARK_COLS.length]; castGlow('spark',col); hero.cool=.48; hero.castT=.34; Snd.cast();
-  const tg=target; if(tg) hero.aim=Math.atan2(tg.pos.x-hero.x,tg.pos.z-hero.z);
-  const yaw=tg?hero.aim:hero.yaw, o=wandTip();
+/* aim (from the mouse) is {tg} or {yaw}; keys, the pad and touch call cast() and shoot at the ring */
+function cast(aim){ if(state!=='play'||hero.cool>0) return; const col=SPARK_COLS[sparkN++%SPARK_COLS.length]; castGlow('spark',col); hero.cool=.48; hero.castT=.34; Snd.cast();
+  if(!aim||!(aim.tg||aim.yaw!=null)) aim=null; const tg=aim?aim.tg||null:target; let yaw=hero.yaw;
+  if(tg) yaw=hero.aim=Math.atan2(tg.pos.x-hero.x,tg.pos.z-hero.z); else if(aim) yaw=hero.aim=aim.yaw;
+  const o=wandTip();
   const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,col,s:glow(col,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,col,8,1.6,.3,0); netCast(col,tg,yaw); }
 function updBolts(dt){ let lit=null;
   for(let i=bolts.length-1;i>=0;i--){ const b=bolts[i], step=17*dt; let done=false;
@@ -3882,9 +3905,10 @@ function updPlay(dt){
   hero.phase+=hero.speed*dt*2.1; hero.stepAcc+=hero.speed*dt; if(hero.stepAcc>1.55){ hero.stepAcc=0; Snd.step(zone[idx(cellOf(hero.x),cellOf(hero.z))]===ZN.YARD); }
   if(hero.cool>0) hero.cool-=dt; if(hero.castT>0) hero.castT-=dt;
   // target + prompt
-  target=findTarget(); const pr=$('prompt');
-  if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; if(pr.dataset.n!==target.name){ pr.dataset.n=target.name; pr.innerHTML=tr('<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
-  else { reticle.visible=false; pr.classList.remove('on'); }
+  const over=mouseAimOn()?pickAt(mouse.x,mouse.y):null; target=over||findTarget(); const pr=$('prompt');
+  if(over!==mouse.over){ mouse.over=over; canvas.style.cursor=over?'pointer':''; }
+  if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; const pn=(over?'m:':'k:')+target.name; if(pr.dataset.n!==pn){ pr.dataset.n=pn; pr.innerHTML=tr(over?'<kbd>Клік</kbd> Іскра → ':'<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
+  else { reticle.visible=false; pr.classList.remove('on'); if(mouse.over){ mouse.over=null; canvas.style.cursor=''; } }
   // pickups
   for(const e of sparkList){ if(e.gone) continue; const dx=hero.x-e.s.position.x, dz=hero.z-e.s.position.z, d2=dx*dx+dz*dz, dy=Math.abs(hero.y+.95-e.y); if(potFx.magnet&&zone[idx(cellOf(e.x),cellOf(e.z))]===zone[idx(cellOf(hero.x),cellOf(hero.z))]?dy<3.5&&d2<81:dy<1.6&&d2<5.3){ const d=Math.sqrt(d2)||1, k=Math.min(1,9*dt/d); e.s.position.x+=dx*k; e.s.position.z+=dz*k; if(d2<.75) takeSpark(e); } }
   for(const n in cardEnts){ const e=cardEnts[n]; if(e.rise<1) continue; const dx=hero.x-e.x, dz=hero.z-e.z; if(dx*dx+dz*dz<e.r*e.r&&Math.abs(hero.y+1.2-e.y0)<2.2){ collectCard(e); } }
@@ -3999,6 +4023,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
 window.__g={zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
+Object.assign(window.__g,{mouse,pickAt,mouseAimOn,screenOf(p){ const r=canvas.getBoundingClientRect(); _pv.copy(p).project(camera); return {x:r.left+(_pv.x+1)/2*r.width,y:r.top+(1-_pv.y)/2*r.height,front:_pv.z<1}; }});
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
 })();
 </script>

@@ -64,6 +64,36 @@ await page.click('#btnStart');
 await gw(0.5);
 check('гра стартує', (await g(() => window.__g.state)) === 'play');
 
+// ---------- мишка: курсор цілить, клік пускає Іскру, тягнення повертає ----------
+async function mouseAim() {
+  const NAME = 'Ліхтар статуї';
+  await tp(20, 14, N);
+  await g(NAME => { const G = window.__g, it = G.interactables.find(i => i.name === NAME), a = Math.atan2(it.pos.x - G.hero.x, it.pos.z - G.hero.z) + 0.95; G.hero.yaw = a; G.cam.yaw = a; }, NAME);
+  await gw(0.4);
+  check('мишка: без курсора ліхтар збоку не в цілі', (await g(() => window.__g.target && window.__g.target.name)) !== NAME);
+  const at = await g(NAME => { const G = window.__g; return G.screenOf(G.interactables.find(i => i.name === NAME).pos); }, NAME);
+  check('мишка: ліхтар видно на екрані', at.front && at.x > 0 && at.x < 640 && at.y > 0 && at.y < 360, Math.round(at.x) + ',' + Math.round(at.y));
+  await page.mouse.move(at.x - 30, at.y - 30); await page.mouse.move(at.x, at.y, { steps: 3 }); await gw(0.4);
+  const t = await g(() => window.__g.target && window.__g.target.name);
+  check('мишка: курсор наводить ціль на ліхтар', t === NAME, 'бачу: ' + t);
+  check('мишка: підказка каже «Клік»', /Клік/.test(await page.innerHTML('#prompt')));
+  check('мишка: курсор-рука над ціллю', (await g(() => document.getElementById('view').style.cursor)) === 'pointer');
+  await g(NAME => { const it = window.__g.interactables.find(i => i.name === NAME); window.__mHit = 0; it.__orig = it.onHit; it.onHit = () => { window.__mHit++; }; }, NAME);
+  await page.mouse.click(at.x, at.y); await gw(1.2);
+  check('мишка: клік пускає Іскру в ціль під курсором', (await g(() => window.__mHit)) === 1);
+  const turned = await g(NAME => { const G = window.__g, it = G.interactables.find(i => i.name === NAME), a = Math.atan2(it.pos.x - G.hero.x, it.pos.z - G.hero.z), d = Math.atan2(Math.sin(a - G.hero.yaw), Math.cos(a - G.hero.yaw)); return Math.abs(d); }, NAME);
+  check('мишка: герой обертається до цілі', turned < 0.35, turned.toFixed(2));
+  await g(NAME => { const it = window.__g.interactables.find(i => i.name === NAME); it.onHit = it.__orig; delete it.__orig; }, NAME);
+  const y0 = await g(() => window.__g.hero.yaw);
+  await page.mouse.move(320, 250); await page.mouse.down(); await page.mouse.move(400, 250, { steps: 6 }); await page.mouse.up(); await gw(0.2);
+  const dy = Math.abs((await g(() => window.__g.hero.yaw)) - y0);
+  check('мишка: тягнення повертає героя', dy > 0.2, dy.toFixed(2));
+  check('мишка: тягнення не пускає Іскру', (await g(() => window.__g.hero.castT)) <= 0);
+  await g(() => { const m = window.__g.mouse; m.in = false; m.t = -1e9; });   // далі клавіатура: ціль знову за поглядом
+  await gw(0.3);
+  await snap('01m-mouse');
+}
+
 // ---------- замок ----------
 async function castle() {
   const z0 = await g(() => window.__g.hero.z);
@@ -969,6 +999,7 @@ async function pauseAndSave() {
 }
 
 try {
+  await mouseAim();
   await castle();
   await lesson();
   await radianceCastle();
