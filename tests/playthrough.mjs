@@ -925,7 +925,10 @@ async function pauseAndSave() {
   const px = () => page.evaluate(() => { const c = document.querySelector('#cardsGrid canvas'); return c.toDataURL().length + ':' + c.getContext('2d').getImageData(0, 0, 256, 366).data.reduce((a, v, i) => (a + v * (i % 97)) % 1000003, 0); });
   const f1 = await px(); await page.waitForTimeout(700); const f2 = await px();
   check('картки в галереї рухаються', f1 !== f2);
-  await page.click('#cardsGrid .lc'); await page.waitForTimeout(500); await snap('28-card-view');
+  // 40 живих карток на програмному WebGL (Windows CI) надовго займають сторінку, і page.click ловив 30-секундний тайм-аут уже після самого кліку
+  await page.click('#cardsGrid .lc', { noWaitAfter: true, timeout: 120000 });
+  await page.waitForSelector('#cardView', { state: 'visible', timeout: 120000 }).catch(() => {});
+  await page.waitForTimeout(500); await snap('28-card-view');
   check('картку можна розглянути зблизька', await page.isVisible('#cardView'));
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc закриває перегляд, галерея лишається', !(await page.isVisible('#cardView')) && (await page.isVisible('#cardsPanel')));
