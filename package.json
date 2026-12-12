@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node tests/native-bridge.mjs && node tests/playthrough.mjs",
-    "test:shots": "node tests/native-bridge.mjs --shots && node tests/playthrough.mjs --shots"
+    "test": "node tests/apple-config.mjs && node tests/native-bridge.mjs && node tests/playthrough.mjs",
+    "test:shots": "node tests/apple-config.mjs && node tests/native-bridge.mjs --shots && node tests/playthrough.mjs --shots"
   },
   "devDependencies": {
     "playwright": "1.65.2",
