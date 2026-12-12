@@ -143,7 +143,7 @@ button,input{font:inherit;color:inherit}
 #cardsPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:14px}
 #cardsPanel h3,#mapPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
 #mapPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:10px}
-#mapCv{width:100%;max-width:640px;height:auto;aspect-ratio:100/48;background:rgba(5,7,13,.55);border:1px solid rgba(147,166,189,.3);border-radius:4px}
+#mapCv{width:100%;height:auto;aspect-ratio:100/84;max-width:min(640px,calc((100vh - 150px)*100/84));background:rgba(5,7,13,.55);border:1px solid rgba(147,166,189,.3);border-radius:4px}
 #mapNote{margin:0;color:var(--mist);font-size:.95rem}
 #diaryPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:12px}
 #diaryPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
@@ -199,7 +199,7 @@ button,input{font:inherit;color:inherit}
   </div>
   <div id="mapPanel" hidden>
     <h3>Мапа</h3>
-    <canvas id="mapCv" width="1000" height="480"></canvas>
+    <canvas id="mapCv" width="1000" height="840"></canvas>
     <p id="mapNote">Мапа малюється там, де ти вже був. Стрілка це ти.</p>
   </div>
   <div id="cardView" hidden><div class="in"><div id="cvCard"><canvas id="cvCanvas" width="512" height="732"></canvas></div><div class="tx"><h3 id="cvName"></h3><p id="cvLore"></p><button id="cvClose" type="button">Назад до карток</button></div></div></div>
@@ -281,7 +281,6 @@ const EN={
   "Усі картки зібрано! Замок святкує тебе, і це щиро.": "Every card found! The castle is celebrating you, and it means it.",
   "Більше карток у цій версії замку немає. Але замок і далі твій: гуляй, грайся, загадуй.": "There are no more cards in this version of the castle. But it is still yours: wander, play, make wishes.",
   "Головна брама": "Main Gate",
-  "Брама зачинена на ніч. Замок не випускає до ранку.": "The gate is shut for the night. The castle lets no one out before morning.",
   "Ліхтар статуї": "Statue's lantern",
   "Ліхтар засновниці спалахнув. Щось піднялося з-під постаменту.": "The founder's lantern flared. Something rose from under the pedestal.",
   "Статуя засновниці тримає згаслий ліхтар.": "The founder's statue holds a dark lantern.",
@@ -879,6 +878,95 @@ const EN={
   "Іскра сама знаходить ціль: підійди й натисни Пробіл, коли з’явиться позначка.": "The Spark finds its own target: walk up and press Space when the marker appears.",
   "<kbd>Пробіл</kbd> Іскра → ": "<kbd>Space</kbd> Spark → ",
   "Повернутися до замку": "Return to the castle",
+  "Нічний сад. На захід лабіринт, на південь озеро, на схід город. Кам’яна сова знає, куди далі.": "The Night Garden. The maze lies west, the lake south, the herb plot east. The stone owl knows where to go next.",
+  "Лавка": "Bench",
+  "Лавка тепла й рада тобі. Можна просто посидіти.": "The bench is warm and glad to see you. You can just sit for a while.",
+  "Ти присідаєш перепочити. Під лавкою хтось лишив іскру.": "You sit down for a rest. Someone left a spark under the bench.",
+  "Монетки немає? Нічого. Фонтан приймає бажання і так.": "No coin? Never mind. The fountain takes wishes anyway.",
+  "Фонтан бризнув угору. Каже, твоє бажання вже в дорозі.": "The fountain splashes up. It says your wish is already on its way.",
+  "Вода заграла місячними зайчиками. Здається, вона за тебе рада.": "Moonlight dances on the water. It seems glad for you.",
+  "Фонтан прошепотів: «Ти сьогодні молодець. Це не бажання, це правда».": "The fountain whispers: “You did well today. That isn’t a wish, it’s the truth.”",
+  "Бризки склалися в маленьку веселку. Нічну, але справжню.": "The spray makes a tiny rainbow. A night one, but real.",
+  "Фонтан": "Fountain",
+  "Ти загадуєш бажання. Фонтан бризнув і підкинув тобі дві іскри.": "You make a wish. The fountain splashes and tosses you two sparks.",
+  "Угу. Ліхтарі в саду сплять. Розбуди всі шість Іскрою, і сад засвітиться.": "Hoo. The garden lamps are asleep. Wake all six with a Spark and the garden will glow.",
+  "Угу. У лабіринті на заході ховаються четверо кам’яних зайчиків. Мама-зайчиха в центрі чекає їх додому.": "Hoo. Four stone bunnies are hiding in the maze to the west. Their mother waits for them in the middle.",
+  "Угу. На березі озера три важелі. Кожен піднімає з води одну дошку до альтанки.": "Hoo. There are three levers on the lake shore. Each one lifts a plank out of the water towards the gazebo.",
+  "Угу. На городі на сході шість грядок. Торкнися кожної Іскрою, і трава розкаже, чим пахне.": "Hoo. The herb plot to the east has six beds. Touch each with a Spark and the herb will tell you what it smells of.",
+  "Кам’яна сова": "Stone Owl",
+  "Сова Ухна": "Ukhna the Owl",
+  "Угу. Не лякайся, я кам’яна, але не зовсім.": "Hoo. Don’t be scared, I’m made of stone, but not entirely.",
+  "Мене звуть Ухна. Я стережу сад, поки замок спить.": "My name is Ukhna. I watch over the garden while the castle sleeps.",
+  "Тут є лабіринт, озеро й город. Як не знаєш, куди далі, приходь: я підкажу.": "There’s a maze, a lake and a herb plot. If you don’t know where to go next, come to me and I’ll tell you.",
+  "Угу. У саду все знайдено. Можна просто гуляти, це теж добра справа.": "Hoo. Everything in the garden has been found. You can simply stroll, and that’s a fine thing to do too.",
+  "Садовий ліхтар": "Garden Lamp",
+  "Ліхтар прокинувся: ": "A lamp woke up: ",
+  " із 6.": " of 6.",
+  "Усі шість ліхтарів світять! Сад видно до останньої квітки.": "All six lamps are shining! You can see the garden down to the last flower.",
+  "Лабіринт. Четверо кам’яних зайчиків заблукали в далеких закутках. Знайди їх, і вони поскачуть до мами.": "The Maze. Four stone bunnies got lost in its far corners. Find them and they will hop home to their mother.",
+  "Ось де Вушко! Підстрибнуло й поскакало до мами в центр.": "There’s Little Ear! It jumps up and hops off to its mother in the middle.",
+  "Хвостика знайдено! Він радісно скочив і помчав до центру.": "Little Tail is found! He leaps for joy and dashes to the middle.",
+  "Стрибунець аж підскочив: «Знайшли!» І вже скаче до мами.": "Hopper jumps right up: “Found me!” And off he goes to his mother.",
+  "Пухнасте ховалося найдалі. Тепер і воно біжить додому.": "Fluffy was hiding furthest of all. Now it’s running home too.",
+  "Кам’яний зайчик": "Stone Bunny",
+  "Зайчиха": "Mother Hare",
+  "Зайчиха чекає своїх. Додому вже повернулось: ": "The mother hare is waiting for her little ones. Home so far: ",
+  " з 4.": " of 4.",
+  "Зайчиха всіх перерахувала й нарешті спокійна.": "The mother hare has counted them all and is calm at last.",
+  "Усі четверо вдома! Зайчиха обняла кожного й подарувала тобі картку.": "All four are home! The mother hare hugs each one and gives you a card.",
+  "З води виринула перша дошка. Ще дві, і буде місток.": "The first plank rises out of the water. Two more and there’ll be a bridge.",
+  "Друга дошка вже над водою. Лишилась одна.": "The second plank is above the water. One to go.",
+  "Важіль": "Lever",
+  "Третя дошка стала на місце. Місток до альтанки готовий!": "The third plank settles into place. The bridge to the gazebo is ready!",
+  "Місячне озеро. Важелі на березі піднімають з води дошки до острова.": "The Moon Lake. The levers on the shore lift planks out of the water towards the island.",
+  "Озеро": "Lake",
+  "Риба вистрибнула привітатися. Озеро сьогодні в доброму гуморі.": "A fish leaps out to say hello. The lake is in a good mood tonight.",
+  "М’ята": "Mint",
+  "М’ята пахне холодним чаєм у спекотний день. Аж дихати легше.": "Mint smells of cold tea on a hot day. Breathing feels easier.",
+  "Чебрець": "Thyme",
+  "Чебрець пахне літом і теплим камінням. Тепло, правда?": "Thyme smells of summer and warm stones. Warm, isn’t it?",
+  "Ромашка": "Chamomile",
+  "Ромашка пахне тихим вечором, коли нікуди не треба поспішати.": "Chamomile smells of a quiet evening with nowhere to hurry.",
+  "Лаванда": "Lavender",
+  "Лаванда пахне чистою постіллю й добрими снами.": "Lavender smells of fresh sheets and good dreams.",
+  "Шавлія": "Sage",
+  "Шавлія пахне сміливістю. Трошки гірко, зате бадьоро.": "Sage smells of courage. A little bitter, but it wakes you up.",
+  "Меліса": "Lemon Balm",
+  "Меліса пахне лимоном і спокоєм. Плечі самі опускаються.": "Lemon balm smells of lemon and calm. Your shoulders drop by themselves.",
+  "Грядка": "Herb Bed",
+  "Усі шість трав розказали свої запахи. Город пахне, як свято.": "All six herbs have told you their smells. The plot smells like a holiday.",
+  "Гарбузик помахав рукавом. Він тобі радий.": "Pumpkin waves a sleeve. He’s glad to see you.",
+  "Гарбузик шепоче: «Ворони вчора принесли печиво. Друзі ж».": "Pumpkin whispers: “The crows brought biscuits yesterday. We’re friends, after all.”",
+  "Гарбузик гордо вирівнявся. Сьогодні він найрівніше опудало в окрузі.": "Pumpkin straightens up proudly. Tonight he’s the straightest scarecrow around.",
+  "Опудало": "Scarecrow",
+  "Опудало Гарбузик": "Pumpkin the Scarecrow",
+  "Ой! Я не страшне, я опудало-навпаки. Ворон я кличу на чай.": "Oh! I’m not scary, I’m an un-scarecrow. I invite the crows to tea.",
+  "Мене звуть Гарбузик. Стережу город, щоб трави росли спокійно.": "My name is Pumpkin. I watch the plot so the herbs can grow in peace.",
+  "Торкнися Іскрою кожної грядки. Трави розкажуть, чим пахнуть, а я послухаю ще раз.": "Touch each bed with a Spark. The herbs will tell you what they smell of, and I’ll listen again.",
+  "Трав’яний город. Кожна грядка пахне по-своєму, якщо торкнутися її Іскрою.": "The Herb Plot. Each bed has its own smell when you touch it with a Spark.",
+  "Нічний сад": "Night Garden",
+  "Лабіринт": "Maze",
+  "Місячне озеро": "Moon Lake",
+  "Трав’яний город": "Herb Plot",
+  "Брама прочинилася. Сьогодні замок відпускає тебе в нічний сад.": "The gate creaks open. Tonight the castle lets you out into the night garden.",
+  "Галина Стежечка": "Halyna Pathmaker",
+  "Виростила лабіринт для сумних думок: вони там гуляють, доки самі не знайдуть вихід.": "Grew a maze for sad thoughts: they wander there until they find the way out on their own.",
+  "Данило Місточок": "Danylo Little-Bridge",
+  "Умів так чемно попросити, що дошки самі виринали з води й лягали містком.": "Could ask so politely that planks rose from the water and lay down as a bridge.",
+  "Мотря Чебрецева": "Motria Thymewell",
+  "Вирощувала трави, що пахнуть спогадами. Найбільше любила ту, що пахне домом.": "Grew herbs that smell of memories. Her favourite was the one that smells of home.",
+  "Знайомство з совою Ухною": "Met Ukhna the owl",
+  "Бажання біля фонтана": "A wish at the fountain",
+  "Шість садових ліхтарів": "Six garden lamps",
+  "Вушко": "Little Ear",
+  "Хвостик": "Little Tail",
+  "Стрибунець": "Hopper",
+  "Пухнасте": "Fluffy",
+  "Перша дошка": "First plank",
+  "Друга дошка": "Second plank",
+  "Третя дошка": "Third plank",
+  "Риба привіталась": "A fish said hello",
+  "Знайомство з Гарбузиком": "Met Pumpkin",
   "»": "”"
   };
 const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
@@ -927,7 +1015,7 @@ function resize(){ const w=window.innerWidth||1,h=window.innerHeight||1; rendere
 window.addEventListener('resize',resize); resize();
 
 /* ================= level grid ================= */
-const CS=2, GW=100, GH=48;
+const CS=2, GW=100, GH=84;
 const ZN={WALL:0,CORW:1,HALL:2,GAL:3,LIB:4,YARD:5,BRAZ:6,STORE:7,SECRET:8,CORE:9};
 const ZONE={
   1:{name:'Західний коридор',ceil:4.6,floor:'flag'},
@@ -960,6 +1048,10 @@ const ZONE={
   28:{name:'Годинникова вежа',ceil:8,floor:'wood',amb:.5},
   29:{name:'Зала ліхтариків',ceil:6,floor:'dark',amb:.25},
   30:{name:'Світлякова галявина',ceil:7,floor:'grass',open:true,amb:.3},
+  31:{name:'Нічний сад',ceil:7,floor:'grass',open:true,amb:.55},
+  32:{name:'Лабіринт',ceil:7,floor:'grass',open:true,amb:.5},
+  33:{name:'Місячне озеро',ceil:7,floor:'grass',open:true,amb:.5},
+  34:{name:'Трав’яний город',ceil:7,floor:'grass',open:true,amb:.6},
   40:{name:'Зіллярня',ceil:6,floor:'flag',amb:.5}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
@@ -1015,6 +1107,13 @@ rect(31,30,40,36,28);
 /* lantern hall (zone 29): north of the music room */
 rect(42,5,49,13,29);
 rect(70,42,88,46,30);
+/* castle grounds (zones 31-34): rows 56-83, out through the hall's Main Gate. One walkable whole, no doors inside:
+   the garden in the middle, a hedge maze to the west, the moon lake to the south (water is baseH -0.8, an island in the
+   middle), the herb plot to the east. Kept 20 m south of the other rooms so their torches do not shine through. */
+rect(36,58,56,68,31); rect(29,64,35,64,31); rect(57,63,61,63,31); rect(46,69,46,69,31);
+rect(6,57,28,79,32);
+rect(34,70,58,82,33); rect(36,72,56,81,33,-.8); rect(43,75,49,80,33);
+rect(62,58,78,68,34);
 /* potion lab (zone 40): south of the music room */
 rect(42,30,50,36,40);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
@@ -1386,7 +1485,10 @@ const CARDS=[
   {n:34,name:'Кузьма Цокало',lore:'Лагодив годинники так, що вони приходили вчасно навіть туди, куди їх не кликали.',icon:'clock',hue:45},
   {n:35,name:'Петро Каганець',lore:'Запалював ліхтарі так, що вони потім самі віталися з перехожими.',icon:'lamps',hue:40},
   {n:36,name:'Олеся Мерехтінка',lore:'Носила в кишенях світлячків, щоб у темряві ніхто не губив дороги додому.',icon:'jar',hue:75},
-  {n:37,name:'Явдоха Казанок',lore:'Варила зілля, від яких хотілося танцювати. Найсильнішим у неї було какао.',icon:'flask',hue:150}
+  {n:37,name:'Явдоха Казанок',lore:'Варила зілля, від яких хотілося танцювати. Найсильнішим у неї було какао.',icon:'flask',hue:150},
+  {n:38,name:'Галина Стежечка',lore:'Виростила лабіринт для сумних думок: вони там гуляють, доки самі не знайдуть вихід.',icon:'hare',hue:115},
+  {n:39,name:'Данило Місточок',lore:'Умів так чемно попросити, що дошки самі виринали з води й лягали містком.',icon:'fish',hue:205},
+  {n:40,name:'Мотря Чебрецева',lore:'Вирощувала трави, що пахнуть спогадами. Найбільше любила ту, що пахне домом.',icon:'herb',hue:95}
 ];
 const ICON={
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
@@ -1424,6 +1526,9 @@ const ICON={
   clock(g){ g.beginPath(); g.arc(0,0,46,0,TAU); g.stroke(); for(let i=0;i<12;i++){ const a=i/12*TAU; g.beginPath(); g.moveTo(Math.cos(a)*38,Math.sin(a)*38); g.lineTo(Math.cos(a)*44,Math.sin(a)*44); g.stroke(); } g.beginPath(); g.moveTo(0,0); g.lineTo(0,-30); g.moveTo(0,0); g.lineTo(20,8); g.stroke(); },
   jar(g){ g.beginPath(); g.moveTo(-26,-34); g.lineTo(-30,-20); g.lineTo(-30,40); g.quadraticCurveTo(-30,48,-22,48); g.lineTo(22,48); g.quadraticCurveTo(30,48,30,40); g.lineTo(30,-20); g.lineTo(26,-34); g.stroke(); g.beginPath(); g.moveTo(-30,-44); g.lineTo(30,-44); g.lineTo(30,-34); g.lineTo(-30,-34); g.closePath(); g.stroke(); },
   lamps(g){ for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const x=-34+c*34, y=-34+r*34; g.beginPath(); g.arc(x,y,11,0,TAU); (r+c)%2?g.stroke():g.fill(); } },
+  hare(g){ g.beginPath(); g.ellipse(-6,20,30,22,0,0,TAU); g.stroke(); g.beginPath(); g.arc(24,-6,15,0,TAU); g.stroke(); for(const [x,a] of [[18,-.25],[30,.15]]){ g.save(); g.translate(x,-18); g.rotate(a); g.beginPath(); g.ellipse(0,-22,6,22,0,0,TAU); g.stroke(); g.restore(); } g.beginPath(); g.arc(-38,14,7,0,TAU); g.fill(); g.beginPath(); g.arc(29,-8,3,0,TAU); g.fill(); g.beginPath(); g.moveTo(-50,46); g.lineTo(50,46); g.stroke(); },
+  fish(g){ g.beginPath(); g.ellipse(-4,-6,34,18,0,0,TAU); g.stroke(); g.beginPath(); g.moveTo(28,-6); g.lineTo(50,-22); g.lineTo(50,10); g.closePath(); g.stroke(); g.beginPath(); g.arc(-22,-10,4,0,TAU); g.fill(); g.beginPath(); g.moveTo(-54,36); g.quadraticCurveTo(-27,26,0,36); g.quadraticCurveTo(27,46,54,36); g.stroke(); },
+  herb(g){ g.beginPath(); g.moveTo(0,52); g.quadraticCurveTo(-4,0,0,-50); g.stroke(); for(let k=0;k<4;k++){ const y=34-k*24, s=1-k*.15; for(const sx of [-1,1]){ g.beginPath(); g.ellipse(sx*18*s,y-6,16*s,7*s,sx*-.5,0,TAU); g.stroke(); } } g.beginPath(); g.arc(0,-52,5,0,TAU); g.fill(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
@@ -1432,6 +1537,7 @@ const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.tr
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
   lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, clock:(g,t)=>{}, lamps:(g,t)=>{}, jar:(g,t)=>{}, skate:(g,t)=>{ g.translate(Math.sin(t*.9)*10,0); g.rotate(Math.sin(t*.9)*.06); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
+  hare:(g,t)=>g.translate(0,-Math.abs(Math.sin(t*2.2))*6), fish:(g,t)=>g.rotate(Math.sin(t*1.4)*.08), herb:(g,t)=>{ g.translate(0,52); g.rotate(Math.sin(t*1.1)*.06); g.translate(0,-52); },
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1445,6 +1551,8 @@ const ICON_FX={
   hush:(g,t)=>{ for(const [x,y,ph] of [[0,-30,0],[-22,-24,1.7],[22,-24,3.3]]) dot(g,x,y,8,.5+.5*Math.sin(t*1.8+ph)); },
   scope:(g,t)=>dot(g,40,-44,9,.5+.5*Math.sin(t*3)),
   jar:(g,t)=>{ for(let i=0;i<6;i++) dot(g,-16+(i%3)*16+Math.sin(t*1.3+i)*5,-4+Math.floor(i/3)*24+Math.cos(t*1.1+i*2)*5,5,.25+.75*Math.max(0,Math.sin(t*2.4+i*1.9))); },
+  fish:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.45+i/3)%1; dot(g,-40+i*8,-14-k*50,2.5+i,1-k); } },
+  herb:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.3+i/3)%1; dot(g,-24+i*24+Math.sin(t+i)*6,-20-k*50,3,Math.sin(k*Math.PI)*.7); } },
   lamps:(g,t)=>{ const k=Math.floor(t*1.2)%9; dot(g,-34+(k%3)*34,-34+Math.floor(k/3)*34,17,.5); },
   clock:(g,t)=>{ const a=t*.8; g.globalAlpha=.8; g.beginPath(); g.moveTo(0,0); g.lineTo(Math.sin(a)*40,-Math.cos(a)*40); g.stroke(); g.globalAlpha=1; },
   skate:(g,t)=>{ for(let i=0;i<4;i++){ const k=(t*.25+i/4)%1; dot(g,-50+i*30+Math.sin(t+i)*6,-70+k*140,2.5,Math.sin(k*Math.PI)*.8); } },
@@ -1506,7 +1614,8 @@ for(const x of [16,18,20,22,24]) addWindow(x,10,'N',4.3,10.2,{floorY:0,D:8.5});
 addTorch(15,10,'W',{y:2.3}); addTorch(25,10,'E',{y:2.3});
 addBanner(18,20,'S',null,{top:6.2,h:3,w:1.25}); addBanner(22,20,'S',null,{top:6.2,h:3,w:1.25});
 (function mainDoor(){ const f=wallFace(20,20,'S'); const m=new T.Mesh(new T.PlaneGeometry(2,4.4),matDoor); m.position.set(f.x,2.2,f.z-.03); m.rotation.y=f.rot; scene.add(m);
-  addIt({name:'Головна брама',pos:new T.Vector3(f.x,1.7,f.z-.25),range:5,cell:idx(20,20),onHit(){ Snd.deny(); toast('Брама зачинена на ніч. Замок не випускає до ранку.'); }}); })();
+  addIt({name:'Головна брама',pos:new T.Vector3(f.x,1.7,f.z-.25),range:5,cell:idx(20,20),onHit(){ const first=!S.trig.has('gateOut'); trigger('gateOut'); warp(P(46,59).x,P(46,59).z,0,()=>{ if(first) toast('Брама прочинилася. Сьогодні замок відпускає тебе в нічний сад.',4200); }); }}); })();
+defMech('gateOut',inst=>{ if(!inst) Snd.rumble(1); });
 (function rug(){ const m=new T.Mesh(new T.PlaneGeometry(1.7,14.6),L({map:texRug})); texRug.repeat.set(1,4); m.rotation.x=-Math.PI/2; m.position.set(41,.02,33.6); scene.add(m); })();
 (function railing(){ for(let x=15;x<=25;x++){ const x0=x*CS, z=12*CS-.1; box(CS,.09,.09,matDarkWood,x0+1,4.02,z); for(let k=0;k<4;k++) box(.06,1,.06,matDarkWood,x0+.25+k*.5,3.5,z); } })();
 const statue=(function(){ const p=P(20,12), g=new T.Group(); g.position.set(p.x,0,p.z-.25); scene.add(g);
@@ -2719,6 +2828,195 @@ defMech('ffAll',inst=>{ if(!inst) Snd.card(); spawnCard(36,P(79,46).x,1.25,P(79,
 hints.push({x:P(87,44).x,z:P(87,44).z,r:3,text:'Торкни світлячка Іскрою, і він полетить за тобою. Проведи його повз банку посередині.',unless:'ffAll'});
 [[70,42],[88,42],[70,46],[75,46]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= grounds: Замкові угіддя за Головною брамою ================= */
+/* Four open-air areas south of the castle (zones 31-34), one walkable whole reached through the hall's Main Gate (gateOut).
+   Нічний сад: a fountain that takes wishes, the stone owl Ухна who points to the next unfinished thing, six sleepy lamps.
+   Лабіринт: a hedge maze carved from a fixed seed; four stone bunnies wait in its far dead ends and hop home to the centre.
+   Місячне озеро: three levers raise three planks out of the water to the island gazebo; a fish leaps where Іскра touches water.
+   Трав'яний город: six herb beds that answer with a smell, and the scarecrow Гарбузик.
+   Hedges are solid 1|4: bit 4 blocks sight below 2 m only (sightBlocked), so the camera floats over them but spells do not
+   pass through. The herb beds are where potion work can find ingredients: window.__g.herbs lists them with their mech ids. */
+const GR=rng(20261212), inGrounds=()=>hero.z>56*CS;
+addPortalDoor(46,58,'N','До замку',()=>warp(P(20,19).x,P(20,19).z,Math.PI));
+hints.push({x:P(46,59).x,z:P(46,59).z,r:3,text:'Нічний сад. На захід лабіринт, на південь озеро, на схід город. Кам’яна сова знає, куди далі.',unless:'owl'});
+const matHedge=L({color:0x1f4a32,flatShading:true}), matGrStone=L({color:0x8a8a94,flatShading:true});
+function grBench(cx,cz,rot,k){ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); g.rotation.y=rot; scene.add(g);
+  box(1.7,.09,.55,matWood,0,.5,0,g); box(1.7,.45,.08,matWood,0,.8,-.25,g); for(const sx of [-.7,.7]){ box(.1,.5,.5,matIron,sx,.25,0,g); }
+  circles.push({x:p.x,z:p.z,r:.75});
+  addIt({name:'Лавка',pos:new T.Vector3(p.x,.7,p.z),range:5,cell:idx(cx,cz),onHit(){ burst(p.x,.9,p.z,0xffe0b0,8,.8,.5,0); Snd.note(67,.08);
+    if(!trigger('bench'+k)) toast('Лавка тепла й рада тобі. Можна просто посидіти.',2400); }});
+  defMech('bench'+k,inst=>{ if(!inst){ giveSparks(1,p.x,1,p.z); toast('Ти присідаєш перепочити. Під лавкою хтось лишив іскру.',3200); } }); }
+function grTree(cx,cz,s){ const p=P(cx,cz), bark=L({color:0x2e2418,flatShading:true}); cyl(.14*s,.22*s,2*s,6,bark,p.x,s,p.z);
+  for(let i=0;i<3;i++){ const b=new T.Mesh(new T.IcosahedronGeometry((1.1-i*.18)*s,0),matLeaf); b.position.set(p.x+(GR()-.5)*.6,(2.1+i*.7)*s,p.z+(GR()-.5)*.6); b.rotation.y=GR()*3; scene.add(b); }
+  circles.push({x:p.x,z:p.z,r:.45}); }
+/* --- Нічний сад (zone 31) --- */
+for(const [cx,cz] of [[56,61],[36,62],[36,66],[56,65]]) grTree(cx,cz,.9+GR()*.25);
+grBench(52,66,Math.PI,0); grBench(40,66,Math.PI/2,1);
+(function grPath(){ const list=[]; for(let z=59;z<=69;z++) list.push([46,z]); for(let x=29;x<=44;x++) list.push([x,64]); for(let x=48;x<=61;x++) list.push([x,63]);
+  const m=new T.InstancedMesh(new T.CylinderGeometry(.55,.6,.06,7),matGrStone,list.length), M=new T.Matrix4();
+  list.forEach(([cx,cz],i)=>{ const p=P(cx,cz); M.makeRotationY(GR()*3); M.setPosition(p.x+(GR()-.5)*.4,.03,p.z+(GR()-.5)*.4); m.setMatrixAt(i,M); }); scene.add(m); })();
+const fountP=P(46,63);
+(function fountain(){ const g=new T.Group(); g.position.set(fountP.x,0,fountP.z); scene.add(g);
+  cyl(1.75,1.85,.55,18,matStone,0,.27,0,g); const w=new T.Mesh(new T.CircleGeometry(1.55,18),new T.MeshBasicMaterial({color:0x2a5a7a,transparent:true,opacity:.8})); w.rotation.x=-Math.PI/2; w.position.y=.48; g.add(w);
+  cyl(.22,.3,1.5,10,matStone,0,1.2,0,g); cyl(.75,.35,.3,14,matStone,0,1.95,0,g); cyl(.12,.16,.6,8,matStone,0,2.3,0,g);
+  const gl=glow(0x8fd0ff,2.4,.35); gl.position.set(fountP.x,.6,fountP.z); scene.add(gl); circles.push({x:fountP.x,z:fountP.z,r:1.9}); })();
+let fountT=0; updaters.push((t,dt)=>{ if(!inGrounds()) return; fountT-=dt; if(fountT>0) return; fountT=.06;
+  const a=Math.random()*TAU; spawnP(fountP.x,2.6,fountP.z,Math.cos(a)*.9,2.2+Math.random()*.8,Math.sin(a)*.9,1.1,0xa8dcff,5); });
+const WISHES=['Монетки немає? Нічого. Фонтан приймає бажання і так.','Фонтан бризнув угору. Каже, твоє бажання вже в дорозі.','Вода заграла місячними зайчиками. Здається, вона за тебе рада.',
+  'Фонтан прошепотів: «Ти сьогодні молодець. Це не бажання, це правда».','Бризки склалися в маленьку веселку. Нічну, але справжню.'];
+let wishN=0;
+addIt({name:'Фонтан',pos:new T.Vector3(fountP.x,1.4,fountP.z),range:8,cell:idx(46,63),onHit(){ burst(fountP.x,2.4,fountP.z,0xa8dcff,30,2.4,.9,4); Snd.note([72,76,79,84][wishN%4],.12);
+  if(!trigger('wish')) toast(WISHES[wishN++%WISHES.length],3600); }});
+defMech('wish',inst=>{ if(!inst){ giveSparks(2,fountP.x,2,fountP.z); toast('Ти загадуєш бажання. Фонтан бризнув і підкинув тобі дві іскри.',3600); } });
+// Ухна, the stone owl: an introduction once, then a pointer to the first unfinished thing in the grounds
+const owlP=P(40,60), OWL_YAW=1.1;
+const owl=(function(){ const g=new T.Group(); g.position.set(owlP.x,0,owlP.z); g.rotation.y=OWL_YAW; scene.add(g);
+  box(.9,1,.9,matStone,0,.5,0,g); const body=new T.Mesh(new T.SphereGeometry(.45,10,8),matStatue); body.scale.set(1,1.3,.9); body.position.y=1.55; g.add(body);
+  const head=new T.Mesh(new T.SphereGeometry(.34,10,8),matStatue); head.position.y=2.25; g.add(head);
+  for(const sx of [-.18,.18]){ const e=new T.Mesh(new T.ConeGeometry(.08,.22,5),matStatue); e.position.set(sx,2.58,0); g.add(e); }
+  const eyes=[]; for(const sx of [-.13,.13]){ const e=glow(0xffc040,.32,.95); e.position.set(owlP.x+sx*Math.cos(OWL_YAW)+.3*Math.sin(OWL_YAW),2.28,owlP.z-sx*Math.sin(OWL_YAW)+.3*Math.cos(OWL_YAW)); scene.add(e); eyes.push(e); }
+  circles.push({x:owlP.x,z:owlP.z,r:.7}); return {g,eyes}; })();
+updaters.push(t=>{ const b=(t%5.2)<.14?.02:1; for(const e of owl.eyes) e.scale.set(.32,.32*b,1); });
+const OWL_TIPS=[['glampAll','Угу. Ліхтарі в саду сплять. Розбуди всі шість Іскрою, і сад засвітиться.'],['bunAll','Угу. У лабіринті на заході ховаються четверо кам’яних зайчиків. Мама-зайчиха в центрі чекає їх додому.'],
+  ['bridgeAll','Угу. На березі озера три важелі. Кожен піднімає з води одну дошку до альтанки.'],['herbsAll','Угу. На городі на сході шість грядок. Торкнися кожної Іскрою, і трава розкаже, чим пахне.']];
+addIt({name:'Кам’яна сова',pos:new T.Vector3(owlP.x,2,owlP.z),range:6,cell:idx(40,60),onHit(){ burst(owlP.x,2.3,owlP.z,0xffd080,10,1,.4,0); Snd.note(64,.1);
+  if(!mech.owl.done){ say('Сова Ухна',['Угу. Не лякайся, я кам’яна, але не зовсім.','Мене звуть Ухна. Я стережу сад, поки замок спить.','Тут є лабіринт, озеро й город. Як не знаєш, куди далі, приходь: я підкажу.'],()=>trigger('owl')); return; }
+  const tip=OWL_TIPS.find(([id])=>!mech[id].done); say('Сова Ухна',[tip?tip[1]:'Угу. У саду все знайдено. Можна просто гуляти, це теж добра справа.']); }});
+defMech('owl',inst=>{ if(!inst) giveSparks(2,owlP.x,2.2,owlP.z); });
+// six sleepy garden lamps
+const GLAMPS=[[38,59],[54,59],[38,67],[54,67],[43,66],[50,61]]; let glampN=0;
+GLAMPS.forEach(([cx,cz],k)=>{ const p=P(cx,cz), lc=addLantern(cx,cz,false);
+  const it=addIt({name:'Садовий ліхтар',pos:new T.Vector3(p.x,2.45,p.z),range:7,cell:idx(cx,cz),onHit(){ trigger('glamp'+k); }});
+  defMech('glamp'+k,inst=>{ lc.lit=true; it.enabled=false; glampN++; if(!inst){ Snd.ignite(); burst(p.x,2.5,p.z,0xffc070,18,1.6,.7,0);
+      if(glampN<6) toast(tr('Ліхтар прокинувся: ')+glampN+tr(' із 6.'),2200); }
+    if(glampN===6) (inst?trigger('glampAll',true):setTimeout(()=>trigger('glampAll'),700)); }); });
+defMech('glampAll',inst=>{ ZONE[31].amb=.75; if(!inst){ Snd.secret(); giveSparks(3,fountP.x,2,fountP.z); toast('Усі шість ліхтарів світять! Сад видно до останньої квітки.',4200); } });
+
+/* --- Лабіринт (zone 32): 11x11 nodes at (7+2i, 58+2j), entrance from the garden at (28,64) --- */
+const MAZE=(function(){ const N=11, R=rng(4242), open=new Set(), vis=new Uint8Array(N*N), nc=(i,j)=>[7+2*i,58+2*j];
+  for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const [x,z]=nc(i,j); open.add(idx(x,z)); }
+  const st=[[10,3]]; vis[3*N+10]=1;
+  while(st.length){ const [i,j]=st[st.length-1], nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&!vis[b*N+a]);
+    if(!nb.length){ st.pop(); continue; } const [a,b]=nb[Math.floor(R()*nb.length)]; vis[b*N+a]=1; open.add(idx(7+i+a,58+j+b)); st.push([a,b]); }
+  for(let z=66;z<=70;z++) for(let x=15;x<=19;x++) open.add(idx(x,z));
+  open.add(idx(28,64));
+  // breadth-first distance from the entrance node over open cells; dead ends are nodes outside the centre with one way out
+  const dist=new Map([[idx(27,64),0]]), q=[idx(27,64)];
+  while(q.length){ const c=q.shift(), x=c%GW, z=(c/GW)|0; for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){ const n=idx(x+dx,z+dz); if(open.has(n)&&!dist.has(n)&&x+dx<=27){ dist.set(n,dist.get(c)+1); q.push(n); } } }
+  const ends=[]; for(let j=0;j<N;j++) for(let i=0;i<N;i++){ if(i>=4&&i<=6&&j>=4&&j<=6) continue; const [x,z]=nc(i,j); if(x===27&&z===64) continue;
+    const ways=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dz])=>open.has(idx(x+dx,z+dz))&&x+dx<=27); if(ways.length!==1) continue;
+    ends.push({i,j,x,z,d:dist.get(idx(x,z))||0,way:ways[0]}); }
+  ends.sort((a,b)=>b.d-a.d);
+  const pick=[], used=new Set(); for(let q4=0;q4<4;q4++){ const e=ends.find(e=>!used.has(e)&&((e.i<5?0:1)+(e.j<5?0:2))===q4); if(e){ pick.push(e); used.add(e); } }
+  for(const e of ends){ if(pick.length>=4) break; if(!used.has(e)){ pick.push(e); used.add(e); } }
+  const spare=ends.filter(e=>!used.has(e)).slice(0,4);
+  return {open,pick,spare}; })();
+(function hedges(){ const list=[]; for(let z=57;z<=79;z++) for(let x=6;x<=28;x++){ const i=idx(x,z); if(MAZE.open.has(i)) continue; solid[i]=5; list.push(i); }
+  const m=new T.InstancedMesh(new T.BoxGeometry(CS,1.9,CS),matHedge,list.length), M=new T.Matrix4(), q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
+  list.forEach((i,k)=>{ const x=i%GW, z=(i/GW)|0; M.compose(pv.set((x+.5)*CS,.95,(z+.5)*CS),q,sv.set(1,.94+GR()*.12,1)); m.setMatrixAt(k,M); }); scene.add(m); })();
+hints.push({x:P(28,64).x,z:P(28,64).z,r:2.6,text:'Лабіринт. Четверо кам’яних зайчиків заблукали в далеких закутках. Знайди їх, і вони поскачуть до мами.',unless:'bunAll'});
+const HARE=P(17,68);
+function mkHare(s,mat){ const g=new T.Group(); const b=new T.Mesh(new T.SphereGeometry(.32*s,9,7),mat); b.scale.set(1,.85,1.25); b.position.y=.3*s; g.add(b);
+  const h=new T.Mesh(new T.SphereGeometry(.2*s,9,7),mat); h.position.set(0,.6*s,.3*s); g.add(h);
+  for(const sx of [-.08,.08]){ const e=new T.Mesh(new T.BoxGeometry(.07*s,.38*s,.04*s),mat); e.position.set(sx*s,.92*s,.26*s); e.rotation.x=-.25; g.add(e); }
+  const t=new T.Mesh(new T.SphereGeometry(.09*s,6,5),L({color:0xf0f0f0})); t.position.set(0,.36*s,-.38*s); g.add(t); return g; }
+(function mother(){ const g=mkHare(2.2,matStatue); g.position.set(HARE.x,0,HARE.z); g.rotation.y=Math.PI; scene.add(g); box(1.3,.3,1.3,matStone,HARE.x,.15,HARE.z); g.position.y=.3;
+  circles.push({x:HARE.x,z:HARE.z,r:.8}); const lc=addLantern(19,66,true); lc.power=1.2; })();
+const BUN_LINES=['Ось де Вушко! Підстрибнуло й поскакало до мами в центр.','Хвостика знайдено! Він радісно скочив і помчав до центру.','Стрибунець аж підскочив: «Знайшли!» І вже скаче до мами.','Пухнасте ховалося найдалі. Тепер і воно біжить додому.'];
+const bunnies=MAZE.pick.map((e,k)=>{ const p=P(e.x,e.z), g=mkHare(1,matStatue); g.position.set(p.x,0,p.z); g.rotation.y=Math.atan2(e.way[0],e.way[1]); scene.add(g);
+  const gl=glow(0xb8e0ff,1.1,.45); gl.position.set(p.x,.5,p.z); scene.add(gl);
+  const home=P(16+k%2*2,70-Math.floor(k/2)*4), b={k,cx:e.x,cz:e.z,g,gl,home,found:false,from:[e.x+e.way[0]*2,e.z+e.way[1]*2,Math.atan2(-e.way[0],-e.way[1])]};
+  b.it=addIt({name:'Кам’яний зайчик',pos:new T.Vector3(p.x,.5,p.z),range:6,cone:.8,cell:idx(e.x,e.z),onHit(){ trigger('bun'+k); }});
+  defMech('bun'+k,inst=>{ b.found=true; b.it.enabled=false; gl.visible=false; const n=bunnies.filter(x=>x.found).length;
+    const go=()=>{ g.position.set(home.x,0,home.z); g.rotation.y=Math.atan2(HARE.x-home.x,HARE.z-home.z); g.scale.setScalar(1); };
+    if(inst) go(); else { Snd.note([76,79,83,86][k],.14); burst(p.x,.8,p.z,0xb8e0ff,16,1.4,.6,0); giveSparks(1,p.x,1,p.z); toast(BUN_LINES[k],3400);
+      tween(.9,q=>{ g.position.y=Math.sin(q*Math.PI*3)*.5*(1-q*.4); g.scale.setScalar(Math.max(.01,1-q*q)); },()=>{ go(); g.scale.setScalar(.01); tween(.5,q=>g.scale.setScalar(Math.max(.01,ease(q)))); burst(home.x,.6,home.z,0xb8e0ff,14,1.2,.5,0); }); }
+    if(n===4) (inst?trigger('bunAll',true):setTimeout(()=>trigger('bunAll'),1400)); });
+  return b; });
+addIt({name:'Зайчиха',pos:new T.Vector3(HARE.x,1.3,HARE.z),range:7,cell:idx(17,68),onHit(){ burst(HARE.x,1.6,HARE.z,0xffe0b0,10,1,.4,0); Snd.note(71,.1); const n=bunnies.filter(b=>b.found).length;
+  toast(n<4?tr('Зайчиха чекає своїх. Додому вже повернулось: ')+n+tr(' з 4.'):'Зайчиха всіх перерахувала й нарешті спокійна.',3000); }});
+defMech('bunAll',inst=>{ if(!inst){ Snd.card(); toast('Усі четверо вдома! Зайчиха обняла кожного й подарувала тобі картку.',4200); } spawnCard(38,P(17,70).x,1.25,P(17,70).z,{rise:inst?0:1}); });
+MAZE.spare.forEach(e=>addSpark(e.x,e.z));
+
+/* --- Місячне озеро (zone 33): water at -0.8, an island with a gazebo, three planks raised by three levers --- */
+const lakeW=new T.Mesh(new T.PlaneGeometry(21*CS,10*CS),new T.MeshBasicMaterial({color:0x163a5c,transparent:true,opacity:.8})); lakeW.rotation.x=-Math.PI/2; lakeW.position.set(46.5*CS,-.3,77*CS); scene.add(lakeW);
+const moonR=new T.Mesh(new T.CircleGeometry(2.2,24),new T.MeshBasicMaterial({color:0xdde8ff,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false})); moonR.rotation.x=-Math.PI/2; moonR.position.set(40*CS,-.28,77.5*CS); scene.add(moonR);
+updaters.push(t=>{ moonR.material.opacity=.28+.08*Math.sin(t*.9); moonR.scale.set(1+.04*Math.sin(t*1.3),1,1); });
+(function gazebo(){ const p=P(46,78), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g); cyl(2,2.1,.2,12,matStone,0,.1,0,g);
+  for(let k=0;k<6;k++){ const a=k/6*TAU+.26, x=Math.cos(a)*1.75, z=Math.sin(a)*1.75; cyl(.09,.09,2.6,6,matWood,x,1.4,z,g); circles.push({x:p.x+x,z:p.z+z,r:.15}); }
+  const roof=new T.Mesh(new T.ConeGeometry(2.4,1.3,6),matDarkWood); roof.position.y=3.3; roof.rotation.y=.26; g.add(roof);
+  const lc=addLantern(46,78,true); lc.power=1.1; })();
+for(const [cx,cz] of [[35,71],[57,71]]) addLantern(cx,cz,true);
+grBench(52,70,0,2);
+const PLANKS=[[46,72],[46,73],[46,74]].map(([cx,cz])=>{ const p=P(cx,cz), m=box(1.4,.12,1.9,matWood,p.x,-1.05,p.z); return {cx,cz,m,p}; });
+const LEVERS=[[35,76,'W'],[57,76,'E'],[46,82,'S']]; let leverN=0;
+const LEVER_LINES=['З води виринула перша дошка. Ще дві, і буде місток.','Друга дошка вже над водою. Лишилась одна.'];
+LEVERS.forEach(([cx,cz],k)=>{ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g); box(.5,.5,.5,matIron,0,.25,0,g);
+  const h=new T.Group(); h.position.y=.5; g.add(h); cyl(.04,.04,1.1,6,matWood,0,.55,0,h); const knob=new T.Mesh(new T.SphereGeometry(.1,8,6),matGold); knob.position.y=1.1; h.add(knob); h.rotation.x=-.6;
+  if(k===2) g.rotation.y=Math.PI/2; circles.push({x:p.x,z:p.z,r:.4});
+  const it=addIt({name:'Важіль',pos:new T.Vector3(p.x,.9,p.z),range:6,cell:idx(cx,cz),onHit(){ trigger('lever'+(k+1)); }});
+  defMech('lever'+(k+1),inst=>{ it.enabled=false; const pl=PLANKS[leverN++], i=idx(pl.cx,pl.cz);
+    tween(.5,q=>{ h.rotation.x=-.6+1.2*ease(q); },null,inst);
+    tween(1.4,q=>{ pl.m.position.y=-1.05+.99*ease(q); },()=>{ baseH[i]=0; },inst);
+    if(!inst){ Snd.rumble(.8); burst(pl.p.x,0,pl.p.z,0xa8dcff,24,2,.7,4); if(leverN<3) toast(LEVER_LINES[leverN-1],3200); }
+    if(leverN===3) (inst?trigger('bridgeAll',true):setTimeout(()=>trigger('bridgeAll'),1500)); }); });
+defMech('bridgeAll',inst=>{ if(!inst){ Snd.card(); toast('Третя дошка стала на місце. Місток до альтанки готовий!',4200); } spawnCard(39,P(46,78).x,1.25,P(46,78).z,{rise:inst?0:1}); });
+hints.push({x:P(46,70).x,z:P(46,70).z,r:3,text:'Місячне озеро. Важелі на березі піднімають з води дошки до острова.',unless:'bridgeAll'});
+// a fish leaps where Іскра touches the water
+const fish=new T.Mesh(new T.SphereGeometry(.22,8,6),L({color:0xd0a050,emissive:0x302010})); fish.scale.set(.5,.6,1.4); fish.visible=false; scene.add(fish);
+let fishBusy=false;
+for(const [cx,cz] of [[39,74],[53,74],[39,80],[53,80]]){ const p=P(cx,cz);
+  addIt({name:'Озеро',pos:new T.Vector3(p.x,.1,p.z),range:9,cone:.8,cell:idx(cx,cz),onHit(){ burst(p.x,0,p.z,0xa8dcff,14,1.6,.6,4); Snd.note(60+Math.floor(Math.random()*5)*2,.1);
+    if(!fishBusy){ fishBusy=true; fish.visible=true; const a=Math.random()*TAU; tween(1,q=>{ fish.position.set(p.x+Math.cos(a)*(q-.5)*2.4,-.3+Math.sin(q*Math.PI)*1.6,p.z+Math.sin(a)*(q-.5)*2.4); fish.rotation.set(-(q-.5)*2.4,-a+Math.PI/2,0); },
+      ()=>{ fish.visible=false; fishBusy=false; burst(p.x+Math.cos(a)*1.2,0,p.z+Math.sin(a)*1.2,0xa8dcff,12,1.4,.5,4); }); }
+    trigger('fish'); }}); }
+defMech('fish',inst=>{ if(!inst){ giveSparks(1,P(46,72).x,.6,P(46,72).z); toast('Риба вистрибнула привітатися. Озеро сьогодні в доброму гуморі.',3400); } });
+
+/* --- Трав'яний город (zone 34): six herb beds and the scarecrow Гарбузик --- */
+const HERBS=[{name:'М’ята',cx:65,cz:61,col:0x6ad08a,line:'М’ята пахне холодним чаєм у спекотний день. Аж дихати легше.'},
+  {name:'Чебрець',cx:70,cz:61,col:0xc08ad0,line:'Чебрець пахне літом і теплим камінням. Тепло, правда?'},
+  {name:'Ромашка',cx:75,cz:61,col:0xfff0c0,line:'Ромашка пахне тихим вечором, коли нікуди не треба поспішати.'},
+  {name:'Лаванда',cx:65,cz:66,col:0x9a7ae0,line:'Лаванда пахне чистою постіллю й добрими снами.'},
+  {name:'Шавлія',cx:70,cz:66,col:0x9ab8a0,line:'Шавлія пахне сміливістю. Трошки гірко, зате бадьоро.'},
+  {name:'Меліса',cx:75,cz:66,col:0xc0e070,line:'Меліса пахне лимоном і спокоєм. Плечі самі опускаються.'}];
+let herbN=0;
+(function beds(){ const n=HERBS.length*9, m=new T.InstancedMesh(new T.IcosahedronGeometry(.28,0),L({color:0xffffff,flatShading:true}),n), M=new T.Matrix4(), q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3(), c=new T.Color(); let k=0;
+  HERBS.forEach((h,hk)=>{ const p=P(h.cx,h.cz); box(3.4,.22,1.7,matDarkWood,p.x,.11,p.z); box(3.1,.06,1.4,L({color:0x2a1c12}),p.x,.24,p.z); circles.push({x:p.x-1.1,z:p.z,r:.8},{x:p.x,z:p.z,r:.8},{x:p.x+1.1,z:p.z,r:.8});
+    for(let i=0;i<9;i++){ const s=.7+GR()*.5; M.compose(pv.set(p.x-1.25+(i%5)*.62+(GR()-.5)*.15,.35+s*.18,p.z+(i<5?-.35:.35)+(GR()-.5)*.15),q,sv.set(s,s*1.2,s)); m.setMatrixAt(k,M); m.setColorAt(k,c.setHex(h.col).multiplyScalar(.75)); k++; }
+    h.mech='herb'+hk;
+    const it=addIt({name:'Грядка',pos:new T.Vector3(p.x,.5,p.z),range:6,cell:idx(h.cx,h.cz),onHit(){ for(let i=0;i<14;i++) spawnP(p.x+(Math.random()-.5)*2.6,.5,p.z+(Math.random()-.5)*1.2,(Math.random()-.5)*.3,.8+Math.random()*.8,(Math.random()-.5)*.3,1.4,h.col,-.3);
+      Snd.note([74,77,79,81,84,86][hk],.1); if(!trigger('herb'+hk)) toast(h.line,3000); }});
+    defMech('herb'+hk,inst=>{ herbN++; if(!inst){ giveSparks(1,p.x,.8,p.z); toast(h.line,3600); }
+      if(herbN===6) (inst?trigger('herbsAll',true):setTimeout(()=>trigger('herbsAll'),1600)); }); });
+  m.instanceMatrix.needsUpdate=true; m.instanceColor.needsUpdate=true; scene.add(m); })();
+defMech('herbsAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість трав розказали свої запахи. Город пахне, як свято.',4200); } spawnCard(40,P(70,63).x,1.25,P(70,63).z,{rise:inst?0:1}); });
+for(const [cx,cz] of [[63,59],[77,67]]) addLantern(cx,cz,true);
+grBench(72,68,Math.PI,3);
+const scareP=P(77,63);
+(function scarecrow(){ const g=new T.Group(); g.position.set(scareP.x,0,scareP.z); g.rotation.y=-Math.PI/2; scene.add(g);
+  cyl(.06,.06,2.6,6,matWood,0,1.3,0,g); box(1.8,.08,.08,matWood,0,1.9,0,g); box(.8,.9,.4,L({color:0x6a4a8a,flatShading:true}),0,1.65,0,g);
+  const head=new T.Mesh(new T.SphereGeometry(.34,10,8),L({color:0xd8761e,flatShading:true})); head.scale.y=.85; head.position.y=2.55; g.add(head);
+  const hat=new T.Mesh(new T.ConeGeometry(.42,.6,8),L({color:0x3a2a1a,flatShading:true})); hat.position.y=3.0; g.add(hat); box(.95,.04,.95,L({color:0x3a2a1a}),0,2.78,0,g);
+  for(const sx of [-.12,.12]){ const e=glow(0xffd070,.25,.9); e.position.set(scareP.x-.32,2.6,scareP.z+sx); scene.add(e); }
+  circles.push({x:scareP.x,z:scareP.z,r:.5}); })();
+const SCARE_MORE=['Гарбузик помахав рукавом. Він тобі радий.','Гарбузик шепоче: «Ворони вчора принесли печиво. Друзі ж».','Гарбузик гордо вирівнявся. Сьогодні він найрівніше опудало в окрузі.'];
+let scareN=0;
+addIt({name:'Опудало',pos:new T.Vector3(scareP.x,2,scareP.z),range:6,cell:idx(77,63),onHit(){ burst(scareP.x,2.5,scareP.z,0xffb040,10,1,.4,0); Snd.note(62,.1);
+  if(!mech.scare.done){ say('Опудало Гарбузик',['Ой! Я не страшне, я опудало-навпаки. Ворон я кличу на чай.','Мене звуть Гарбузик. Стережу город, щоб трави росли спокійно.','Торкнися Іскрою кожної грядки. Трави розкажуть, чим пахнуть, а я послухаю ще раз.'],()=>trigger('scare')); return; }
+  toast(SCARE_MORE[scareN++%SCARE_MORE.length],3000); }});
+defMech('scare',inst=>{ if(!inst) giveSparks(2,scareP.x,2,scareP.z); });
+hints.push({x:P(62,63).x,z:P(62,63).z,r:3,text:'Трав’яний город. Кожна грядка пахне по-своєму, якщо торкнутися її Іскрою.',unless:'herbsAll'});
+[[37,58],[55,68],[36,68],[34,70],[58,82],[44,80],[62,58],[78,68]].forEach(c=>addSpark(c[0],c[1]));
+// soft night flowers across the grounds: one Points draw
+function grFlowers(){ const cols=[0xffe070,0xff9ad0,0xb0d0ff,0xffffff,0xc8a0ff], pos=[], col=[], c=new T.Color();
+  const spots=[[36,58,56,68,46],[62,58,78,68,22],[34,70,58,71,18],[7,58,27,78,30]];
+  for(const [x0,z0,x1,z1,n] of spots) for(let i=0;i<n;i++){ const x=x0+GR()*(x1-x0+1), z=z0+GR()*(z1-z0+1), ci=idx(Math.floor(x),Math.floor(z)); if(solid[ci]&1) continue;
+    pos.push(x*CS,.25+GR()*.2,z*CS); c.setHex(cols[i%cols.length]); col.push(c.r,c.g,c.b); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+  const m=new T.Points(g,new T.PointsMaterial({size:.32,map:texGlow,vertexColors:true,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85})); m.frustumCulled=false; scene.add(m); }
+
+grFlowers();
+
 /* ================= potion lab: Зіллярня, казан і шість зілль ================= */
 /* A shelf of six ingredient jars on the west wall, a cauldron in the middle and a recipe book. Two jars are full from the
    start; the other four ingredients lie around the castle (walk over them: mechs ingJ, ingR, ingS, ingF). A cast on a jar
@@ -2885,7 +3183,7 @@ function moveHero(dx,dz){ let nx=hero.x+dx, nz=hero.z+dz;
       if(d2<HR*HR){ if(d2>1e-9){ const d=Math.sqrt(d2), k=(HR-d)/d; nx+=ox*k; nz+=oz*k; } else { nx=hero.x; nz=hero.z; } } }
     for(const c of circles){ const ox=nx-c.x, oz=nz-c.z, rr=HR+c.r, d2=ox*ox+oz*oz; if(d2<rr*rr&&d2>1e-9){ const d=Math.sqrt(d2); nx=c.x+ox/d*rr; nz=c.z+oz/d*rr; } } }
   hero.x=nx; hero.z=nz; }
-function sightBlocked(x,y,z){ const cx=cellOf(x), cz=cellOf(z); if(!inb(cx,cz)) return true; const i=idx(cx,cz); if(solid[i]&2) return true; const zn=zone[i]; if(!zn) return true; if(!ZONE[zn].open&&y>ZONE[zn].ceil-.2) return true; return y<heightAt(x,z)+.05; }
+function sightBlocked(x,y,z){ const cx=cellOf(x), cz=cellOf(z); if(!inb(cx,cz)) return true; const i=idx(cx,cz); if(solid[i]&2) return true; if(solid[i]&4&&y<2) return true; const zn=zone[i]; if(!zn) return true; if(!ZONE[zn].open&&y>ZONE[zn].ceil-.2) return true; return y<heightAt(x,z)+.05; }
 function los(ax,ay,az,bx,by,bz,skip){ const dx=bx-ax, dy=by-ay, dz=bz-az, d=Math.sqrt(dx*dx+dy*dy+dz*dz), n=Math.ceil(d/.25); for(let i=1;i<n;i++){ const k=i/n, x=ax+dx*k, z=az+dz*k; if(idx(cellOf(x),cellOf(z))===skip) continue; if(sightBlocked(x,ay+dy*k,z)) return false; } return true; }
 
 /* ================= camera ================= */
@@ -3188,6 +3486,10 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Зала ліхтариків',[['lamp1','Перша загадка'],['lamp2','Друга загадка'],['lamp3','Третя загадка']]],
   ['Світлякова галявина',[['ff1','Перші чотири'],['ff2','Вісім у банці'],['ff3','Усі дванадцять']]],
   ['Зіллярня',[['ingJ','Жар-ягода'],['ingR','Роса з латаття'],['ingS','Зоряна сіль'],['ingF','Світлячковий пилок'],['pot1','Легкокрок'],['pot2','Пір’їнка'],['pot3','Світлячкове'],['pot4','Іскролов'],['pot5','Веселкове'],['pot6','Сміхотливе']]],
+  ['Нічний сад',[['owl','Знайомство з совою Ухною'],['wish','Бажання біля фонтана'],['glampAll','Шість садових ліхтарів']]],
+  ['Лабіринт',[['bun0','Вушко'],['bun1','Хвостик'],['bun2','Стрибунець'],['bun3','Пухнасте']]],
+  ['Місячне озеро',[['lever1','Перша дошка'],['lever2','Друга дошка'],['lever3','Третя дошка'],['fish','Риба привіталась']]],
+  ['Трав’яний город',[['scare','Знайомство з Гарбузиком'],['herb0','М’ята'],['herb1','Чебрець'],['herb2','Ромашка'],['herb3','Лаванда'],['herb4','Шавлія'],['herb5','Меліса']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
@@ -3369,7 +3671,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club};
+window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
