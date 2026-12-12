@@ -66,6 +66,21 @@ async function domovyk() {
   check('картка ' + n + ': домовичок Пічурко', await hasCard(n));
 }
 
+// ---------- Паперові журавлики: п'ять кімнат і гірлянда в холі ----------
+async function cranes() {
+  const n = await g(() => window.__sutinNight.craneCard);
+  const stand = [[6, 7, N], [84, 8, S], [44, 23, W], [96, 7, E], [48, 33, E]];   // бібліотека, портретна зала, музична кімната, мильня, зіллярня
+  for (let i = 0; i < stand.length; i++) {
+    await tp(...stand[i]); await cast('Паперовий журавлик');
+    check('журавлик ' + (i + 1) + ' полетів до холу', await has('crane' + i));
+  }
+  for (let i = 0; i < 60 && !(await has('craneAll')); i++) await page.waitForTimeout(100);
+  check('гірлянда журавликів у холі зібрана', await has('craneAll'));
+  await tp(20, 19, N); await snap('62-cranes');
+  await grabCard(n, 21, 17);
+  check('картка ' + n + ': паперові журавлики', await hasCard(n));
+}
+
 // ---------- старт ----------
 await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
 await page.waitForTimeout(1200);
@@ -1071,7 +1086,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує тридцять розділів', (await page.locator('#diaryList .dy').count()) === 30);
+  check('щоденник показує тридцять один розділ', (await page.locator('#diaryList .dy').count()) === 31);
   check('перший розділ щоденника це пройдений «Шлях учня»', (await page.locator('#diaryList .dy:first-child.story.full').count()) === 1);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
@@ -1133,6 +1148,7 @@ try {
   await potions();
   await portraits();
   await domovyk();
+  await cranes();
   await grounds();
   await together();
   await escAndMusic();

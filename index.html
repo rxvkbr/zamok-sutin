@@ -4431,6 +4431,83 @@ const domovyk=(function(){ const ROOMS=new Set([1,2,3,4,9,10,20,22,24,25,26,40])
   d.visit=(cx,cz)=>{ if(d.on){ g.visible=false; d.on=false; d.leaving=0; d.it.enabled=false; } return show(cx,cz); };
   return d; })();
 window.__sutinNight=Object.assign(window.__sutinNight||{},{domCard:DOM_CARD,domovyk,domVisit:(cx,cz)=>domovyk.visit(cx,cz),domGiven:()=>{ let n=0; for(let k=1;k<=7;k++) if(S.trig.has('dom'+k)) n++; return n; }});
+/* ================= cranes: паперові журавлики для гірлянди в холі ================= */
+/* Five paper cranes sit on small wall shelves in five rooms (CRANES). Іскра at one wakes it: it flaps, rises and flies
+   off, and the same crane appears on a garland of threads above the main hall (crane0…crane4). All five make the garland
+   turn and glow and bring a card of its own (craneAll). The card goes after every earlier card, so its number is the
+   next free one. Strings join EN here; the diary gets its own section. */
+Object.assign(EN,{
+  "Паперовий журавлик": "Paper Crane",
+  "На полиці сидить паперовий журавлик. Він ніби чекає, щоб його розбудили Іскрою.": "A paper crane sits on the shelf. It seems to be waiting for the Spark to wake it.",
+  "Журавлик розправив крила й полетів до головного холу. Знайдено ": "The crane spread its wings and flew to the main hall. Found ",
+  " з 5.": " of 5.",
+  "Усі п'ять журавликів на гірлянді в холі. Вони кружляють і світяться для тебе!": "All five cranes are on the garland in the hall. They circle and glow for you!",
+  "Орися Журавлина": "Orysia Cranefold",
+  "Складала журавликів із чернеток заклять, і ті розносили по замку добрі новини.": "Folded cranes from spell drafts, and they carried good news through the castle.",
+  "Паперові журавлики": "Paper cranes",
+  "Журавлик у бібліотеці": "The crane in the library",
+  "Журавлик у портретній залі": "The crane in the portrait hall",
+  "Журавлик у музичній кімнаті": "The crane in the music room",
+  "Журавлик у мильні": "The crane in the soap room",
+  "Журавлик у зіллярні": "The crane in the potion room",
+  "Гірлянда журавликів у холі": "The garland of cranes in the hall"
+});
+const CRANE_CARD=CARDS.length+1;
+ICON.crane=g=>{ g.beginPath(); g.moveTo(-60,10); g.lineTo(0,-6); g.lineTo(60,10); g.lineTo(0,24); g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(-10,0); g.lineTo(-34,-60); g.lineTo(6,-4); g.closePath(); g.fill(); g.beginPath(); g.moveTo(10,0); g.lineTo(44,-50); g.lineTo(18,8); g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(54,8); g.lineTo(70,-22); g.lineTo(78,-20); g.stroke(); g.beginPath(); g.moveTo(-54,8); g.lineTo(-76,-12); g.stroke(); };
+ICON_ANIM.crane=(g,t)=>{ g.translate(0,Math.sin(t*1.8)*5); g.rotate(Math.sin(t*1.2)*.05); };
+ICON_FX.crane=ICON_FX.stars;
+CARDS.push({n:CRANE_CARD,name:'Орися Журавлина',lore:'Складала журавликів із чернеток заклять, і ті розносили по замку добрі новини.',icon:'crane',hue:330});
+{ const c=CARDS[CRANE_CARD-1]; c.tex=ctex(256,366,(g,w,h)=>drawCard(c,g,w,h),false); c.url=c.tex.userData.canvas.toDataURL('image/png'); }
+const CRANES=[[6,5,'Журавлик у бібліотеці',0xfff6e8],[84,10,'Журавлик у портретній залі',0xffc8dc],[42,23,'Журавлик у музичній кімнаті',0xbfe0ff],[98,7,'Журавлик у мильні',0xfff0a0],[50,33,'Журавлик у зіллярні',0xc8f0c0]];
+DIARY.push(['Паперові журавлики',CRANES.map((c,i)=>['crane'+i,c[2]]).concat([['craneAll','Гірлянда журавликів у холі']])]);
+const cranes=(function(){ const HUB=P(20,16), TOP=10.6;
+  function craneMesh(col){ const m=new T.Group(), mat=L({color:col,emissive:col,emissiveIntensity:.12,side:T.DoubleSide,flatShading:true});
+    const body=new T.Mesh(new T.OctahedronGeometry(.1,0),mat); body.scale.set(.9,.75,2.6); m.add(body);
+    const tri=(a,b,c)=>{ const gg=new T.BufferGeometry(); gg.setAttribute('position',new T.BufferAttribute(new Float32Array([...a,...b,...c]),3)); gg.computeVertexNormals(); return gg; };
+    const wings=[-1,1].map(s=>{ const w=new T.Group(); w.position.set(s*.04,.04,0); const wm=new T.Mesh(tri([0,0,-.12],[0,0,.14],[s*.38,.16,-.04]),mat); w.add(wm); m.add(w); return w; });
+    const neck=new T.Mesh(tri([0,0,.16],[0,-.02,.24],[0,.24,.38]),mat); m.add(neck); const head=new T.Mesh(tri([0,.24,.38],[0,.2,.36],[0,.2,.47]),mat); m.add(head);
+    const tail=new T.Mesh(tri([0,0,-.14],[0,-.02,-.22],[0,.2,-.38]),mat); m.add(tail);
+    m.userData.wings=wings; m.userData.mat=mat; return m; }
+  const garland=new T.Group(); garland.position.set(HUB.x,0,HUB.z); scene.add(garland);
+  const matThread=new T.MeshBasicMaterial({color:0xe8d8b0,transparent:true,opacity:.7});
+  const ring=new T.Mesh(new T.TorusGeometry(1.7,.04,5,28),L({color:0x8a6a3a,emissive:0x2a1a08,emissiveIntensity:.5})); ring.rotation.x=Math.PI/2; ring.position.y=TOP-.6; garland.add(ring);
+  const hangs=CRANES.map((c,i)=>{ const a=i/5*TAU, len=1.4+(i%3)*.5, h=new T.Group(); h.position.set(Math.cos(a)*1.7,TOP-.6,Math.sin(a)*1.7); h.visible=false; garland.add(h);
+    const th=new T.Mesh(new T.CylinderGeometry(.008,.008,len,3),matThread); th.position.y=-len/2; h.add(th);
+    const cm=craneMesh(c[3]); cm.position.y=-len-.05; cm.rotation.y=a+Math.PI/2; h.add(cm); h.userData.cm=cm; h.userData.len=len; return h; });
+  const st={found:0,all:false,flights:[],items:[],hangs};
+  const items=CRANES.map(([cx,cz,label,col],i)=>{ const p=P(cx,cz); let dx=0,dz=0; for(const [vx,vz] of [[0,-1],[0,1],[-1,0],[1,0]]){ if(!inb(cx+vx,cz+vz)||!zone[idx(cx+vx,cz+vz)]){ dx=vx; dz=vz; break; } }
+    const x=p.x+dx*.82, z=p.z+dz*.82, y=heightAt(p.x,p.z)+1.3;
+    const shelf=box(dx?.24:.7,.06,dx?.7:.24,L({color:0x6a4a2a,flatShading:true}),x,y-.03,z,scene);
+    const cm=craneMesh(col); cm.position.set(x,y+.12,z); cm.rotation.y=Math.atan2(-dx,-dz)+Math.PI/2; scene.add(cm);
+    const o={i,cm,shelf,home:new T.Vector3(x,y+.12,z),awayX:-dx,awayZ:-dz};
+    o.it=addIt({name:'Паперовий журавлик',pos:new T.Vector3(x,y+.15,z),range:9,cell:idx(cx,cz),onHit(){ trigger('crane'+i); }});
+    hints.push({x:p.x-dx*2,z:p.z-dz*2,r:3.4,text:'На полиці сидить паперовий журавлик. Він ніби чекає, щоб його розбудили Іскрою.',unless:'crane'+i});
+    return o; });
+  st.items=items;
+  function hang(i,inst){ const h=hangs[i]; h.visible=true; if(!inst){ h.userData.pop=1; burst(HUB.x+h.position.x,TOP-.6-h.userData.len,HUB.z+h.position.z,CRANES[i][3],18,1.4,.6,0); } }
+  updaters.push((t,dt)=>{
+    for(let k=st.flights.length-1;k>=0;k--){ const f=st.flights[k]; f.t+=dt; const o=f.o, q=Math.min(1,f.t/2.4);
+      o.cm.position.set(o.home.x+o.awayX*q*3.5+Math.sin(f.t*3)*.3,o.home.y+q*q*4.5,o.home.z+o.awayZ*q*3.5+Math.cos(f.t*3)*.3); o.cm.rotation.y+=dt*1.5;
+      const s=q<.75?1:Math.max(.01,1-(q-.75)*4); o.cm.scale.setScalar(s); if(Math.random()<.4) spawnP(o.cm.position.x,o.cm.position.y,o.cm.position.z,0,-.4,0,.6,CRANES[o.i][3],1);
+      for(const w of o.cm.userData.wings) w.rotation.z=(w.position.x>0?-1:1)*Math.sin(f.t*14)*.7;
+      if(q>=1){ o.cm.visible=false; st.flights.splice(k,1); } }
+    garland.rotation.y+=dt*(st.all?.35:.08);
+    for(const h of hangs){ if(!h.visible) continue; const cm=h.userData.cm; h.rotation.z=Math.sin(t*.9+h.position.x)*.05;
+      for(const w of cm.userData.wings) w.rotation.z=(w.position.x>0?-1:1)*(.25+Math.sin(t*(st.all?6:2)+h.position.z)*(st.all?.5:.15));
+      if(h.userData.pop>0){ h.userData.pop=Math.max(0,h.userData.pop-dt*1.5); cm.scale.setScalar(1+h.userData.pop*.8); } }
+    if(st.all) for(const h of hangs) h.userData.cm.userData.mat.emissiveIntensity=.35+Math.sin(t*2+h.position.x)*.15; });
+  for(let i=0;i<5;i++) defMech('crane'+i,inst=>{ const o=items[i]; o.it.enabled=false; st.found++;
+    if(inst){ o.cm.visible=false; hang(i,true); }
+    else { st.flights.push({o,t:0}); burst(o.home.x,o.home.y,o.home.z,CRANES[i][3],20,1.6,.6,.8); [84,88,91].forEach((m,j)=>setTimeout(()=>Snd.note(m,.08),j*90)); foxJoy();
+      toast(tr('Журавлик розправив крила й полетів до головного холу. Знайдено ')+st.found+tr(' з 5.'),4200); setTimeout(()=>hang(i,false),900); }
+    if(st.found===5) (inst?trigger('craneAll',true):setTimeout(()=>trigger('craneAll'),2600)); });
+  defMech('craneAll',inst=>{ st.all=true; for(let i=0;i<5;i++) hangs[i].visible=true;
+    if(!inst){ Snd.secret(); burst(HUB.x,TOP-2,HUB.z,0xffe08a,60,3,1.2,0); toast('Усі п\'ять журавликів на гірлянді в холі. Вони кружляють і світяться для тебе!',5000); giveSparks(3,hero.x,hero.y+1.5,hero.z); }
+    const cp=P(21,17); spawnCard(CRANE_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
+  return st; })();
+window.__sutinNight=Object.assign(window.__sutinNight||{},{craneCard:CRANE_CARD,cranes});
 window.__g={Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
