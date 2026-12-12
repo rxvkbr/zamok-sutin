@@ -429,7 +429,12 @@ const EN={
   "Ліхтарик": "Lantern",
   "Усі дев’ять горять! Ліхтарики задоволено перемигнулись і загадали нову загадку.": "All nine are lit! The lanterns wink at each other happily and set a new riddle.",
   "Усі дев’ять горять утретє! Зала сяє, як ярмарок.": "All nine are lit a third time! The hall shines like a fair.",
-  "Іскра перемикає ліхтарик і чотири сусідні. Засвіти всі дев’ять.": "Spark toggles a lantern and its four neighbours. Light all nine.",
+  "Іскра перемикає ліхтарик і чотири сусідні. Черговість не важлива, важливо, які саме. Засвіти всі дев’ять.": "Spark toggles a lantern and its four neighbours. The order doesn't matter, only which ones. Light all nine.",
+  "Дзвіночок": "Little bell",
+  "Дзвіночок біля дверей повертає загадку на початок.": "The little bell by the door puts the riddle back to its start.",
+  "Дзень! Ліхтарики повернулися на початок загадки.": "Ding! The lanterns are back where this riddle began.",
+  "Якщо заплуталось: дзвіночок біля дверей поверне загадку на початок.": "If it got tangled: the little bell by the door puts the riddle back to its start.",
+  "Один ліхтарик підморгує блакитним. Спробуй його.": "One lantern is winking blue. Try that one.",
   "Перша загадка": "First riddle",
   "Друга загадка": "Second riddle",
   "Третя загадка": "Third riddle",
@@ -2095,7 +2100,7 @@ addPortalDoor(63,4,'W','До замку',()=>warp(P(5,16).x,P(5,16).z,Math.PI/2)
 [[54,18],[56,18],[58,18],[53,26],[59,23],[64,25],[66,26],[68,24],[65,21],[69,21],[71,11],[68,11],[62,9],[72,9],[65,3],[69,3],[67,5]].forEach(c=>addSpark(c[0],c[1]));
 
 /* --- Сяйво in the old castle: three secrets that only the light shows --- */
-addWriting('lite:libw',2,9,'W',3.2,1.6,2.3,chalk(['Місяць ночує в дворику,','за західною стіною']));
+addWriting('lite:libw',2,9,'W',1.9,.95,2.3,chalk(['Місяць ночує в дворику,','за західною стіною']));
 addBridge(21,9,3);
 hints.push({x:P(21,10).x,z:P(21,10).z,r:2,text:'З темряви за галереєю тягне протягом. Там щось є.',unless:'lite:b21_9'});
 addMoonDoor('lite:d4',2,25,'x',4.6,'У західній стіні дворика проявилися двері.');
@@ -2439,10 +2444,26 @@ addTable(88,20); addBarrel(93,25); addBarrel(92,26); addCrate(83,25,1);
   for(const cx of [84,87,90,93]){ const f=wallFace(cx,16,'N'); for(let i=0;i<2;i++){ const x=f.x-.4+i*.8; cyl(.01,.01,.5,4,matIron,x,3.35,f.z+.15); const pan=cyl(.22,.18,.08,10,L({color:cols[(cx+i)%4]}),x,3.05,f.z+.18); pan.rotation.x=Math.PI/2; } }
   const f=wallFace(82,23,'W'); for(let r=0;r<3;r++){ box(.4,.05,1.8,matDarkWood,f.x+.2,1+r*.7,f.z); for(let k=0;k<4;k++){ const pl=cyl(.14,.14,.03,10,L({color:cols[(r+k)%4]}),f.x+.25,1.18+r*.7,f.z-.6+k*.4); pl.rotation.z=Math.PI/2; } } })();
 (function hearth(){ const f=wallFace(94,21,'E'); const g=new T.Group(); g.position.set(f.x,0,f.z); g.rotation.y=f.rot; scene.add(g);
-  box(3,3.2,.9,matStone,0,1.6,.1,g); box(2,1.5,.6,L({color:0x120c08}),0,.75,.4,g); box(3.3,.3,1.1,matStone,0,3.3,.15,g);
-  const fl=glow(0xff8a3c,2.2,1), core=glow(0xffe0a0,.8,1); fl.position.set(f.x+f.nx*.5,.9,f.z); core.position.set(f.x+f.nx*.5,.7,f.z); scene.add(fl,core);
-  lightsC.push({x:f.x+f.nx*1.2,y:1.4,z:f.z,color:0xff8a40,power:2.2,dist:14,lit:true,ph:4,spr:fl,core,base:1.6}); solid[idx(94,21)]|=1;
-  updaters.push((t,dt)=>{ if(Math.random()<dt*6) spawnP(f.x+f.nx*.5+(Math.random()-.5)*.8,.9,f.z+(Math.random()-.5)*.6,0,1.2,0,1.2,0xff9a4a,-.5); }); })();
+  // An open firebox: two stone jambs and a lintel around a sooty recess, so the fire inside is in plain view.
+  const W=(lx,lz)=>[f.x+lx*Math.cos(f.rot)+lz*f.nx, f.z-lx*Math.sin(f.rot)+lz*f.nz];   // hearth-local (across, out of the wall) to world x,z
+  const soot=L({color:0x24180f});
+  for(const sx of [-1.25,1.25]) box(.5,3.2,.9,matStone,sx,1.6,.45,g);
+  box(2,1.7,.9,matStone,0,2.35,.45,g); box(3.3,.3,1.1,matStone,0,3.3,.5,g); box(2.7,.1,.55,matStone,0,.05,1.15,g);
+  box(2,1.5,.06,soot,0,.75,.03,g); box(2,.04,.86,soot,0,1.48,.47,g); for(const sx of [-.98,.98]) box(.04,1.5,.86,soot,sx,.75,.47,g);
+  box(1.96,.05,.86,L({color:0x3a2a20}),0,.025,.47,g);
+  const coals=box(1.3,.06,.55,new T.MeshBasicMaterial({color:0xd8501c}),0,.07,.45,g);
+  for(const [y,z,a] of [[.15,.32,.12],[.15,.6,-.1],[.3,.46,.35]]){ const lg=cyl(.1,.11,1.25,6,matDarkWood,0,y,z,g); lg.rotation.z=Math.PI/2; lg.rotation.y=a; }
+  const fMat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false});
+  const tongues=[]; for(const [x,z,r,h,c,o] of [[-.42,.42,.2,.7,0xff6a1e,.85],[-.12,.5,.24,.95,0xff7a28,.85],[.2,.4,.22,.8,0xff6a1e,.85],[.48,.52,.17,.6,0xff7a28,.8],
+      [-.25,.46,.12,.55,0xffc860,.9],[.08,.48,.14,.7,0xffd880,.9],[.34,.46,.1,.45,0xffc860,.9]]){
+    const m=new T.Mesh(new T.ConeGeometry(r,h,5),fMat(c,o)); m.position.set(x,.22+h/2,z); g.add(m); tongues.push({m,h,ph:Math.random()*20}); }
+  const [gx,gz]=W(0,.5), [cx2,cz2]=W(0,.45), [sx2,sz2]=W(0,1);
+  const fl=glow(0xff8a3c,2.2,1), core=glow(0xffe0a0,.8,1), spill=glow(0xff9a4a,2.6,.28); fl.position.set(gx,.8,gz); core.position.set(cx2,.55,cz2); spill.position.set(sx2,.7,sz2); scene.add(fl,core,spill);
+  lightsC.push({x:f.x+f.nx*1.2,y:1.2,z:f.z+f.nz*1.2,color:0xff8a40,power:2.2,dist:14,lit:true,ph:4,spr:fl,core,base:1.6}); solid[idx(94,21)]|=1;
+  updaters.push((t,dt)=>{
+    for(const q of tongues){ const s=1+.2*Math.sin(t*11+q.ph)+.1*Math.sin(t*23+q.ph*1.7), w=1-.12*(s-1); q.m.scale.set(w,s,w); q.m.position.y=.22+q.h*s/2; q.m.rotation.z=.09*Math.sin(t*6.5+q.ph); }
+    coals.material.color.setRGB(.8+.08*Math.sin(t*3.1),.28+.05*Math.sin(t*7.7+1),.1); spill.material.opacity=.24+.06*Math.sin(t*9.3);
+    if(Math.random()<dt*7){ const [px,pz]=W((Math.random()-.5)*1.1,.35+Math.random()*.3), [vx,vz]=W(0,.25); spawnP(px,.6,pz,vx-f.x,1.1,vz-f.z,.8,0xff9a4a,-.5); } }); })();
 const PAINT={R:{hex:0xd8403a,name:'Червоний глечик'},B:{hex:0x3a62d8,name:'Синій глечик'},Y:{hex:0xf0d040,name:'Жовтий глечик'}};
 const MIX={R:0xd8403a,B:0x3a62d8,Y:0xf0d040,BR:0x8a3ad2,BY:0x3ab05a,RY:0xf08a30};
 const DISHES=[{name:'Фіалкове варення',want:'BR',cx:85,id:'dish1'},{name:'Зелена юшка',want:'BY',cx:88,id:'dish2'},{name:'Помаранчевий кисіль',want:'RY',cx:91,id:'dish3'}];
@@ -2783,9 +2804,13 @@ function loafMesh(kind,mat){ let m; if(kind==='round'){ m=new T.Mesh(new T.Spher
   else if(kind==='long'){ m=new T.Mesh(new T.CapsuleGeometry?new T.CapsuleGeometry(.2,.7,4,10):new T.CylinderGeometry(.2,.2,1,10),mat); m.rotation.z=Math.PI/2; m.scale.set(1,1,.8); }
   else { m=new T.Mesh(new T.TorusGeometry(.3,.13,8,16),mat); m.rotation.x=-Math.PI/2; } return m; }
 (function oven(){ const g=new T.Group(); g.position.set(ovenF.x,0,ovenF.z); g.rotation.y=ovenF.rot; scene.add(g);
-  box(3.2,2.6,1.6,matStone,0,1.3,.6,g); box(2.6,.4,1.2,matStone,0,2.8,.5,g); box(1.3,.9,.3,L({color:0x1a0e08}),0,1.15,1.3,g);
+  // An open mouth, so the loaf and its golden sparkle are in sight while it bakes.
+  const soot=L({color:0x24180f});
+  box(3.2,.7,1.6,matStone,0,.35,.6,g); for(const sx of [-1.125,1.125]) box(.95,1.9,1.6,matStone,sx,1.65,.6,g); box(1.3,1,1.6,matStone,0,2.1,.6,g); box(2.6,.4,1.2,matStone,0,2.8,.5,g);
+  box(1.3,.9,.06,soot,0,1.15,.13,g); box(1.3,.04,1.24,soot,0,.72,.78,g); box(1.3,.04,1.24,soot,0,1.58,.78,g); for(const sx of [-.63,.63]) box(.04,.9,1.24,soot,sx,1.15,.78,g);
+  box(1,.04,.3,new T.MeshBasicMaterial({color:0xc8481a}),0,.75,.32,g);
   const arch=new T.Mesh(new T.TorusGeometry(.66,.1,5,10,Math.PI),matStone); arch.position.set(0,1.58,1.38); g.add(arch); })();
-const ovenGlow=glow(0xff8a3c,1.6,.5); ovenGlow.position.set(ovenF.x+1.1,1.15,ovenF.z); scene.add(ovenGlow);
+const ovenGlow=glow(0xff8a3c,1.4,.5); ovenGlow.position.set(ovenF.x+.4,.95,ovenF.z); scene.add(ovenGlow);
 lightsC.push({x:ovenF.x+1.6,y:1.4,z:ovenF.z,color:0xff8a40,power:1.6,dist:10,lit:true,ph:5,spr:null,base:1});
 const inMat=L({color:0xe8d8b0,flatShading:true}); let inLoaf=null;
 const rack=P(77,24); box(2.4,.08,.8,matDarkWood,rack.x,1,rack.z); for(const sx of [-1.1,1.1]) box(.08,1,.8,matDarkWood,rack.x+sx,.5,rack.z); circles.push({x:rack.x,z:rack.z,r:1});
@@ -2805,7 +2830,7 @@ function takeOut(perfect,auto){ const b=BREADS[bake.i]; bake.on=false; scene.rem
 addIt({name:'Піч',pos:new T.Vector3(ovenF.x+1,1.2,ovenF.z),range:8,cell:idx(74,21),onHit(){ ovenHit(); }});
 updaters.push((t,dt)=>{ ovenGlow.material.opacity=.4+.1*Math.sin(t*7)+.05*Math.sin(t*19); if(!bake.on) return; bake.t+=dt; const k=bake.t/10; inMat.color.copy(crust(k));
   if(bake.t>=4.5&&bake.t<=6.5&&Math.random()<dt*16) spawnP(ovenF.x+.8+(Math.random()-.5)*.6,1.2,ovenF.z+(Math.random()-.5)*.6,0,.8,0,.6,0xffe08a,-.3);
-  if(bake.t>6.5&&Math.random()<dt*5) spawnP(ovenF.x+.9,1.5,ovenF.z,0,1,0,1.2,0x5a5050,-.4);
+  if(bake.t>6.5&&Math.random()<dt*5) spawnP(ovenF.x+1.45,1.45,ovenF.z,.2,1,0,1.2,0x5a5050,-.4);
   if(bake.t>=10) takeOut(false,true); });
 for(const [k,b] of BREADS.entries()) defMech(b.id,inst=>{ bake.i=Math.max(bake.i,k+1); shelved[k].visible=true;
   if(!inst){ giveSparks(3,rack.x,1.4,rack.z); toast(b.ok,4000); }
@@ -2932,19 +2957,33 @@ addPortalDoor(43,18,'N','Зала ліхтариків',()=>warp(P(43,12).x,P(43
 addPortalDoor(43,13,'S','До Музичної кімнати',()=>warp(P(43,19).x,P(43,19).z,0));
 for(const c of [[42,5,'N'],[49,5,'N'],[49,12,'E']]) addTorch(c[0],c[1],c[2],{y:3,power:.9,dist:7});
 const LAMP_ROUNDS=[[4],[0,8],[1,3,5,7]];
-const lampG={on:Array(9).fill(true),round:0};
+const lampG={on:Array(9).fill(true),round:0,presses:0,stuckT:0,helping:false,hint:-1,bellTold:false};
 const lamps=[]; for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const k=r*3+c, cx=43+c*2, cz=6+r*2, p=P(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g);
   cyl(.06,.09,1.1,6,matIron,0,.55,0,g); const mat=new T.MeshLambertMaterial({color:0xfff0c0,emissive:0xffb050,emissiveIntensity:1,transparent:true,opacity:.85});
   const ball=new T.Mesh(new T.SphereGeometry(.28,12,9),mat); ball.position.y=1.3; g.add(ball); cyl(.18,.18,.06,8,matGold,0,1.6,0,g);
   const gl=glow(0xffb050,1.6,.6); gl.position.set(p.x,1.3,p.z); scene.add(gl); circles.push({x:p.x,z:p.z,r:.35});
   const L1={k,g,mat,gl,p,cell:idx(cx,cz)}; lamps.push(L1);
   L1.it=addIt({name:'Ліхтарик',pos:new T.Vector3(p.x,1.3,p.z),range:6,cone:.85,cell:idx(cx,cz),onHit(){ lampPress(k,true); }}); }
+/* Softer rules: order never matters, only which lanterns are pressed. A little bell by the door (42,12) puts the current
+   round back to its start. After 6 presses or 45 s in the hall without solving, one lantern of the solution from the
+   current board winks blue (lampG.hint); from then on the wink moves to the next needed lantern after every press until
+   the round is solved. 3x3 Lights-Out has exactly one solution for any board, found by trying all 512 press sets.
+   None of this is saved: a reload starts the round fresh with no hint. */
+const LAMP_MASK=lamps.map(l=>{ let m=0; const r=Math.floor(l.k/3), c=l.k%3; for(const [dr,dc] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const rr=r+dr, cc=c+dc; if(rr>=0&&rr<3&&cc>=0&&cc<3) m|=1<<(rr*3+cc); } return m; });
+function lampSolve(){ let off=0; lampG.on.forEach((o,i)=>{ if(!o) off|=1<<i; }); if(!off) return [];
+  for(let s=1;s<512;s++){ let m=0; for(let k=0;k<9;k++) if(s>>k&1) m^=LAMP_MASK[k]; if(m===off) return LAMP_MASK.map((_,k)=>k).filter(k=>s>>k&1); } return []; }
 function lampShow(){ lamps.forEach(l=>{ const on=lampG.on[l.k]; l.mat.emissiveIntensity=on?1:.02; l.mat.color.setHex(on?0xfff0c0:0x4a4a5a); l.gl.visible=on; }); }
 function lampFlip(k){ const r=Math.floor(k/3), c=k%3; for(const [dr,dc] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const rr=r+dr, cc=c+dc; if(rr>=0&&rr<3&&cc>=0&&cc<3) lampG.on[rr*3+cc]=!lampG.on[rr*3+cc]; } }
-function lampSetRound(){ lampG.on.fill(true); if(lampG.round<LAMP_ROUNDS.length) for(const k of LAMP_ROUNDS[lampG.round]) lampFlip(k); lampShow(); }
+function lampSetRound(keepHelp){ lampG.on.fill(true); if(lampG.round<LAMP_ROUNDS.length) for(const k of LAMP_ROUNDS[lampG.round]) lampFlip(k); lampShow();
+  lampG.presses=0; lampG.stuckT=0; lampG.hint=-1; if(keepHelp&&lampG.helping) lampHelp(); else lampG.helping=false; }
+function lampHelp(){ const sol=lampSolve(); if(!sol.length){ lampG.hint=-1; return; } const first=!lampG.helping; lampG.helping=true;
+  let best=sol[0], bd=1e9; for(const k of sol){ const p=lamps[k].p, d=(p.x-hero.x)**2+(p.z-hero.z)**2; if(d<bd){ bd=d; best=k; } } lampG.hint=best;
+  if(first){ Snd.ping(); toast('Один ліхтарик підморгує блакитним. Спробуй його.',4200); } }
 function lampPress(k,player){ if(lampG.round>=LAMP_ROUNDS.length){ Snd.note(84,.08); burst(lamps[k].p.x,1.3,lamps[k].p.z,0xffd080,6,1,.3,0); return; }
-  lampFlip(k); lampShow(); Snd.note([72,74,76,77,79,81,83,84,86][k],.1); burst(lamps[k].p.x,1.3,lamps[k].p.z,0xffd080,8,1.2,.4,0);
-  if(lampG.on.every(Boolean)){ const id='lamp'+(lampG.round+1); setTimeout(()=>{ if(lampG.on.every(Boolean)) trigger(id); },400); } }
+  lampFlip(k); lampShow(); Snd.note([72,74,76,77,79,81,83,84,86][k],.1); burst(lamps[k].p.x,1.3,lamps[k].p.z,0xffd080,8,1.2,.4,0); lampG.presses++;
+  if(lampG.on.every(Boolean)){ lampG.hint=-1; const id='lamp'+(lampG.round+1); setTimeout(()=>{ if(lampG.on.every(Boolean)) trigger(id); },400); return; }
+  if(lampG.helping||lampG.presses>=6) lampHelp();
+  else if(lampG.presses===3&&!lampG.bellTold){ lampG.bellTold=true; toast('Якщо заплуталось: дзвіночок біля дверей поверне загадку на початок.',4600); } }
 for(const n of [1,2,3]) defMech('lamp'+n,inst=>{ lampG.round=Math.max(lampG.round,n);
   if(!inst){ Snd.secret(); for(const l of lamps) burst(l.p.x,1.4,l.p.z,0xffe0a0,8,1.4,.5,0); giveSparks(3,P(45,8).x,1.6,P(45,8).z);
     toast(n<3?'Усі дев’ять горять! Ліхтарики задоволено перемигнулись і загадали нову загадку.':'Усі дев’ять горять утретє! Зала сяє, як ярмарок.',4200); setTimeout(lampSetRound,inst?0:1600); }
@@ -2952,7 +2991,26 @@ for(const n of [1,2,3]) defMech('lamp'+n,inst=>{ lampG.round=Math.max(lampG.roun
   if(n===3) (inst?trigger('lampAll',true):setTimeout(()=>trigger('lampAll'),1800)); });
 defMech('lampAll',inst=>{ if(!inst) Snd.card(); spawnCard(35,P(44,11).x,1.25,P(44,11).z,{rise:inst?0:1}); });
 lampSetRound();
-hints.push({x:P(43,12).x,z:P(43,12).z,r:3,text:'Іскра перемикає ліхтарик і чотири сусідні. Засвіти всі дев’ять.',unless:'lampAll'});
+const lampHintGl=glow(0x8fe0ff,2.4,0); scene.add(lampHintGl);
+const lampRing=new T.Mesh(new T.RingGeometry(.42,.6,28),new T.MeshBasicMaterial({color:0x8fe0ff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+lampRing.rotation.x=-Math.PI/2; scene.add(lampRing);
+(function lampBell(){ const p=P(42,12), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g);
+  cyl(.05,.08,1.5,6,matIron,0,.75,0,g); cyl(.025,.025,.42,5,matIron,.2,1.48,0,g).rotation.z=Math.PI/2;
+  const bg=new T.Group(); bg.position.set(.38,1.48,0); g.add(bg); const bm=new T.Mesh(new T.CylinderGeometry(.04,.15,.2,10),matGold); bm.position.y=-.12; bg.add(bm);
+  const cl=new T.Mesh(new T.SphereGeometry(.035,6,5),matIron); cl.position.y=-.25; bg.add(cl);
+  circles.push({x:p.x,z:p.z,r:.25}); let swing=0;
+  updaters.push((t,dt)=>{ if(swing>0){ swing=Math.max(0,swing-dt*.8); bg.rotation.z=Math.sin(t*9)*.45*swing; } });
+  addIt({name:'Дзвіночок',pos:new T.Vector3(p.x+.38,1.36,p.z),range:6,cell:idx(42,12),onHit(){ swing=1; burst(p.x+.38,1.36,p.z,0x8fe0ff,10,1.2,.5,0);
+    Snd.note(88,.09); setTimeout(()=>Snd.note(84,.12),120);
+    if(lampG.round>=LAMP_ROUNDS.length) return;
+    lampSetRound(true); for(const l of lamps) if(lampG.on[l.k]) burst(l.p.x,1.3,l.p.z,0xffd080,4,.8,.3,0);
+    toast('Дзень! Ліхтарики повернулися на початок загадки.',3600); }});
+  hints.push({x:p.x,z:p.z,r:1.6,text:'Дзвіночок біля дверей повертає загадку на початок.',unless:'lampAll'}); })();
+updaters.push((t,dt)=>{ const show=lampG.hint>=0; lampHintGl.visible=lampRing.visible=show;
+  if(show){ const L=lamps[lampG.hint], k=.5+.4*Math.sin(t*4.5); lampHintGl.position.set(L.p.x,1.3,L.p.z); lampHintGl.material.opacity=k; lampRing.position.set(L.p.x,.05,L.p.z); lampRing.material.opacity=k; }
+  if(state!=='play'||lampG.helping||lampG.round>=LAMP_ROUNDS.length||lampG.on.every(Boolean)) return;
+  if(zone[idx(cellOf(hero.x),cellOf(hero.z))]!==29) return; lampG.stuckT+=dt; if(lampG.stuckT>=45) lampHelp(); });
+hints.push({x:P(43,12).x,z:P(43,12).z,r:3,text:'Іскра перемикає ліхтарик і чотири сусідні. Черговість не важлива, важливо, які саме. Засвіти всі дев’ять.',unless:'lampAll'});
 [[42,6],[48,6],[48,11],[42,9]].forEach(c=>addSpark(c[0],c[1]));
 
 /* ================= firefly meadow: Світлякова галявина ================= */
