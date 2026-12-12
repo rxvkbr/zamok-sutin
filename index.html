@@ -2360,6 +2360,103 @@ PSTARS.forEach(([cx,cz,hidden],k)=>{ const p=P(cx,cz), id='ps'+k, g=new T.Group(
 defMech('psAll',inst=>{ if(!inst){ Snd.card(); toast('Сім паперових зірочок! Під ялинкою в дворику щось лежить.',5600); } spawnCard(22,P(6,26).x,1.25,P(6,26).z,{rise:inst?0:1}); });
 hints.push({x:P(16,19).x,z:P(16,19).z,r:2.5,text:'Паперова зірочка! Їх сім по всьому замку, а деякі ховаються в темряві.',unless:'ps0'});
 
+/* ================= snowman: сніговик Пухтій у дворику ================= */
+/* Three snowdrifts in the courtyard (snow0…snow2). Іскра at a drift rolls it into a ball that trundles to the snowman's
+   spot and stacks: the first ball is the base, the second the middle, the third the head, whatever the order. All three
+   wake Пухтій (snowAll): a face, twig arms, a scarf and a hat, three sparks and a card of its own. After that Іскра at
+   Пухтій makes him hop, wave and say a warm line. The card is pushed onto CARDS here, so its number is simply the next
+   free one, and the section's strings join EN here too. */
+Object.assign(EN,{
+  "Кучугура": "Snowdrift",
+  "Сніговик Пухтій": "Pukhtii the Snowman",
+  "Сніг скачався в кулю й покотився до середини дворику.": "The snow rolled into a ball and trundled to the middle of the courtyard.",
+  "Друга куля лягла зверху. Сніговик уже вище за лисичку.": "The second ball settled on top. The snowman is already taller than the fox.",
+  "Голова на місці! Ой, здається, сніговик ворухнувся...": "The head is on! Oh, the snowman seems to have moved...",
+  "Сніговик Пухтій ожив і махає тобі гілкою!": "Pukhtii the Snowman came alive and is waving a twig at you!",
+  "Три пухкі кучугури снігу. Цікаво, що з них можна скачати? Торкни їх Іскрою.": "Three fluffy snowdrifts. What could you roll out of them? Touch them with the Spark.",
+  "Пухтій махає гілкою: «Мені тепло, бо ти поруч».": "Pukhtii waves a twig: “I feel warm because you are here.”",
+  "Пухтій рахує твої картки: ": "Pukhtii counts your cards: ",
+  ". Каже, що це більше, ніж у нього ґудзиків.": ". He says that is more than he has buttons.",
+  "Пухтій підстрибує й осипає тебе сніжком. Це він так обіймається.": "Pukhtii hops and showers you with snow. That is how he hugs.",
+  "Пухтій бачив твої іскри: ": "Pukhtii has seen your sparks: ",
+  ". Він радіє кожній.": ". He is glad of every one.",
+  "Пухтій каже, що ти ліпиш найкращих сніговиків у замку. Він трохи упереджений.": "Pukhtii says you make the best snowmen in the castle. He is a little biased.",
+  "Пухтій шепоче: «Ялинка сьогодні світить для тебе».": "Pukhtii whispers: “The tree is shining for you tonight.”",
+  "Пухтій просить Жарівку не підходити близько: він тане від її тепла.": "Pukhtii asks Zharivka not to come too close: her warmth makes him melt.",
+  "Килина Сніжиця": "Kylyna Snowmaker",
+  "Ліпила сніговиків, які пам’ятали кожного, хто їх ліпив, і махали йому гілкою.": "Made snowmen who remembered everyone who built them and waved a twig at them.",
+  "Сніговик Пухтій ожив": "Pukhtii the Snowman came alive"
+});
+const SNOW_CARD=CARDS.length+1;
+ICON.snowman=g=>{ g.beginPath(); g.arc(0,34,30,0,TAU); g.stroke(); g.beginPath(); g.arc(0,-14,21,0,TAU); g.stroke(); g.beginPath(); g.arc(0,-48,14,0,TAU); g.stroke();
+  g.beginPath(); g.moveTo(-20,-18); g.lineTo(-50,-36); g.moveTo(-42,-31); g.lineTo(-48,-44); g.moveTo(20,-18); g.lineTo(50,-36); g.moveTo(42,-31); g.lineTo(48,-44); g.stroke();
+  g.beginPath(); g.moveTo(-14,-60); g.lineTo(14,-60); g.lineTo(0,-80); g.closePath(); g.fill(); dot(g,0,-84,5,1); dot(g,-5,-50,2.5,1); dot(g,5,-50,2.5,1); dot(g,0,-8,3,1); dot(g,0,4,3,1); };
+ICON_ANIM.snowman=(g,t)=>{ g.translate(0,60); g.rotate(Math.sin(t*1.3)*.05); g.translate(0,-60); };
+ICON_FX.snowman=ICON_FX.snow;
+CARDS.push({n:SNOW_CARD,name:'Килина Сніжиця',lore:'Ліпила сніговиків, які пам’ятали кожного, хто їх ліпив, і махали йому гілкою.',icon:'snowman',hue:205});
+{ const c=CARDS[SNOW_CARD-1]; c.tex=ctex(256,366,(g,w,h)=>drawCard(c,g,w,h),false); c.url=c.tex.userData.canvas.toDataURL('image/png'); }
+const snowman=(function(){ const DRIFTS=[[5,21],[10,24],[8,26]], spot=P(8,24), R0=[.62,.45,.32], Y0=[.55,1.4,2.03];
+  const matSnow=L({color:0xeef3ff,emissive:0x2a3550,emissiveIntensity:.55,flatShading:true});
+  const g=new T.Group(); g.position.set(spot.x,0,spot.z); scene.add(g); circles.push({x:spot.x,z:spot.z,r:.75});
+  const sm={built:0,parts:[],rolls:[],hop:0,wave:0,line:0,alive:false,g};
+  function unblock(d){ const ci=circles.indexOf(d.c); if(ci>=0) circles.splice(ci,1); }
+  function ball(r){ const m=new T.Mesh(new T.IcosahedronGeometry(r,1),matSnow); return m; }
+  function place(k){ const m=ball(R0[k]); m.position.set(0,Y0[k],0); m.rotation.y=k*1.3; g.add(m); sm.parts.push(m); }
+  const drifts=DRIFTS.map(([cx,cz],i)=>{ const p=P(cx,cz), dg=new T.Group(); dg.position.set(p.x,0,p.z); scene.add(dg);
+    for(let j=0;j<5;j++){ const a=j/5*TAU+i, s=new T.Mesh(new T.IcosahedronGeometry(.42+((j*5+i)%3)*.07,1),matSnow); s.scale.y=.45; s.position.set(Math.cos(a)*.38*(j?1:0),.12,Math.sin(a)*.38*(j?1:0)); dg.add(s); }
+    circles.push({x:p.x,z:p.z,r:.7});
+    const d={i,p,dg,c:circles[circles.length-1]};
+    d.it=addIt({name:'Кучугура',pos:new T.Vector3(p.x,.4,p.z),range:9,cell:idx(cx,cz),onHit(){ trigger('snow'+i); }});
+    return d; });
+  // face, arms, scarf and hat appear when the snowman wakes
+  const extra=new T.Group(); extra.visible=false; g.add(extra);
+  const matCoal=L({color:0x15131a}), matCarrot=L({color:0xff8a2a,emissive:0x5a2a00,emissiveIntensity:.5}), matTwig=L({color:0x4a3220,flatShading:true});
+  const matScarf=L({color:0xd8434a,emissive:0x40101a,emissiveIntensity:.5}), matScarf2=L({color:0xf2d36a,emissive:0x40300a,emissiveIntensity:.4});
+  for(const sx of [-1,1]){ const e=new T.Mesh(new T.SphereGeometry(.045,6,5),matCoal); e.position.set(sx*.11,Y0[2]+.08,.28); extra.add(e); }
+  const nose=new T.Mesh(new T.ConeGeometry(.05,.3,7),matCarrot); nose.rotation.x=Math.PI/2; nose.position.set(0,Y0[2],.42); extra.add(nose);
+  for(let k=0;k<5;k++){ const a=(k-2)*.28, m=new T.Mesh(new T.SphereGeometry(.025,5,4),matCoal); m.position.set(Math.sin(a)*.2,Y0[2]-.12-Math.cos(a)*.04+.04,.27); extra.add(m); }
+  for(let k=0;k<3;k++){ const m=new T.Mesh(new T.SphereGeometry(.05,6,5),matCoal); m.position.set(0,Y0[1]+.2-k*.2,.44-Math.abs(k-1)*.03); extra.add(m); }
+  const arms=[-1,1].map(sx=>{ const a=new T.Group(); a.position.set(sx*.38,Y0[1]+.1,0); extra.add(a);
+    const st=new T.Mesh(new T.CylinderGeometry(.025,.035,.8,5),matTwig); st.position.set(sx*.36,.14,0); st.rotation.z=-sx*1.22; a.add(st);
+    const f=new T.Mesh(new T.CylinderGeometry(.015,.02,.22,4),matTwig); f.position.set(sx*.62,.32,0); f.rotation.z=-sx*.4; a.add(f); a.rotation.z=sx*.35; return a; });
+  const scarf=new T.Mesh(new T.TorusGeometry(.27,.07,6,14),matScarf); scarf.rotation.x=Math.PI/2; scarf.position.y=Y0[2]-.28; extra.add(scarf);
+  const tail=box(.12,.42,.05,matScarf,.14,Y0[2]-.5,.3,extra); tail.rotation.z=.25; box(.13,.06,.06,matScarf2,.17,Y0[2]-.62,.31,extra);
+  const hat=new T.Mesh(new T.ConeGeometry(.24,.42,10),matScarf); hat.position.y=Y0[2]+.38; hat.rotation.z=-.15; extra.add(hat);
+  const brim=new T.Mesh(new T.TorusGeometry(.23,.05,5,12),matScarf2); brim.rotation.x=Math.PI/2; brim.position.y=Y0[2]+.2; extra.add(brim);
+  const pom=new T.Mesh(new T.SphereGeometry(.08,6,5),matScarf2); pom.position.set(.07,Y0[2]+.6,0); extra.add(pom);
+  sm.it=addIt({name:'Сніговик Пухтій',pos:new T.Vector3(spot.x,1.5,spot.z),range:9,cell:idx(8,24),enabled:false,onHit(){ chat(); }});
+  const LINES=[()=>'Пухтій махає гілкою: «Мені тепло, бо ти поруч».', ()=>tr('Пухтій рахує твої картки: ')+S.cards.size+tr('. Каже, що це більше, ніж у нього ґудзиків.'),
+    ()=>'Пухтій підстрибує й осипає тебе сніжком. Це він так обіймається.', ()=>tr('Пухтій бачив твої іскри: ')+S.sparks+tr('. Він радіє кожній.'),
+    ()=>'Пухтій каже, що ти ліпиш найкращих сніговиків у замку. Він трохи упереджений.', ()=>mech.xmasTree&&mech.xmasTree.done?'Пухтій шепоче: «Ялинка сьогодні світить для тебе».':'Пухтій підстрибує й осипає тебе сніжком. Це він так обіймається.',
+    ()=>fox.awake?'Пухтій просить Жарівку не підходити близько: він тане від її тепла.':'Пухтій махає гілкою: «Мені тепло, бо ти поруч».'];
+  function chat(){ sm.hop=1; sm.wave=1; burst(spot.x,2.2,spot.z,0xeef4ff,18,1.8,.7,1.2); [79,83,86].forEach((m,i)=>setTimeout(()=>Snd.note(m,.1),i*110)); toast(LINES[sm.line++%LINES.length](),3600); foxJoy(); }
+  function roll(d){ const k=sm.built++; d.it.enabled=false; const from=new T.Vector3(d.p.x,R0[k],d.p.z), m=ball(.2); m.position.copy(from); scene.add(m);
+    sm.rolls.push({m,k,from,t:0}); burst(d.p.x,.4,d.p.z,0xeef4ff,26,2.2,.7,1.5); Snd.slide(); }
+  updaters.push((t,dt)=>{
+    for(let i=sm.rolls.length-1;i>=0;i--){ const r=sm.rolls[i]; r.t+=dt; const k=r.k, T1=1.1, T2=.45; const dx=spot.x-r.from.x, dz=spot.z-r.from.z, dist=Math.hypot(dx,dz)||1;
+      if(r.t<T1){ const q=r.t/T1, e=q*q*(3-2*q), rad=lerp(.2,R0[k],Math.min(1,q*1.4)); r.m.scale.setScalar(rad/.2); r.m.position.set(r.from.x+dx*e,rad,r.from.z+dz*e); r.m.rotation.x+=dz/dist*dt*6; r.m.rotation.z-=dx/dist*dt*6;
+        if(Math.random()<.5) spawnP(r.m.position.x,.1,r.m.position.z,(Math.random()-.5)*.6,.6,(Math.random()-.5)*.6,.5,0xeef4ff,1); }
+      else if(r.t<T1+T2){ const q=(r.t-T1)/T2, e=Math.sin(q*Math.PI/2); r.m.position.set(spot.x,lerp(R0[k],Y0[k],e)+Math.sin(q*Math.PI)*.35,spot.z); }
+      else { scene.remove(r.m); sm.rolls.splice(i,1); place(k); burst(spot.x,Y0[k],spot.z,0xeef4ff,20,1.6,.5,1); Snd.puff(); } }
+    // drifts sink away while their ball rolls
+    for(const d of drifts){ if(!d.it.enabled&&d.dg.visible){ const s=Math.max(0,d.dg.scale.x-dt*1.2); d.dg.scale.set(s,s,s); if(s<=0){ d.dg.visible=false; unblock(d); } } }
+    if(!sm.alive) return;
+    const want=Math.atan2(hero.x-spot.x,hero.z-spot.z), near=Math.hypot(hero.x-spot.x,hero.z-spot.z)<14; if(near) g.rotation.y+=angDiff(g.rotation.y,want)*Math.min(1,dt*2.5);
+    if(sm.hop>0) sm.hop=Math.max(0,sm.hop-dt*1.6); if(sm.wave>0) sm.wave=Math.max(0,sm.wave-dt*.6);
+    g.position.y=Math.abs(Math.sin(sm.hop*Math.PI*2))*.25*sm.hop;
+    arms[1].rotation.z=.35+Math.sin(t*9)*.45*sm.wave+Math.sin(t*1.3)*.05; arms[0].rotation.z=-.35-Math.sin(t*1.1)*.05;
+    hat.rotation.z=-.15+Math.sin(t*1.7)*.04; });
+  for(const i of [0,1,2]) defMech('snow'+i,inst=>{ const d=drifts[i];
+    if(inst){ const k=sm.built++; d.it.enabled=false; d.dg.visible=false; unblock(d); place(k); }
+    else { roll(d); toast(['Сніг скачався в кулю й покотився до середини дворику.','Друга куля лягла зверху. Сніговик уже вище за лисичку.','Голова на місці! Ой, здається, сніговик ворухнувся...'][sm.built-1],3400); }
+    if(sm.built===3) (inst?trigger('snowAll',true):setTimeout(()=>trigger('snowAll'),2200)); });
+  defMech('snowAll',inst=>{ extra.visible=true; sm.alive=true; sm.it.enabled=true;
+    if(!inst){ sm.hop=1; sm.wave=1; Snd.secret(); burst(spot.x,1.6,spot.z,0xeef4ff,60,3.2,1.2,1); burst(spot.x,2.4,spot.z,0xffe08a,24,2,.8,0); toast('Сніговик Пухтій ожив і махає тобі гілкою!',4600); giveSparks(3,spot.x,2,spot.z); }
+    const cp=P(9,23); spawnCard(SNOW_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
+  hints.push({x:P(7,22).x,z:P(7,22).z,r:3.2,text:'Три пухкі кучугури снігу. Цікаво, що з них можна скачати? Торкни їх Іскрою.',unless:'snow0'});
+  window.__sutinNight=Object.assign(window.__sutinNight||{},{snowCard:SNOW_CARD,snowman:sm});
+  return sm; })();
+
 
 /* ================= kitchen: Кухня, казанки й глечики з фарбами ================= */
 /* Each cauldron has a plate on the wall with the colour of the dish it wants. Jars of red, blue and yellow drop their paint
@@ -3831,7 +3928,7 @@ function closePanels(quiet){ $('cardsPanel').hidden=$('mapPanel').hidden=$('diar
 /* the journal: secrets by room. Found ones are named, the rest are only counted, so it points the way without listing chores */
 const DIARY=[['Головний хол',[['statue','Ліхтар засновниці спалахнув'],['bowl','Чаша іскор переповнилась'],['illus','Мерехтлива стіна розтанула'],['lite:b21_9','Міст до ніші за галереєю']]],
   ['Бібліотека',[['book','Книжкова шафа зрушила'],['chestLib','Скриня з іскрами'],['lite:libw','Напис про місяць'],['mask0','Маска бібліотеки']]],
-  ['Дворик',[['bell','Дзвін і криниця'],['lite:d4','Двері в західній стіні'],['mask1','Маска дворика'],['xmasTree','Ялинка засвітилась']]],
+  ['Дворик',[['bell','Дзвін і криниця'],['lite:d4','Двері в західній стіні'],['mask1','Маска дворика'],['xmasTree','Ялинка засвітилась'],['snowAll','Сніговик Пухтій ожив']]],
   ['Східне крило',[['tap','Гобелен і кабінет'],['chestStudy','Скриня в кабінеті'],['gateH','Чотири жаровні'],['gateG','Брила на плиті'],['chestVault','Сховище комори'],['mask2','Маска комори']]],
   ['Клас заклять',[['learn','Руна «Сяйва»'],['lite:b56_15','Міст через провалля'],['r2gate','Місячна руна'],['lite:d3','Схованка в саду'],['r5done','Чотири зоряні жаровні']]],
   ['Дуельний клуб',[['shieldLearn','«Щит» вивчено'],['duel1','Солом’яний манекен'],['duel2','Мідний учень'],['duel3','Срібний вартовий']]],

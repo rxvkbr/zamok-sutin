@@ -604,6 +604,21 @@ async function hideSeek() {
   check('картка 32: Хованки', await hasCard(32));
 }
 
+// ---------- Сніговик Пухтій: три кучугури в дворику ----------
+async function snowman() {
+  const n = await g(() => window.__sutinNight.snowCard);   // номер картки береться з гри: це перша вільна після всіх інших
+  await tp(7, 21, W); await cast('Кучугура'); await gw(1.8);
+  check('кучугура скачалась у кулю', await has('snow0'));
+  await tp(10, 22, S); await cast('Кучугура'); await gw(1.8);
+  await tp(6, 25, E); await cast('Кучугура'); await gw(1.8);
+  for (let i = 0; i < 60 && !(await has('snowAll')); i++) await page.waitForTimeout(100);   // сніговик оживає за setTimeout
+  check('сніговик Пухтій ожив', await has('snowAll'));
+  check('сніговик зліплений із трьох куль', await g(() => window.__sutinNight.snowman.parts.length === 3));
+  await tp(8, 22, S); await snap('60-snowman'); await cast('Сніговик Пухтій');
+  await grabCard(n, 9, 23);
+  check('картка ' + n + ': сніговик Пухтій', await hasCard(n));
+}
+
 // ---------- Ковзанка: лід і вісім сніжинок ----------
 async function rink() {
   await tp(11, 26, S); await cast('Ковзанка'); await waitState('play', 5); await gw(0.5);
@@ -1024,6 +1039,7 @@ try {
   await tales();
   await bakery();
   await hideSeek();
+  await snowman();
   await rink();
   await clockTower();
   await lanternHall();
