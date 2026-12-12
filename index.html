@@ -148,6 +148,12 @@ button,input{font:inherit;color:inherit}
 #mapNote{margin:0;color:var(--mist);font-size:.95rem}
 #diaryPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:12px}
 #diaryPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
+#friendsPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:12px}
+#friendsPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
+#friendsNote{margin:0;color:var(--mist);max-width:640px}
+#friendsList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;max-width:720px}
+.fdots{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}.fdots i{width:9px;height:9px;border-radius:50%;background:rgba(147,166,189,.18)}
+#fAdd{align-self:flex-start;padding:8px 16px;border:1px solid rgba(240,200,140,.5);border-radius:4px;background:rgba(5,7,13,.45);color:var(--moon);font:inherit;cursor:pointer}#fAdd:hover,#fAdd:focus-visible{border-color:var(--rune);outline:none}
 #diaryList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;max-width:720px}
 .dy{padding:10px 14px;border:1px solid rgba(147,166,189,.25);border-radius:4px;background:rgba(5,7,13,.45)}
 .dy h4{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--moon);display:flex;justify-content:space-between;gap:8px}
@@ -183,7 +189,7 @@ button,input{font:inherit;color:inherit}
 #emotes{position:absolute;right:18px;top:72px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
 #emotes button{display:flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(5,7,13,.6);border:1px solid rgba(240,200,140,.45);border-radius:3px;color:#ffe9b8;cursor:pointer;font-size:.95rem;-webkit-user-select:none;user-select:none}
 #emotes button:active{transform:scale(.94);background:rgba(240,165,88,.35)}
-@media (max-width:760px){#pause{flex-direction:column;align-items:stretch}#cardsPanel,#mapPanel,#diaryPanel,#razomPanel{padding:0 18px 28px;overflow:visible}#cardsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){#pause{flex-direction:column;align-items:stretch}#cardsPanel,#mapPanel,#diaryPanel,#razomPanel,#friendsPanel{padding:0 18px 28px;overflow:visible}#cardsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="pause" class="veil" hidden>
   <div class="col">
@@ -196,6 +202,8 @@ button,input{font:inherit;color:inherit}
       <button id="mMap" type="button">Мапа</button>
       <button id="mDiary" type="button">Щоденник</button>
       <button id="mRazom" type="button">Гра разом <span id="mRazomN"></span></button>
+      <button id="mFriends" type="button" hidden>Друзі</button>
+      <button id="mGC" type="button" hidden>Досягнення</button>
       <button id="mMode" type="button">Керування <span id="mModeV">класичне</span></button>
       <button id="mLang" type="button">Мова <span id="mLangV">українська</span></button>
       <label class="row" for="vMusic">Музика <input id="vMusic" type="range" min="0" max="100" step="5" value="80"></label>
@@ -206,6 +214,12 @@ button,input{font:inherit;color:inherit}
     <div id="confirm" hidden>Стерти весь поступ? <button id="mYes" type="button">Так, стерти</button><button id="mNo" type="button">Ні</button></div>
     <p class="note" id="padNote">Стрілки й Enter працюють і тут. M вимикає звук.</p>
     <p class="note" id="bookNote" hidden></p>
+  </div>
+  <div id="friendsPanel" hidden>
+    <h3>Друзі в замку</h3>
+    <p id="friendsNote"></p>
+    <div id="friendsList"></div>
+    <button id="fAdd" type="button">Покликати друга</button>
   </div>
   <div id="diaryPanel" hidden>
     <h3>Щоденник учня</h3>
@@ -240,6 +254,19 @@ const $=id=>document.getElementById(id);
 const LANG=(function(){ const pick=v=>v==='en'||v==='uk'?v:null; let st=null; try{ st=pick(localStorage.getItem('sutin.lang')); }catch(e){}
   return st||pick((location.hash||'').slice(1))||(/^uk/i.test(navigator.language||'')?'uk':'en'); })();
 const EN={
+  "Друзі": "Friends",
+  "Друзі в замку": "Friends in the castle",
+  "Покликати друга": "Invite a friend",
+  "Шукаю друзів у Game Center…": "Looking for friends in Game Center…",
+  "Game Center не показав друзів. Дозволити це можна в налаштуваннях Game Center.": "Game Center did not share your friends. You can allow it in the Game Center settings.",
+  "Game Center зараз не відповідає. Спробуй трохи згодом.": "Game Center is not answering right now. Try again a little later.",
+  "Друзі з Game Center, які теж гуляють замком.": "Your Game Center friends who wander the castle too.",
+  "Поки тут нікого. Друзі з Game Center, які грають у Замок Сутінь, з’являться тут разом зі своїми картками.": "Nobody here yet. Game Center friends who play Castle Sutin will show up here with their cards.",
+  "Має картку, якої в тебе ще немає: «": "Has a card you have not found yet: ‘",
+  "». Може, підкаже, де шукати.": "’. Maybe they can hint where to look.",
+  "Усі їхні картки є і в тебе. Можна порівняти, хто де знайшов.": "You have every card they have. Compare where you each found them.",
+  "Ще тільки зайшли в замок.": "Just stepped into the castle.",
+  "Досягнення": "Achievements",
   "Тягни пальцем у лівій половині: ходити": "Drag a finger on the left half: walk",
   "Тягни праворуч: оглянутись": "Drag on the right: look around",
   "Кнопка ✦ або дотик: закляття «Іскра»": "The ✦ button or a tap: the Spark spell",
@@ -1053,7 +1080,7 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
     ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
-    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mRazom','f','Play together '],['#razomPanel h3','t','Play together'],['#rzAbout','t','Play in one castle with friends, up to four together. Share the code only with people you know: it lasts two hours.'],['#emotes [data-k="0"] span','t','Wave'],['#emotes [data-k="1"] span','t','Bow'],['#emotes [data-k="2"] span','t','Heart'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
+    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mRazom','f','Play together '],['#razomPanel h3','t','Play together'],['#rzAbout','t','Play in one castle with friends, up to four together. Share the code only with people you know: it lasts two hours.'],['#emotes [data-k="0"] span','t','Wave'],['#emotes [data-k="1"] span','t','Bow'],['#emotes [data-k="2"] span','t','Heart'],['#mGC','t','Achievements'],['#mFriends','t','Friends'],['#friendsPanel h3','t','Friends in the castle'],['#fAdd','t','Invite a friend'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
     ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards'],['#cvClose','t','Back to the cards']
   ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
@@ -3337,6 +3364,38 @@ function cardPng(c){ try{ const cv=document.createElement('canvas'); cv.width=25
 function nativeCards(fresh){ if(!nativeBridge) return; const last=[...S.cards].pop(), c=last?CARDS[last-1]:null;
   toNative({type:'cards',fresh:!!fresh,count:S.cards.size,total:CARDS.length,lang:LANG,found:[...S.cards],hues:CARDS.map(k=>k.hue),
     card:c?{n:c.n,name:tr(c.name),lore:tr(c.lore),hue:c.hue,png:cardPng(c)}:null}); }
+/* Game Center lives in the Apple app: the shell gets the whole progress (cards, solved secrets, sparks) and maps it to
+   achievements and leaderboards itself (apple/App/GameCenter.json). Sent only when something changed, so autosaves cost nothing.
+   Once the player is signed in to Game Center the shell calls window.sutinGameCenter(true), and the pause menu shows «Досягнення». */
+let nativeProgKey='';
+/* A zone counts as visited once four of its cells are on the map: a peek through a doorway marks at most three. */
+function zonesVisited(){ const n={}; for(let i=0;i<zone.length;i++) if(zone[i]&&isSeen(i)) n[zone[i]]=(n[zone[i]]||0)+1;
+  let v=0, all=0; for(const k of Object.keys(ZONE)){ all++; if((n[k]||0)>=4) v++; } return [v,all]; }
+function nativeProgress(){ if(!nativeBridge) return; const trig=[...S.trig], [zones,zonesTotal]=zonesVisited();
+  const k=[S.cards.size,trig.length,S.sparks,S.barrels.size,zones,S.outfit||0].join('|'); if(k===nativeProgKey) return; nativeProgKey=k;
+  toNative({type:'progress',found:[...S.cards],cards:S.cards.size,total:CARDS.length,trig,sparks:S.sparks,barrels:S.barrels.size,barrelsTotal:BARRELS.length,zones,zonesTotal,outfit:S.outfit||0}); }
+window.sutinGameCenter=on=>{ $('mGC').hidden=$('mFriends').hidden=!(nativeBridge&&on); if(!on) $('friendsPanel').hidden=true; };
+$('mGC').addEventListener('click',()=>{ Snd.ui(); toNative({type:'gc'}); });
+/* Friends in the castle: Game Center friends who play, with their cards. The shell reads them from the friends view of the
+   cards leaderboard, whose score context carries the found cards as bits (card n is bit n-1), so no server is needed.
+   No ranks and no «behind» here: just who is in the castle, what they found, and a card of theirs that could be a hint. */
+function showFriends(on){ $('friendsPanel').hidden=!on; if(on){ $('cardsPanel').hidden=$('mapPanel').hidden=$('diaryPanel').hidden=$('razomPanel').hidden=true;
+  $('friendsList').textContent=''; $('friendsNote').textContent=tr('Шукаю друзів у Game Center…'); toNative({type:'friends'}); } Snd.ui(); }
+$('mFriends').addEventListener('click',()=>showFriends($('friendsPanel').hidden));
+$('fAdd').addEventListener('click',()=>{ Snd.ui(); toNative({type:'addFriend'}); });
+const hasBit=(mask,n)=>Math.floor(mask/2**(n-1))%2===1;
+window.sutinFriends=r=>{ if(!r||$('friendsPanel').hidden) return; const L=$('friendsList'); L.textContent='';
+  const others=(r.list||[]).filter(f=>!f.me), hinted=new Set();   // each friend hints at a different card where they can
+  $('friendsNote').textContent=tr(r.state==='denied'?'Game Center не показав друзів. Дозволити це можна в налаштуваннях Game Center.':
+    r.state==='error'?'Game Center зараз не відповідає. Спробуй трохи згодом.':
+    others.length?'Друзі з Game Center, які теж гуляють замком.':'Поки тут нікого. Друзі з Game Center, які грають у Замок Сутінь, з’являться тут разом зі своїми картками.');
+  for(const f of others){ const d=document.createElement('section'); d.className='dy'; const h=document.createElement('h4'); h.textContent=f.name;
+    const sp=document.createElement('span'); sp.textContent=(f.cards|0)+' / '+CARDS.length; h.append(sp); d.append(h);
+    const dots=document.createElement('div'); dots.className='fdots';
+    for(const c of CARDS){ const i=document.createElement('i'); if(hasBit(f.mask||0,c.n)) i.style.background='hsl('+c.hue+',75%,62%)'; dots.append(i); } d.append(dots);
+    const ul=document.createElement('ul'), li=document.createElement('li'), gift=CARDS.find(c=>hasBit(f.mask||0,c.n)&&!S.cards.has(c.n)&&!hinted.has(c.n))||CARDS.find(c=>hasBit(f.mask||0,c.n)&&!S.cards.has(c.n)); if(gift) hinted.add(gift.n);
+    li.textContent=gift?tr('Має картку, якої в тебе ще немає: «')+tr(gift.name)+tr('». Може, підкаже, де шукати.'):(f.cards|0)?tr('Усі їхні картки є і в тебе. Можна порівняти, хто де знайшов.'):tr('Ще тільки зайшли в замок.');
+    ul.append(li); d.append(ul); L.append(d); } };
 const touchOn=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/touch/.test(location.hash);
 const tstick={x:0,y:0,id:null,ox:0,oy:0,flick:false};
 let touchUI=null, nativeState='';
@@ -3480,7 +3539,7 @@ function drawMap(t){ const W=GW*10,H=GH*10,k=10; mg.clearRect(0,0,W,H);
     if(c<6) continue; const n=tr(ZONE[zn].name), px=(sx/c+.5)*k, pz=(sz/c+.5)*k; mg.fillStyle='rgba(5,7,13,.8)'; mg.fillText(n,px+1,pz+1); mg.fillStyle='#e4ecf7'; mg.fillText(n,px,pz); }
   const hx=hero.x/CS*k, hz=hero.z/CS*k, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), r=11+Math.sin(t*5)*1.5;
   mg.fillStyle='#72e2d2'; mg.shadowColor='#72e2d2'; mg.shadowBlur=12; mg.beginPath(); mg.moveTo(hx+fx*r,hz+fz*r); mg.lineTo(hx-fx*r*.6+fz*r*.55,hz-fz*r*.6-fx*r*.55); mg.lineTo(hx-fx*r*.3,hz-fz*r*.3); mg.lineTo(hx-fx*r*.6-fz*r*.55,hz-fz*r*.6+fx*r*.55); mg.closePath(); mg.fill(); mg.shadowBlur=0; }
-function showMap(on){ $('mapPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('diaryPanel').hidden=true; $('razomPanel').hidden=true; markSeen(); drawMap(time); } Snd.ui(); }
+function showMap(on){ $('mapPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('diaryPanel').hidden=true; $('razomPanel').hidden=true; $('friendsPanel').hidden=true; markSeen(); drawMap(time); } Snd.ui(); }
 updaters.push(t=>{ if(state==='play') markSeen(); else if(state==='pause'&&!$('mapPanel').hidden) drawMap(t); });
 
 /* ================= companion: лисичка-вогник Жарівка ================= */
@@ -3705,7 +3764,7 @@ function buildRazom(){ const B=$('rzBody'); if(!B) return; const keep=document.a
     B.append(rzBtn('Завершити гру разом','rzLeave',()=>netLeave('Гра разом закінчилась. Ти знову у своєму замку.',true))); }
   if(net.msg&&net.st==='off') B.append(rzP(tr(net.msg),'rzMsg'));
   if(keep&&$(keep)) $(keep).focus(); }
-function showRazom(on){ $('razomPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('diaryPanel').hidden=true; buildRazom(); } Snd.ui(); }
+function showRazom(on){ $('razomPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('diaryPanel').hidden=true; $('friendsPanel').hidden=true; buildRazom(); } Snd.ui(); }
 $('mRazom').addEventListener('click',()=>showRazom($('razomPanel').hidden));
 document.querySelectorAll('#emotes button').forEach(b=>b.addEventListener('click',()=>{ myEmote(+b.dataset.k); canvas.focus(); }));
 updRazomBtn();
@@ -3713,15 +3772,15 @@ updRazomBtn();
 /* ================= menus ================= */
 function menuItems(){ return Array.from((viewing?$('cardView'):$('pause')).querySelectorAll('button,input')).filter(el=>el.offsetParent!==null&&(viewing||!$('cardView').contains(el))); }
 function menuMove(d){ const it=menuItems(); if(!it.length) return; let i=it.indexOf(document.activeElement); i=i<0?0:(i+d+it.length)%it.length; it[i].focus(); Snd.ui(); }
-function showCards(on){ $('cardsPanel').hidden=!on; if(on){ $('mapPanel').hidden=true; $('diaryPanel').hidden=true; $('razomPanel').hidden=true; buildCardsGrid(); } Snd.ui(); }
+function showCards(on){ $('cardsPanel').hidden=!on; if(on){ $('mapPanel').hidden=true; $('diaryPanel').hidden=true; $('razomPanel').hidden=true; $('friendsPanel').hidden=true; buildCardsGrid(); } Snd.ui(); }
 function setPaused(on){ if(on&&state!=='play') return; if(!on&&state!=='pause') return; state=on?'pause':'play'; $('pause').hidden=!on; $('hud').hidden=on; for(const k in keys) keys[k]=false; drag=null;
   if(on){ cam.orbit=0; revealT=0; $('reveal').hidden=true; $('confirm').hidden=true; closePanels(true); closeView(); updHud(); Snd.menu(true); $('mResume').focus(); } else { Snd.menu(false); canvas.focus(); } }
 $('mResume').addEventListener('click',()=>setPaused(false));
 $('mCards').addEventListener('click',()=>showCards($('cardsPanel').hidden));
 $('mMap').addEventListener('click',()=>showMap($('mapPanel').hidden));
 $('mDiary').addEventListener('click',()=>showDiary($('diaryPanel').hidden));
-const panelOpen=()=>!$('cardsPanel').hidden||!$('mapPanel').hidden||!$('diaryPanel').hidden||!$('razomPanel').hidden;
-function closePanels(quiet){ $('cardsPanel').hidden=$('mapPanel').hidden=$('diaryPanel').hidden=$('razomPanel').hidden=true; if(!quiet) Snd.ui(); }
+const panelOpen=()=>!$('cardsPanel').hidden||!$('mapPanel').hidden||!$('diaryPanel').hidden||!$('razomPanel').hidden||!$('friendsPanel').hidden;
+function closePanels(quiet){ $('cardsPanel').hidden=$('mapPanel').hidden=$('diaryPanel').hidden=$('razomPanel').hidden=$('friendsPanel').hidden=true; if(!quiet) Snd.ui(); }
 /* the journal: secrets by room. Found ones are named, the rest are only counted, so it points the way without listing chores */
 const DIARY=[['Головний хол',[['statue','Ліхтар засновниці спалахнув'],['bowl','Чаша іскор переповнилась'],['illus','Мерехтлива стіна розтанула'],['lite:b21_9','Міст до ніші за галереєю']]],
   ['Бібліотека',[['book','Книжкова шафа зрушила'],['chestLib','Скриня з іскрами'],['lite:libw','Напис про місяць'],['mask0','Маска бібліотеки']]],
@@ -3751,7 +3810,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Трав’яний город',[['scare','Знайомство з Гарбузиком'],['herb0','М’ята'],['herb1','Чебрець'],['herb2','Ромашка'],['herb3','Лаванда'],['herb4','Шавлія'],['herb5','Меліса']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
-function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('razomPanel').hidden=true; buildDiary(); } Snd.ui(); }
+function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('razomPanel').hidden=true; $('friendsPanel').hidden=true; buildDiary(); } Snd.ui(); }
 function buildDiary(){ const L=$('diaryList'); L.textContent='';
   for(const [area,items] of DIARY){ const got=items.filter(([id])=>mech[id]&&mech[id].done), d=document.createElement('section'); d.className='dy'+(got.length===items.length?' full':'');
     const h=document.createElement('h4'); h.textContent=tr(area); const sp=document.createElement('span'); sp.textContent=got.length+' / '+items.length; h.append(sp); d.append(h); const ul=document.createElement('ul');
@@ -3772,7 +3831,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
 function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null}; }
-function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} }
+function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
     (d.barrels||[]).forEach(n=>S.barrels.add(n));
@@ -3866,7 +3925,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
-  hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
+  hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); nativeProgress(); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
 /* ================= decor pass: світло й оздоби в кожній кімнаті ================= */
 /* One deterministic pass after every room is built. It walks each zone's free wall slots (WALLUSED marks faces already
    taken by doors, torches, windows and boards) and corners, and adds candle sconces (pooled lights), tapestries, a rug,
@@ -3937,7 +3996,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
+window.__g={zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

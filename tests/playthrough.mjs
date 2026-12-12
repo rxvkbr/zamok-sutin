@@ -933,6 +933,7 @@ async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc закриває перегляд, галерея лишається', !(await page.isVisible('#cardView')) && (await page.isVisible('#cardsPanel')));
   await page.click('#mMap'); await page.waitForTimeout(400); await snap('24-map');
+  { const [v, all] = await g(() => window.__g.zonesVisited()); check('проходження побувало в кожній залі (досягнення «Мапа замку» досяжне)', v === all, v + ' / ' + all); }
   check('мапа відкривається замість карток', (await page.isVisible('#mapCanvas, #mapCv')) && !(await page.isVisible('#cardsPanel')));
   const seenN = await g(() => { let n = 0; for (const b of window.__g.seen) for (let k = 0; k < 8; k++) n += (b >> k) & 1; return n; });
   check('мапа пам’ятає побачене', seenN > 400, 'клітинок: ' + seenN);
