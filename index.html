@@ -62,6 +62,7 @@ button,input{font:inherit;color:inherit}
   <div id="zone"></div>
   <div id="goal" hidden></div>
   <div id="duel" hidden><b id="duelName"></b><span id="duelPips"></span></div>
+  <div id="broomHud" hidden></div>
   <div id="potion" hidden><i></i><b id="potName"></b><span id="potSec"></span></div>
   <div id="emotes" hidden><button type="button" data-k="0"><kbd>1</kbd> <span>Помахати</span></button><button type="button" data-k="1"><kbd>2</kbd> <span>Вклонитися</span></button><button type="button" data-k="2"><kbd>3</kbd> <span>Сердечко</span></button></div>
   <div id="toast" role="status"></div>
@@ -78,6 +79,7 @@ button,input{font:inherit;color:inherit}
 #duelPips{display:flex;gap:6px}
 #duelPips i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ember)}
 #duelPips i.on{background:var(--ember);box-shadow:0 0 10px var(--ember)}
+#broomHud{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:5px 16px;background:rgba(5,7,13,.6);border:1px solid rgba(143,240,224,.55);border-radius:3px;font-family:var(--display);font-size:1.1rem;white-space:nowrap;color:#bff8ee}
 #potion{position:absolute;left:18px;top:58px;display:flex;align-items:center;gap:10px;padding:5px 14px;background:rgba(5,7,13,.6);border:1px solid rgba(143,240,224,.45);border-radius:3px;font-family:var(--display);font-size:1.05rem;white-space:nowrap}
 #potion i{width:10px;height:14px;border-radius:3px 3px 6px 6px;background:#8ff0e0;box-shadow:0 0 8px #8ff0e0}
 #potSec{min-width:2ch;text-align:right;opacity:.8}
@@ -1171,6 +1173,23 @@ const EN={
   "Третя плита": "Third plate",
   "Левітація": "Levitation",
   "«Сяйво», «Щит» і «Левітація» стануть кнопками, коли їх вивчиш": "Radiance, Shield and Levitation become buttons once you learn them",
+  "Мітла": "Broom",
+  "Кільце": "Ring",
+  "с": "s",
+  "Злітаємо! Лети крізь кільця по черзі. Висоту мітла тримає сама, пробіл повертає на землю.": "Up we go! Fly through the rings in order. The broom keeps its height by itself, Space brings you back to the ground.",
+  "Мітла на місці. Кільця чекають, коли захочеш ще.": "The broom is back in place. The rings will wait until you want another go.",
+  "Усі десять кілець! Коло за": "All ten rings! A lap in",
+  "Біля мітли на тебе чекає картка.": "A card is waiting for you by the broom.",
+  "Новий рекорд:": "New record:",
+  "Попередній був": "The previous one was",
+  "Коло за": "A lap in",
+  "Твій рекорд": "Your record is",
+  "і він нікуди не дінеться.": "and it is not going anywhere.",
+  "Мітла на березі. Іскра в неї, і ти в повітрі: десять кілець над озером, а час лише для цікавості.": "A broom on the shore. A Spark at it and you are in the air: ten rings over the lake, and the time is only for fun.",
+  "Орися Вітрогонка": "Orysia Windchaser",
+  "Облітала озеро швидше за власну тінь і щоразу махала рибам, які визирали подивитися.": "Flew round the lake faster than her own shadow and always waved to the fish that peeked out to watch.",
+  "Мітла над озером": "Broom over the Lake",
+  "Десять кілець": "Ten rings"
   };
 const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
 function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{ location.hash=l; }catch(e){} location.reload(); }
@@ -1711,10 +1730,12 @@ const CARDS=[
   {n:40,name:'Мотря Чебрецева',lore:'Вирощувала трави, що пахнуть спогадами. Найбільше любила ту, що пахне домом.',icon:'herb',hue:95},
   {n:41,name:'Учень першої ночі',lore:'Проніс перший вогонь крізь увесь замок до альтанки на озері. Цього року це був ти.',icon:'torch',hue:40},
   {n:42,name:'Мирон Зубчик',lore:'Стрибав по шестернях годинника так спритно, що вежа спізнювалась, лише коли він зупинявся помахати.',icon:'gear',hue:42},
-  {n:43,name:'Ярема Пушинка',lore:'Піднімав скрині без жодного зусилля й завжди ставив їх трошки рівніше, ніж вони стояли до нього.',icon:'crate',hue:28}
+  {n:43,name:'Ярема Пушинка',lore:'Піднімав скрині без жодного зусилля й завжди ставив їх трошки рівніше, ніж вони стояли до нього.',icon:'crate',hue:28},
+  {n:44,name:'Орися Вітрогонка',lore:'Облітала озеро швидше за власну тінь і щоразу махала рибам, які визирали подивитися.',icon:'broom',hue:172}
 ];
 const ICON={
   torch(g){ g.beginPath(); g.moveTo(-6,52); g.lineTo(-11,2); g.lineTo(11,2); g.lineTo(6,52); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-22,2); g.lineTo(22,2); g.stroke(); g.beginPath(); g.moveTo(0,-58); g.bezierCurveTo(24,-30,20,-6,0,-6); g.bezierCurveTo(-20,-6,-24,-30,0,-58); g.fill(); },
+  broom(g){ g.beginPath(); g.moveTo(-46,40); g.lineTo(30,-36); g.stroke(); g.beginPath(); g.moveTo(-34,26); g.lineTo(-58,30); g.lineTo(-50,58); g.lineTo(-22,52); g.closePath(); g.stroke(); for(const k of [0,1,2]){ g.beginPath(); g.moveTo(-40+k*6,34+k*2); g.lineTo(-52+k*10,54); g.stroke(); } g.setLineDash([4,8]); g.beginPath(); g.moveTo(40,-30); g.quadraticCurveTo(52,-10,30,6); g.stroke(); g.setLineDash([]); },
   crate(g){ g.strokeRect(-40,-22,80,64); g.beginPath(); g.moveTo(-40,-22); g.lineTo(40,42); g.moveTo(40,-22); g.lineTo(-40,42); g.stroke(); g.setLineDash([5,7]); for(const x of [-26,0,26]){ g.beginPath(); g.moveTo(x,-34); g.lineTo(x,-50); g.stroke(); } g.setLineDash([]); },
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
   wind(g){ for(let k=0;k<3;k++){ const y=-30+k*30; g.beginPath(); g.moveTo(-48,y); g.bezierCurveTo(-12,y-22,18,y+18,40,y-2); g.arc(40,y-12,10,Math.PI/2,-Math.PI*.9,true); g.stroke(); } },
@@ -1759,7 +1780,7 @@ const ICON={
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
    (ICON_ANIM moves the icon, ICON_FX adds a few sparks on top) and a soft foil glint sweeps across now and then. */
-const ICON_ANIM={crate:(g,t)=>g.translate(0,Math.sin(t*1.4)*5), torch:(g,t)=>{ g.translate(0,2); const k=1+Math.sin(t*7.3)*.02+Math.sin(t*13.1)*.015; g.scale(k,1); g.translate(0,-2); }, shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
+const ICON_ANIM={broom:(g,t)=>{ g.translate(Math.sin(t*1.1)*6,Math.cos(t*2.2)*3); g.rotate(Math.sin(t*1.1)*.06); }, crate:(g,t)=>g.translate(0,Math.sin(t*1.4)*5), torch:(g,t)=>{ g.translate(0,2); const k=1+Math.sin(t*7.3)*.02+Math.sin(t*13.1)*.015; g.scale(k,1); g.translate(0,-2); }, shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
   lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, clock:(g,t)=>{}, lamps:(g,t)=>{}, jar:(g,t)=>{}, skate:(g,t)=>{ g.translate(Math.sin(t*.9)*10,0); g.rotate(Math.sin(t*.9)*.06); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
@@ -3532,6 +3553,57 @@ updaters.push((t,dt)=>{ if(lev.held<0) return; const b=lev.boxes[lev.held];
 hints.push({x:P(65,52).x,z:P(65,52).z,r:3,text:'V піднімає ящик перед тобою, ще одне V ставить його на клітинку попереду. Постав ящики на три плити. На ящик можна вистрибнути, а два ящики стають один на один.',unless:'levAll'});
 [[73,49],[68,55],[68,49]].forEach(c=>addSpark(c[0],c[1]));
 
+/* ================= Мітла над Місячним озером: траса з десяти кілець =================
+   A Spark on the broom by the north shore lifts the hero into the air. Steering turns, forward/back change the speed,
+   height follows the next ring by itself and a gentle pull helps into it. Space, pad A or the ⤒ button lands back by the
+   broom. The lap time shows at the top; the best time is kept in the save (S.broom). */
+const BROOM_AT=[41,70], RINGS=[[40,74,2.4],[37,77,3.2],[39,81,2.2],[44,81,3.6],[51,81,2.4],[55,78,3.8],[54,73,2.6],[50,72,4.6],[46,74,2.6],[41,72,3]].map(([cx,cz,y])=>({x:P(cx,cz).x,z:P(cx,cz).z,y}));
+const broom={on:false,t:0,k:0,bank:0};
+const matRing=new T.MeshBasicMaterial({color:0x8ff0e0,transparent:true,opacity:.3,depthWrite:false});
+RINGS.forEach((r,k)=>{ const n=RINGS[k+1]||RINGS[0], pv=RINGS[k-1]||{x:P(BROOM_AT[0],BROOM_AT[1]).x,z:P(BROOM_AT[0],BROOM_AT[1]).z};
+  const g=new T.Group(); g.position.set(r.x,r.y,r.z); g.rotation.y=Math.atan2(n.x-pv.x,n.z-pv.z); scene.add(g);
+  r.m=new T.Mesh(new T.TorusGeometry(1.7,.09,8,36),matRing.clone()); g.add(r.m); r.gl=glow(0x8ff0e0,4.2,0); g.add(r.gl); r.g=g; });
+(function(){ const p=P(BROOM_AT[0],BROOM_AT[1]), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g);
+  for(const x of [-.6,.6]) cyl(.06,.07,1.3,6,matDarkWood,x,.65,0,g); box(1.4,.08,.12,matDarkWood,0,1.25,0,g);
+  const b=new T.Group(); b.position.set(0,.75,.18); b.rotation.x=-.25; g.add(b); cyl(.035,.035,1.7,6,matWood,0,.2,0,b);
+  const br=new T.Mesh(new T.ConeGeometry(.2,.55,10),L({color:0xc8a060,flatShading:true})); br.position.y=-.85; br.rotation.x=Math.PI; b.add(br);
+  circles.push({x:p.x,z:p.z,r:.5}); const gl=glow(0x8ff0e0,1.2,.4); gl.position.y=1.3; g.add(gl); updaters.push(t=>{ gl.material.opacity=broom.on?0:.3+.15*Math.sin(t*2); b.visible=!broom.on; });
+  addIt({name:'Мітла',pos:new T.Vector3(p.x,1.1,p.z),range:6,cell:idx(BROOM_AT[0],BROOM_AT[1]),onHit(){ broomStart(); }}); })();
+const broomG=new T.Group(); broomG.position.set(0,.62,.05); broomG.visible=false; hg.add(broomG);
+cyl(.035,.035,1.9,6,matWood,0,0,0,broomG).rotation.x=Math.PI/2; { const br=new T.Mesh(new T.ConeGeometry(.22,.6,10),L({color:0xc8a060,flatShading:true})); br.rotation.x=-Math.PI/2; br.position.z=-1.15; broomG.add(br); }
+const broomTrail=glow(0x8ff0e0,.9,0); scene.add(broomTrail);
+const fmtSec=t=>{ const s=t.toFixed(1); return LANG==='en'?s:s.replace('.',','); };
+function broomHud(){ const el=$('broomHud'); if(!broom.on){ el.hidden=true; return; } el.hidden=false; el.textContent=tr('Кільце')+' '+Math.min(broom.k+1,RINGS.length)+' / '+RINGS.length+' · '+fmtSec(broom.t)+' '+tr('с'); }
+function broomRings(){ RINGS.forEach((r,k)=>{ const next=broom.on?k===broom.k:k===0, after=broom.on&&k===broom.k+1, done=broom.on&&k<broom.k;
+  r.m.material.opacity=done?.06:next?.95:after?.45:.22; r.gl.material.opacity=next?.55:0; r.m.material.color.setHex(next?0xbff8ee:0x8ff0e0); }); }
+function broomStart(){ if(broom.on||state!=='play') return; broom.on=true; broom.t=0; broom.k=0; broomG.visible=true; hero.air=false; hero.vy=0; hero.jq=0;
+  hero.yaw=Math.atan2(RINGS[0].x-hero.x,RINGS[0].z-hero.z); cam.yaw=hero.yaw; cam.off=0; Snd.radiance(); burst(hero.x,hero.y+.5,hero.z,0x8ff0e0,26,2.6,.7,0);
+  broomRings(); broomHud(); toast('Злітаємо! Лети крізь кільця по черзі. Висоту мітла тримає сама, пробіл повертає на землю.',5200); }
+function broomStop(quiet){ if(!broom.on) return; broom.on=false; broomG.visible=false; broomTrail.material.opacity=0; hg.rotation.z=0; broomRings(); broomHud();
+  const p=P(BROOM_AT[0],BROOM_AT[1]); if(state==='play') warp(p.x,p.z+1.6,0); else placeHero(p.x,p.z+1.6,0); if(!quiet) toast('Мітла на місці. Кільця чекають, коли захочеш ще.',3600); }
+function broomFinish(){ const t=broom.t, prev=S.broom||0, first=!mech.broomDone.done; if(!prev||t<prev) S.broom=t;
+  Snd.secret(); burst(hero.x,hero.y+1,hero.z,0xffd27a,40,3.6,1,2);
+  if(first){ trigger('broomDone'); toast(tr('Усі десять кілець! Коло за')+' '+fmtSec(t)+' '+tr('с')+'. '+tr('Біля мітли на тебе чекає картка.'),6000); }
+  else if(t<prev) toast(tr('Новий рекорд:')+' '+fmtSec(t)+' '+tr('с')+'! '+tr('Попередній був')+' '+fmtSec(prev)+' '+tr('с')+'.',5600);
+  else toast(tr('Коло за')+' '+fmtSec(t)+' '+tr('с')+'. '+tr('Твій рекорд')+' '+fmtSec(prev)+' '+tr('с')+', '+tr('і він нікуди не дінеться.'),5600);
+  save(); setTimeout(()=>broomStop(true),1400); }
+defMech('broomDone',inst=>{ spawnCard(44,P(43,70).x,1.25,P(43,70).z,{rise:inst?0:1}); if(!inst) giveSparks(3,hero.x,hero.y+1.4,hero.z); });
+const flyOk=(x,z)=>{ const cx=cellOf(x), cz=cellOf(z); return inb(cx,cz)&&zone[idx(cx,cz)]===33&&!(solid[idx(cx,cz)]&1); };
+function updBroom(dt,mv,trn){ broom.t+=dt; const R=RINGS[broom.k];
+  const turn=clamp(trn-pad.lx-pad.rx*.6,-1,1), fwd=clamp(mv+pad.ly,-1,1), sp=6+fwd*2.5;
+  if(R&&Math.abs(turn)<.1){ const want=Math.atan2(R.x-hero.x,R.z-hero.z), a=angDiff(hero.yaw,want), d=Math.hypot(R.x-hero.x,R.z-hero.z); if(d<16&&Math.abs(a)<1.3) hero.yaw+=a*Math.min(1,1.6*dt); }
+  hero.yaw+=turn*2.2*dt; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), nx=hero.x+fx*sp*dt, nz=hero.z+fz*sp*dt;
+  if(flyOk(nx,hero.z)) hero.x=nx; else hero.yaw+=(turn||1)*1.5*dt; if(flyOk(hero.x,nz)) hero.z=nz; else hero.yaw+=(turn||1)*1.5*dt;
+  const floor=Math.max(0,heightAt(hero.x,hero.z))+.9, wantY=(R?R.y:3)-1; hero.y+=clamp(wantY-hero.y,-2.8*dt,2.8*dt); hero.y=clamp(hero.y,floor,5.6);
+  hero.speed=damp(hero.speed,0,10,dt); broom.bank=damp(broom.bank,-turn*.35,5,dt); hg.rotation.z=broom.bank;
+  cam.yaw+=angDiff(cam.yaw,hero.yaw)*Math.min(1,3*dt); if(cam.manual<=0) cam.off=damp(cam.off,0,3,dt);
+  broomTrail.position.set(hero.x-fx*1.3,hero.y+.6,hero.z-fz*1.3); broomTrail.material.opacity=.35+.15*Math.sin(time*9);
+  if(R&&Math.hypot(R.x-hero.x,R.y-(hero.y+1),R.z-hero.z)<2.1){ Snd.reveal(broom.k); burst(R.x,R.y,R.z,0x8ff0e0,22,2.6,.6,0); broom.k++; broomRings();
+    if(broom.k>=RINGS.length){ broomHud(); broomFinish(); return; } }
+  broomHud(); }
+broomRings();
+hints.push({x:P(BROOM_AT[0],BROOM_AT[1]).x,z:P(BROOM_AT[0],BROOM_AT[1]).z,r:3.2,text:'Мітла на березі. Іскра в неї, і ти в повітрі: десять кілець над озером, а час лише для цікавості.',unless:'broomDone'});
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -4137,6 +4209,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Годинникова вежа',[['clock1','Обід'],['clock2','Вечірній чай'],['clock3','Колискова']]],
   ['Нутро вежі',[['twr1','Перша шестерня'],['twr2','Друга шестерня'],['twr3','Третя шестерня'],['twrTop','Вершина вежі']]],
   ['Майстерня ящиків',[['levLearn','Закляття «Левітація»'],['lev1','Перша плита'],['lev2','Друга плита'],['lev3','Третя плита']]],
+  ['Мітла над озером',[['broomDone','Десять кілець']]],
   ['Зала ліхтариків',[['lamp1','Перша загадка'],['lamp2','Друга загадка'],['lamp3','Третя загадка']]],
   ['Світлякова галявина',[['ff1','Перші чотири'],['ff2','Вісім у банці'],['ff3','Усі дванадцять']]],
   ['Зіллярня',[['ingJ','Жар-ягода'],['ingR','Роса з латаття'],['ingS','Зоряна сіль'],['ingF','Світлячковий пилок'],['pot1','Легкокрок'],['pot2','Пір’їнка'],['pot3','Світлячкове'],['pot4','Іскролов'],['pot5','Веселкове'],['pot6','Сміхотливе']]],
@@ -4209,7 +4282,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,goal:S.goal}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:broom.on?[P(BROOM_AT[0],BROOM_AT[1]).x,P(BROOM_AT[0],BROOM_AT[1]).z+1.6,0]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,broom:S.broom||0,goal:S.goal}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -4224,6 +4297,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     if(d.modePicked) S.modePicked=true;
     if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0);
     if(d.goal===false) S.goal=false;
+    if(typeof d.broom==='number'&&d.broom>0&&d.broom<3600) S.broom=d.broom;
     if(typeof d.seen==='string') seenLoad(d.seen);
     if(d.outfit>0&&d.outfit<OUTFITS.length&&(d.sparks|0)>=OUTFITS[d.outfit].need) wearOutfit(d.outfit|0);
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
@@ -4237,6 +4311,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
 const clock=new T.Clock(); let time=0, hintT=0; const hintSeen=new Set();
 function updPlay(dt){
   let mv=0,trn=0,st=0; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; if(keys.KeyA||keys.ArrowLeft) trn+=1; if(keys.KeyD||keys.ArrowRight) trn-=1; if(keys.KeyE) st+=1; if(keys.KeyQ) st-=1;
+  if(broom.on) updBroom(dt,mv,trn); else {
   let vx=0, vz=0, moving=false;
   if(hero.aim!=null){ hero.yaw+=angDiff(hero.yaw,hero.aim)*Math.min(1,16*dt); if(hero.castT<=0) hero.aim=null; }
   if(S.mode==='classic'){
@@ -4258,11 +4333,11 @@ function updPlay(dt){
   const ox=hero.x, oz=hero.z; if(moving) moveHero(vx*dt,vz*dt); else moveHero(0,0);
   if(ice){ hero.ivx=(hero.x-ox)/Math.max(dt,1e-4); hero.ivz=(hero.z-oz)/Math.max(dt,1e-4); } else { hero.ivx=vx; hero.ivz=vz; }
   const real=Math.hypot(hero.x-ox,hero.z-oz)/Math.max(dt,1e-4); hero.speed=damp(hero.speed,real,12,dt);
-  updJump(dt);
+  updJump(dt); }
   hero.phase+=hero.speed*dt*2.1; hero.stepAcc+=hero.speed*dt; if(hero.stepAcc>1.55){ hero.stepAcc=0; Snd.step(zone[idx(cellOf(hero.x),cellOf(hero.z))]===ZN.YARD); }
   if(hero.cool>0) hero.cool-=dt; if(hero.castT>0) hero.castT-=dt;
   // target + prompt
-  target=findTarget(); const pr=$('prompt');
+  target=broom.on?null:findTarget(); const pr=$('prompt');
   if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; if(pr.dataset.n!==target.name){ pr.dataset.n=target.name; pr.innerHTML=tr('<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
   else { reticle.visible=false; pr.classList.remove('on'); }
   // pickups
@@ -4275,7 +4350,7 @@ function updPlay(dt){
 /* jumping: Space or pad A jump when no target is marked (else they cast), the touch button ⤒ always jumps. A short
    buffer and coyote time make it forgiving. Gravity is softer on the way down and the fall speed is capped. */
 const JUMP_V=7.2, GRAV=21;
-function jumpPress(){ if(state==='play') hero.jq=.16; }
+function jumpPress(){ if(state!=='play') return; if(broom.on){ broomStop(); return; } hero.jq=.16; }
 function updJump(dt){ const gh=heightAt(hero.x,hero.z);
   if(hero.jq>0){ hero.jq-=dt; if(!hero.air||hero.coy>0){ hero.jq=0; hero.coy=0; if(!hero.air) hero.fy=gh; hero.air=true; hero.vy=JUMP_V*(potFx.scale<1?1.2:1); hero.fall0=hero.y; Snd.jump(); burst(hero.x,hero.y+.1,hero.z,0x8ff0e0,8,1.4,.35,0); } }
   if(hero.air){ if(hero.coy>0) hero.coy-=dt; hero.vy-=GRAV*(hero.vy<0?.78:1)*dt; if(hero.vy<-10) hero.vy=-10; hero.y+=hero.vy*dt; hero.fall0=Math.max(hero.fall0,hero.y);
@@ -4293,7 +4368,8 @@ function animWizard(P_,hg,w){ const k=clamp(w.speed/5,0,1), s=Math.sin(w.phase);
     else if(em.k===1){ hg.rotation.x=.42*a; P_.head.rotation.x=.3*a; }
     else { P_.armL.rotation.x=lerp(P_.armL.rotation.x,-1.2,a); P_.armR.rotation.x=lerp(P_.armR.rotation.x,-1.2,a); } }
   P_.fL.position.z=.05+s*.2*k; P_.fR.position.z=.05-s*.2*k; P_.fL.position.y=.05+Math.max(0,-Math.cos(w.phase))*.08*k; P_.fR.position.y=.05+Math.max(0,Math.cos(w.phase))*.08*k;
-  if(w.air){ P_.fL.position.y=.2; P_.fR.position.y=.14; P_.armL.rotation.x=-.9; if(!(w.castT>0)) P_.armR.rotation.x=-.7; }
+  if(w===hero&&broom.on){ P_.fL.position.set(P_.fL.position.x,.42,.32); P_.fR.position.set(P_.fR.position.x,.42,.32); P_.armL.rotation.x=-1.2; if(!(w.castT>0)) P_.armR.rotation.x=-.9; hg.position.y+=Math.sin(time*2.2)*.06; }
+  else if(w.air){ P_.fL.position.y=.2; P_.fR.position.y=.14; P_.armL.rotation.x=-.9; if(!(w.castT>0)) P_.armR.rotation.x=-.7; }
   P_.cloak.rotation.x=.1*k; if(!(em&&em.t>0&&em.k===1)) P_.head.rotation.x=-.06*k; P_.tg.scale.setScalar(.2+castK*.5+Math.sin(time*4)*.02);
   P_.sh.position.set(w.x,heightAt(w.x,w.z)+.025,w.z); P_.sh.visible=hg.visible; }
 function animHero(dt){ if(hero.emo&&hero.emo.t>0) hero.emo.t-=dt; animWizard(heroParts,hg,hero); }
@@ -4389,7 +4465,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
+window.__g={broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

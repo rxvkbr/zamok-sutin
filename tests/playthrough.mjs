@@ -710,6 +710,26 @@ async function crateWorkshop() {
   check('двері майстерні ведуть у клас', (await zoneNow()) === 10);
 }
 
+// ---------- Мітла над Місячним озером: десять кілець ----------
+async function broomLake() {
+  await tp(41, 71, N); await cast('Мітла'); await gw(0.6);
+  check('Іскра в мітлу піднімає в повітря', await g(() => window.__g.broom.on && window.__g.hero.y > 0.3));
+  await page.keyboard.press('Space'); await page.waitForTimeout(900); await waitState('play', 5); await gw(0.3);
+  check('пробіл у польоті повертає на землю', await g(() => !window.__g.broom.on && window.__g.hero.y < 0.3));
+  await tp(41, 71, N); await cast('Мітла');
+  for (let i = 0; i < 900 && !(await has('broomDone')); i++) {
+    await g(() => { const G = window.__g, R = G.RINGS[G.broom.k]; if (R && G.broom.on) { G.hero.yaw = Math.atan2(R.x - G.hero.x, R.z - G.hero.z); } });
+    if (i === 40) await snap('46-broom');
+    await page.waitForTimeout(40);
+  }
+  check('десять кілець пролетіли', await has('broomDone'), 'кілець: ' + await g(() => window.__g.broom.k));
+  check('найкращий час збережено', await g(() => window.__g.S.broom > 0));
+  await page.waitForTimeout(1600); await waitState('play', 5); await gw(0.3);
+  check('після кола герой на березі', await g(() => !window.__g.broom.on && window.__g.hero.y > -0.2));
+  await grabCard(44, 43, 70);
+  check('картка 44: Мітла над озером', await hasCard(44));
+}
+
 async function lanternHall() {
   await tp(43, 19, N); await cast('Зала ліхтариків'); await waitState('play', 5); await gw(0.5);
   check('герой у Залі ліхтариків', (await zoneNow()) === 29);
@@ -1129,6 +1149,7 @@ try {
   await clockTower();
   await towerClimb();
   await crateWorkshop();
+  await broomLake();
   await lanternHall();
   await fireflies();
   await potions();
