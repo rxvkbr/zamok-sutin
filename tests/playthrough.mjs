@@ -77,8 +77,9 @@ async function castle() {
   check('рядок мети веде до точки Б', (await page.isVisible('#goal')) && (await page.textContent('#goal')).includes('Б. Клас заклять'), await page.textContent('#goal'));
   await gw(0.5); await hold('KeyW', 0.5);
   check('картка 7: статуя засновниці', await hasCard(7));
-  await tp(20, 14, N); await cast('Статуя засновниці'); await waitState('talk', 5); await page.keyboard.press('Space'); await page.waitForTimeout(200);
-  check('статуя повторює мету', /Клас заклять/.test(await page.textContent('#talkText')), await page.textContent('#talkText')); await talkThrough(); await waitState('play', 3);
+  await tp(20, 14, N); await cast('Статуя засновниці'); await waitState('talk', 5);
+  const remind = await page.waitForFunction(() => /Клас заклять/.test(document.getElementById('talkText').textContent), null, { timeout: 5000 }).then(() => true, () => false);
+  check('статуя повторює мету', remind, await page.textContent('#talkText')); await talkThrough(); await waitState('play', 3);
 
   await tp(12, 16, N); await cast('Мерехтлива стіна'); await gw(1.3); await hold('KeyW', 1.5);
   check('картка 2: тайник за мерехтливою стіною', await hasCard(2));
