@@ -809,11 +809,14 @@ async function together() {
   await pb.goto(pathToFileURL(path.join(root, 'index.html')).href, { timeout: 180000 }); await pb.waitForTimeout(1200);
   await pb.click('#btnStart', { timeout: 120000 }); await gwB(0.5);
   await g(() => { window.__sutinNetRoad = 'loop'; });
-  let pumping = true, wire = '';
+  let pumping = true, wire = '', gc = false;
+  // код друга: рядки йдуть у __netIn; Game Center: застосунок віддає їх у sutinNet.recv разом з іменем гравця
+  const give = (pg, m, name) => gc ? pg.evaluate(([m, name]) => { for (const s of m) window.sutinNet.recv(s, name); }, [m, name])
+    : pg.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, m);
   const pump = (async () => { while (pumping) { try {
     const a = await page.evaluate(() => (window.__netOut || []).splice(0)), b = await pb.evaluate(() => (window.__netOut || []).splice(0));
-    if (a.length) { wire = a[a.length - 1]; await pb.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, a); }
-    if (b.length) await page.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, b);
+    if (a.length) { wire = a[a.length - 1]; await give(pb, a, 'Зоряна'); }
+    if (b.length) await give(page, b, 'Хмаринка');
   } catch (e) {} await new Promise(r => setTimeout(r, 120)); } })();
   try {
     await tp(22, 17, S);   // посеред холу, далеко від дверей і статуї: Іскра друга має знайти саме господаря
@@ -867,6 +870,23 @@ async function together() {
     await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.click('#mRazom'); await page.waitForTimeout(300);
     await page.click('#rzLeave'); await page.waitForTimeout(300);
     check('господар завершує гру разом', (await g(() => window.__g.net.st)) === 'off' && !(await page.isVisible('#emotes')));
+    // Game Center: застосунок дає матч між друзями й їхні імена; тут його заміняє той самий насос
+    gc = true;
+    await g(() => window.sutinNetGC(true)); await page.waitForTimeout(200);
+    check('Game Center: кнопка запрошення є, коли застосунок дозволяє', await page.isVisible('#rzGC'));
+    await page.click('#rzGC'); await page.waitForTimeout(200);
+    check('Game Center: панель підказує, що робити', /Game Center/.test((await page.textContent('#rzBody')) || ''));
+    await g(() => window.sutinNet.open({ host: true }));
+    await gB(() => window.sutinNet.open({ host: false }));
+    check('Game Center: друг заходить у гру', await until(() => gB(() => window.__g.net.st === 'on'), 'друг у грі через Game Center'));
+    check('Game Center: господар бачить ім’я друга з Game Center', await until(() => g(() => { const p = [...window.__g.net.peers.values()][0]; return !!p && p.name === 'Хмаринка'; }), 'ім’я з Game Center'));
+    check('Game Center: коду не видно', !(await page.isVisible('#rzCodeV')));
+    check('гра разом лічиться для досягнень', (await g(() => window.__g.S.rzBest)) >= 2 && (await gB(() => window.__g.S.rzBest)) >= 2);
+    await gw(0.3); await snap('46-together-gamecenter');
+    await g(() => window.sutinNet.end());
+    check('Game Center: кінець матчу повертає господаря', (await g(() => window.__g.net.st)) === 'off');
+    check('Game Center: друг теж повертається у свій замок', await until(() => gB(() => window.__g.net.st === 'off'), 'кінець матчу в друга'));
+    gc = false;
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     check('після гри разом гра триває', (await g(() => window.__g.state)) === 'play');
   } finally { pumping = false; await pump; await ctx.close(); }

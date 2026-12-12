@@ -132,6 +132,17 @@ def glyph(d,name,c,w):
     elif name=="map":
         pts=[(C-240,C-170),(C-80,C-230),(C+80,C-170),(C+240,C-230),(C+240,C+170),(C+80,C+230),(C-80,C+170),(C-240,C+230)]
         L(pts+[pts[0]]); L([(C-80,C-230),(C-80,C+170)],w-14); L([(C+80,C-170),(C+80,C+230)],w-14); star(d,C+150,C-20,50,20,4,c)
+    elif name=="pair":   # two wizards side by side, a little star between their hats
+        for dx in (-120,120):
+            x=C+dx; d.polygon([(x,C-90),(x+80,C-40),(x+150,C+230),(x-150,C+230),(x-80,C-40)],outline=c,width=w-8)
+            d.polygon([(x,C-240),(x+85,C-70),(x-85,C-70)],fill=c)
+        star(d,C,C-170,50,20,4,c)
+    elif name=="wisps":  # four small flames in a ring, like four wizards' lights
+        for ang in (-90,0,90,180):
+            a=math.radians(ang); x,y=C+170*math.cos(a),C+170*math.sin(a)
+            d.polygon([(x,y-95),(x+55,y+5),(x+40,y+70),(x,y+95),(x-40,y+70),(x-55,y+5)],outline=c,width=w-14)
+            E((x-22,y+15,x+22,y+59),fill=c)
+        star(d,C,C,40,16,4,c)
     else: raise SystemExit("no glyph "+name)
 d=json.load(open(man))
 for a in d["achievements"]:

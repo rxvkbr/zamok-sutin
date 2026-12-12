@@ -8,7 +8,7 @@ import AppKit
 #endif
 
 /// Receives messages from the game (window.webkit.messageHandlers.sutin) and passes them on
-/// to the widgets, the Live Activity and Game Center.
+/// to the widgets, the Live Activity, Game Center and «Гра разом» through Game Center (Together).
 final class Bridge: NSObject, WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
@@ -26,6 +26,9 @@ final class Bridge: NSObject, WKScriptMessageHandler {
         case "gc": GameCenter.shared.showDashboard()
         case "friends": GameCenter.shared.loadFriends()
         case "addFriend": GameCenter.shared.addFriend()
+        case "netGC": Together.shared.invite()
+        case "net": Together.shared.send(body)
+        case "netEnd": Together.shared.end()
         case "log": NSLog("sutin-js: %@", body["m"] as? String ?? "")
         default: break
         }

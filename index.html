@@ -1066,6 +1066,11 @@ const EN={
   "Стати поруч": "Stand nearby",
   "Попрощатися": "Say goodbye",
   "Повернутися на своє місце": "Go back to my spot",
+  "Покликати друга з Game Center": "Invite a friend from Game Center",
+  "Обери друзів у вікні Game Center. Хто прийме запрошення, прийде до тебе в замок.": "Pick friends in the Game Center window. Whoever accepts the invitation comes to your castle.",
+  "Чекаю на друга з Game Center…": "Waiting for your friend from Game Center…",
+  "Поки що тут тільки ти. Друзі з’являться, щойно приймуть запрошення.": "It’s just you for now. Friends will appear as soon as they accept the invitation.",
+  "Друг із Game Center не відповів. Спробуйте ще раз.": "Your friend from Game Center didn’t answer. Try again together.",
   "Завершити гру разом": "End playing together",
   "»": "”"
   };
@@ -3372,8 +3377,8 @@ let nativeProgKey='';
 function zonesVisited(){ const n={}; for(let i=0;i<zone.length;i++) if(zone[i]&&isSeen(i)) n[zone[i]]=(n[zone[i]]||0)+1;
   let v=0, all=0; for(const k of Object.keys(ZONE)){ all++; if((n[k]||0)>=4) v++; } return [v,all]; }
 function nativeProgress(){ if(!nativeBridge) return; const trig=[...S.trig], [zones,zonesTotal]=zonesVisited();
-  const k=[S.cards.size,trig.length,S.sparks,S.barrels.size,zones,S.outfit||0].join('|'); if(k===nativeProgKey) return; nativeProgKey=k;
-  toNative({type:'progress',found:[...S.cards],cards:S.cards.size,total:CARDS.length,trig,sparks:S.sparks,barrels:S.barrels.size,barrelsTotal:BARRELS.length,zones,zonesTotal,outfit:S.outfit||0}); }
+  const k=[S.cards.size,trig.length,S.sparks,S.barrels.size,zones,S.outfit||0,S.rzBest|0].join('|'); if(k===nativeProgKey) return; nativeProgKey=k;
+  toNative({type:'progress',found:[...S.cards],cards:S.cards.size,total:CARDS.length,trig,sparks:S.sparks,barrels:S.barrels.size,barrelsTotal:BARRELS.length,zones,zonesTotal,outfit:S.outfit||0,together:S.rzBest|0}); }
 window.sutinGameCenter=on=>{ $('mGC').hidden=$('mFriends').hidden=!(nativeBridge&&on); if(!on) $('friendsPanel').hidden=true; };
 $('mGC').addEventListener('click',()=>{ Snd.ui(); toNative({type:'gc'}); });
 /* Friends in the castle: Game Center friends who play, with their cards. The shell reads them from the friends view of the
@@ -3601,7 +3606,8 @@ function outfitCheck(){ const n=outfitsOpen(); if(outfitN>=0&&n>outfitN&&state!=
 /* ================= together: гра разом ================= */
 /* «Гра разом»: up to four players walk one castle together. Each player keeps their own world; only wizards, spells and gestures travel.
    A host makes a six-character code, friends type it. Messages go over a road: 'code' runs over three public MQTT brokers at once
-   (the same three roads as the walkie-talkie in Вайбкет FM), 'loop' is the test road (window.__netOut / __netIn), and later 'gc' is Game Center.
+   (the same three roads as the walkie-talkie in Вайбкет FM), 'loop' is the test road (window.__netOut / __netIn), and 'gc' is a Game Center match in the Apple app (friends invited from
+   Game Center's own sheet; the app carries the strings and passes each sender's Game Center name, which then names their wizard).
    Everything on the road is encrypted with a key made from the code, in plain JS (crypto.subtle may be missing in the app's custom scheme).
    No free text ever travels: names are call signs built from our own word lists, and the only messages are positions, spells and three gestures. */
 const MQTT_SRC='https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js';   // the Apple app's build phase swaps this for its local copy
@@ -3642,7 +3648,7 @@ function validCs(c){ return Array.isArray(c)&&c.length===2&&(c[0]|0)===c[0]&&(c[
 function csName(c){ const a=RZ_ADJ[c[0]], n=RZ_NOUN[c[1]]; return LANG==='en'?tr(a[0])+' '+tr(n[0]):a[n[1]]+' '+n[0]; }
 function myCs(){ if(!validCs(S.cs)) rollCs(); return S.cs; }
 
-const net={st:'off',road:null,code:'',host:false,id:'',seq:0,key:null,topic:'',peers:new Map(),got:{},home:null,born:0,joinT:0,hiAcc:0,pAcc:0,lastP:'',hostId:'',msg:'',zapT:0,bolts:[],tags:{}};
+const net={st:'off',road:null,code:'',host:false,id:'',seq:0,key:null,topic:'',peers:new Map(),got:{},home:null,born:0,joinT:0,hiAcc:0,pAcc:0,lastP:'',hostId:'',msg:'',zapT:0,bolts:[],tags:{},gc:false,gcOk:false};
 function roadLoop(){ window.__netOut=window.__netOut||[]; window.__netIn=window.__netIn||[]; return {up:true,send(s){ window.__netOut.push(s); },poll(fn){ const q=window.__netIn; while(q.length) fn(q.shift()); },close(){}}; }
 function loadMqtt(cb){ if(window.mqtt) return cb(true); const s=document.createElement('script'); s.src=MQTT_SRC; s.onload=()=>cb(!!window.mqtt); s.onerror=()=>cb(false); document.head.appendChild(s); }
 function roadCode(topic){ const inbox=[], r={up:false,cl:[],closed:false,
@@ -3652,15 +3658,22 @@ function roadCode(topic){ const inbox=[], r={up:false,cl:[],closed:false,
   loadMqtt(ok=>{ if(!ok||r.closed) return; for(const b of BROKERS){ try{ const c=window.mqtt.connect(b.url,{clientId:'sutin_'+hex(rzRand(6)),clean:true,reconnectPeriod:4000,connectTimeout:8000,protocolVersion:4,username:b.u,password:b.p});
       c.on('connect',()=>{ r.up=true; c.subscribe(topic,{qos:0}); }); c.on('message',(tp,pl)=>{ if(inbox.length<400) inbox.push(typeof pl==='string'?pl:new TextDecoder().decode(pl)); }); c.on('error',()=>{}); r.cl.push(c); }catch(e){} } });
   return r; }
-function netOpen(code,host){ net.code=code; net.host=host; net.id=hex(rzRand(6)); net.seq=0; net.key=sha256(utf8('sutin.razom.v1|'+code)); net.topic='sutin/razom/v1/'+hex(sha256(utf8('topic|'+code))).slice(0,20);
-  net.road=window.__sutinNetRoad==='loop'?roadLoop():roadCode(net.topic); net.hiAcc=9; net.pAcc=0; net.lastP=''; net.msg=''; net.born=Date.now(); net.hostId=''; }
-function netSend(o){ if(!net.road) return; o.i=net.id; o.q=++net.seq; net.road.send(seal(net.key,JSON.stringify(o))); }
+/* the Game Center road: the app sends each string to the match (positions unreliably, everything else reliably) and calls
+   window.sutinNet.recv(string, senderName) with what arrives. With the test road the strings go through window.__netOut instead. */
+function roadGc(){ const inbox=[], loop=window.__sutinNetRoad==='loop', r={up:true,gc:true,inbox,
+    send(s,rel){ if(loop){ (window.__netOut=window.__netOut||[]).push(s); return; } toNative({type:'net',d:s,r:rel?1:0}); },
+    poll(fn){ while(inbox.length){ const m=inbox.shift(); fn(m[0],m[1]); } },
+    close(){ if(!loop) toNative({type:'netEnd'}); } };
+  return r; }
+function netOpen(code,host,road){ net.code=code; net.host=host; net.id=hex(rzRand(6)); net.seq=0; net.key=sha256(utf8('sutin.razom.v1|'+code)); net.topic='sutin/razom/v1/'+hex(sha256(utf8('topic|'+code))).slice(0,20);
+  net.road=road||(window.__sutinNetRoad==='loop'?roadLoop():roadCode(net.topic)); net.gc=!!(road&&road.gc); net.hiAcc=9; net.pAcc=0; net.lastP=''; net.msg=''; net.born=Date.now(); net.hostId=''; }
+function netSend(o){ if(!net.road) return; o.i=net.id; o.q=++net.seq; net.road.send(seal(net.key,JSON.stringify(o)),o.t!=='p'); }
 function hiMsg(){ return {t:'hi',cs:myCs(),o:S.outfit||0,h:net.host?1:0,x:+hero.x.toFixed(2),y:+hero.y.toFixed(2),z:+hero.z.toFixed(2),r:+hero.yaw.toFixed(2)}; }
 function netHost(){ if(net.st!=='off') return; netOpen(newCode(),true); net.st='on'; net.joinT=10; netSend(hiMsg()); Snd.reveal(2); buildRazom(); updRazomBtn(); }
 function netJoin(raw){ if(net.st!=='off') return; const code=cleanCode(raw); if(code.length!==6){ net.msg='Код має шість знаків.'; buildRazom(); Snd.ui(); return; }
   netOpen(code,false); net.st='join'; net.joinT=10; Snd.ui(); buildRazom(); updRazomBtn(); }
 function netLeave(why,quiet){ if(net.st==='off') return; const r=net.road; if(r){ try{ netSend({t:'b'}); }catch(e){} setTimeout(()=>r.close(),400); } net.road=null;
-  for(const p of net.peers.values()) dropPeer(p); net.peers.clear(); for(const b of net.bolts) scene.remove(b.s); net.bolts.length=0; net.st='off'; net.code=''; net.host=false;
+  for(const p of net.peers.values()) dropPeer(p); net.peers.clear(); for(const b of net.bolts) scene.remove(b.s); net.bolts.length=0; net.st='off'; net.code=''; net.host=false; net.gc=false;
   if(net.home){ placeHero(net.home.x,net.home.z,net.home.yaw); net.home=null; }
   net.msg=why||''; if(why&&!quiet) toast(why,5200); buildRazom(); updRazomBtn(); save(); }
 /* placing the hero: next to a friend, or back home. The spot must be open floor about as high as the friend stands */
@@ -3674,25 +3687,26 @@ function goHome(){ if(!net.home) return; placeHero(net.home.x,net.home.z,net.hom
 function nameTag(text,col){ const c=document.createElement('canvas'); c.width=512; c.height=96; const g=c.getContext('2d'); g.font='500 44px Georgia,serif'; g.textAlign='center'; g.textBaseline='middle';
   g.lineWidth=9; g.strokeStyle='rgba(5,7,13,.85)'; g.strokeText(text,256,48); g.fillStyle=col; g.fillText(text,256,48);
   const tx=new T.CanvasTexture(c); tx.encoding=T.sRGBEncoding; const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false})); s.scale.set(2.6,.49,1); return s; }
-function addPeer(id,m){ const g=new T.Group(); scene.add(g); const parts=wizardMesh(g), cs=validCs(m.cs)?m.cs:[0,0], name=csName(cs);
+function addPeer(id,m,gname){ const g=new T.Group(); scene.add(g); const parts=wizardMesh(g), cs=validCs(m.cs)?m.cs:[0,0], name=gname||csName(cs);
   const halo=glow(0xd8ff70,2.4,0), orbS=glow(0xcfe6ff,1.3,0), shS=glow(0x9fe8ff,1.8,0); scene.add(halo,orbS,shS);
-  const p={id,cs,name,host:!!m.h,g,parts,tag:null,o:-1,halo,orbS,shS,orbT:0,shT:0,last:time,pq:0,w:{x:m.x,y:m.y,z:m.z,yaw:m.r,speed:0,phase:0,castT:0,emo:null},tgt:{x:m.x,y:m.y,z:m.z,yaw:m.r,s:0},fx:{sc:1,l:0,rb:0}};
+  const p={id,cs,name,gname:gname||'',host:!!m.h,g,parts,tag:null,o:-1,halo,orbS,shS,orbT:0,shT:0,last:time,pq:0,w:{x:m.x,y:m.y,z:m.z,yaw:m.r,speed:0,phase:0,castT:0,emo:null},tgt:{x:m.x,y:m.y,z:m.z,yaw:m.r,s:0},fx:{sc:1,l:0,rb:0}};
   p.it=addIt({name,pos:new T.Vector3(m.x,m.y+1.2,m.z),range:9,w:1.5,cell:-1,peer:p,onHit(){ netSend({t:'z',to:p.id}); burst(p.w.x,p.w.y+1.3,p.w.z,0xffe9a0,26,2.4,.7,-.3); Snd.reveal(4); }});
   dressPeer(p,(m.o|0)>=0&&(m.o|0)<OUTFITS.length?m.o|0:0); net.peers.set(id,p); return p; }
 function dressPeer(p,o){ const f=OUTFITS[o]; p.o=o; p.parts.cloakM.color.setHex(f.cloak); p.parts.trimM.color.setHex(f.trim); p.parts.tg.material.color.setHex(f.wand);
   if(p.tag){ scene.remove(p.tag); p.tag.material.map.dispose(); } p.tag=nameTag(p.name,'#'+f.wand.toString(16).padStart(6,'0')); scene.add(p.tag); }
 function refreshPeer(p,m){ const o=(m.o|0)>=0&&(m.o|0)<OUTFITS.length?m.o|0:0, cs=validCs(m.cs)?m.cs:p.cs; if(o===p.o&&cs[0]===p.cs[0]&&cs[1]===p.cs[1]) return;
-  p.cs=cs; p.name=csName(cs); p.it.name=p.name; dressPeer(p,o); buildRazom(); }
+  p.cs=cs; p.name=p.gname||csName(cs); p.it.name=p.name; dressPeer(p,o); buildRazom(); }
 function dropPeer(p){ scene.remove(p.g,p.parts.sh,p.tag,p.halo,p.orbS,p.shS); const i=interactables.indexOf(p.it); if(i>=0) interactables.splice(i,1); if(target===p.it) target=null; }
 function okNum(v,lim){ return typeof v==='number'&&isFinite(v)&&Math.abs(v)<(lim||1e4); }
-function netRecv(s){ if(typeof s!=='string'||s.length>2000) return; const m=unseal(net.key,s); if(!m||typeof m!=='object'||typeof m.i!=='string'||m.i===net.id||m.i.length>16) return;
+function netRecv(s,gname){ if(typeof s!=='string'||s.length>2000) return; gname=net.gc&&typeof gname==='string'?gname.slice(0,40):''; const m=unseal(net.key,s); if(!m||typeof m!=='object'||typeof m.i!=='string'||m.i===net.id||m.i.length>16) return;
   if(m.t==='full'){ if(m.to===net.id&&net.st!=='off'&&!net.host) netLeave(m.old?'Цей код уже старий. Попроси в друга новий.':'У цій грі вже четверо. Спробуй інший код.'); return; }
   let p=net.peers.get(m.i);
   if(m.t==='hi'){ if(!okNum(m.x)||!okNum(m.y)||!okNum(m.z)||!okNum(m.r)) return;
     if(!p){ if(net.st==='join'&&!m.h) return;   // a guest waits for the host before meeting anyone else
-      if(net.host&&(net.peers.size>=RZ_MAX-1||Date.now()-net.born>RZ_LIFE*1000)){ netSend({t:'full',to:m.i,old:Date.now()-net.born>RZ_LIFE*1000?1:0}); return; }
+      const old=!net.gc&&Date.now()-net.born>RZ_LIFE*1000;   // a Game Center match has no code to grow old
+      if(net.host&&(net.peers.size>=RZ_MAX-1||old)){ netSend({t:'full',to:m.i,old:old?1:0}); return; }
       if(net.peers.size>=RZ_MAX-1) return;
-      p=addPeer(m.i,m); if(net.st==='join'&&m.h){ net.st='on'; net.hostId=m.i; standBy(p); toast(tr('Ти в грі разом із ')+p.name+tr(touchOn?'. Кнопки праворуч угорі: помахати, вклонитися, сердечко.':'. Клавіші 1, 2 і 3: помахати, вклонитися, сердечко.'),6500); }
+      p=addPeer(m.i,m,gname); noteTogether(); if(net.st==='join'&&m.h){ net.st='on'; net.hostId=m.i; standBy(p); toast(tr('Ти в грі разом із ')+p.name+tr(touchOn?'. Кнопки праворуч угорі: помахати, вклонитися, сердечко.':'. Клавіші 1, 2 і 3: помахати, вклонитися, сердечко.'),6500); }
       else { toast(p.name+tr(' тепер у замку.'),4200); Snd.reveal(5); }
       netSend(hiMsg()); buildRazom(); updRazomBtn(); }
     else refreshPeer(p,m); if(m.h) net.hostId=m.i; p.last=time; return; }
@@ -3711,6 +3725,18 @@ function netRecv(s){ if(typeof s!=='string'||s.length>2000) return; const m=unse
     if(m.to===net.id||p.id===net.hostId){ netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); return; }
     dropPeer(p); net.peers.delete(p.id); toast(tr('До зустрічі, ')+p.name+'!',3600); buildRazom(); updRazomBtn(); } }
 const zapGlow=glow(0xffe9a0,2.6,0); scene.add(zapGlow);
+/* the most wizards ever together, for the two Game Center achievements («Прогулянка вдвох», «Четверо вогників») */
+function noteTogether(){ const n=Math.min(RZ_MAX,net.peers.size+1); if(n>(S.rzBest|0)){ S.rzBest=n; save(); } }
+/* the Apple app's side of the Game Center road. open: a match is ready (host: this player sent the invitation);
+   recv: a string from the match with the sender's Game Center name; end: the match is over. sutinNetGC: the invite button may show */
+window.sutinNet={
+  open(o){ if(net.st!=='off') netLeave('',true); const host=!!(o&&o.host); netOpen('GAMECENTER',host,roadGc());
+    if(host){ net.st='on'; net.joinT=0; netSend(hiMsg()); } else { net.st='join'; net.joinT=25; }
+    Snd.reveal(2); buildRazom(); updRazomBtn(); },
+  recv(s,name){ if(net.road&&net.road.gc&&typeof s==='string'&&net.road.inbox.length<400) net.road.inbox.push([s,name]); },
+  end(){ if(net.road&&net.road.gc) netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); } };
+window.sutinNetGC=ok=>{ net.gcOk=!!ok; if(!$('razomPanel').hidden) buildRazom(); };
+function inviteGC(){ net.msg='Обери друзів у вікні Game Center. Хто прийме запрошення, прийде до тебе в замок.'; toNative({type:'netGC'}); Snd.ui(); buildRazom(); }
 /* gestures: the hero's own and a friend's share animWizard; a heart also floats up in pink sparks */
 function emote(w,k,p){ w.emo={k,t:EMOTES[k].dur,dur:EMOTES[k].dur}; if(k===2){ for(let i=0;i<14;i++){ const a=i/14*TAU; spawnP(w.x+Math.sin(a)*.25,w.y+2+Math.cos(a)*.2,w.z,Math.sin(a)*.3,.9,0,1.3,0xff8ad8,-.1); } Snd.note(79,.08); setTimeout(()=>Snd.note(84,.08),140); }
   else if(k===0) Snd.note(76,.06); else Snd.note(67,.06); }
@@ -3723,7 +3749,7 @@ function netTick(t,dt){ if(net.zapT>0) net.zapT-=dt; zapGlow.position.set(hero.x
   if(net.st==='off') return;
   if(net.road) net.road.poll(netRecv); if(net.st==='off') return;
   if(net.joinT>0){ net.joinT-=dt; if(net.joinT<=0){ if(!net.road.up){ netLeave('Не вдалося вийти на зв’язок. Перевір інтернет або спробуй застосунок «Замок Сутінь».'); return; }
-    if(net.st==='join'){ netLeave('Друга з таким кодом не видно. Перевір код або попроси новий.'); return; } } }
+    if(net.st==='join'){ netLeave(net.gc?'Друг із Game Center не відповів. Спробуйте ще раз.':'Друга з таким кодом не видно. Перевір код або попроси новий.'); return; } } }
   net.hiAcc+=dt; if(net.hiAcc>=4&&net.road.up){ net.hiAcc=0; netSend(hiMsg()); }
   if(net.st==='on'&&net.peers.size){ net.pAcc+=dt; const pm={t:'p',x:+hero.x.toFixed(2),y:+hero.y.toFixed(2),z:+hero.z.toFixed(2),r:+hero.yaw.toFixed(2),s:+hero.speed.toFixed(1),sc:+hg.scale.x.toFixed(2),l:potFx.light?1:0,rb:potFx.rainbow?1:0}, key=JSON.stringify(pm);
     if((key!==net.lastP&&net.pAcc>=.1)||net.pAcc>=1){ net.pAcc=0; net.lastP=key; netSend(pm); } }
@@ -3746,6 +3772,7 @@ function buildRazom(){ const B=$('rzBody'); if(!B) return; const keep=document.a
   const me=document.createElement('div'); me.className='rzRow'; const mt=document.createElement('span'); mt.textContent=tr('Твій позивний: '); const mb=document.createElement('b'); mb.id='rzCsV'; mb.textContent=csName(myCs()); mt.append(mb); me.append(mt);
   me.append(rzBtn('Інший позивний','rzCs',()=>{ rollCs(); Snd.reveal(0); buildRazom(); save(); if(net.st!=='off') netSend(hiMsg()); })); B.append(me);
   if(net.st==='off'){
+    if(net.gcOk&&(nativeBridge||window.__sutinNetRoad==='loop')) B.append(rzBtn('Покликати друга з Game Center','rzGC',inviteGC));
     B.append(rzBtn('Мій код','rzHost',netHost));
     const row=document.createElement('div'); row.className='rzRow'; const lb=document.createElement('label'); lb.htmlFor='rzCode'; lb.textContent=tr('Код друга');
     const inp=document.createElement('input'); inp.id='rzCode'; inp.type='text'; inp.maxLength=6; inp.autocomplete='off'; inp.spellcheck=false; inp.setAttribute('autocapitalize','characters'); inp.setAttribute('autocorrect','off'); inp.placeholder='ABC234';
@@ -3754,10 +3781,10 @@ function buildRazom(){ const B=$('rzBody'); if(!B) return; const keep=document.a
       if(!e.ctrlKey&&!e.metaKey&&!e.altKey){ const ch=/^Key[A-Z]$/.test(c)?c.slice(3):/^Digit\d$/.test(c)?c.slice(5):/^Numpad\d$/.test(c)?c.slice(6):''; if(ch){ e.preventDefault(); if(inp.value.length<6) inp.value=cleanCode(inp.value+ch); } } });
     inp.addEventListener('input',()=>{ const v=cleanCode(inp.value); if(v!==inp.value) inp.value=v; });
     row.append(lb,inp,rzBtn('Увійти','rzJoin',()=>netJoin(inp.value))); B.append(row); }
-  else if(net.st==='join'){ B.append(rzP(tr('Шукаю друга за кодом ')+net.code+'…','rzMsg')); B.append(rzBtn('Скасувати','rzLeave',()=>netLeave(''))); }
+  else if(net.st==='join'){ B.append(rzP(net.gc?tr('Чекаю на друга з Game Center…'):tr('Шукаю друга за кодом ')+net.code+'…','rzMsg')); B.append(rzBtn('Скасувати','rzLeave',()=>netLeave(''))); }
   else {
-    if(net.host){ const c=document.createElement('p'); c.className='rzCode'; c.append(tr('Твій код: ')); const b=document.createElement('b'); b.id='rzCodeV'; b.textContent=net.code; c.append(b); B.append(c, rzP(tr('Скажи його другові: друг вводить код у своїй грі, у «Грі разом».'),'note')); }
-    if(!net.peers.size) B.append(rzP(tr('Поки що тут тільки ти. Друзі з’являться, щойно введуть код.'),'note'));
+    if(net.host&&!net.gc){ const c=document.createElement('p'); c.className='rzCode'; c.append(tr('Твій код: ')); const b=document.createElement('b'); b.id='rzCodeV'; b.textContent=net.code; c.append(b); B.append(c, rzP(tr('Скажи його другові: друг вводить код у своїй грі, у «Грі разом».'),'note')); }
+    if(!net.peers.size) B.append(rzP(tr(net.gc?'Поки що тут тільки ти. Друзі з’являться, щойно приймуть запрошення.':'Поки що тут тільки ти. Друзі з’являться, щойно введуть код.'),'note'));
     else { B.append(rzP(tr('У замку разом:'),'rzHead')); for(const p of net.peers.values()){ const r=document.createElement('div'); r.className='rzRow rzPeer'; const n=document.createElement('span'); n.textContent=p.name; r.append(n,rzBtn('Стати поруч','',()=>{ standBy(p); buildRazom(); setPaused(false); }));
       if(net.host) r.append(rzBtn('Попрощатися','',()=>{ netSend({t:'b',to:p.id}); dropPeer(p); net.peers.delete(p.id); buildRazom(); updRazomBtn(); })); B.append(r); } }
     if(net.home) B.append(rzBtn('Повернутися на своє місце','rzHome',()=>{ goHome(); }));
@@ -3830,7 +3857,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -3843,7 +3870,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
     if(d.modePicked) S.modePicked=true;
-    if(validCs(d.cs)) S.cs=d.cs;
+    if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0);
     if(typeof d.seen==='string') seenLoad(d.seen);
     if(d.outfit>0&&d.outfit<OUTFITS.length&&(d.sparks|0)>=OUTFITS[d.outfit].need) wearOutfit(d.outfit|0);
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
