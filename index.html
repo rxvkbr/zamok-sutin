@@ -60,6 +60,7 @@ button,input{font:inherit;color:inherit}
   <div id="zone"></div>
   <div id="duel" hidden><b id="duelName"></b><span id="duelPips"></span></div>
   <div id="potion" hidden><i></i><b id="potName"></b><span id="potSec"></span></div>
+  <div id="emotes" hidden><button type="button" data-k="0"><kbd>1</kbd> <span>Помахати</span></button><button type="button" data-k="1"><kbd>2</kbd> <span>Вклонитися</span></button><button type="button" data-k="2"><kbd>3</kbd> <span>Сердечко</span></button></div>
   <div id="toast" role="status"></div>
   <div id="prompt"></div>
 </div>
@@ -170,7 +171,19 @@ button,input{font:inherit;color:inherit}
 #cvClose{justify-self:start;padding:6px 16px;background:none;border:1px solid var(--mist);border-radius:3px;cursor:pointer}
 .cd .q{display:grid;place-items:center;border:1px dashed rgba(147,166,189,.45);font-family:var(--display);font-size:2.2rem;color:rgba(147,166,189,.5)}
 .cd b{color:var(--moon);font-weight:500;font-size:.95rem}
-@media (max-width:760px){#pause{flex-direction:column;align-items:stretch}#cardsPanel,#mapPanel,#diaryPanel{padding:0 18px 28px;overflow:visible}#cardsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#razomPanel{box-sizing:border-box;flex:1;min-width:0;align-self:stretch;overflow-y:auto;padding:28px clamp(16px,4vw,48px) 28px 0;display:flex;flex-direction:column;gap:12px;max-width:560px}
+#razomPanel h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.8rem;letter-spacing:.05em}
+#rzBody{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.rzRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.rzRow b{color:var(--moon);font-weight:500}
+.rzb{padding:6px 16px;background:none;border:1px solid var(--mist);border-radius:3px;cursor:pointer;font-size:1rem}.rzb:hover,.rzb:focus-visible{border-color:var(--rune);color:var(--moon);outline:none}
+#rzCode{width:8.5ch;padding:6px 10px;background:rgba(5,7,13,.55);border:1px solid rgba(147,166,189,.45);border-radius:3px;color:var(--moon);font:500 1.3rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase}
+#rzCode:focus{outline:none;border-color:var(--rune)}
+.rzCode{margin:0;font-size:1.1rem}.rzCode b{font:500 2rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;color:var(--ember);margin-left:8px}
+.rzMsg{margin:0;color:var(--ember)}.rzHead{margin:4px 0 0;color:var(--mist)}.rzPeer span{min-width:11em;color:var(--moon);font-family:var(--display);font-size:1.2rem}
+#emotes{position:absolute;right:18px;top:72px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+#emotes button{display:flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(5,7,13,.6);border:1px solid rgba(240,200,140,.45);border-radius:3px;color:#ffe9b8;cursor:pointer;font-size:.95rem;-webkit-user-select:none;user-select:none}
+#emotes button:active{transform:scale(.94);background:rgba(240,165,88,.35)}
+@media (max-width:760px){#pause{flex-direction:column;align-items:stretch}#cardsPanel,#mapPanel,#diaryPanel,#razomPanel{padding:0 18px 28px;overflow:visible}#cardsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="pause" class="veil" hidden>
   <div class="col">
@@ -182,6 +195,7 @@ button,input{font:inherit;color:inherit}
       <button id="mCards" type="button">Картки <span id="mCardsN">0 / 11</span></button>
       <button id="mMap" type="button">Мапа</button>
       <button id="mDiary" type="button">Щоденник</button>
+      <button id="mRazom" type="button">Гра разом <span id="mRazomN"></span></button>
       <button id="mMode" type="button">Керування <span id="mModeV">класичне</span></button>
       <button id="mLang" type="button">Мова <span id="mLangV">українська</span></button>
       <label class="row" for="vMusic">Музика <input id="vMusic" type="range" min="0" max="100" step="5" value="80"></label>
@@ -196,6 +210,11 @@ button,input{font:inherit;color:inherit}
   <div id="diaryPanel" hidden>
     <h3>Щоденник учня</h3>
     <div id="diaryList"></div>
+  </div>
+  <div id="razomPanel" hidden>
+    <h3>Гра разом</h3>
+    <p class="note" id="rzAbout">Грай в одному замку з друзями, до чотирьох разом. Ділися кодом лише з тими, кого знаєш: код живе дві години.</p>
+    <div id="rzBody"></div>
   </div>
   <div id="mapPanel" hidden>
     <h3>Мапа</h3>
@@ -967,6 +986,60 @@ const EN={
   "Третя дошка": "Third plank",
   "Риба привіталась": "A fish said hello",
   "Знайомство з Гарбузиком": "Met Pumpkin",
+  "Тихий": "Quiet",
+  "Бурштиновий": "Amber",
+  "Місячний": "Moonlit",
+  "Сонний": "Sleepy",
+  "Зоряний": "Starry",
+  "Сміливий": "Brave",
+  "Лагідний": "Gentle",
+  "Срібний": "Silver",
+  "Мрійливий": "Dreamy",
+  "Веселий": "Merry",
+  "Туманний": "Misty",
+  "Теплий": "Warm",
+  "Сич": "Owlet",
+  "Лисичка": "Fox",
+  "Їжачок": "Hedgehog",
+  "Сова": "Owl",
+  "Котик": "Kitten",
+  "Ворон": "Raven",
+  "Білочка": "Squirrel",
+  "Зайченя": "Bunny",
+  "Вогник": "Flame",
+  "Хмаринка": "Cloud",
+  "Вовчик": "Wolf Cub",
+  "Помахати": "Wave",
+  "Вклонитися": "Bow",
+  "Сердечко": "Heart",
+  "Код має шість знаків.": "The code has six characters.",
+  "Цей код уже старий. Попроси в друга новий.": "This code is too old now. Ask your friend for a new one.",
+  "У цій грі вже четверо. Спробуй інший код.": "There are already four in this game. Try another code.",
+  "Ти в грі разом із ": "You are playing together with ",
+  ". Кнопки праворуч угорі: помахати, вклонитися, сердечко.": ". The buttons at the top right wave, bow and send a heart.",
+  ". Клавіші 1, 2 і 3: помахати, вклонитися, сердечко.": ". Keys 1, 2 and 3 wave, bow and send a heart.",
+  " тепер у замку.": " is in the castle now.",
+  "Іскра від друга: ": "A spark from a friend: ",
+  "Гра разом закінчилась. Ти знову у своєму замку.": "Playing together has ended. You are back in your own castle.",
+  "До зустрічі, ": "See you, ",
+  "Ти знову на своєму місці.": "You are back at your spot.",
+  "Не вдалося вийти на зв’язок. Перевір інтернет або спробуй застосунок «Замок Сутінь».": "Could not get through. Check the internet or try the Castle Sutin app.",
+  "Друга з таким кодом не видно. Перевір код або попроси новий.": "No friend with this code is around. Check the code or ask for a new one.",
+  "Твій позивний: ": "Your call sign: ",
+  "Інший позивний": "Another call sign",
+  "Мій код": "My code",
+  "Код друга": "Friend’s code",
+  "Увійти": "Join",
+  "Шукаю друга за кодом ": "Looking for your friend with code ",
+  "Скасувати": "Cancel",
+  "Твій код: ": "Your code: ",
+  "Скажи його другові: друг вводить код у своїй грі, у «Грі разом».": "Tell it to a friend: they type it in their own game, under Play together.",
+  "Поки що тут тільки ти. Друзі з’являться, щойно введуть код.": "For now it is just you. Friends appear as soon as they type the code.",
+  "У замку разом:": "Together in the castle:",
+  "Стати поруч": "Stand nearby",
+  "Попрощатися": "Say goodbye",
+  "Повернутися на своє місце": "Go back to my spot",
+  "Завершити гру разом": "End playing together",
   "»": "”"
   };
 const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
@@ -980,7 +1053,7 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
     ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
-    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
+    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mRazom','f','Play together '],['#razomPanel h3','t','Play together'],['#rzAbout','t','Play in one castle with friends, up to four together. Share the code only with people you know: it lasts two hours.'],['#emotes [data-k="0"] span','t','Wave'],['#emotes [data-k="1"] span','t','Bow'],['#emotes [data-k="2"] span','t','Heart'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
     ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards'],['#cvClose','t','Back to the cards']
   ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
@@ -1751,7 +1824,7 @@ function addLite(id,x,z,fn,r){ defMech(id,fn); lites.push({id,x,z,r2:(r||7)*(r||
 const orb={t:0,spr:glow(0xcfe6ff,2.6,0),core:glow(0xffffff,.5,0),light:new T.PointLight(0xcfe2ff,0,18,1.2)};
 scene.add(orb.spr,orb.core,orb.light);
 function castOrb(){ if(state!=='play') return; if(!mech.learn.done){ toast('Цього закляття ти ще не знаєш. Його вчать у Класі заклять.'); return; }
-  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.radiance(); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); }
+  castGlow('radiance',0xcfe6ff); orb.t=16; revealN=0; hero.castT=.34; Snd.radiance(); const p=wandTip(); burst(p.x,p.y,p.z,0xcfe6ff,18,2.2,.5,0); $('cOrb').classList.remove('idle'); netFx('orb'); }
 updaters.push((t,dt)=>{
   const k=orb.t>0?Math.min(1,orb.t/2)*Math.min(1,(16-orb.t)*4+.2):0;
   if(orb.t>0&&state==='play'){ orb.t-=dt; if(orb.t<=0){ orb.t=0; $('cOrb').classList.add('idle'); } }
@@ -1935,7 +2008,7 @@ const shield={t:0,cool:0,since:9}, club={drill:false,drillN:0,introOn:false,miss
 const shieldM=new T.MeshBasicMaterial({map:texRing,color:0x9fe8ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 const shieldMesh=new T.Mesh(new T.CircleGeometry(.8,28),shieldM), shieldGl=glow(0x9fe8ff,2.4,0); scene.add(shieldMesh,shieldGl);
 function raiseShield(){ if(state!=='play') return; if(!mech.shieldLearn.done&&!club.drill){ toast('Цього закляття ти ще не знаєш. Його вчать у Дуельному клубі.'); return; }
-  if(shield.cool>0) return; castGlow('shield',0x9fe8ff); shield.t=.6; shield.cool=.75; shield.since=0; hero.castT=.22; Snd.shield(); $('cShield').classList.remove('idle'); }
+  if(shield.cool>0) return; castGlow('shield',0x9fe8ff); shield.t=.6; shield.cool=.75; shield.since=0; hero.castT=.22; Snd.shield(); $('cShield').classList.remove('idle'); netFx('shield'); }
 updaters.push((t,dt)=>{ shield.since+=dt; if(state==='play'){ if(shield.t>0){ shield.t-=dt; if(shield.t<=0) $('cShield').classList.add('idle'); } if(shield.cool>0) shield.cool-=dt; }
   const k=shield.t>0?Math.min(1,shield.t/.15)*Math.min(1,(.6-shield.t)/.06+.3):0, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw);
   shieldMesh.position.set(hero.x+fx*.62,hero.y+1.2,hero.z+fz*.62); shieldMesh.rotation.set(0,hero.yaw,0); shieldMesh.material.rotation=t*2; shieldM.opacity=k*.85; shieldMesh.visible=k>0;
@@ -3154,7 +3227,9 @@ const flies=(function(){ const n=34, seed=[], a=new Float32Array(n*3); for(let i
 const HR=.42;
 const hero={x:P(20,18).x,z:P(20,18).z,y:0,yaw:Math.PI,speed:0,phase:0,castT:0,cool:0,aim:null,stepAcc:0};
 const hg=new T.Group(); scene.add(hg);
-const heroParts=(function(){ const cloak=new T.MeshLambertMaterial({color:0x2a7482,flatShading:true,side:T.DoubleSide}), trim=L({color:0xe0a040,flatShading:true}), skin=L({color:0xe6c2a0}), dark=L({color:0x241c2a,flatShading:true});
+/* wizardMesh builds a hooded wizard into group hg: the hero, and in «Гра разом» every friend (each with own materials, so cloaks differ) */
+function wizardMesh(hg){ hg.rotation.order='YXZ';   // yaw first, then a bow tilts the wizard forward along its own facing
+  const cloak=new T.MeshLambertMaterial({color:0x2a7482,flatShading:true,side:T.DoubleSide}), trim=L({color:0xe0a040,flatShading:true}), skin=L({color:0xe6c2a0}), dark=L({color:0x241c2a,flatShading:true});
   const c=new T.Mesh(new T.ConeGeometry(.47,1.22,9,1,true),cloak); c.position.y=.69; hg.add(c);
   cyl(.17,.25,.5,8,cloak,0,1.1,0,hg);
   const sc=new T.Mesh(new T.TorusGeometry(.155,.055,6,10),trim); sc.rotation.x=Math.PI/2; sc.position.y=1.34; hg.add(sc);
@@ -3171,7 +3246,8 @@ const heroParts=(function(){ const cloak=new T.MeshLambertMaterial({color:0x2a74
   const fL=box(.13,.1,.25,dark,.12,.05,.05,hg), fR=box(.13,.1,.25,dark,-.12,.05,.05,hg);
   box(.2,.22,.1,L({color:0x6a4a2c,flatShading:true}),.3,.86,-.02,hg);
   const sh=new T.Mesh(new T.CircleGeometry(.5,14),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.38,depthWrite:false})); sh.rotation.x=-Math.PI/2; scene.add(sh);
-  return {armL,armR,fL,fR,tipO,tg,sh,head,cloak:c,cloakM:cloak,trimM:trim}; })();
+  return {armL,armR,fL,fR,tipO,tg,sh,head,cloak:c,cloakM:cloak,trimM:trim}; }
+const heroParts=wizardMesh(hg);
 const _v=new T.Vector3();
 function wandTip(){ hg.updateMatrixWorld(true); return heroParts.tipO.getWorldPosition(_v).clone(); }
 
@@ -3199,7 +3275,7 @@ function updCamera(dt,orbiting){ const tx=hero.x, ty=hero.y+1.5, tz=hero.z, yaw=
 const keys=Object.create(null); let state='title', pad={lx:0,ly:0,rx:0,ry:0,prev:{}}, padSeen=false;
 const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1,KeyQ:1,KeyE:1,KeyF:1,ShiftLeft:1,ShiftRight:1}; // walking keys too: in the Mac app an unhandled held key made the system beep
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
-  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyC') raiseShield(); } }
+  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyC') raiseShield(); else if(c==='Digit1'||c==='Digit2'||c==='Digit3') myEmote(+c.slice(5)-1); } }
   else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if(viewing&&c==='Escape'){ closeView(); } else if(panelOpen()&&c==='Escape'){ closePanels(); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
   else if(state==='talk'){ if(c==='Space'||c==='Enter'||c==='KeyF'){ e.preventDefault(); if(!e.repeat) talkNext(); } }
   else if(state==='rune'){ const d=RKEY[c]; if(d){ e.preventDefault(); if(!e.repeat) runeKey(d); } }
@@ -3332,7 +3408,7 @@ const SPARK_COLS=[0x8ff0e0,0xff8ad8,0xffd36a,0xb0a4ff,0x8dff9a,0xff9a5a]; let sp
 function cast(){ if(state!=='play'||hero.cool>0) return; const col=SPARK_COLS[sparkN++%SPARK_COLS.length]; castGlow('spark',col); hero.cool=.48; hero.castT=.34; Snd.cast();
   const tg=target; if(tg) hero.aim=Math.atan2(tg.pos.x-hero.x,tg.pos.z-hero.z);
   const yaw=tg?hero.aim:hero.yaw, o=wandTip();
-  const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,col,s:glow(col,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,col,8,1.6,.3,0); }
+  const b={x:o.x,y:o.y,z:o.z,tg,dx:Math.sin(yaw),dy:0,dz:Math.cos(yaw),dist:0,fx:hero.x,fz:hero.z,col,s:glow(col,1,.95),c:glow(0xffffff,.36,1),open:!!(tg&&tg.foe&&tg.foe.active&&tg.foe.state==='open')}; scene.add(b.s,b.c); bolts.push(b); burst(o.x,o.y,o.z,col,8,1.6,.3,0); netCast(col,tg,yaw); }
 function updBolts(dt){ let lit=null;
   for(let i=bolts.length-1;i>=0;i--){ const b=bolts[i], step=17*dt; let done=false;
     if(b.tg){ const vx=b.tg.pos.x-b.x, vy=b.tg.pos.y-b.y, vz=b.tg.pos.z-b.z, d=Math.sqrt(vx*vx+vy*vy+vz*vz); if(d<=step+.2){ b.x=b.tg.pos.x; b.y=b.tg.pos.y; b.z=b.tg.pos.z; burst(b.x,b.y,b.z,b.col,22,3.4,.6,0); Snd.hit(); const ddx=b.tg.pos.x-b.fx, ddz=b.tg.pos.z-b.fz; if(b.tg.enabled) b.tg.onHit({x:ddx,z:ddz},b); done=true; } else { b.dx=vx/d; b.dy=vy/d; b.dz=vz/d; } }
@@ -3392,7 +3468,7 @@ function drawMap(t){ const W=GW*10,H=GH*10,k=10; mg.clearRect(0,0,W,H);
     if(c<6) continue; const n=tr(ZONE[zn].name), px=(sx/c+.5)*k, pz=(sz/c+.5)*k; mg.fillStyle='rgba(5,7,13,.8)'; mg.fillText(n,px+1,pz+1); mg.fillStyle='#e4ecf7'; mg.fillText(n,px,pz); }
   const hx=hero.x/CS*k, hz=hero.z/CS*k, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), r=11+Math.sin(t*5)*1.5;
   mg.fillStyle='#72e2d2'; mg.shadowColor='#72e2d2'; mg.shadowBlur=12; mg.beginPath(); mg.moveTo(hx+fx*r,hz+fz*r); mg.lineTo(hx-fx*r*.6+fz*r*.55,hz-fz*r*.6-fx*r*.55); mg.lineTo(hx-fx*r*.3,hz-fz*r*.3); mg.lineTo(hx-fx*r*.6-fz*r*.55,hz-fz*r*.6+fx*r*.55); mg.closePath(); mg.fill(); mg.shadowBlur=0; }
-function showMap(on){ $('mapPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('diaryPanel').hidden=true; markSeen(); drawMap(time); } Snd.ui(); }
+function showMap(on){ $('mapPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('diaryPanel').hidden=true; $('razomPanel').hidden=true; markSeen(); drawMap(time); } Snd.ui(); }
 updaters.push(t=>{ if(state==='play') markSeen(); else if(state==='pause'&&!$('mapPanel').hidden) drawMap(t); });
 
 /* ================= companion: лисичка-вогник Жарівка ================= */
@@ -3451,18 +3527,189 @@ function outfitCheck(){ const n=outfitsOpen(); if(outfitN>=0&&n>outfitN&&state!=
     toast(n<OUTFITS.length?tr('Плащ «')+tr(OUTFITS[i].name)+tr('». Ще ')+(OUTFITS.length-n)+tr(' чекають на іскри.'):tr('Плащ «')+tr(OUTFITS[i].name)+tr('». Усі вбрання твої.'),3600); save(); }});
   hints.push({x:f.x+f.nx*1.2,z:f.z,r:2.4,text:'Дзеркало вбрань. Торкни Іскрою, щоб приміряти плащ.'}); })();
 
+/* ================= together: гра разом ================= */
+/* «Гра разом»: up to four players walk one castle together. Each player keeps their own world; only wizards, spells and gestures travel.
+   A host makes a six-character code, friends type it. Messages go over a road: 'code' runs over three public MQTT brokers at once
+   (the same three roads as the walkie-talkie in Вайбкет FM), 'loop' is the test road (window.__netOut / __netIn), and later 'gc' is Game Center.
+   Everything on the road is encrypted with a key made from the code, in plain JS (crypto.subtle may be missing in the app's custom scheme).
+   No free text ever travels: names are call signs built from our own word lists, and the only messages are positions, spells and three gestures. */
+const MQTT_SRC='https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js';   // the Apple app's build phase swaps this for its local copy
+const BROKERS=[{url:'wss://broker.emqx.io:8084/mqtt'},{url:'wss://broker.hivemq.com:8884/mqtt'},{url:'wss://public.cloud.shiftr.io:443/',u:'public',p:'public'}];
+const RZ_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', RZ_MAX=4, RZ_LIFE=7200;
+const RZ_LOOK={'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','Р':'P','С':'C','Т':'T','Х':'X','У':'Y'};
+const RZ_ADJ=[['Тихий','Тиха','Тихе'],['Бурштиновий','Бурштинова','Бурштинове'],['Місячний','Місячна','Місячне'],['Сонний','Сонна','Сонне'],['Зоряний','Зоряна','Зоряне'],['Сміливий','Смілива','Сміливе'],
+  ['Лагідний','Лагідна','Лагідне'],['Срібний','Срібна','Срібне'],['Мрійливий','Мрійлива','Мрійливе'],['Веселий','Весела','Веселе'],['Туманний','Туманна','Туманне'],['Теплий','Тепла','Тепле']];
+const RZ_NOUN=[['Сич',0],['Лисичка',1],['Їжачок',0],['Сова',1],['Котик',0],['Світлячок',0],['Ворон',0],['Білочка',1],['Зайченя',2],['Вогник',0],['Хмаринка',1],['Вовчик',0]];
+const EMOTES=[{name:'Помахати',dur:1.6},{name:'Вклонитися',dur:1.4},{name:'Сердечко',dur:1.5}];
+/* SHA-256: the round constants come from the cube roots of the first 64 primes */
+const SHA_K=(()=>{ const k=new Uint32Array(64); for(let n=0,p=2;n<64;p++){ let pr=true; for(let d=2;d*d<=p;d++) if(p%d===0){ pr=false; break; } if(pr) k[n++]=((Math.cbrt(p)%1)*4294967296)>>>0; } return k; })();
+function sha256(m){ const l=m.length, n=((l+9+63)>>6)<<6, b=new Uint8Array(n); b.set(m); b[l]=0x80; const dv=new DataView(b.buffer); dv.setUint32(n-4,l*8);
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]), w=new Uint32Array(64);
+  for(let o=0;o<n;o+=64){ for(let i=0;i<16;i++) w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){ const a=w[i-15], c=w[i-2]; w[i]=w[i-16]+((a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3))+w[i-7]+((c>>>17|c<<15)^(c>>>19|c<<13)^(c>>>10)); }
+    let A=H[0],B=H[1],C=H[2],D=H[3],E=H[4],F=H[5],G=H[6],K=H[7];
+    for(let i=0;i<64;i++){ const t1=(K+((E>>>6|E<<26)^(E>>>11|E<<21)^(E>>>25|E<<7))+((E&F)^(~E&G))+SHA_K[i]+w[i])|0, t2=(((A>>>2|A<<30)^(A>>>13|A<<19)^(A>>>22|A<<10))+((A&B)^(A&C)^(B&C)))|0;
+      K=G; G=F; F=E; E=(D+t1)|0; D=C; C=B; B=A; A=(t1+t2)|0; }
+    H[0]+=A; H[1]+=B; H[2]+=C; H[3]+=D; H[4]+=E; H[5]+=F; H[6]+=G; H[7]+=K; }
+  const out=new Uint8Array(32), ov=new DataView(out.buffer); for(let i=0;i<8;i++) ov.setUint32(i*4,H[i]); return out; }
+const utf8=s=>new TextEncoder().encode(s), cat=(...a)=>{ let n=0; for(const x of a) n+=x.length; const o=new Uint8Array(n); let p=0; for(const x of a){ o.set(x,p); p+=x.length; } return o; };
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+function rzRand(n){ const b=new Uint8Array(n); try{ crypto.getRandomValues(b); }catch(e){ for(let i=0;i<n;i++) b[i]=Math.random()*256|0; } return b; }
+function b64(b){ let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function unb64(s){ const d=atob(s), b=new Uint8Array(d.length); for(let i=0;i<d.length;i++) b[i]=d.charCodeAt(i); return b; }
+function keystream(key,nonce,len){ const o=new Uint8Array(len); for(let c=0,p=0;p<len;c++){ const blk=sha256(cat(key,nonce,new Uint8Array([c>>>24,c>>>16&255,c>>>8&255,c&255]))); o.set(blk.subarray(0,Math.min(32,len-p)),p); p+=32; } return o; }
+function seal(key,text){ const pt=utf8(text), nonce=rzRand(8), ks=keystream(key,nonce,pt.length), ct=new Uint8Array(pt.length); for(let i=0;i<pt.length;i++) ct[i]=pt[i]^ks[i];
+  return b64(cat(nonce,sha256(cat(key,nonce,ct)).subarray(0,8),ct)); }
+function unseal(key,s){ try{ const b=unb64(s); if(b.length<17) return null; const nonce=b.subarray(0,8), tag=b.subarray(8,16), ct=b.subarray(16), want=sha256(cat(key,nonce,ct));
+  for(let i=0;i<8;i++) if(want[i]!==tag[i]) return null; const ks=keystream(key,nonce,ct.length), pt=new Uint8Array(ct.length); for(let i=0;i<ct.length;i++) pt[i]=ct[i]^ks[i];
+  return JSON.parse(new TextDecoder().decode(pt)); }catch(e){ return null; } }
+function newCode(){ const b=rzRand(6); let s=''; for(let i=0;i<6;i++) s+=RZ_ALPHA[b[i]%RZ_ALPHA.length]; return s; }
+function cleanCode(s){ let o=''; for(const ch of String(s||'').toUpperCase()){ const c=RZ_LOOK[ch]||ch; if(RZ_ALPHA.includes(c)) o+=c; } return o.slice(0,6); }
+/* call signs: an adjective agreeing with a noun, chosen once and kept in the save */
+function rollCs(){ const b=rzRand(2); S.cs=[b[0]%RZ_ADJ.length,b[1]%RZ_NOUN.length]; }
+function validCs(c){ return Array.isArray(c)&&c.length===2&&(c[0]|0)===c[0]&&(c[1]|0)===c[1]&&c[0]>=0&&c[0]<RZ_ADJ.length&&c[1]>=0&&c[1]<RZ_NOUN.length; }
+function csName(c){ const a=RZ_ADJ[c[0]], n=RZ_NOUN[c[1]]; return LANG==='en'?tr(a[0])+' '+tr(n[0]):a[n[1]]+' '+n[0]; }
+function myCs(){ if(!validCs(S.cs)) rollCs(); return S.cs; }
+
+const net={st:'off',road:null,code:'',host:false,id:'',seq:0,key:null,topic:'',peers:new Map(),got:{},home:null,born:0,joinT:0,hiAcc:0,pAcc:0,lastP:'',hostId:'',msg:'',zapT:0,bolts:[],tags:{}};
+function roadLoop(){ window.__netOut=window.__netOut||[]; window.__netIn=window.__netIn||[]; return {up:true,send(s){ window.__netOut.push(s); },poll(fn){ const q=window.__netIn; while(q.length) fn(q.shift()); },close(){}}; }
+function loadMqtt(cb){ if(window.mqtt) return cb(true); const s=document.createElement('script'); s.src=MQTT_SRC; s.onload=()=>cb(!!window.mqtt); s.onerror=()=>cb(false); document.head.appendChild(s); }
+function roadCode(topic){ const inbox=[], r={up:false,cl:[],closed:false,
+    send(s){ for(const c of r.cl) if(c.connected) try{ c.publish(topic,s,{qos:0}); }catch(e){} },
+    poll(fn){ while(inbox.length) fn(inbox.shift()); },
+    close(){ r.closed=true; for(const c of r.cl) try{ c.end(true); }catch(e){} r.cl.length=0; } };
+  loadMqtt(ok=>{ if(!ok||r.closed) return; for(const b of BROKERS){ try{ const c=window.mqtt.connect(b.url,{clientId:'sutin_'+hex(rzRand(6)),clean:true,reconnectPeriod:4000,connectTimeout:8000,protocolVersion:4,username:b.u,password:b.p});
+      c.on('connect',()=>{ r.up=true; c.subscribe(topic,{qos:0}); }); c.on('message',(tp,pl)=>{ if(inbox.length<400) inbox.push(typeof pl==='string'?pl:new TextDecoder().decode(pl)); }); c.on('error',()=>{}); r.cl.push(c); }catch(e){} } });
+  return r; }
+function netOpen(code,host){ net.code=code; net.host=host; net.id=hex(rzRand(6)); net.seq=0; net.key=sha256(utf8('sutin.razom.v1|'+code)); net.topic='sutin/razom/v1/'+hex(sha256(utf8('topic|'+code))).slice(0,20);
+  net.road=window.__sutinNetRoad==='loop'?roadLoop():roadCode(net.topic); net.hiAcc=9; net.pAcc=0; net.lastP=''; net.msg=''; net.born=Date.now(); net.hostId=''; }
+function netSend(o){ if(!net.road) return; o.i=net.id; o.q=++net.seq; net.road.send(seal(net.key,JSON.stringify(o))); }
+function hiMsg(){ return {t:'hi',cs:myCs(),o:S.outfit||0,h:net.host?1:0,x:+hero.x.toFixed(2),y:+hero.y.toFixed(2),z:+hero.z.toFixed(2),r:+hero.yaw.toFixed(2)}; }
+function netHost(){ if(net.st!=='off') return; netOpen(newCode(),true); net.st='on'; net.joinT=10; netSend(hiMsg()); Snd.reveal(2); buildRazom(); updRazomBtn(); }
+function netJoin(raw){ if(net.st!=='off') return; const code=cleanCode(raw); if(code.length!==6){ net.msg='Код має шість знаків.'; buildRazom(); Snd.ui(); return; }
+  netOpen(code,false); net.st='join'; net.joinT=10; Snd.ui(); buildRazom(); updRazomBtn(); }
+function netLeave(why,quiet){ if(net.st==='off') return; const r=net.road; if(r){ try{ netSend({t:'b'}); }catch(e){} setTimeout(()=>r.close(),400); } net.road=null;
+  for(const p of net.peers.values()) dropPeer(p); net.peers.clear(); for(const b of net.bolts) scene.remove(b.s); net.bolts.length=0; net.st='off'; net.code=''; net.host=false;
+  if(net.home){ placeHero(net.home.x,net.home.z,net.home.yaw); net.home=null; }
+  net.msg=why||''; if(why&&!quiet) toast(why,5200); buildRazom(); updRazomBtn(); save(); }
+/* placing the hero: next to a friend, or back home. The spot must be open floor about as high as the friend stands */
+function placeHero(x,z,yaw){ hero.x=x; hero.z=z; hero.y=heightAt(x,z); hero.yaw=yaw; hero.aim=null; hero.ivx=hero.ivz=0; cam.yaw=yaw; cam.off=0; hg.position.set(hero.x,hero.y,hero.z);
+  burst(hero.x,hero.y+1,hero.z,0xbfe0ff,26,2.2,.7,0); }
+function standBy(p){ const w=p.tgt; if(!net.home) net.home={x:hero.x,z:hero.z,yaw:hero.yaw};
+  for(const [ox,oz] of [[1.3,0],[-1.3,0],[0,1.3],[0,-1.3],[1,1],[-1,-1],[1,-1],[-1,1]]){ const x=w.x+ox, z=w.z+oz, cx=cellOf(x), cz=cellOf(z); if(!inb(cx,cz)) continue; const i=idx(cx,cz);
+    if(solid[i]||!zone[i]||Math.abs(heightAt(x,z)-w.y)>.6) continue; placeHero(x,z,Math.atan2(w.x-x,w.z-z)); Snd.reveal(3); return; }
+  placeHero(w.x,w.z,w.yaw); Snd.reveal(3); }
+function goHome(){ if(!net.home) return; placeHero(net.home.x,net.home.z,net.home.yaw); net.home=null; Snd.reveal(1); toast('Ти знову на своєму місці.'); buildRazom(); save(); }
+function nameTag(text,col){ const c=document.createElement('canvas'); c.width=512; c.height=96; const g=c.getContext('2d'); g.font='500 44px Georgia,serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.lineWidth=9; g.strokeStyle='rgba(5,7,13,.85)'; g.strokeText(text,256,48); g.fillStyle=col; g.fillText(text,256,48);
+  const tx=new T.CanvasTexture(c); tx.encoding=T.sRGBEncoding; const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false})); s.scale.set(2.6,.49,1); return s; }
+function addPeer(id,m){ const g=new T.Group(); scene.add(g); const parts=wizardMesh(g), cs=validCs(m.cs)?m.cs:[0,0], name=csName(cs);
+  const halo=glow(0xd8ff70,2.4,0), orbS=glow(0xcfe6ff,1.3,0), shS=glow(0x9fe8ff,1.8,0); scene.add(halo,orbS,shS);
+  const p={id,cs,name,host:!!m.h,g,parts,tag:null,o:-1,halo,orbS,shS,orbT:0,shT:0,last:time,pq:0,w:{x:m.x,y:m.y,z:m.z,yaw:m.r,speed:0,phase:0,castT:0,emo:null},tgt:{x:m.x,y:m.y,z:m.z,yaw:m.r,s:0},fx:{sc:1,l:0,rb:0}};
+  p.it=addIt({name,pos:new T.Vector3(m.x,m.y+1.2,m.z),range:9,w:3,cell:-1,peer:p,onHit(){ netSend({t:'z',to:p.id}); burst(p.w.x,p.w.y+1.3,p.w.z,0xffe9a0,26,2.4,.7,-.3); Snd.reveal(4); }});
+  dressPeer(p,(m.o|0)>=0&&(m.o|0)<OUTFITS.length?m.o|0:0); net.peers.set(id,p); return p; }
+function dressPeer(p,o){ const f=OUTFITS[o]; p.o=o; p.parts.cloakM.color.setHex(f.cloak); p.parts.trimM.color.setHex(f.trim); p.parts.tg.material.color.setHex(f.wand);
+  if(p.tag){ scene.remove(p.tag); p.tag.material.map.dispose(); } p.tag=nameTag(p.name,'#'+f.wand.toString(16).padStart(6,'0')); scene.add(p.tag); }
+function refreshPeer(p,m){ const o=(m.o|0)>=0&&(m.o|0)<OUTFITS.length?m.o|0:0, cs=validCs(m.cs)?m.cs:p.cs; if(o===p.o&&cs[0]===p.cs[0]&&cs[1]===p.cs[1]) return;
+  p.cs=cs; p.name=csName(cs); p.it.name=p.name; dressPeer(p,o); buildRazom(); }
+function dropPeer(p){ scene.remove(p.g,p.parts.sh,p.tag,p.halo,p.orbS,p.shS); const i=interactables.indexOf(p.it); if(i>=0) interactables.splice(i,1); if(target===p.it) target=null; }
+function okNum(v,lim){ return typeof v==='number'&&isFinite(v)&&Math.abs(v)<(lim||1e4); }
+function netRecv(s){ if(typeof s!=='string'||s.length>2000) return; const m=unseal(net.key,s); if(!m||typeof m!=='object'||typeof m.i!=='string'||m.i===net.id||m.i.length>16) return;
+  if(m.t==='full'){ if(m.to===net.id&&net.st!=='off'&&!net.host) netLeave(m.old?'Цей код уже старий. Попроси в друга новий.':'У цій грі вже четверо. Спробуй інший код.'); return; }
+  let p=net.peers.get(m.i);
+  if(m.t==='hi'){ if(!okNum(m.x)||!okNum(m.y)||!okNum(m.z)||!okNum(m.r)) return;
+    if(!p){ if(net.st==='join'&&!m.h) return;   // a guest waits for the host before meeting anyone else
+      if(net.host&&(net.peers.size>=RZ_MAX-1||Date.now()-net.born>RZ_LIFE*1000)){ netSend({t:'full',to:m.i,old:Date.now()-net.born>RZ_LIFE*1000?1:0}); return; }
+      if(net.peers.size>=RZ_MAX-1) return;
+      p=addPeer(m.i,m); if(net.st==='join'&&m.h){ net.st='on'; net.hostId=m.i; standBy(p); toast(tr('Ти в грі разом із ')+p.name+tr(touchOn?'. Кнопки праворуч угорі: помахати, вклонитися, сердечко.':'. Клавіші 1, 2 і 3: помахати, вклонитися, сердечко.'),6500); }
+      else { toast(p.name+tr(' тепер у замку.'),4200); Snd.reveal(5); }
+      netSend(hiMsg()); buildRazom(); updRazomBtn(); }
+    else refreshPeer(p,m); if(m.h) net.hostId=m.i; p.last=time; return; }
+  if(!p) return;
+  p.last=time; net.got[m.t]=(net.got[m.t]||0)+1;
+  if(m.t==='p'){ if(!okNum(m.x)||!okNum(m.y)||!okNum(m.z)||!okNum(m.r)||(m.q|0)<p.pq) return; p.pq=m.q|0; Object.assign(p.tgt,{x:m.x,y:m.y,z:m.z,yaw:m.r,s:okNum(m.s,50)?m.s:0}); p.fx.sc=okNum(m.sc,3)?clamp(m.sc,.4,1.5):1; p.fx.l=m.l?1:0; p.fx.rb=m.rb?1:0; }
+  else if(m.t==='c'){ p.w.castT=.34; const o=(p.g.updateMatrixWorld(true),p.parts.tipO.getWorldPosition(new T.Vector3())), col=SPARK_COLS.includes(m.col)?m.col:SPARK_COLS[0];
+    let tx,ty,tz; if(okNum(m.tx)&&okNum(m.ty)&&okNum(m.tz)){ tx=m.tx; ty=m.ty; tz=m.tz; } else { const yaw=okNum(m.r)?m.r:p.w.yaw; tx=o.x+Math.sin(yaw)*12; ty=o.y; tz=o.z+Math.cos(yaw)*12; }
+    const b={x:o.x,y:o.y,z:o.z,tx,ty,tz,col,s:glow(col,.9,.95)}; scene.add(b.s); net.bolts.push(b); burst(o.x,o.y,o.z,col,6,1.4,.3,0);
+    if(Math.hypot(p.w.x-hero.x,p.w.z-hero.z)<18) Snd.cast(); }
+  else if(m.t==='f'){ if(m.k==='orb') p.orbT=8; else if(m.k==='shield') p.shT=.6; }
+  else if(m.t==='e'){ const k=m.k|0; if(k>=0&&k<EMOTES.length) emote(p.w,k,p); }
+  else if(m.t==='z'){ if(m.to!==net.id) return; burst(hero.x,hero.y+1.3,hero.z,0xffe9a0,34,2.6,.9,-.3); zapGlow.material.opacity=.8; Snd.ping(); setTimeout(()=>Snd.reveal(5),120);
+    if(net.zapT<=0){ net.zapT=3; toast(tr('Іскра від друга: ')+p.name,3000); } }
+  else if(m.t==='b'){ if(m.to&&m.to!==net.id) return;
+    if(m.to===net.id||p.id===net.hostId){ netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); return; }
+    dropPeer(p); net.peers.delete(p.id); toast(tr('До зустрічі, ')+p.name+'!',3600); buildRazom(); updRazomBtn(); } }
+const zapGlow=glow(0xffe9a0,2.6,0); scene.add(zapGlow);
+/* gestures: the hero's own and a friend's share animWizard; a heart also floats up in pink sparks */
+function emote(w,k,p){ w.emo={k,t:EMOTES[k].dur,dur:EMOTES[k].dur}; if(k===2){ for(let i=0;i<14;i++){ const a=i/14*TAU; spawnP(w.x+Math.sin(a)*.25,w.y+2+Math.cos(a)*.2,w.z,Math.sin(a)*.3,.9,0,1.3,0xff8ad8,-.1); } Snd.note(79,.08); setTimeout(()=>Snd.note(84,.08),140); }
+  else if(k===0) Snd.note(76,.06); else Snd.note(67,.06); }
+function myEmote(k){ if(net.st!=='on'||(hero.emo&&hero.emo.t>0)) return; emote(hero,k,null); netSend({t:'e',k}); }
+function netCast(col,tg,yaw){ if(net.st!=='on') return; if(tg) netSend({t:'c',col,tx:+tg.pos.x.toFixed(2),ty:+tg.pos.y.toFixed(2),tz:+tg.pos.z.toFixed(2)}); else netSend({t:'c',col,r:+yaw.toFixed(2)}); }
+function netFx(k){ if(net.st==='on') netSend({t:'f',k}); }
+function netTick(t,dt){ if(net.zapT>0) net.zapT-=dt; zapGlow.position.set(hero.x,hero.y+1.3,hero.z); if(zapGlow.material.opacity>0) zapGlow.material.opacity=Math.max(0,zapGlow.material.opacity-dt*.6);
+  for(let i=net.bolts.length-1;i>=0;i--){ const b=net.bolts[i], vx=b.tx-b.x, vy=b.ty-b.y, vz=b.tz-b.z, d=Math.hypot(vx,vy,vz), st=17*dt;
+    if(d<=st){ burst(b.tx,b.ty,b.tz,b.col,16,2.6,.5,0); scene.remove(b.s); net.bolts.splice(i,1); continue; } b.x+=vx/d*st; b.y+=vy/d*st; b.z+=vz/d*st; b.s.position.set(b.x,b.y,b.z); spawnP(b.x,b.y,b.z,0,0,0,.3,b.col,0); }
+  if(net.st==='off') return;
+  if(net.road) net.road.poll(netRecv); if(net.st==='off') return;
+  if(net.joinT>0){ net.joinT-=dt; if(net.joinT<=0){ if(!net.road.up){ netLeave('Не вдалося вийти на зв’язок. Перевір інтернет або спробуй застосунок «Замок Сутінь».'); return; }
+    if(net.st==='join'){ netLeave('Друга з таким кодом не видно. Перевір код або попроси новий.'); return; } } }
+  net.hiAcc+=dt; if(net.hiAcc>=4&&net.road.up){ net.hiAcc=0; netSend(hiMsg()); }
+  if(net.st==='on'&&net.peers.size){ net.pAcc+=dt; const pm={t:'p',x:+hero.x.toFixed(2),y:+hero.y.toFixed(2),z:+hero.z.toFixed(2),r:+hero.yaw.toFixed(2),s:+hero.speed.toFixed(1),sc:+hg.scale.x.toFixed(2),l:potFx.light?1:0,rb:potFx.rainbow?1:0}, key=JSON.stringify(pm);
+    if((key!==net.lastP&&net.pAcc>=.1)||net.pAcc>=1){ net.pAcc=0; net.lastP=key; netSend(pm); } }
+  for(const p of [...net.peers.values()]){
+    if(time-p.last>12){ if(p.id===net.hostId&&!net.host){ netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); return; } dropPeer(p); net.peers.delete(p.id); toast(tr('До зустрічі, ')+p.name+'!',3600); buildRazom(); updRazomBtn(); continue; }
+    const w=p.w, g=p.tgt, far=Math.hypot(g.x-w.x,g.z-w.z)>8; w.x=far?g.x:damp(w.x,g.x,10,dt); w.z=far?g.z:damp(w.z,g.z,10,dt); w.y=damp(w.y,g.y,12,dt); w.yaw+=angDiff(w.yaw,g.yaw)*Math.min(1,12*dt);
+    w.speed=damp(w.speed,g.s,8,dt); w.phase+=w.speed*dt*2.1; if(w.castT>0) w.castT-=dt; if(w.emo&&w.emo.t>0) w.emo.t-=dt;
+    animWizard(p.parts,p.g,w); const sc=damp(p.g.scale.x,p.fx.sc,4,dt); p.g.scale.setScalar(sc);
+    p.tag.position.set(w.x,w.y+2.35*sc+.15,w.z); p.it.pos.set(w.x,w.y+1.2*sc,w.z); p.it.cell=idx(cellOf(w.x),cellOf(w.z));
+    p.halo.position.set(w.x,w.y+1.3*sc,w.z); p.halo.material.opacity=damp(p.halo.material.opacity,p.fx.l?.5:0,4,dt);
+    if(p.fx.rb&&w.speed>.5&&Math.random()<dt*30) spawnP(w.x+(Math.random()-.5)*.4,w.y+.3+Math.random()*.4,w.z+(Math.random()-.5)*.4,0,.3,0,1.4,new T.Color().setHSL((t*.4+Math.random()*.15)%1,.85,.6).getHex(),-.05);
+    if(p.orbT>0) p.orbT-=dt; p.orbS.position.set(w.x-Math.sin(w.yaw)*.25,w.y+2.55+Math.sin(t*2.1)*.08,w.z-Math.cos(w.yaw)*.25); p.orbS.material.opacity=damp(p.orbS.material.opacity,p.orbT>0?.85:0,5,dt);
+    if(p.shT>0) p.shT-=dt; p.shS.position.set(w.x+Math.sin(w.yaw)*.62,w.y+1.2,w.z+Math.cos(w.yaw)*.62); p.shS.material.opacity=p.shT>0?.7:0; } }
+updaters.push(netTick);
+/* the panel in the pause menu */
+function updRazomBtn(){ $('mRazomN').textContent=net.st==='on'?(net.peers.size+1)+' / '+RZ_MAX:net.st==='join'?'…':''; $('emotes').hidden=net.st!=='on'; }
+function rzBtn(text,id,fn){ const b=document.createElement('button'); b.type='button'; b.className='rzb'; if(id) b.id=id; b.textContent=tr(text); b.addEventListener('click',fn); return b; }
+function rzP(text,cls){ const p=document.createElement('p'); if(cls) p.className=cls; p.textContent=text; return p; }
+function buildRazom(){ const B=$('rzBody'); if(!B) return; const keep=document.activeElement&&B.contains(document.activeElement)?document.activeElement.id:''; B.textContent='';
+  const me=document.createElement('div'); me.className='rzRow'; const mt=document.createElement('span'); mt.textContent=tr('Твій позивний: '); const mb=document.createElement('b'); mb.id='rzCsV'; mb.textContent=csName(myCs()); mt.append(mb); me.append(mt);
+  me.append(rzBtn('Інший позивний','rzCs',()=>{ rollCs(); Snd.reveal(0); buildRazom(); save(); if(net.st!=='off') netSend(hiMsg()); })); B.append(me);
+  if(net.st==='off'){
+    B.append(rzBtn('Мій код','rzHost',netHost));
+    const row=document.createElement('div'); row.className='rzRow'; const lb=document.createElement('label'); lb.htmlFor='rzCode'; lb.textContent=tr('Код друга');
+    const inp=document.createElement('input'); inp.id='rzCode'; inp.type='text'; inp.maxLength=6; inp.autocomplete='off'; inp.spellcheck=false; inp.setAttribute('autocapitalize','characters'); inp.setAttribute('autocorrect','off'); inp.placeholder='ABC234';
+    inp.addEventListener('keydown',e=>{ const c=e.code; if(c==='Escape') return; e.stopPropagation();
+      if(c==='Enter'){ e.preventDefault(); netJoin(inp.value); return; }
+      if(!e.ctrlKey&&!e.metaKey&&!e.altKey){ const ch=/^Key[A-Z]$/.test(c)?c.slice(3):/^Digit\d$/.test(c)?c.slice(5):/^Numpad\d$/.test(c)?c.slice(6):''; if(ch){ e.preventDefault(); if(inp.value.length<6) inp.value=cleanCode(inp.value+ch); } } });
+    inp.addEventListener('input',()=>{ const v=cleanCode(inp.value); if(v!==inp.value) inp.value=v; });
+    row.append(lb,inp,rzBtn('Увійти','rzJoin',()=>netJoin(inp.value))); B.append(row); }
+  else if(net.st==='join'){ B.append(rzP(tr('Шукаю друга за кодом ')+net.code+'…','rzMsg')); B.append(rzBtn('Скасувати','rzLeave',()=>netLeave(''))); }
+  else {
+    if(net.host){ const c=document.createElement('p'); c.className='rzCode'; c.append(tr('Твій код: ')); const b=document.createElement('b'); b.id='rzCodeV'; b.textContent=net.code; c.append(b); B.append(c, rzP(tr('Скажи його другові: друг вводить код у своїй грі, у «Грі разом».'),'note')); }
+    if(!net.peers.size) B.append(rzP(tr('Поки що тут тільки ти. Друзі з’являться, щойно введуть код.'),'note'));
+    else { B.append(rzP(tr('У замку разом:'),'rzHead')); for(const p of net.peers.values()){ const r=document.createElement('div'); r.className='rzRow rzPeer'; const n=document.createElement('span'); n.textContent=p.name; r.append(n,rzBtn('Стати поруч','',()=>{ standBy(p); buildRazom(); setPaused(false); }));
+      if(net.host) r.append(rzBtn('Попрощатися','',()=>{ netSend({t:'b',to:p.id}); dropPeer(p); net.peers.delete(p.id); buildRazom(); updRazomBtn(); })); B.append(r); } }
+    if(net.home) B.append(rzBtn('Повернутися на своє місце','rzHome',()=>{ goHome(); }));
+    B.append(rzBtn('Завершити гру разом','rzLeave',()=>netLeave('Гра разом закінчилась. Ти знову у своєму замку.',true))); }
+  if(net.msg&&net.st==='off') B.append(rzP(tr(net.msg),'rzMsg'));
+  if(keep&&$(keep)) $(keep).focus(); }
+function showRazom(on){ $('razomPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('diaryPanel').hidden=true; buildRazom(); } Snd.ui(); }
+$('mRazom').addEventListener('click',()=>showRazom($('razomPanel').hidden));
+document.querySelectorAll('#emotes button').forEach(b=>b.addEventListener('click',()=>{ myEmote(+b.dataset.k); canvas.focus(); }));
+updRazomBtn();
+
 /* ================= menus ================= */
 function menuItems(){ return Array.from((viewing?$('cardView'):$('pause')).querySelectorAll('button,input')).filter(el=>el.offsetParent!==null&&(viewing||!$('cardView').contains(el))); }
 function menuMove(d){ const it=menuItems(); if(!it.length) return; let i=it.indexOf(document.activeElement); i=i<0?0:(i+d+it.length)%it.length; it[i].focus(); Snd.ui(); }
-function showCards(on){ $('cardsPanel').hidden=!on; if(on){ $('mapPanel').hidden=true; $('diaryPanel').hidden=true; buildCardsGrid(); } Snd.ui(); }
+function showCards(on){ $('cardsPanel').hidden=!on; if(on){ $('mapPanel').hidden=true; $('diaryPanel').hidden=true; $('razomPanel').hidden=true; buildCardsGrid(); } Snd.ui(); }
 function setPaused(on){ if(on&&state!=='play') return; if(!on&&state!=='pause') return; state=on?'pause':'play'; $('pause').hidden=!on; $('hud').hidden=on; for(const k in keys) keys[k]=false; drag=null;
   if(on){ cam.orbit=0; revealT=0; $('reveal').hidden=true; $('confirm').hidden=true; closePanels(true); closeView(); updHud(); Snd.menu(true); $('mResume').focus(); } else { Snd.menu(false); canvas.focus(); } }
 $('mResume').addEventListener('click',()=>setPaused(false));
 $('mCards').addEventListener('click',()=>showCards($('cardsPanel').hidden));
 $('mMap').addEventListener('click',()=>showMap($('mapPanel').hidden));
 $('mDiary').addEventListener('click',()=>showDiary($('diaryPanel').hidden));
-const panelOpen=()=>!$('cardsPanel').hidden||!$('mapPanel').hidden||!$('diaryPanel').hidden;
-function closePanels(quiet){ $('cardsPanel').hidden=$('mapPanel').hidden=$('diaryPanel').hidden=true; if(!quiet) Snd.ui(); }
+const panelOpen=()=>!$('cardsPanel').hidden||!$('mapPanel').hidden||!$('diaryPanel').hidden||!$('razomPanel').hidden;
+function closePanels(quiet){ $('cardsPanel').hidden=$('mapPanel').hidden=$('diaryPanel').hidden=$('razomPanel').hidden=true; if(!quiet) Snd.ui(); }
 /* the journal: secrets by room. Found ones are named, the rest are only counted, so it points the way without listing chores */
 const DIARY=[['Головний хол',[['statue','Ліхтар засновниці спалахнув'],['bowl','Чаша іскор переповнилась'],['illus','Мерехтлива стіна розтанула'],['lite:b21_9','Міст до ніші за галереєю']]],
   ['Бібліотека',[['book','Книжкова шафа зрушила'],['chestLib','Скриня з іскрами'],['lite:libw','Напис про місяць'],['mask0','Маска бібліотеки']]],
@@ -3492,7 +3739,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Трав’яний город',[['scare','Знайомство з Гарбузиком'],['herb0','М’ята'],['herb1','Чебрець'],['herb2','Ромашка'],['herb3','Лаванда'],['herb4','Шавлія'],['herb5','Меліса']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
-function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; buildDiary(); } Snd.ui(); }
+function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('razomPanel').hidden=true; buildDiary(); } Snd.ui(); }
 function buildDiary(){ const L=$('diaryList'); L.textContent='';
   for(const [area,items] of DIARY){ const got=items.filter(([id])=>mech[id]&&mech[id].done), d=document.createElement('section'); d.className='dy'+(got.length===items.length?' full':'');
     const h=document.createElement('h4'); h.textContent=tr(area); const sp=document.createElement('span'); sp.textContent=got.length+' / '+items.length; h.append(sp); d.append(h); const ul=document.createElement('ul');
@@ -3512,7 +3759,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels]}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -3525,6 +3772,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
     if(d.modePicked) S.modePicked=true;
+    if(validCs(d.cs)) S.cs=d.cs;
     if(typeof d.seen==='string') seenLoad(d.seen);
     if(d.outfit>0&&d.outfit<OUTFITS.length&&(d.sparks|0)>=OUTFITS[d.outfit].need) wearOutfit(d.outfit|0);
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
@@ -3573,12 +3821,18 @@ function updPlay(dt){
   const zn=zone[idx(cellOf(hero.x),cellOf(hero.z))]; if(zn&&zn!==lastZone){ if(!lastZone||ZONE[zn].name!==ZONE[lastZone].name) showZone(ZONE[zn].name); Snd.setOpen(!!ZONE[zn].open); lastZone=zn; }
   hintT-=dt; if(hintT<=0){ hintT=.3; for(let i=0;i<hints.length;i++){ const h=hints[i]; if(hintSeen.has(i)) continue; if(h.unless&&mech[h.unless]&&mech[h.unless].done){ hintSeen.add(i); continue; } const dx=hero.x-h.x, dz=hero.z-h.z; if(dx*dx+dz*dz<h.r*h.r&&toastT<=0){ hintSeen.add(i); toast(h.text,5200); break; } } }
 }
-function animHero(dt){ const k=clamp(hero.speed/5,0,1), s=Math.sin(hero.phase), P_=heroParts;
-  hg.position.set(hero.x,hero.y+Math.abs(Math.sin(hero.phase))*.05*k,hero.z); hg.rotation.y=hero.yaw;
-  P_.armL.rotation.x=s*.65*k; const castK=hero.castT>0?Math.sin(clamp(hero.castT/.34,0,1)*Math.PI):0; P_.armR.rotation.x=lerp(-s*.65*k-.15,-1.55,Math.min(1,castK*1.6));
-  P_.fL.position.z=.05+s*.2*k; P_.fR.position.z=.05-s*.2*k; P_.fL.position.y=.05+Math.max(0,-Math.cos(hero.phase))*.08*k; P_.fR.position.y=.05+Math.max(0,Math.cos(hero.phase))*.08*k;
-  P_.cloak.rotation.x=.1*k; P_.head.rotation.x=-.06*k; P_.tg.scale.setScalar(.2+castK*.5+Math.sin(time*4)*.02);
-  P_.sh.position.set(hero.x,heightAt(hero.x,hero.z)+.025,hero.z); P_.sh.visible=hg.visible; }
+/* animWizard poses one wizard from its state w (x, y, z, yaw, speed, phase, castT, emo); the hero and friends share it */
+function animWizard(P_,hg,w){ const k=clamp(w.speed/5,0,1), s=Math.sin(w.phase);
+  hg.position.set(w.x,w.y+Math.abs(Math.sin(w.phase))*.05*k,w.z); hg.rotation.y=w.yaw;
+  P_.armL.rotation.x=s*.65*k; const castK=w.castT>0?Math.sin(clamp(w.castT/.34,0,1)*Math.PI):0; P_.armR.rotation.x=lerp(-s*.65*k-.15,-1.55,Math.min(1,castK*1.6)); P_.armR.rotation.z=0; hg.rotation.x=0;
+  const em=w.emo; if(em&&em.t>0){ const a=Math.sin(clamp(em.t/em.dur,0,1)*Math.PI);   // жести гри разом: 0 помахати, 1 вклонитися, 2 сердечко
+    if(em.k===0){ P_.armR.rotation.x=lerp(P_.armR.rotation.x,-2.7,Math.min(1,a*2)); P_.armR.rotation.z=Math.sin(time*13)*.45*a; }
+    else if(em.k===1){ hg.rotation.x=.42*a; P_.head.rotation.x=.3*a; }
+    else { P_.armL.rotation.x=lerp(P_.armL.rotation.x,-1.2,a); P_.armR.rotation.x=lerp(P_.armR.rotation.x,-1.2,a); } }
+  P_.fL.position.z=.05+s*.2*k; P_.fR.position.z=.05-s*.2*k; P_.fL.position.y=.05+Math.max(0,-Math.cos(w.phase))*.08*k; P_.fR.position.y=.05+Math.max(0,Math.cos(w.phase))*.08*k;
+  P_.cloak.rotation.x=.1*k; if(!(em&&em.t>0&&em.k===1)) P_.head.rotation.x=-.06*k; P_.tg.scale.setScalar(.2+castK*.5+Math.sin(time*4)*.02);
+  P_.sh.position.set(w.x,heightAt(w.x,w.z)+.025,w.z); P_.sh.visible=hg.visible; }
+function animHero(dt){ if(hero.emo&&hero.emo.t>0) hero.emo.t-=dt; animWizard(heroParts,hg,hero); }
 /* window.__sutinDtMax lets the slow headless test take larger steps; players always get the .05 cap */
 function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta(),window.__sutinDtMax||.05); time+=dt;
   pollPad(); touchPad();
@@ -3671,7 +3925,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS};
+window.__g={decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});
