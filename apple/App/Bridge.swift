@@ -8,7 +8,7 @@ import AppKit
 #endif
 
 /// Receives messages from the game (window.webkit.messageHandlers.sutin) and passes them on
-/// to the widgets and the Live Activity.
+/// to the widgets, the Live Activity and Game Center.
 final class Bridge: NSObject, WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
@@ -22,6 +22,10 @@ final class Bridge: NSObject, WKScriptMessageHandler {
             #if os(iOS)
             CastleActivity.shared.cast(color: (body["color"] as? NSNumber)?.intValue ?? 0x8ff0e0)
             #endif
+        case "progress": GameCenter.shared.update(body)
+        case "gc": GameCenter.shared.showDashboard()
+        case "friends": GameCenter.shared.loadFriends()
+        case "addFriend": GameCenter.shared.addFriend()
         case "log": NSLog("sutin-js: %@", body["m"] as? String ?? "")
         default: break
         }
@@ -83,6 +87,7 @@ private extension CardSnapshot {
 extension Bridge: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         NSLog("sutin: page loaded")
+        GameCenter.shared.start(webView)
         #if os(iOS)
         (webView as? GameWebView)?.resendInsets()
         #endif
