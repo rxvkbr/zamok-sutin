@@ -22,7 +22,7 @@
 | lesson | Клас заклять і крило випробувань: `orb`, `lites`, `warp`, `say`, руна, вчителька, п'ять кімнат |
 | duel club | Дуельний клуб: `shield`, `raiseShield`, `figure`, `addFoe`, кулі `foeBolts`, майстер `host`, три манекени, кубок |
 | hero, collision, camera | модель чаклуна `wizardMesh(group)` (герой і друзі в грі разом), `moveHero`, `sightBlocked`, `los`, `updCamera` |
-| input | клавіатура, мишка (`mouse`, `pickAt`, `cursorYaw`), вказівник, геймпад (`pollPad`) |
+| input | клавіатура, вказівник, геймпад (`pollPad`) |
 | spell | автоприціл `findTarget`, `cast`, снаряди `bolts` |
 | together | гра разом: мережевий шар `net`, дороги `roadCode` і `roadLoop`, шифр, позивні, друзі-чаклуни, панель `buildRazom` |
 | HUD, menus | тости, назва зони, меню паузи, сітка карток |
