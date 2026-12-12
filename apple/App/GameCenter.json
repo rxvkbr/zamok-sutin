@@ -739,6 +739,42 @@
     "before": "Visit every hall of the castle.",
     "after": "No blank spots left on the map."
    }
+  },
+  {
+   "id": "sutin.together.2",
+   "points": 10,
+   "count": "together",
+   "need": 2,
+   "glyph": "pair",
+   "hue": 330,
+   "uk": {
+    "name": "Прогулянка вдвох",
+    "before": "Пограй у «Грі разом» хоч з одним другом.",
+    "after": "Удвох замок теплішає. Добре, що друг поруч."
+   },
+   "en": {
+    "name": "A Walk for Two",
+    "before": "Play together with at least one friend.",
+    "after": "The castle is warmer with two. It’s good to have a friend nearby."
+   }
+  },
+  {
+   "id": "sutin.together.4",
+   "points": 15,
+   "count": "together",
+   "need": 4,
+   "glyph": "wisps",
+   "hue": 48,
+   "uk": {
+    "name": "Четверо вогників",
+    "before": "Пограй у «Грі разом» учотирьох.",
+    "after": "Четверо вогників в одному замку. Ночі тепер не страшно."
+   },
+   "en": {
+    "name": "Four Little Lights",
+    "before": "Play together as four.",
+    "after": "Four little lights in one castle. The night isn’t scary now."
+   }
   }
  ],
  "leaderboards": [

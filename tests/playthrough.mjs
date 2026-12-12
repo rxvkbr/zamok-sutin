@@ -71,8 +71,15 @@ async function castle() {
   check('герой іде вперед', (await g(() => window.__g.hero.z)) < z0 - 1.5);
   await snap('01-hall');
 
-  await tp(20, 14, N); await cast('Ліхтар статуї'); await gw(2.2); await hold('KeyW', 0.5);
+  check('до статуї рядка мети немає', !(await page.isVisible('#goal')));
+  await tp(20, 14, N); await cast('Ліхтар статуї');
+  check('засновниця дає завдання «Шляху учня»', await waitState('talk', 8)); await snap('51-founder'); await talkThrough(); await waitState('play', 3);
+  check('рядок мети веде до точки Б', (await page.isVisible('#goal')) && (await page.textContent('#goal')).includes('Б. Клас заклять'), await page.textContent('#goal'));
+  await gw(0.5); await hold('KeyW', 0.5);
   check('картка 7: статуя засновниці', await hasCard(7));
+  await tp(20, 14, N); await cast('Статуя засновниці'); await waitState('talk', 5);
+  const remind = await page.waitForFunction(() => /Клас заклять/.test(document.getElementById('talkText').textContent), null, { timeout: 5000 }).then(() => true, () => false);
+  check('статуя повторює мету', remind, await page.textContent('#talkText')); await talkThrough(); await waitState('play', 3);
 
   await tp(12, 16, N); await cast('Мерехтлива стіна'); await gw(1.3); await hold('KeyW', 1.5);
   check('картка 2: тайник за мерехтливою стіною', await hasCard(2));
@@ -142,6 +149,7 @@ async function lesson() {
   check('руну пройдено, Імла говорить далі', await waitState('talk', 12));
   await talkThrough(); await waitState('play', 3);
   check('Сяйво вивчено', await has('learn'));
+  check('після уроку мета веде в Дуельний клуб', (await page.textContent('#goal')).includes('В. Дуельний клуб'), await page.textContent('#goal'));
 
   // клас: напис на дошці й місячні двері
   await tp(54, 7, W); await orbOn();
@@ -775,6 +783,15 @@ async function grounds() {
   await grabCard(39, 46, 78);
   check('картка 39: Місячне озеро', await hasCard(39));
 
+  // «Шлях учня», точка Є: ліхтар в альтанці, салют над озером, картка 41
+  check('рядок мети веде до альтанки', (await page.textContent('#goal')).includes('Є. Альтанка'), await page.textContent('#goal'));
+  await tp(46, 76, S); await cast('Ліхтар альтанки');
+  check('засновниця прощається біля альтанки', await waitState('talk', 6)); await snap('52-gazebo'); await talkThrough(); await waitState('play', 3);
+  check('ліхтар альтанки завершує «Шлях учня»', await has('storyEnd'));
+  check('після шляху рядок мети ховається', !(await page.isVisible('#goal')));
+  await grabCard(41, 46, 78);
+  check('картка 41: Учень першої ночі', await hasCard(41));
+
   // город: шість грядок і опудало
   await tp(75, 63, E); await cast('Опудало'); await waitState('talk', 5); await talkThrough(); await gw(0.5);
   check('опудало Гарбузик знайомиться', await has('scare'));
@@ -809,11 +826,14 @@ async function together() {
   await pb.goto(pathToFileURL(path.join(root, 'index.html')).href, { timeout: 180000 }); await pb.waitForTimeout(1200);
   await pb.click('#btnStart', { timeout: 120000 }); await gwB(0.5);
   await g(() => { window.__sutinNetRoad = 'loop'; });
-  let pumping = true, wire = '';
+  let pumping = true, wire = '', gc = false;
+  // код друга: рядки йдуть у __netIn; Game Center: застосунок віддає їх у sutinNet.recv разом з іменем гравця
+  const give = (pg, m, name) => gc ? pg.evaluate(([m, name]) => { for (const s of m) window.sutinNet.recv(s, name); }, [m, name])
+    : pg.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, m);
   const pump = (async () => { while (pumping) { try {
     const a = await page.evaluate(() => (window.__netOut || []).splice(0)), b = await pb.evaluate(() => (window.__netOut || []).splice(0));
-    if (a.length) { wire = a[a.length - 1]; await pb.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, a); }
-    if (b.length) await page.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, b);
+    if (a.length) { wire = a[a.length - 1]; await give(pb, a, 'Зоряна'); }
+    if (b.length) await give(page, b, 'Хмаринка');
   } catch (e) {} await new Promise(r => setTimeout(r, 120)); } })();
   try {
     await tp(22, 17, S);   // посеред холу, далеко від дверей і статуї: Іскра друга має знайти саме господаря
@@ -867,6 +887,23 @@ async function together() {
     await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.click('#mRazom'); await page.waitForTimeout(300);
     await page.click('#rzLeave'); await page.waitForTimeout(300);
     check('господар завершує гру разом', (await g(() => window.__g.net.st)) === 'off' && !(await page.isVisible('#emotes')));
+    // Game Center: застосунок дає матч між друзями й їхні імена; тут його заміняє той самий насос
+    gc = true;
+    await g(() => window.sutinNetGC(true)); await page.waitForTimeout(200);
+    check('Game Center: кнопка запрошення є, коли застосунок дозволяє', await page.isVisible('#rzGC'));
+    await page.click('#rzGC'); await page.waitForTimeout(200);
+    check('Game Center: панель підказує, що робити', /Game Center/.test((await page.textContent('#rzBody')) || ''));
+    await g(() => window.sutinNet.open({ host: true }));
+    await gB(() => window.sutinNet.open({ host: false }));
+    check('Game Center: друг заходить у гру', await until(() => gB(() => window.__g.net.st === 'on'), 'друг у грі через Game Center'));
+    check('Game Center: господар бачить ім’я друга з Game Center', await until(() => g(() => { const p = [...window.__g.net.peers.values()][0]; return !!p && p.name === 'Хмаринка'; }), 'ім’я з Game Center'));
+    check('Game Center: коду не видно', !(await page.isVisible('#rzCodeV')));
+    check('гра разом лічиться для досягнень', (await g(() => window.__g.S.rzBest)) >= 2 && (await gB(() => window.__g.S.rzBest)) >= 2);
+    await gw(0.3); await snap('46-together-gamecenter');
+    await g(() => window.sutinNet.end());
+    check('Game Center: кінець матчу повертає господаря', (await g(() => window.__g.net.st)) === 'off');
+    check('Game Center: друг теж повертається у свій замок', await until(() => gB(() => window.__g.net.st === 'off'), 'кінець матчу в друга'));
+    gc = false;
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     check('після гри разом гра триває', (await g(() => window.__g.state)) === 'play');
   } finally { pumping = false; await pump; await ctx.close(); }
@@ -940,11 +977,14 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує двадцять вісім розділів', (await page.locator('#diaryList .dy').count()) === 28);
+  check('щоденник показує двадцять дев’ять розділів', (await page.locator('#diaryList .dy').count()) === 29);
+  check('перший розділ щоденника це пройдений «Шлях учня»', (await page.locator('#diaryList .dy:first-child.story.full').count()) === 1);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   check('Esc закриває щоденник, пауза лишається', !(await page.isVisible('#diaryPanel')) && (await g(() => window.__g.state)) === 'pause');
+  await page.click('#mGoal'); await page.waitForTimeout(200);
+  check('перемикач у паузі вимикає рядок мети', (await g(() => window.__g.S.goal)) === false && /ні/.test(await page.textContent('#mGoalV')));
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Esc повертає в гру', (await g(() => window.__g.state)) === 'play');
   const before = await cards();
@@ -952,6 +992,7 @@ async function pauseAndSave() {
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
   check('плащ пережив перезавантаження', (await g(() => window.__g.S.outfit)) === 1);
+  check('вимкнений рядок мети пережив перезавантаження', (await g(() => window.__g.S.goal)) === false);
   check('мапа пережила перезавантаження', (await g(() => { let n = 0; for (const b of window.__g.seen) n += b ? 1 : 0; return n; })) > 50);
   // перемикач мови: стартовий екран, перезавантаження, англійські тексти, поступ на місці
   check('з українським браузером гра українською', (await g(() => window.__g.lang)) === 'uk');

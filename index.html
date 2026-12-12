@@ -38,6 +38,8 @@ button,input{font:inherit;color:inherit}
 .cnt svg{width:20px;height:26px}
 #zone{position:absolute;left:0;right:0;top:20px;text-align:center;font-family:var(--display);font-size:1.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--moon);text-shadow:0 2px 14px #000;opacity:0;transition:opacity .8s}
 #zone.on{opacity:.92}
+#goal{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:min(560px,52%);text-align:center;font-size:.9rem;line-height:1.3;letter-spacing:.03em;color:var(--moon);text-shadow:0 1px 8px #000,0 0 3px #000;opacity:.74;pointer-events:none}
+#goal b{color:var(--ember);font-weight:400}
 #prompt{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:7px 16px;border:1px solid rgba(114,226,210,.5);border-radius:3px;background:rgba(5,7,13,.62);color:var(--rune);white-space:nowrap;opacity:0;transition:opacity .15s}
 #prompt.on{opacity:1}
 #prompt kbd{font:inherit;color:var(--moon);border-bottom:1px solid var(--mist);padding:0 3px}
@@ -58,6 +60,7 @@ button,input{font:inherit;color:inherit}
     <span class="cnt idle" id="cShield" title="Закляття «Щит»" hidden><kbd>C</kbd><small>Щит</small></span>
   </div>
   <div id="zone"></div>
+  <div id="goal" hidden></div>
   <div id="duel" hidden><b id="duelName"></b><span id="duelPips"></span></div>
   <div id="potion" hidden><i></i><b id="potName"></b><span id="potSec"></span></div>
   <div id="emotes" hidden><button type="button" data-k="0"><kbd>1</kbd> <span>Помахати</span></button><button type="button" data-k="1"><kbd>2</kbd> <span>Вклонитися</span></button><button type="button" data-k="2"><kbd>3</kbd> <span>Сердечко</span></button></div>
@@ -157,6 +160,7 @@ button,input{font:inherit;color:inherit}
 #diaryList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;max-width:720px}
 .dy{padding:10px 14px;border:1px solid rgba(147,166,189,.25);border-radius:4px;background:rgba(5,7,13,.45)}
 .dy h4{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--moon);display:flex;justify-content:space-between;gap:8px}
+.dy.story h4{color:var(--ember)}
 .dy h4 span{font-family:var(--body);font-size:.9rem;color:var(--ember)}
 .dy ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:.95rem;color:var(--mist)}
 .dy li.ok{color:var(--moon)} .dy li.ok::before{content:'✦ ';color:var(--rune)}
@@ -205,6 +209,7 @@ button,input{font:inherit;color:inherit}
       <button id="mFriends" type="button" hidden>Друзі</button>
       <button id="mGC" type="button" hidden>Досягнення</button>
       <button id="mMode" type="button">Керування <span id="mModeV">класичне</span></button>
+      <button id="mGoal" type="button">Показувати мету <span id="mGoalV">так</span></button>
       <button id="mLang" type="button">Мова <span id="mLangV">українська</span></button>
       <label class="row" for="vMusic">Музика <input id="vMusic" type="range" min="0" max="100" step="5" value="80"></label>
       <label class="row" for="vSfx">Звуки <input id="vSfx" type="range" min="0" max="100" step="5" value="80"></label>
@@ -1066,7 +1071,56 @@ const EN={
   "Стати поруч": "Stand nearby",
   "Попрощатися": "Say goodbye",
   "Повернутися на своє місце": "Go back to my spot",
+  "Покликати друга з Game Center": "Invite a friend from Game Center",
+  "Обери друзів у вікні Game Center. Хто прийме запрошення, прийде до тебе в замок.": "Pick friends in the Game Center window. Whoever accepts the invitation comes to your castle.",
+  "Чекаю на друга з Game Center…": "Waiting for your friend from Game Center…",
+  "Поки що тут тільки ти. Друзі з’являться, щойно приймуть запрошення.": "It’s just you for now. Friends will appear as soon as they accept the invitation.",
+  "Друг із Game Center не відповів. Спробуйте ще раз.": "Your friend from Game Center didn’t answer. Try again together.",
   "Завершити гру разом": "End playing together",
+  "Статуя засновниці": "The founder’s statue",
+  "Ліхтар альтанки": "Gazebo lantern",
+  "Ліхтар блимнув і чекає учня, що пройде весь шлях. Ще лишилось: ": "The lantern flickers and waits for the student who walks the whole path. Still to go: ",
+  "Учень першої ночі": "Student of the First Night",
+  "Проніс перший вогонь крізь увесь замок до альтанки на озері. Цього року це був ти.": "Carried the first flame through the whole castle to the gazebo on the lake. This year it was you.",
+  "Угу. Ліхтар в альтанці на озері чекає на учня першої ночі. Засвіти його Іскрою, і побачиш, що буде.": "Hoo. The lantern in the gazebo on the lake is waiting for this night’s student. Light it with the Spark and see what happens.",
+  "Альтанка": "Gazebo",
+  "запали Іскрою ліхтар у руках статуї засновниці": "light the lantern in the founder statue’s hand with the Spark",
+  "Статуя стоїть на північному боці холу, під галереєю.": "The statue stands on the north side of the hall, under the gallery.",
+  "вивчи «Сяйво» в Северини Імли": "learn Radiance from Severyna Imla",
+  "Двері в західній стіні Західного коридору.": "The door is in the west wall of the West Corridor.",
+  "Світло вже слухається тебе. Тепер навчись захищатися: Дуельний клуб у Східному коридорі.": "The light already listens to you. Now learn to protect yourself: the Duelling Club is off the East Corridor.",
+  "вивчи «Щит»": "learn the Shield",
+  "Двері в східній стіні Східного коридору.": "The door is in the east wall of the East Corridor.",
+  "Щит тримає. Тепер знайди друга: в Оранжереї спить лисичка, двері на півдні Дворика.": "Your shield holds. Now find a friend: a little fox sleeps in the Greenhouse, through the south door of the Courtyard.",
+  "розбуди лисичку Жарівку": "wake Ember the little fox",
+  "Двері в південній стіні Дворика. Лисичка спить у кутку.": "The door is in the south wall of the Courtyard. The fox sleeps in a corner.",
+  "Удвох веселіше. Далі Зіллярня: звари Легкокрок, дорога буде довга.": "It’s more fun with two. Next, the Potion Room: brew Swiftstep, the road ahead is long.",
+  "звари Легкокрок із моху й м’яти": "brew Swiftstep from moss and mint",
+  "З Комори двері ведуть у Музичну кімнату, а з неї південні двері в Зіллярню.": "A door in the Storeroom leads to the Music Room, and its south door leads to the Potion Room.",
+  "Ноги самі біжать, саме вчасно. Головна брама холу веде в нічний сад.": "Your feet run by themselves, just in time. The hall’s Main Gate leads out to the night garden.",
+  "познайомся із совою Ухною": "meet Ukhna the owl",
+  "Головна брама в південній стіні холу. Сова сидить у саду.": "The Main Gate is in the south wall of the hall. The owl sits in the garden.",
+  "Ухна знає сад. А тобі на Місячне озеро: підніми місток до альтанки.": "Ukhna knows the garden. Your way is to the Moon Lake: raise the bridge to the gazebo.",
+  "підніми місток до альтанки": "raise the bridge to the gazebo",
+  "Озеро на південь від саду. Три важелі на березі піднімають дошки.": "The lake is south of the garden. Three levers on the shore raise the planks.",
+  "Місток готовий. Перейди на острів і засвіти ліхтар в альтанці.": "The bridge is ready. Cross to the island and light the lantern in the gazebo.",
+  "засвіти Іскрою ліхтар в альтанці": "light the gazebo lantern with the Spark",
+  "Місток веде з берега на острів з альтанкою.": "The bridge leads from the shore to the island with the gazebo.",
+  "Дякую за вогник. Я Орина Сутінкова, засновниця цієї школи.": "Thank you for the flame. I am Oryna of the Dusk, founder of this school.",
+  "Цієї ночі Свято першого вогню. Щороку новий учень проносить вогник крізь замок до альтанки на Місячному озері.": "Tonight is the Feast of the First Flame. Every year a new student carries a flame through the castle to the gazebo on the Moon Lake.",
+  "Цього року цей учень ти. Почни з Класу заклять: двері в західній стіні Західного коридору. Мета світитиме вгорі, під назвою кімнати.": "This year that student is you. Start with the Spell Class: the door is in the west wall of the West Corridor. Your goal will glow at the top, under the room’s name.",
+  "Ось він, перший вогонь цієї ночі. Ти проніс його крізь увесь замок.": "Here it is, the first flame of the night. You carried it through the whole castle.",
+  "Колись я запалила ліхтар, щоб у тумані ніхто не губився. Тепер ти теж так умієш.": "Long ago I lit a lantern so that no one would get lost in the fog. Now you can do that too.",
+  "Свято твоє, учню. А замок і далі відкритий: гуляй, де хочеш.": "The feast is yours, student. And the castle is still open: wander wherever you like.",
+  "Шлях учня": "Student’s path",
+  "так": "on",
+  "ні": "off",
+  "Орина: «": "Oryna: “",
+  "Твоя точка зараз: ": "Your point now: ",
+  "Що зробити: ": "What to do: ",
+  "Шлях пройдено, учню. Свято першого вогню твоє, і замок теж.": "You have walked the path, student. The Feast of the First Flame is yours, and so is the castle.",
+  "Зараз ": "Now ",
+  "Свято першого вогню твоє.": "The Feast of the First Flame is yours.",
   "»": "”"
   };
 const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
@@ -1080,7 +1134,7 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
     ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b> or click: the Spark spell</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag on the touchpad</b>: look around, two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
-    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mRazom','f','Play together '],['#razomPanel h3','t','Play together'],['#rzAbout','t','Play in one castle with friends, up to four together. Share the code only with people you know: it lasts two hours.'],['#emotes [data-k="0"] span','t','Wave'],['#emotes [data-k="1"] span','t','Bow'],['#emotes [data-k="2"] span','t','Heart'],['#mGC','t','Achievements'],['#mFriends','t','Friends'],['#friendsPanel h3','t','Friends in the castle'],['#fAdd','t','Invite a friend'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mLang','f','Language '],
+    ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mRazom','f','Play together '],['#razomPanel h3','t','Play together'],['#rzAbout','t','Play in one castle with friends, up to four together. Share the code only with people you know: it lasts two hours.'],['#emotes [data-k="0"] span','t','Wave'],['#emotes [data-k="1"] span','t','Bow'],['#emotes [data-k="2"] span','t','Heart'],['#mGC','t','Achievements'],['#mFriends','t','Friends'],['#friendsPanel h3','t','Friends in the castle'],['#fAdd','t','Invite a friend'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mGoal','f','Show the goal '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
     ['#confirm','f','Erase all progress? '],['#mYes','t','Yes, erase'],['#mNo','t','No'],['#padNote','t','Arrow keys and Enter work here too. M mutes the sound.'],['#cardsPanel h3','t','Wizard cards'],['#cvClose','t','Back to the cards']
   ]){ const el=document.querySelector(sel); if(!el) continue; if(mode==='t') el.textContent=t; else if(mode==='h') el.innerHTML=t; else first(el,t); } })();
@@ -1457,10 +1511,11 @@ const Snd=(function(){
 const circles=[], interactables=[], pickups=[], tweens=[], updaters=[], hints=[];
 function tween(dur,fn,done,instant){ if(instant||dur<=0){ fn(1); if(done) done(); return; } tweens.push({t:0,dur,fn,done}); }
 function addIt(o){ o.enabled=o.enabled!==false; o.range=o.range||10; o.cone=o.cone==null?.72:o.cone; interactables.push(o); return o; }
-const S={cards:new Set(),sparks:0,sparkIds:new Set(),trig:new Set(),mode:'classic',barrels:new Set()};
+const S={cards:new Set(),sparks:0,sparkIds:new Set(),trig:new Set(),mode:'classic',barrels:new Set(),goal:true};
 const mech={};
 function defMech(id,fn){ mech[id]={done:false,fn}; }
-function trigger(id,instant){ const m=mech[id]; if(!m||m.done) return false; m.done=true; S.trig.add(id); m.fn(!!instant); if(!instant) save(); return true; }
+let storyReady=false;   // set once the whole script has run; until then trigger() leaves the story path alone
+function trigger(id,instant){ const m=mech[id]; if(!m||m.done) return false; m.done=true; S.trig.add(id); m.fn(!!instant); if(!instant){ save(); if(storyReady) storyStep(id); } else if(storyReady) updGoal(); return true; }
 
 /* ================= particles ================= */
 const PMAX=460, pPos=new Float32Array(PMAX*3).fill(-999), pCol=new Float32Array(PMAX*3), pVel=new Float32Array(PMAX*3), pBase=new Float32Array(PMAX*3), pLife=new Float32Array(PMAX), pMaxL=new Float32Array(PMAX), pGrav=new Float32Array(PMAX);
@@ -1588,9 +1643,11 @@ const CARDS=[
   {n:37,name:'Явдоха Казанок',lore:'Варила зілля, від яких хотілося танцювати. Найсильнішим у неї було какао.',icon:'flask',hue:150},
   {n:38,name:'Галина Стежечка',lore:'Виростила лабіринт для сумних думок: вони там гуляють, доки самі не знайдуть вихід.',icon:'hare',hue:115},
   {n:39,name:'Данило Місточок',lore:'Умів так чемно попросити, що дошки самі виринали з води й лягали містком.',icon:'fish',hue:205},
-  {n:40,name:'Мотря Чебрецева',lore:'Вирощувала трави, що пахнуть спогадами. Найбільше любила ту, що пахне домом.',icon:'herb',hue:95}
+  {n:40,name:'Мотря Чебрецева',lore:'Вирощувала трави, що пахнуть спогадами. Найбільше любила ту, що пахне домом.',icon:'herb',hue:95},
+  {n:41,name:'Учень першої ночі',lore:'Проніс перший вогонь крізь увесь замок до альтанки на озері. Цього року це був ти.',icon:'torch',hue:40}
 ];
 const ICON={
+  torch(g){ g.beginPath(); g.moveTo(-6,52); g.lineTo(-11,2); g.lineTo(11,2); g.lineTo(6,52); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-22,2); g.lineTo(22,2); g.stroke(); g.beginPath(); g.moveTo(0,-58); g.bezierCurveTo(24,-30,20,-6,0,-6); g.bezierCurveTo(-20,-6,-24,-30,0,-58); g.fill(); },
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
   wind(g){ for(let k=0;k<3;k++){ const y=-30+k*30; g.beginPath(); g.moveTo(-48,y); g.bezierCurveTo(-12,y-22,18,y+18,40,y-2); g.arc(40,y-12,10,Math.PI/2,-Math.PI*.9,true); g.stroke(); } },
   bell(g){ g.beginPath(); g.moveTo(-36,30); g.quadraticCurveTo(-28,-42,0,-46); g.quadraticCurveTo(28,-42,36,30); g.closePath(); g.stroke(); g.beginPath(); g.arc(0,44,8,0,TAU); g.fill(); g.beginPath(); g.arc(0,-54,7,0,TAU); g.stroke(); },
@@ -1633,7 +1690,7 @@ const ICON={
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
    (ICON_ANIM moves the icon, ICON_FX adds a few sparks on top) and a soft foil glint sweeps across now and then. */
-const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
+const ICON_ANIM={torch:(g,t)=>{ g.translate(0,2); const k=1+Math.sin(t*7.3)*.02+Math.sin(t*13.1)*.015; g.scale(k,1); g.translate(0,-2); }, shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
   lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, clock:(g,t)=>{}, lamps:(g,t)=>{}, jar:(g,t)=>{}, skate:(g,t)=>{ g.translate(Math.sin(t*.9)*10,0); g.rotate(Math.sin(t*.9)*.06); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
@@ -1641,6 +1698,7 @@ const ICON_ANIM={shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.tr
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
+  torch:(g,t)=>{ for(let i=0;i<4;i++){ const k=(t*.55+i/4)%1; dot(g,Math.sin(t*2.3+i*1.7)*10,-58-k*44,2.5+(i%2),1-k); } },
   flask:(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.5+i/3)%1; dot(g,-6+i*7+Math.sin(t*3+i)*3,34-k*70,2.5+i,1-k); } },
   stars:(g,t)=>{ for(const [x,y,ph] of [[-40,-30,0],[42,-34,2],[-4,30,4]]) dot(g,x,y,7,Math.sin(t*2.4+ph)*.8); },
   lantern:(g,t)=>{ g.globalAlpha=.25+.2*Math.sin(t*3.1)+.08*Math.sin(t*9.7); g.beginPath(); g.arc(0,8,22,0,TAU); g.fill(); g.globalAlpha=1; },
@@ -1691,7 +1749,7 @@ function collectCard(e){ S.cards.add(e.n); foxJoy(); scene.remove(e.g); delete c
   showReveal(c); updHud(); save(); nativeCards(true);
   if(S.cards.size===CARDS.length) setTimeout(()=>trigger('finale'),4800); }
 /* finale: once every card is found, the castle throws a salute of coloured sparks around the hero for about twenty seconds */
-const finale={t:0,next:0};
+const finale={t:0,next:0}, lakeSalute={t:0,next:0,x:0,z:0};
 defMech('finale',inst=>{ if(inst) return; finale.t=20; finale.next=0; Snd.secret(); toast('Усі картки зібрано! Замок святкує тебе, і це щиро.',9000);
   setTimeout(()=>toast('Більше карток у цій версії замку немає. Але замок і далі твій: гуляй, грайся, загадуй.',8000),9500); });
 updaters.push((t,dt)=>{ if(finale.t<=0) return; finale.t-=dt; finale.next-=dt; if(finale.next>0) return; finale.next=.28+Math.random()*.3;
@@ -1727,11 +1785,12 @@ const statue=(function(){ const p=P(20,12), g=new T.Group(); g.position.set(p.x,
   const gl=glow(0xffc266,1.5,0); lan.add(gl);
   circles.push({x:p.x,z:p.z-.25,r:.85});
   const lc={x:p.x+.5,y:2.6,z:p.z+.6,color:0xffb060,power:1.5,dist:12,lit:false,ph:3,spr:null,base:1}; lightsC.push(lc);
-  const it=addIt({name:'Ліхтар статуї',pos:new T.Vector3(p.x+.52,2.25,p.z+.37),range:9,cell:idx(20,12),onHit(){ trigger('statue'); }});
-  defMech('statue',inst=>{ it.enabled=false; coreM.color.setHex(0xffd890); gl.material.opacity=.9; lc.lit=true;
-    if(!inst){ Snd.ignite(); Snd.secret(); toast('Ліхтар засновниці спалахнув. Щось піднялося з-під постаменту.'); }
+  const it=addIt({name:'Ліхтар статуї',pos:new T.Vector3(p.x+.52,2.25,p.z+.37),range:9,cell:idx(20,12),onHit(){ if(!mech.statue.done){ trigger('statue'); return; } storyRemind(); }});
+  // once lit, the statue stays a Spark target: the founder repeats the story path's current goal (shorter reach, lower priority than its neighbours)
+  defMech('statue',inst=>{ it.name='Статуя засновниці'; it.range=6; it.w=1.8; coreM.color.setHex(0xffd890); gl.material.opacity=.9; lc.lit=true;
+    if(!inst){ Snd.ignite(); Snd.secret(); toast('Ліхтар засновниці спалахнув. Щось піднялося з-під постаменту.'); setTimeout(()=>whenFree(()=>say('Орина Сутінкова',STORY_HELLO)),1100); }
     spawnCard(7,p.x,1.35,p.z+1.6,{rise:inst?0:1.3}); });
-  hints.push({x:p.x,z:p.z+2,r:3,text:'Статуя засновниці тримає згаслий ліхтар.'});
+  hints.push({x:p.x,z:p.z+2,r:3,text:'Статуя засновниці тримає згаслий ліхтар.',unless:'statue'});
   return g; })();
 const bowl=(function(){ const p=P(20,16); cyl(.26,.44,.95,8,matStone,p.x,.475,p.z);
   const b=new T.Mesh(new T.SphereGeometry(.6,14,7,0,TAU,Math.PI/2,Math.PI/2),new T.MeshLambertMaterial({color:0xd2a94c,side:T.DoubleSide,emissive:0x2a1c04})); b.position.set(p.x,1.55,p.z); scene.add(b);
@@ -2981,8 +3040,9 @@ const OWL_TIPS=[['glampAll','Угу. Ліхтарі в саду сплять. Р
   ['bridgeAll','Угу. На березі озера три важелі. Кожен піднімає з води одну дошку до альтанки.'],['herbsAll','Угу. На городі на сході шість грядок. Торкнися кожної Іскрою, і трава розкаже, чим пахне.']];
 addIt({name:'Кам’яна сова',pos:new T.Vector3(owlP.x,2,owlP.z),range:6,cell:idx(40,60),onHit(){ burst(owlP.x,2.3,owlP.z,0xffd080,10,1,.4,0); Snd.note(64,.1);
   if(!mech.owl.done){ say('Сова Ухна',['Угу. Не лякайся, я кам’яна, але не зовсім.','Мене звуть Ухна. Я стережу сад, поки замок спить.','Тут є лабіринт, озеро й город. Як не знаєш, куди далі, приходь: я підкажу.'],()=>trigger('owl')); return; }
-  const tip=OWL_TIPS.find(([id])=>!mech[id].done); say('Сова Ухна',[tip?tip[1]:'Угу. У саду все знайдено. Можна просто гуляти, це теж добра справа.']); }});
+  const tip=(!mech.storyEnd.done&&(mech.bridgeAll.done?['storyEnd',OWL_GAZEBO]:OWL_TIPS.find(([id])=>id==='bridgeAll')))||OWL_TIPS.find(([id])=>!mech[id].done); say('Сова Ухна',[tip?tip[1]:'Угу. У саду все знайдено. Можна просто гуляти, це теж добра справа.']); }});
 defMech('owl',inst=>{ if(!inst) giveSparks(2,owlP.x,2.2,owlP.z); });
+const OWL_GAZEBO='Угу. Ліхтар в альтанці на озері чекає на учня першої ночі. Засвіти його Іскрою, і побачиш, що буде.';   // the story path comes first while it is unfinished
 // six sleepy garden lamps
 const GLAMPS=[[38,59],[54,59],[38,67],[54,67],[43,66],[50,61]]; let glampN=0;
 GLAMPS.forEach(([cx,cz],k)=>{ const p=P(cx,cz), lc=addLantern(cx,cz,false);
@@ -3045,7 +3105,20 @@ updaters.push(t=>{ moonR.material.opacity=.28+.08*Math.sin(t*.9); moonR.scale.se
 (function gazebo(){ const p=P(46,78), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g); cyl(2,2.1,.2,12,matStone,0,.1,0,g);
   for(let k=0;k<6;k++){ const a=k/6*TAU+.26, x=Math.cos(a)*1.75, z=Math.sin(a)*1.75; cyl(.09,.09,2.6,6,matWood,x,1.4,z,g); circles.push({x:p.x+x,z:p.z+z,r:.15}); }
   const roof=new T.Mesh(new T.ConeGeometry(2.4,1.3,6),matDarkWood); roof.position.y=3.3; roof.rotation.y=.26; g.add(roof);
-  const lc=addLantern(46,78,true); lc.power=1.1; })();
+  // the gazebo lantern is the story path's last point (Є): unlit until the student who walked А–Е lights it with the Spark
+  const lc=addLantern(46,78,false); lc.power=1.1;
+  const it=addIt({name:'Ліхтар альтанки',pos:new T.Vector3(p.x,2.45,p.z),range:8,cell:idx(46,78),w:.8,onHit(){
+    if(STORY.slice(0,-1).every(q=>mech[q.id].done)){ trigger('storyEnd'); return; }
+    lc.lit=true; setTimeout(()=>{ if(!mech.storyEnd.done) lc.lit=false; },650); Snd.note(67,.08); burst(p.x,2.5,p.z,0xffc070,12,1.2,.5,0);
+    const left=STORY.slice(0,-1).filter(q=>!mech[q.id].done).map(q=>LANG==='en'?q.E:q.L).join(', ');
+    toast(tr('Ліхтар блимнув і чекає учня, що пройде весь шлях. Ще лишилось: ')+left+'.',5200); }});
+  defMech('storyEnd',inst=>{ lc.lit=true; it.enabled=false; lakeSalute.x=p.x; lakeSalute.z=p.z;
+    if(!inst){ Snd.ignite(); Snd.secret(); burst(p.x,2.5,p.z,0xffd890,50,3,1.2,0); lakeSalute.t=11; lakeSalute.next=.6; whenFree(()=>say('Орина Сутінкова',STORY_BYE)); }
+    spawnCard(41,p.x,1.25,p.z+.9,{rise:inst?0:1.2}); }); })();
+/* a salute over the Moon Lake when the story path ends: bursts above the water and the island for about eleven seconds */
+updaters.push((t,dt)=>{ if(lakeSalute.t<=0) return; lakeSalute.t-=dt; lakeSalute.next-=dt; if(lakeSalute.next>0) return; lakeSalute.next=.32+Math.random()*.35;
+  const a=Math.random()*TAU, r=1.5+Math.random()*7, x=lakeSalute.x+Math.cos(a)*r, z=lakeSalute.z-4+Math.sin(a)*r, y=5+Math.random()*3.5;
+  burst(x,y,z,[0xffd27a,0xff9a5a,0xffe8b0,0x8ff0e0,0xffffff][Math.floor(Math.random()*5)],38,3.4,1.3,1.2); Snd.note([67,72,76,79,84][Math.floor(Math.random()*5)],.05); });
 for(const [cx,cz] of [[35,71],[57,71]]) addLantern(cx,cz,true);
 grBench(52,70,0,2);
 const PLANKS=[[46,72],[46,73],[46,74]].map(([cx,cz])=>{ const p=P(cx,cz), m=box(1.4,.12,1.9,matWood,p.x,-1.05,p.z); return {cx,cz,m,p}; });
@@ -3372,8 +3445,8 @@ let nativeProgKey='';
 function zonesVisited(){ const n={}; for(let i=0;i<zone.length;i++) if(zone[i]&&isSeen(i)) n[zone[i]]=(n[zone[i]]||0)+1;
   let v=0, all=0; for(const k of Object.keys(ZONE)){ all++; if((n[k]||0)>=4) v++; } return [v,all]; }
 function nativeProgress(){ if(!nativeBridge) return; const trig=[...S.trig], [zones,zonesTotal]=zonesVisited();
-  const k=[S.cards.size,trig.length,S.sparks,S.barrels.size,zones,S.outfit||0].join('|'); if(k===nativeProgKey) return; nativeProgKey=k;
-  toNative({type:'progress',found:[...S.cards],cards:S.cards.size,total:CARDS.length,trig,sparks:S.sparks,barrels:S.barrels.size,barrelsTotal:BARRELS.length,zones,zonesTotal,outfit:S.outfit||0}); }
+  const k=[S.cards.size,trig.length,S.sparks,S.barrels.size,zones,S.outfit||0,S.rzBest|0].join('|'); if(k===nativeProgKey) return; nativeProgKey=k;
+  toNative({type:'progress',found:[...S.cards],cards:S.cards.size,total:CARDS.length,trig,sparks:S.sparks,barrels:S.barrels.size,barrelsTotal:BARRELS.length,zones,zonesTotal,outfit:S.outfit||0,together:S.rzBest|0}); }
 window.sutinGameCenter=on=>{ $('mGC').hidden=$('mFriends').hidden=!(nativeBridge&&on); if(!on) $('friendsPanel').hidden=true; };
 $('mGC').addEventListener('click',()=>{ Snd.ui(); toNative({type:'gc'}); });
 /* Friends in the castle: Game Center friends who play, with their cards. The shell reads them from the friends view of the
@@ -3537,6 +3610,10 @@ function drawMap(t){ const W=GW*10,H=GH*10,k=10; mg.clearRect(0,0,W,H);
   for(let i0=0;i0<GW*GH;i0++){ if(done[i0]||!zone[i0]||!isSeen(i0)) continue; const zn=zone[i0], q=[i0]; done[i0]=1; let sx=0,sz=0,c=0;
     while(q.length){ const i=q.pop(), x=i%GW, z=(i/GW)|0; sx+=x; sz+=z; c++; for(const [,dx,dz] of DIRS){ const nx=x+dx,nz=z+dz; if(!inb(nx,nz)) continue; const j=idx(nx,nz); if(!done[j]&&zone[j]===zn&&isSeen(j)){ done[j]=1; q.push(j); } } }
     if(c<6) continue; const n=tr(ZONE[zn].name), px=(sx/c+.5)*k, pz=(sz/c+.5)*k; mg.fillStyle='rgba(5,7,13,.8)'; mg.fillText(n,px+1,pz+1); mg.fillStyle='#e4ecf7'; mg.fillText(n,px,pz); }
+  const sq=storyNow(); if(sq&&mech.statue.done){ const [sx,sz]=storyStar(sq), cx=(sx+.5)*k, cz=(sz+.5)*k, r=12+Math.sin(t*3)*1.6;   // the story path's next point, seen or not
+    mg.fillStyle='#f0a558'; mg.shadowColor='#f0a558'; mg.shadowBlur=14; mg.beginPath();
+    for(let j=0;j<10;j++){ const a=-Math.PI/2+j*Math.PI/5, rr=j%2?r*.45:r; mg.lineTo(cx+Math.cos(a)*rr,cz+Math.sin(a)*rr); } mg.closePath(); mg.fill(); mg.shadowBlur=0;
+    mg.font='bold 15px '+mapFont; const lb=LANG==='en'?sq.E:sq.L; mg.fillStyle='rgba(5,7,13,.85)'; mg.fillText(lb,cx+1,cz-r-8); mg.fillStyle='#ffd9a8'; mg.fillText(lb,cx,cz-r-9); }
   const hx=hero.x/CS*k, hz=hero.z/CS*k, fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), r=11+Math.sin(t*5)*1.5;
   mg.fillStyle='#72e2d2'; mg.shadowColor='#72e2d2'; mg.shadowBlur=12; mg.beginPath(); mg.moveTo(hx+fx*r,hz+fz*r); mg.lineTo(hx-fx*r*.6+fz*r*.55,hz-fz*r*.6-fx*r*.55); mg.lineTo(hx-fx*r*.3,hz-fz*r*.3); mg.lineTo(hx-fx*r*.6-fz*r*.55,hz-fz*r*.6+fx*r*.55); mg.closePath(); mg.fill(); mg.shadowBlur=0; }
 function showMap(on){ $('mapPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('diaryPanel').hidden=true; $('razomPanel').hidden=true; $('friendsPanel').hidden=true; markSeen(); drawMap(time); } Snd.ui(); }
@@ -3601,7 +3678,8 @@ function outfitCheck(){ const n=outfitsOpen(); if(outfitN>=0&&n>outfitN&&state!=
 /* ================= together: гра разом ================= */
 /* «Гра разом»: up to four players walk one castle together. Each player keeps their own world; only wizards, spells and gestures travel.
    A host makes a six-character code, friends type it. Messages go over a road: 'code' runs over three public MQTT brokers at once
-   (the same three roads as the walkie-talkie in Вайбкет FM), 'loop' is the test road (window.__netOut / __netIn), and later 'gc' is Game Center.
+   (the same three roads as the walkie-talkie in Вайбкет FM), 'loop' is the test road (window.__netOut / __netIn), and 'gc' is a Game Center match in the Apple app (friends invited from
+   Game Center's own sheet; the app carries the strings and passes each sender's Game Center name, which then names their wizard).
    Everything on the road is encrypted with a key made from the code, in plain JS (crypto.subtle may be missing in the app's custom scheme).
    No free text ever travels: names are call signs built from our own word lists, and the only messages are positions, spells and three gestures. */
 const MQTT_SRC='https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js';   // the Apple app's build phase swaps this for its local copy
@@ -3642,7 +3720,7 @@ function validCs(c){ return Array.isArray(c)&&c.length===2&&(c[0]|0)===c[0]&&(c[
 function csName(c){ const a=RZ_ADJ[c[0]], n=RZ_NOUN[c[1]]; return LANG==='en'?tr(a[0])+' '+tr(n[0]):a[n[1]]+' '+n[0]; }
 function myCs(){ if(!validCs(S.cs)) rollCs(); return S.cs; }
 
-const net={st:'off',road:null,code:'',host:false,id:'',seq:0,key:null,topic:'',peers:new Map(),got:{},home:null,born:0,joinT:0,hiAcc:0,pAcc:0,lastP:'',hostId:'',msg:'',zapT:0,bolts:[],tags:{}};
+const net={st:'off',road:null,code:'',host:false,id:'',seq:0,key:null,topic:'',peers:new Map(),got:{},home:null,born:0,joinT:0,hiAcc:0,pAcc:0,lastP:'',hostId:'',msg:'',zapT:0,bolts:[],tags:{},gc:false,gcOk:false};
 function roadLoop(){ window.__netOut=window.__netOut||[]; window.__netIn=window.__netIn||[]; return {up:true,send(s){ window.__netOut.push(s); },poll(fn){ const q=window.__netIn; while(q.length) fn(q.shift()); },close(){}}; }
 function loadMqtt(cb){ if(window.mqtt) return cb(true); const s=document.createElement('script'); s.src=MQTT_SRC; s.onload=()=>cb(!!window.mqtt); s.onerror=()=>cb(false); document.head.appendChild(s); }
 function roadCode(topic){ const inbox=[], r={up:false,cl:[],closed:false,
@@ -3652,15 +3730,22 @@ function roadCode(topic){ const inbox=[], r={up:false,cl:[],closed:false,
   loadMqtt(ok=>{ if(!ok||r.closed) return; for(const b of BROKERS){ try{ const c=window.mqtt.connect(b.url,{clientId:'sutin_'+hex(rzRand(6)),clean:true,reconnectPeriod:4000,connectTimeout:8000,protocolVersion:4,username:b.u,password:b.p});
       c.on('connect',()=>{ r.up=true; c.subscribe(topic,{qos:0}); }); c.on('message',(tp,pl)=>{ if(inbox.length<400) inbox.push(typeof pl==='string'?pl:new TextDecoder().decode(pl)); }); c.on('error',()=>{}); r.cl.push(c); }catch(e){} } });
   return r; }
-function netOpen(code,host){ net.code=code; net.host=host; net.id=hex(rzRand(6)); net.seq=0; net.key=sha256(utf8('sutin.razom.v1|'+code)); net.topic='sutin/razom/v1/'+hex(sha256(utf8('topic|'+code))).slice(0,20);
-  net.road=window.__sutinNetRoad==='loop'?roadLoop():roadCode(net.topic); net.hiAcc=9; net.pAcc=0; net.lastP=''; net.msg=''; net.born=Date.now(); net.hostId=''; }
-function netSend(o){ if(!net.road) return; o.i=net.id; o.q=++net.seq; net.road.send(seal(net.key,JSON.stringify(o))); }
+/* the Game Center road: the app sends each string to the match (positions unreliably, everything else reliably) and calls
+   window.sutinNet.recv(string, senderName) with what arrives. With the test road the strings go through window.__netOut instead. */
+function roadGc(){ const inbox=[], loop=window.__sutinNetRoad==='loop', r={up:true,gc:true,inbox,
+    send(s,rel){ if(loop){ (window.__netOut=window.__netOut||[]).push(s); return; } toNative({type:'net',d:s,r:rel?1:0}); },
+    poll(fn){ while(inbox.length){ const m=inbox.shift(); fn(m[0],m[1]); } },
+    close(){ if(!loop) toNative({type:'netEnd'}); } };
+  return r; }
+function netOpen(code,host,road){ net.code=code; net.host=host; net.id=hex(rzRand(6)); net.seq=0; net.key=sha256(utf8('sutin.razom.v1|'+code)); net.topic='sutin/razom/v1/'+hex(sha256(utf8('topic|'+code))).slice(0,20);
+  net.road=road||(window.__sutinNetRoad==='loop'?roadLoop():roadCode(net.topic)); net.gc=!!(road&&road.gc); net.hiAcc=9; net.pAcc=0; net.lastP=''; net.msg=''; net.born=Date.now(); net.hostId=''; }
+function netSend(o){ if(!net.road) return; o.i=net.id; o.q=++net.seq; net.road.send(seal(net.key,JSON.stringify(o)),o.t!=='p'); }
 function hiMsg(){ return {t:'hi',cs:myCs(),o:S.outfit||0,h:net.host?1:0,x:+hero.x.toFixed(2),y:+hero.y.toFixed(2),z:+hero.z.toFixed(2),r:+hero.yaw.toFixed(2)}; }
 function netHost(){ if(net.st!=='off') return; netOpen(newCode(),true); net.st='on'; net.joinT=10; netSend(hiMsg()); Snd.reveal(2); buildRazom(); updRazomBtn(); }
 function netJoin(raw){ if(net.st!=='off') return; const code=cleanCode(raw); if(code.length!==6){ net.msg='Код має шість знаків.'; buildRazom(); Snd.ui(); return; }
   netOpen(code,false); net.st='join'; net.joinT=10; Snd.ui(); buildRazom(); updRazomBtn(); }
 function netLeave(why,quiet){ if(net.st==='off') return; const r=net.road; if(r){ try{ netSend({t:'b'}); }catch(e){} setTimeout(()=>r.close(),400); } net.road=null;
-  for(const p of net.peers.values()) dropPeer(p); net.peers.clear(); for(const b of net.bolts) scene.remove(b.s); net.bolts.length=0; net.st='off'; net.code=''; net.host=false;
+  for(const p of net.peers.values()) dropPeer(p); net.peers.clear(); for(const b of net.bolts) scene.remove(b.s); net.bolts.length=0; net.st='off'; net.code=''; net.host=false; net.gc=false;
   if(net.home){ placeHero(net.home.x,net.home.z,net.home.yaw); net.home=null; }
   net.msg=why||''; if(why&&!quiet) toast(why,5200); buildRazom(); updRazomBtn(); save(); }
 /* placing the hero: next to a friend, or back home. The spot must be open floor about as high as the friend stands */
@@ -3674,25 +3759,26 @@ function goHome(){ if(!net.home) return; placeHero(net.home.x,net.home.z,net.hom
 function nameTag(text,col){ const c=document.createElement('canvas'); c.width=512; c.height=96; const g=c.getContext('2d'); g.font='500 44px Georgia,serif'; g.textAlign='center'; g.textBaseline='middle';
   g.lineWidth=9; g.strokeStyle='rgba(5,7,13,.85)'; g.strokeText(text,256,48); g.fillStyle=col; g.fillText(text,256,48);
   const tx=new T.CanvasTexture(c); tx.encoding=T.sRGBEncoding; const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false})); s.scale.set(2.6,.49,1); return s; }
-function addPeer(id,m){ const g=new T.Group(); scene.add(g); const parts=wizardMesh(g), cs=validCs(m.cs)?m.cs:[0,0], name=csName(cs);
+function addPeer(id,m,gname){ const g=new T.Group(); scene.add(g); const parts=wizardMesh(g), cs=validCs(m.cs)?m.cs:[0,0], name=gname||csName(cs);
   const halo=glow(0xd8ff70,2.4,0), orbS=glow(0xcfe6ff,1.3,0), shS=glow(0x9fe8ff,1.8,0); scene.add(halo,orbS,shS);
-  const p={id,cs,name,host:!!m.h,g,parts,tag:null,o:-1,halo,orbS,shS,orbT:0,shT:0,last:time,pq:0,w:{x:m.x,y:m.y,z:m.z,yaw:m.r,speed:0,phase:0,castT:0,emo:null},tgt:{x:m.x,y:m.y,z:m.z,yaw:m.r,s:0},fx:{sc:1,l:0,rb:0}};
+  const p={id,cs,name,gname:gname||'',host:!!m.h,g,parts,tag:null,o:-1,halo,orbS,shS,orbT:0,shT:0,last:time,pq:0,w:{x:m.x,y:m.y,z:m.z,yaw:m.r,speed:0,phase:0,castT:0,emo:null},tgt:{x:m.x,y:m.y,z:m.z,yaw:m.r,s:0},fx:{sc:1,l:0,rb:0}};
   p.it=addIt({name,pos:new T.Vector3(m.x,m.y+1.2,m.z),range:9,w:1.5,cell:-1,peer:p,onHit(){ netSend({t:'z',to:p.id}); burst(p.w.x,p.w.y+1.3,p.w.z,0xffe9a0,26,2.4,.7,-.3); Snd.reveal(4); }});
   dressPeer(p,(m.o|0)>=0&&(m.o|0)<OUTFITS.length?m.o|0:0); net.peers.set(id,p); return p; }
 function dressPeer(p,o){ const f=OUTFITS[o]; p.o=o; p.parts.cloakM.color.setHex(f.cloak); p.parts.trimM.color.setHex(f.trim); p.parts.tg.material.color.setHex(f.wand);
   if(p.tag){ scene.remove(p.tag); p.tag.material.map.dispose(); } p.tag=nameTag(p.name,'#'+f.wand.toString(16).padStart(6,'0')); scene.add(p.tag); }
 function refreshPeer(p,m){ const o=(m.o|0)>=0&&(m.o|0)<OUTFITS.length?m.o|0:0, cs=validCs(m.cs)?m.cs:p.cs; if(o===p.o&&cs[0]===p.cs[0]&&cs[1]===p.cs[1]) return;
-  p.cs=cs; p.name=csName(cs); p.it.name=p.name; dressPeer(p,o); buildRazom(); }
+  p.cs=cs; p.name=p.gname||csName(cs); p.it.name=p.name; dressPeer(p,o); buildRazom(); }
 function dropPeer(p){ scene.remove(p.g,p.parts.sh,p.tag,p.halo,p.orbS,p.shS); const i=interactables.indexOf(p.it); if(i>=0) interactables.splice(i,1); if(target===p.it) target=null; }
 function okNum(v,lim){ return typeof v==='number'&&isFinite(v)&&Math.abs(v)<(lim||1e4); }
-function netRecv(s){ if(typeof s!=='string'||s.length>2000) return; const m=unseal(net.key,s); if(!m||typeof m!=='object'||typeof m.i!=='string'||m.i===net.id||m.i.length>16) return;
+function netRecv(s,gname){ if(typeof s!=='string'||s.length>2000) return; gname=net.gc&&typeof gname==='string'?gname.slice(0,40):''; const m=unseal(net.key,s); if(!m||typeof m!=='object'||typeof m.i!=='string'||m.i===net.id||m.i.length>16) return;
   if(m.t==='full'){ if(m.to===net.id&&net.st!=='off'&&!net.host) netLeave(m.old?'Цей код уже старий. Попроси в друга новий.':'У цій грі вже четверо. Спробуй інший код.'); return; }
   let p=net.peers.get(m.i);
   if(m.t==='hi'){ if(!okNum(m.x)||!okNum(m.y)||!okNum(m.z)||!okNum(m.r)) return;
     if(!p){ if(net.st==='join'&&!m.h) return;   // a guest waits for the host before meeting anyone else
-      if(net.host&&(net.peers.size>=RZ_MAX-1||Date.now()-net.born>RZ_LIFE*1000)){ netSend({t:'full',to:m.i,old:Date.now()-net.born>RZ_LIFE*1000?1:0}); return; }
+      const old=!net.gc&&Date.now()-net.born>RZ_LIFE*1000;   // a Game Center match has no code to grow old
+      if(net.host&&(net.peers.size>=RZ_MAX-1||old)){ netSend({t:'full',to:m.i,old:old?1:0}); return; }
       if(net.peers.size>=RZ_MAX-1) return;
-      p=addPeer(m.i,m); if(net.st==='join'&&m.h){ net.st='on'; net.hostId=m.i; standBy(p); toast(tr('Ти в грі разом із ')+p.name+tr(touchOn?'. Кнопки праворуч угорі: помахати, вклонитися, сердечко.':'. Клавіші 1, 2 і 3: помахати, вклонитися, сердечко.'),6500); }
+      p=addPeer(m.i,m,gname); noteTogether(); if(net.st==='join'&&m.h){ net.st='on'; net.hostId=m.i; standBy(p); toast(tr('Ти в грі разом із ')+p.name+tr(touchOn?'. Кнопки праворуч угорі: помахати, вклонитися, сердечко.':'. Клавіші 1, 2 і 3: помахати, вклонитися, сердечко.'),6500); }
       else { toast(p.name+tr(' тепер у замку.'),4200); Snd.reveal(5); }
       netSend(hiMsg()); buildRazom(); updRazomBtn(); }
     else refreshPeer(p,m); if(m.h) net.hostId=m.i; p.last=time; return; }
@@ -3711,6 +3797,18 @@ function netRecv(s){ if(typeof s!=='string'||s.length>2000) return; const m=unse
     if(m.to===net.id||p.id===net.hostId){ netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); return; }
     dropPeer(p); net.peers.delete(p.id); toast(tr('До зустрічі, ')+p.name+'!',3600); buildRazom(); updRazomBtn(); } }
 const zapGlow=glow(0xffe9a0,2.6,0); scene.add(zapGlow);
+/* the most wizards ever together, for the two Game Center achievements («Прогулянка вдвох», «Четверо вогників») */
+function noteTogether(){ const n=Math.min(RZ_MAX,net.peers.size+1); if(n>(S.rzBest|0)){ S.rzBest=n; save(); } }
+/* the Apple app's side of the Game Center road. open: a match is ready (host: this player sent the invitation);
+   recv: a string from the match with the sender's Game Center name; end: the match is over. sutinNetGC: the invite button may show */
+window.sutinNet={
+  open(o){ if(net.st!=='off') netLeave('',true); const host=!!(o&&o.host); netOpen('GAMECENTER',host,roadGc());
+    if(host){ net.st='on'; net.joinT=0; netSend(hiMsg()); } else { net.st='join'; net.joinT=25; }
+    Snd.reveal(2); buildRazom(); updRazomBtn(); },
+  recv(s,name){ if(net.road&&net.road.gc&&typeof s==='string'&&net.road.inbox.length<400) net.road.inbox.push([s,name]); },
+  end(){ if(net.road&&net.road.gc) netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); } };
+window.sutinNetGC=ok=>{ net.gcOk=!!ok; if(!$('razomPanel').hidden) buildRazom(); };
+function inviteGC(){ net.msg='Обери друзів у вікні Game Center. Хто прийме запрошення, прийде до тебе в замок.'; toNative({type:'netGC'}); Snd.ui(); buildRazom(); }
 /* gestures: the hero's own and a friend's share animWizard; a heart also floats up in pink sparks */
 function emote(w,k,p){ w.emo={k,t:EMOTES[k].dur,dur:EMOTES[k].dur}; if(k===2){ for(let i=0;i<14;i++){ const a=i/14*TAU; spawnP(w.x+Math.sin(a)*.25,w.y+2+Math.cos(a)*.2,w.z,Math.sin(a)*.3,.9,0,1.3,0xff8ad8,-.1); } Snd.note(79,.08); setTimeout(()=>Snd.note(84,.08),140); }
   else if(k===0) Snd.note(76,.06); else Snd.note(67,.06); }
@@ -3723,7 +3821,7 @@ function netTick(t,dt){ if(net.zapT>0) net.zapT-=dt; zapGlow.position.set(hero.x
   if(net.st==='off') return;
   if(net.road) net.road.poll(netRecv); if(net.st==='off') return;
   if(net.joinT>0){ net.joinT-=dt; if(net.joinT<=0){ if(!net.road.up){ netLeave('Не вдалося вийти на зв’язок. Перевір інтернет або спробуй застосунок «Замок Сутінь».'); return; }
-    if(net.st==='join'){ netLeave('Друга з таким кодом не видно. Перевір код або попроси новий.'); return; } } }
+    if(net.st==='join'){ netLeave(net.gc?'Друг із Game Center не відповів. Спробуйте ще раз.':'Друга з таким кодом не видно. Перевір код або попроси новий.'); return; } } }
   net.hiAcc+=dt; if(net.hiAcc>=4&&net.road.up){ net.hiAcc=0; netSend(hiMsg()); }
   if(net.st==='on'&&net.peers.size){ net.pAcc+=dt; const pm={t:'p',x:+hero.x.toFixed(2),y:+hero.y.toFixed(2),z:+hero.z.toFixed(2),r:+hero.yaw.toFixed(2),s:+hero.speed.toFixed(1),sc:+hg.scale.x.toFixed(2),l:potFx.light?1:0,rb:potFx.rainbow?1:0}, key=JSON.stringify(pm);
     if((key!==net.lastP&&net.pAcc>=.1)||net.pAcc>=1){ net.pAcc=0; net.lastP=key; netSend(pm); } }
@@ -3746,6 +3844,7 @@ function buildRazom(){ const B=$('rzBody'); if(!B) return; const keep=document.a
   const me=document.createElement('div'); me.className='rzRow'; const mt=document.createElement('span'); mt.textContent=tr('Твій позивний: '); const mb=document.createElement('b'); mb.id='rzCsV'; mb.textContent=csName(myCs()); mt.append(mb); me.append(mt);
   me.append(rzBtn('Інший позивний','rzCs',()=>{ rollCs(); Snd.reveal(0); buildRazom(); save(); if(net.st!=='off') netSend(hiMsg()); })); B.append(me);
   if(net.st==='off'){
+    if(net.gcOk&&(nativeBridge||window.__sutinNetRoad==='loop')) B.append(rzBtn('Покликати друга з Game Center','rzGC',inviteGC));
     B.append(rzBtn('Мій код','rzHost',netHost));
     const row=document.createElement('div'); row.className='rzRow'; const lb=document.createElement('label'); lb.htmlFor='rzCode'; lb.textContent=tr('Код друга');
     const inp=document.createElement('input'); inp.id='rzCode'; inp.type='text'; inp.maxLength=6; inp.autocomplete='off'; inp.spellcheck=false; inp.setAttribute('autocapitalize','characters'); inp.setAttribute('autocorrect','off'); inp.placeholder='ABC234';
@@ -3754,10 +3853,10 @@ function buildRazom(){ const B=$('rzBody'); if(!B) return; const keep=document.a
       if(!e.ctrlKey&&!e.metaKey&&!e.altKey){ const ch=/^Key[A-Z]$/.test(c)?c.slice(3):/^Digit\d$/.test(c)?c.slice(5):/^Numpad\d$/.test(c)?c.slice(6):''; if(ch){ e.preventDefault(); if(inp.value.length<6) inp.value=cleanCode(inp.value+ch); } } });
     inp.addEventListener('input',()=>{ const v=cleanCode(inp.value); if(v!==inp.value) inp.value=v; });
     row.append(lb,inp,rzBtn('Увійти','rzJoin',()=>netJoin(inp.value))); B.append(row); }
-  else if(net.st==='join'){ B.append(rzP(tr('Шукаю друга за кодом ')+net.code+'…','rzMsg')); B.append(rzBtn('Скасувати','rzLeave',()=>netLeave(''))); }
+  else if(net.st==='join'){ B.append(rzP(net.gc?tr('Чекаю на друга з Game Center…'):tr('Шукаю друга за кодом ')+net.code+'…','rzMsg')); B.append(rzBtn('Скасувати','rzLeave',()=>netLeave(''))); }
   else {
-    if(net.host){ const c=document.createElement('p'); c.className='rzCode'; c.append(tr('Твій код: ')); const b=document.createElement('b'); b.id='rzCodeV'; b.textContent=net.code; c.append(b); B.append(c, rzP(tr('Скажи його другові: друг вводить код у своїй грі, у «Грі разом».'),'note')); }
-    if(!net.peers.size) B.append(rzP(tr('Поки що тут тільки ти. Друзі з’являться, щойно введуть код.'),'note'));
+    if(net.host&&!net.gc){ const c=document.createElement('p'); c.className='rzCode'; c.append(tr('Твій код: ')); const b=document.createElement('b'); b.id='rzCodeV'; b.textContent=net.code; c.append(b); B.append(c, rzP(tr('Скажи його другові: друг вводить код у своїй грі, у «Грі разом».'),'note')); }
+    if(!net.peers.size) B.append(rzP(tr(net.gc?'Поки що тут тільки ти. Друзі з’являться, щойно приймуть запрошення.':'Поки що тут тільки ти. Друзі з’являться, щойно введуть код.'),'note'));
     else { B.append(rzP(tr('У замку разом:'),'rzHead')); for(const p of net.peers.values()){ const r=document.createElement('div'); r.className='rzRow rzPeer'; const n=document.createElement('span'); n.textContent=p.name; r.append(n,rzBtn('Стати поруч','',()=>{ standBy(p); buildRazom(); setPaused(false); }));
       if(net.host) r.append(rzBtn('Попрощатися','',()=>{ netSend({t:'b',to:p.id}); dropPeer(p); net.peers.delete(p.id); buildRazom(); updRazomBtn(); })); B.append(r); } }
     if(net.home) B.append(rzBtn('Повернутися на своє місце','rzHome',()=>{ goHome(); }));
@@ -3810,8 +3909,50 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Трав’яний город',[['scare','Знайомство з Гарбузиком'],['herb0','М’ята'],['herb1','Чебрець'],['herb2','Ромашка'],['herb3','Лаванда'],['herb4','Шавлія'],['herb5','Меліса']]],
   ['Обсерваторія',[['star1','Сузір’я «Ключ»'],['star2','Сузір’я «Човен»'],['star3','Сузір’я «Лелека»'],['meteor','Зорепад']]],
   ['Зимова ніч',[['ps0','Зірочка в холі'],['ps1','Зірочка в бібліотеці'],['ps2','Зірочка в коридорі'],['ps3','Зірочка в коморі'],['ps4','Зірочка в темряві жаровень'],['ps5','Зірочка в темряві дворика'],['ps6','Зірочка в темряві кабінету']]]];
+/* ================= «Шлях учня»: the central story path =================
+   Eight points А–Є lead a newcomer through the key mechanics to the gazebo on the Moon Lake (spec 2026-12-12-shliakh-uchnia).
+   Progress is read from the mechs themselves, only storyEnd is new, so old saves count whatever they already did. The current
+   point is the first unfinished one. The goal line under the room name, the journal page, the map star, the statue and the owl
+   all read storyNow(); trigger() calls storyStep() on every live trigger, and the founder names the next point. */
+const STORY=[
+  {L:'А',E:'A',id:'statue',room:'Головний хол',goal:'запали Іскрою ліхтар у руках статуї засновниці',how:'Статуя стоїть на північному боці холу, під галереєю.'},
+  {L:'Б',E:'B',id:'learn',room:'Клас заклять',goal:'вивчи «Сяйво» в Северини Імли',how:'Двері в західній стіні Західного коридору.',next:'Світло вже слухається тебе. Тепер навчись захищатися: Дуельний клуб у Східному коридорі.'},
+  {L:'В',E:'C',id:'shieldLearn',room:'Дуельний клуб',goal:'вивчи «Щит»',how:'Двері в східній стіні Східного коридору.',next:'Щит тримає. Тепер знайди друга: в Оранжереї спить лисичка, двері на півдні Дворика.'},
+  {L:'Г',E:'D',id:'fox',room:'Оранжерея',goal:'розбуди лисичку Жарівку',how:'Двері в південній стіні Дворика. Лисичка спить у кутку.',next:'Удвох веселіше. Далі Зіллярня: звари Легкокрок, дорога буде довга.'},
+  {L:'Ґ',E:'E',id:'pot1',room:'Зіллярня',goal:'звари Легкокрок із моху й м’яти',how:'З Комори двері ведуть у Музичну кімнату, а з неї південні двері в Зіллярню.',next:'Ноги самі біжать, саме вчасно. Головна брама холу веде в нічний сад.'},
+  {L:'Д',E:'F',id:'owl',room:'Нічний сад',goal:'познайомся із совою Ухною',how:'Головна брама в південній стіні холу. Сова сидить у саду.',next:'Ухна знає сад. А тобі на Місячне озеро: підніми місток до альтанки.'},
+  {L:'Е',E:'G',id:'bridgeAll',room:'Місячне озеро',goal:'підніми місток до альтанки',how:'Озеро на південь від саду. Три важелі на березі піднімають дошки.',next:'Місток готовий. Перейди на острів і засвіти ліхтар в альтанці.'},
+  {L:'Є',E:'H',id:'storyEnd',room:'Альтанка',goal:'засвіти Іскрою ліхтар в альтанці',how:'Місток веде з берега на острів з альтанкою.'}];
+const STORY_HELLO=['Дякую за вогник. Я Орина Сутінкова, засновниця цієї школи.',
+  'Цієї ночі Свято першого вогню. Щороку новий учень проносить вогник крізь замок до альтанки на Місячному озері.',
+  'Цього року цей учень ти. Почни з Класу заклять: двері в західній стіні Західного коридору. Мета світитиме вгорі, під назвою кімнати.'];
+const STORY_BYE=['Ось він, перший вогонь цієї ночі. Ти проніс його крізь увесь замок.',
+  'Колись я запалила ліхтар, щоб у тумані ніхто не губився. Тепер ти теж так умієш.',
+  'Свято твоє, учню. А замок і далі відкритий: гуляй, де хочеш.'];
+function storyNow(){ return STORY.find(q=>!mech[q.id].done)||null; }
+function storyLabel(q){ return (LANG==='en'?q.E:q.L)+'. '+tr(q.room); }
+/** Run fn as soon as nothing else holds the screen (a talk, a rune, the pause). */
+function whenFree(fn,n){ n=n||0; if(state==='play'||n>40) fn(); else setTimeout(()=>whenFree(fn,n+1),700); }
+function updGoal(){ const el=$('goal'), q=storyNow(), on=!!(S.goal&&mech.statue.done&&q); el.hidden=!on; if(!on) return;
+  el.textContent=''; const b=document.createElement('b'); b.textContent=tr('Шлях учня')+' · '; el.append(b,storyLabel(q)+': '+tr(q.goal)); }
+function goalLabel(){ $('mGoalV').textContent=tr(S.goal?'так':'ні'); }
+function storyStep(id){ updGoal(); const k=STORY.findIndex(q=>q.id===id); if(k<0||!STORY[k].next) return;
+  if(!STORY.slice(0,k).every(q=>mech[q.id].done)) return;   // only the point the player is on gets the founder's word
+  setTimeout(()=>whenFree(()=>toast(tr('Орина: «')+tr(STORY[k].next)+tr('»'),7000)),4600); }
+/** The lit statue answers a Spark with the current goal. */
+function storyRemind(){ const q=storyNow(); burst(statue.position.x+.52,2.3,statue.position.z+.62,0xffd890,14,1.2,.5,0); Snd.note(69,.08);
+  say('Орина Сутінкова',q?[tr('Твоя точка зараз: ')+storyLabel(q)+'.',tr('Що зробити: ')+tr(q.goal)+'.',tr(q.how)]:['Шлях пройдено, учню. Свято першого вогню твоє, і замок теж.']); }
+/** Cell of the door or spot that leads to the current point, for the map star; it follows the hero outdoors and into the music room. */
+function storyStar(q){ const hz=zone[idx(cellOf(hero.x),cellOf(hero.z))], out=hz>=31&&hz<=34;
+  switch(q.id){ case 'statue': return [20,12]; case 'learn': return [4,16]; case 'shieldLearn': return [37,16]; case 'fox': return [6,27];
+    case 'pot1': return hz===40?[46,35]:hz===25?[47,28]:[37,20]; case 'owl': return out?[40,60]:[20,20];
+    case 'bridgeAll': return out?[46,72]:[20,20]; default: return out?[46,78]:[20,20]; } }
 function showDiary(on){ $('diaryPanel').hidden=!on; if(on){ $('cardsPanel').hidden=true; $('mapPanel').hidden=true; $('razomPanel').hidden=true; $('friendsPanel').hidden=true; buildDiary(); } Snd.ui(); }
 function buildDiary(){ const L=$('diaryList'); L.textContent='';
+  { const got=STORY.filter(q=>mech[q.id].done), cur=storyNow(), d=document.createElement('section'); d.className='dy story'+(cur?'':' full');
+    const h=document.createElement('h4'); h.textContent=tr('Шлях учня'); const sp=document.createElement('span'); sp.textContent=got.length+' / '+STORY.length; h.append(sp); d.append(h); const ul=document.createElement('ul');
+    for(const q of got){ const li=document.createElement('li'); li.className='ok'; li.textContent=storyLabel(q); ul.append(li); }
+    const li=document.createElement('li'); li.textContent=cur?tr('Зараз ')+storyLabel(cur)+': '+tr(cur.goal)+'. '+tr(cur.how):tr('Свято першого вогню твоє.'); ul.append(li); d.append(ul); L.append(d); }
   for(const [area,items] of DIARY){ const got=items.filter(([id])=>mech[id]&&mech[id].done), d=document.createElement('section'); d.className='dy'+(got.length===items.length?' full':'');
     const h=document.createElement('h4'); h.textContent=tr(area); const sp=document.createElement('span'); sp.textContent=got.length+' / '+items.length; h.append(sp); d.append(h); const ul=document.createElement('ul');
     for(const [,text] of got){ const li=document.createElement('li'); li.className='ok'; li.textContent=tr(text); ul.append(li); }
@@ -3819,6 +3960,7 @@ function buildDiary(){ const L=$('diaryList'); L.textContent='';
     d.append(ul); L.append(d); } }
 function modeLabel(){ $('mModeV').textContent=tr(S.mode==='classic'?'класичне':'відносно камери'); }
 $('mMode').addEventListener('click',()=>{ S.modePicked=true; S.mode=S.mode==='classic'?'relative':'classic'; if(S.mode==='relative'){ cam.yaw+=cam.off; cam.off=0; } modeLabel(); Snd.ui(); save(); });
+$('mGoal').addEventListener('click',()=>{ S.goal=!S.goal; goalLabel(); updGoal(); Snd.ui(); save(); });
 $('vMusic').addEventListener('input',e=>{ Snd.setVol('music',e.target.value/100); save(); });
 $('vSfx').addEventListener('input',e=>{ Snd.setVol('sfx',e.target.value/100); Snd.ui(); save(); });
 $('mFull').addEventListener('click',()=>{ try{ if(document.fullscreenElement){ document.exitFullscreen(); } else { const p=document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>toast('Сторінка не дозволила повний екран.')); } }catch(e){} });
@@ -3830,7 +3972,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,goal:S.goal}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -3843,7 +3985,8 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
     if(d.modePicked) S.modePicked=true;
-    if(validCs(d.cs)) S.cs=d.cs;
+    if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0);
+    if(d.goal===false) S.goal=false;
     if(typeof d.seen==='string') seenLoad(d.seen);
     if(d.outfit>0&&d.outfit<OUTFITS.length&&(d.sparks|0)>=OUTFITS[d.outfit].need) wearOutfit(d.outfit|0);
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
@@ -3924,7 +4067,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
-  applySave(d); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
+  applySave(d); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); storyReady=true; goalLabel(); updGoal(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); nativeProgress(); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
 /* ================= decor pass: світло й оздоби в кожній кімнаті ================= */
 /* One deterministic pass after every room is built. It walks each zone's free wall slots (WALLUSED marks faces already
