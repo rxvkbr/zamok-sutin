@@ -651,6 +651,31 @@ async function clockTower() {
   check('двері вежі ведуть на ковзанку', (await zoneNow()) === 27);
 }
 
+// ---------- Нутро вежі: стрибки по виступах угору ----------
+async function towerClimb() {
+  await tp(35, 31, N); await cast('Двері нагору'); await waitState('play', 5); await gw(0.5);
+  check('герой у нутрі вежі', (await zoneNow()) === 41);
+  await tp(91, 68, W);
+  check('поруч із першим виступом немає цілі', !(await g(() => window.__g.target)));
+  await page.keyboard.down('KeyW'); await page.keyboard.press('Space'); await gw(0.15);
+  check('пробіл без цілі стрибає', await g(() => window.__g.hero.air && window.__g.hero.vy > 0));
+  await gw(0.9); await page.keyboard.up('KeyW'); await gw(0.4);
+  const h1 = await g(() => { const G = window.__g; return { y: G.hero.y, cx: Math.floor(G.hero.x / 2), air: G.hero.air }; });
+  check('стрибок виносить на перший виступ', !h1.air && h1.y > 0.8 && h1.cx === 90, JSON.stringify(h1));
+  const TWR = [[89, 68], [88, 68], [88, 67], [88, 66], [88, 64], [88, 63], [88, 61], [88, 60], [89, 60], [91, 60], [92, 60], [95, 60], [96, 60], [96, 61], [96, 63], [96, 64], [96, 65]];
+  for (const [cx, cz] of TWR) { await tp(cx, cz, N); await gw(0.15); }
+  check('шестерні на виступах світяться', await has('twr1') && await has('twr2') && await has('twr3') && await has('twrTop'));
+  await snap('44-tower-top');
+  await grabCard(42, 96, 66);
+  check('картка 42: вершина вежі', await hasCard(42));
+  await tp(92, 66, N); await gw(0.3);
+  check('герой знову внизу', (await g(() => window.__g.hero.y)) < 0.5);
+  await cast('Дзвоник-підйомник'); await page.waitForTimeout(600); await waitState('play', 5); await gw(0.5);
+  check('дзвоник піднімає до засвіченої шестерні', (await g(() => window.__g.hero.y)) > 15);
+  await tp(94, 67, S); await cast('До годинника'); await waitState('play', 5); await gw(0.5);
+  check('двері з вежі ведуть до годинника', (await zoneNow()) === 28);
+}
+
 async function lanternHall() {
   await tp(43, 19, N); await cast('Зала ліхтариків'); await waitState('play', 5); await gw(0.5);
   check('герой у Залі ліхтариків', (await zoneNow()) === 29);
@@ -1068,6 +1093,7 @@ try {
   await hideSeek();
   await rink();
   await clockTower();
+  await towerClimb();
   await lanternHall();
   await fireflies();
   await potions();
