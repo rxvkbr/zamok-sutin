@@ -805,8 +805,9 @@ async function together() {
   const gB = (fn, arg) => pb.evaluate(fn, arg);
   const gwB = async sec => { const t0 = await gB(() => window.__g.time); for (let i = 0, n = Math.max(900, sec * 60); i < n; i++) { await pb.waitForTimeout(80); if ((await gB(() => window.__g.time)) >= t0 + sec) return; } throw new Error('ігровий час B не рухається'); };
   const until = async (fn, what) => { for (let i = 0; i < 300; i++) { if (await fn()) return true; await page.waitForTimeout(100); } console.log('      не дочекався: ' + what); return false; };
-  await pb.goto(pathToFileURL(path.join(root, 'index.html')).href); await pb.waitForTimeout(1200);
-  await pb.click('#btnStart'); await gwB(0.5);
+  // Перша сторінка весь час малює кадри, тож на повільному програмному WebGL (Windows CI) друга вантажиться довше за стандартні 30 с.
+  await pb.goto(pathToFileURL(path.join(root, 'index.html')).href, { timeout: 180000 }); await pb.waitForTimeout(1200);
+  await pb.click('#btnStart', { timeout: 120000 }); await gwB(0.5);
   await g(() => { window.__sutinNetRoad = 'loop'; });
   let pumping = true, wire = '';
   const pump = (async () => { while (pumping) { try {
