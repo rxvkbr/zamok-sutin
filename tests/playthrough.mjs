@@ -938,6 +938,7 @@ async function together() {
     await tp(22, 17, S);
     await g(() => window.__g.netHost());
     const botCode = await g(() => window.__g.net.code);
+    await pb.goto('about:blank');   // та сама адреса з новим #bot не перезавантажує сторінку, тож спершу йдемо геть
     await pb.goto(pathToFileURL(path.join(root, 'index.html')).href + '#bot=' + botCode, { timeout: 180000 }); await pb.waitForTimeout(1200);
     await pb.click('#btnStart', { timeout: 120000 }); await gwB(0.5);
     check('бот-друг сам заходить за кодом', await until(() => gB(() => window.__g.BOT && window.__g.net.st === 'on'), 'бот у грі'));
