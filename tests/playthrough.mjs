@@ -790,6 +790,29 @@ async function grounds() {
   check('двері саду ведуть назад у хол', (await zoneNow()) === 2);
 }
 
+// ---------- Ніч і світанок: циферблат вежі, пташка, роса й метелик ----------
+async function dawnNight() {
+  const day = () => g(() => window.__sutinDay.k);
+  await tp(37, 33, E); await cast('Циферблат');
+  for (let t = 0; t < 50 && (await day()) < 1; t++) await page.waitForTimeout(100);
+  check('циферблат кличе світанок', (await has('dawn')) && (await day()) === 1, String(await day()));
+  check('світанок збережено окремим ключем', (await g(() => localStorage.getItem('sutin.daytime.v1'))) === 'dawn');
+  await tp(48, 65, S); await gw(0.4); await snap('62-dawn-garden');
+  await cast('Рання пташка'); await gw(0.4);
+  check('рання пташка співає на світанку', await has('dawnBird'));
+  await tp(68, 61, N); await cast('Павутинка'); await gw(0.4);
+  check('роса на павутинці видна на світанку', await has('dawnDew'));
+  await tp(41, 64, N); await gw(0.4);
+  check('метелика на світанку немає', (await g(() => window.__g.target && window.__g.target.name)) !== 'Місячний метелик');
+  await tp(37, 33, E); await cast('Циферблат');
+  for (let t = 0; t < 50 && (await day()) > 0; t++) await page.waitForTimeout(100);
+  check('циферблат повертає ніч', (await day()) === 0 && (await g(() => localStorage.getItem('sutin.daytime.v1'))) === 'night');
+  await tp(41, 64, N); await gw(0.4); await cast('Місячний метелик'); await gw(0.4);
+  check('місячний метелик прилітає вночі після першого світанку', await has('nightMoth'));
+  await tp(48, 65, S); await gw(0.4);
+  check('уночі пташки немає', (await g(() => window.__g.target && window.__g.target.name)) !== 'Рання пташка');
+}
+
 // ---------- пауза і збереження ----------
 // ---------- гра разом: два гравці через тестову дорогу ----------
 // Другий гравець живе в окремому контексті браузера (своє збереження). Повідомлення між сторінками носить сам тест:
@@ -966,7 +989,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує двадцять вісім розділів', (await page.locator('#diaryList .dy').count()) === 28);
+  check('щоденник показує двадцять дев’ять розділів', (await page.locator('#diaryList .dy').count()) === 29);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -1022,6 +1045,7 @@ try {
   await potions();
   await portraits();
   await grounds();
+  await dawnNight();
   await together();
   await escAndMusic();
   await pauseAndSave();
