@@ -1398,7 +1398,8 @@ const Snd=(function(){
     if(spellStyle==='glass'){ glass(m+12,t,.05,.9); return; }
     if(spellStyle==='chime'){ for(const [r,v,d] of [[1,.04,1],[2.76,.014,.5],[5.4,.006,.3]]) tone({f:mtof(m)*r,t,dur:.005,a:.003,rel:d,vol:v,dest:sfxG}); return; }
     pluck(m,t,.08); glass(m+12,t+.02,.014,.8); }
-  function scheduleBar(b,t0){ const k=b%4, second=(b%8)>=4, o=OST[k];
+  let sess=0; const bars=[], gone=new Set();   // які такти меню ще звучать і з якого заходу в меню вони
+  function scheduleBar(b,t0){ const k=b%4, second=(b%8)>=4, o=OST[k]; bars.push({end:t0+BAR+2.5,sess}); if(bars.length>16) bars.shift();
     for(let i=0;i<10;i++){ const t=t0+i*E8, acc=i===0?1:(i%2===0?.72:.48); box(o[i],t,.22*acc,menuG); if(second&&(i===0||i===4||i===6)) box(o[i]+12,t+.01,.085,menuG); }
     pad(PAD[k],t0,BAR+.5,second?.042:.03); sub(BASS[k],t0,BAR);
     if(k===0||k===2) thump(t0,k===0?.2:.12);
@@ -1409,7 +1410,7 @@ const Snd=(function(){
     if(menuOn){ while(nextBar<now+.6){ scheduleBar(bar,nextBar); nextBar+=BAR; bar++; } }
     if(aNext<now-2) aNext=now+.1;   // після паузи вкладки не доганяємо пропущене
     while(aNext<now+.6){ if(!menuOn) ambStep(aNext); aNext+=ASTEP; } }
-  function menu(on){ if(!ctx) return; const t=ctx.currentTime; if(on&&!menuOn){ menuOn=true; bar=0; nextBar=t+.12; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(1,t,.2); ambG.gain.setTargetAtTime(0,t,.5); } else if(!on&&menuOn){ menuOn=false; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(0,t,.22); ambG.gain.setTargetAtTime(1,t,1.4); aStep=0; aRun=0; } }
+  function menu(on){ if(!ctx) return; const t=ctx.currentTime; if(on&&!menuOn){ menuOn=true; sess++; bar=0; nextBar=t+.12; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(1,t,.2); ambG.gain.setTargetAtTime(0,t,.5); } else if(!on&&menuOn){ menuOn=false; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(0,t,.22); ambG.gain.setTargetAtTime(1,t,1.4); aStep=0; aRun=0; } }
   function setVol(kind,v){ vol[kind]=v; if(!ctx) return; (kind==='music'?musicG:sfxG).gain.setTargetAtTime(v,ctx.currentTime,.04); }
   function setOpen(open){ aOpen=!!open; }
   function mute(){ muted=!muted; if(ctx) master.gain.setTargetAtTime(muted?0:.9,ctx.currentTime,.03); return muted; }
@@ -1418,6 +1419,7 @@ const Snd=(function(){
   function fresh(){ const old=ctx, wasMenu=menuOn; ctx=null; menuOn=false; clearInterval(timer); try{ if(old) old.close().catch(()=>{}); }catch(e){}
     if(!init()) return; if(muted) master.gain.value=0; if(wasMenu) menu(true); if(ctx.state!=='running') ctx.resume().catch(()=>{}); }
   return {init,menu,setVol,setOpen,mute,vol,
+    stats(){ const now=ctx?ctx.currentTime:0; return {running:!!ctx&&ctx.state==='running',menu:menuOn,stray:bars.filter(b=>b.end>now&&b.sess!==sess&&!gone.has(b.sess)).length}; },   // для автотесту: такти з попередніх заходів у меню, які ще чути
     suspend(){ hidden=true; if(ctx&&ctx.state==='running') ctx.suspend(); },
     resume(gesture){ if(!ctx) return;
       if(hidden&&!gesture){ hidden=false; if(apple){ fresh(); return; } }   // iOS після згортання часто лишає старий контекст німим, хоч той і каже «running»: будуємо звук заново
@@ -3996,7 +3998,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
+window.__g={Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 if(hotApi&&hotApi.ready) hotApi.ready(start); else start((hotApi&&hotApi.data)||{});

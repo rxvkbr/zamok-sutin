@@ -917,6 +917,32 @@ async function touchScreen() {
   await tp_.close();
 }
 
+async function escAndMusic() {
+  const st = () => g(() => window.__g.state);
+  if ((await st()) !== 'play') await g(() => window.__g.setPaused(false));
+  // повний екран у безголовому браузері не вмикається, тож підставляємо його: сторінка бачить fullscreenElement, а exitFullscreen рахує виходи
+  await g(() => { window.__fsEl = document.documentElement; window.__fsExits = 0;
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => window.__fsEl });
+    document.exitFullscreen = () => { window.__fsExits++; window.__fsEl = null; document.dispatchEvent(new Event('fullscreenchange')); return Promise.resolve(); }; });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  check('Esc у повному екрані лише виходить із нього, меню не відкриває', (await st()) === 'play' && (await g(() => window.__fsExits)) === 1, await st());
+  // Safari може вийти з повного екрана сам і лише потім віддати Esc сторінці
+  await g(() => { window.__fsEl = document.documentElement; document.dispatchEvent(new Event('fullscreenchange')); window.__fsEl = null; document.dispatchEvent(new Event('fullscreenchange')); });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+  check('Esc одразу після виходу з повного екрана меню не відкриває', (await st()) === 'play', await st());
+  await g(() => { delete document.fullscreenElement; delete document.exitFullscreen; });
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('без повного екрана Esc ставить на паузу', (await st()) === 'pause', await st());
+  // Esc швидко раз за разом: музика меню не має накладатися сама на себе
+  for (let i = 0; i < 6; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+  await page.waitForTimeout(1500);
+  const s = await g(() => window.__g.Snd.stats());
+  check('після частих Esc музика меню грає одна', s.running && s.menu && s.stray === 0, JSON.stringify(s));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('Esc знову повертає в гру', (await st()) === 'play', await st());
+}
+
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
@@ -997,6 +1023,7 @@ try {
   await portraits();
   await grounds();
   await together();
+  await escAndMusic();
   await pauseAndSave();
   await touchScreen();
 } catch (e) {
