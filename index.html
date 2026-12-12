@@ -3841,9 +3841,9 @@ function duelScore(p){ const d=duelOf(p); duelShow(p); if(d.me<DUEL_TO&&d.them<D
   toast(tr(d.me>d.them?'Чудова дуель, і перемога твоя! Рахунок ':'Чудова дуель! Друг цього разу спритніший. Рахунок ')+d.me+' : '+d.them+tr('. Ще раз?'),5200);
   S.duels=(S.duels|0)+1; save(); d.me=0; d.them=0; setTimeout(()=>{ if(duelOn(p)) duelShow(p); },2200); }
 function duelTick(){ for(const p of net.peers.values()){ const on=duelOn(p);
-    if(on&&!p.duelHi){ p.duelHi=true; toast(p.name+tr(' теж у Дуельному клубі. Дружня дуель: Іскра в друга, Щит (C) від його Іскри. До п’яти очок.'),6000); duelShow(p); }
-    if(!on&&net.duelP===p.id){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } }
-  if(net.st!=='on'&&net.duelP){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } }
+    if(on&&!p.duelIn){ p.duelIn=true; if(!p.duelHi){ p.duelHi=true; toast(p.name+tr(' теж у Дуельному клубі. Дружня дуель: Іскра в друга, Щит (C) від його Іскри. До п’яти очок.'),6000); } duelShow(p); }
+    if(!on&&p.duelIn){ p.duelIn=false; if(net.duelP===p.id){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } } }
+  if(net.duelP&&(net.st!=='on'||!net.peers.has(net.duelP))){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } }
 updaters.push(duelTick);
 /* --- бот-друг: the game opened with #bot or #bot=CODE is a second player for testing together. It starts a fresh castle
    and never saves (BOT guards save), joins by the code, keeps near the host, answers a Spark with a Spark and a gesture with
