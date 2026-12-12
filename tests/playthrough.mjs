@@ -731,10 +731,16 @@ async function touchScreen() {
   await touch('touchCancel', []);   // так iOS губить дотик, коли забирає його під виділення
   check('дотик: загублений дотик відпускає джойстик', (await t(() => window.__sutinStick.id)) === null && (await t(() => window.__sutinStick.y)) === 0);
   const z0 = await t(() => window.__g.hero.z);
-  await touch('touchStart', [{ x: 120, y: 280, id: 2 }]); await touch('touchMove', [{ x: 120, y: 230, id: 2 }]);
+  await touch('touchStart', [{ x: 120, y: 280, id: 2 }]);
+  for (const y of [270, 255, 240, 230]) await touch('touchMove', [{ x: 120, y, id: 2 }]);
+  const held = await t(() => ({ id: window.__sutinStick.id, y: window.__sutinStick.y }));
   await tp_.waitForFunction(z0 => Math.abs(window.__g.hero.z - z0) > 0.5, z0, { timeout: 60000 }).catch(() => {});   // повільний CI: чекаємо ходу, а не годинника
+  const dz = Math.abs((await t(() => window.__g.hero.z)) - z0);
   await touch('touchEnd', []);
-  check('дотик: після цього герой знову ходить', Math.abs((await t(() => window.__g.hero.z)) - z0) > 0.5 && (await t(() => window.__sutinStick.id)) === null);
+  const after = await t(() => window.__sutinStick.id);
+  check('дотик: новий дотик знову бере джойстик', held.id !== null && held.y > 0.5, JSON.stringify(held));
+  check('дотик: після цього герой знову ходить', dz > 0.5, 'зсув ' + dz.toFixed(2));
+  check('дотик: піднятий палець відпускає джойстик', after === null, String(after));
   await touch('touchStart', [{ x: 120, y: 280, id: 3 }]); await touch('touchMove', [{ x: 160, y: 280, id: 3 }]);
   await t(() => window.dispatchEvent(new Event('blur')));
   check('дотик: втрата фокуса відпускає джойстик', (await t(() => window.__sutinStick.id)) === null);
