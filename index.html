@@ -423,7 +423,12 @@ const EN={
   "Ліхтарик": "Lantern",
   "Усі дев’ять горять! Ліхтарики задоволено перемигнулись і загадали нову загадку.": "All nine are lit! The lanterns wink at each other happily and set a new riddle.",
   "Усі дев’ять горять утретє! Зала сяє, як ярмарок.": "All nine are lit a third time! The hall shines like a fair.",
-  "Іскра перемикає ліхтарик і чотири сусідні. Засвіти всі дев’ять.": "Spark toggles a lantern and its four neighbours. Light all nine.",
+  "Іскра перемикає ліхтарик і чотири сусідні. Черговість не важлива, важливо, які саме. Засвіти всі дев’ять.": "Spark toggles a lantern and its four neighbours. The order doesn't matter, only which ones. Light all nine.",
+  "Дзвіночок": "Little bell",
+  "Дзвіночок біля дверей повертає загадку на початок.": "The little bell by the door puts the riddle back to its start.",
+  "Дзень! Ліхтарики повернулися на початок загадки.": "Ding! The lanterns are back where this riddle began.",
+  "Якщо заплуталось: дзвіночок біля дверей поверне загадку на початок.": "If it got tangled: the little bell by the door puts the riddle back to its start.",
+  "Один ліхтарик підморгує блакитним. Спробуй його.": "One lantern is winking blue. Try that one.",
   "Перша загадка": "First riddle",
   "Друга загадка": "Second riddle",
   "Третя загадка": "Third riddle",
@@ -2857,19 +2862,33 @@ addPortalDoor(43,18,'N','Зала ліхтариків',()=>warp(P(43,12).x,P(43
 addPortalDoor(43,13,'S','До Музичної кімнати',()=>warp(P(43,19).x,P(43,19).z,0));
 for(const c of [[42,5,'N'],[49,5,'N'],[49,12,'E']]) addTorch(c[0],c[1],c[2],{y:3,power:.9,dist:7});
 const LAMP_ROUNDS=[[4],[0,8],[1,3,5,7]];
-const lampG={on:Array(9).fill(true),round:0};
+const lampG={on:Array(9).fill(true),round:0,presses:0,stuckT:0,helping:false,hint:-1,bellTold:false};
 const lamps=[]; for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const k=r*3+c, cx=43+c*2, cz=6+r*2, p=P(cx,cz), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g);
   cyl(.06,.09,1.1,6,matIron,0,.55,0,g); const mat=new T.MeshLambertMaterial({color:0xfff0c0,emissive:0xffb050,emissiveIntensity:1,transparent:true,opacity:.85});
   const ball=new T.Mesh(new T.SphereGeometry(.28,12,9),mat); ball.position.y=1.3; g.add(ball); cyl(.18,.18,.06,8,matGold,0,1.6,0,g);
   const gl=glow(0xffb050,1.6,.6); gl.position.set(p.x,1.3,p.z); scene.add(gl); circles.push({x:p.x,z:p.z,r:.35});
   const L1={k,g,mat,gl,p,cell:idx(cx,cz)}; lamps.push(L1);
   L1.it=addIt({name:'Ліхтарик',pos:new T.Vector3(p.x,1.3,p.z),range:6,cone:.85,cell:idx(cx,cz),onHit(){ lampPress(k,true); }}); }
+/* Softer rules: order never matters, only which lanterns are pressed. A little bell by the door (42,12) puts the current
+   round back to its start. After 6 presses or 45 s in the hall without solving, one lantern of the solution from the
+   current board winks blue (lampG.hint); from then on the wink moves to the next needed lantern after every press until
+   the round is solved. 3x3 Lights-Out has exactly one solution for any board, found by trying all 512 press sets.
+   None of this is saved: a reload starts the round fresh with no hint. */
+const LAMP_MASK=lamps.map(l=>{ let m=0; const r=Math.floor(l.k/3), c=l.k%3; for(const [dr,dc] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const rr=r+dr, cc=c+dc; if(rr>=0&&rr<3&&cc>=0&&cc<3) m|=1<<(rr*3+cc); } return m; });
+function lampSolve(){ let off=0; lampG.on.forEach((o,i)=>{ if(!o) off|=1<<i; }); if(!off) return [];
+  for(let s=1;s<512;s++){ let m=0; for(let k=0;k<9;k++) if(s>>k&1) m^=LAMP_MASK[k]; if(m===off) return LAMP_MASK.map((_,k)=>k).filter(k=>s>>k&1); } return []; }
 function lampShow(){ lamps.forEach(l=>{ const on=lampG.on[l.k]; l.mat.emissiveIntensity=on?1:.02; l.mat.color.setHex(on?0xfff0c0:0x4a4a5a); l.gl.visible=on; }); }
 function lampFlip(k){ const r=Math.floor(k/3), c=k%3; for(const [dr,dc] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const rr=r+dr, cc=c+dc; if(rr>=0&&rr<3&&cc>=0&&cc<3) lampG.on[rr*3+cc]=!lampG.on[rr*3+cc]; } }
-function lampSetRound(){ lampG.on.fill(true); if(lampG.round<LAMP_ROUNDS.length) for(const k of LAMP_ROUNDS[lampG.round]) lampFlip(k); lampShow(); }
+function lampSetRound(keepHelp){ lampG.on.fill(true); if(lampG.round<LAMP_ROUNDS.length) for(const k of LAMP_ROUNDS[lampG.round]) lampFlip(k); lampShow();
+  lampG.presses=0; lampG.stuckT=0; lampG.hint=-1; if(keepHelp&&lampG.helping) lampHelp(); else lampG.helping=false; }
+function lampHelp(){ const sol=lampSolve(); if(!sol.length){ lampG.hint=-1; return; } const first=!lampG.helping; lampG.helping=true;
+  let best=sol[0], bd=1e9; for(const k of sol){ const p=lamps[k].p, d=(p.x-hero.x)**2+(p.z-hero.z)**2; if(d<bd){ bd=d; best=k; } } lampG.hint=best;
+  if(first){ Snd.ping(); toast('Один ліхтарик підморгує блакитним. Спробуй його.',4200); } }
 function lampPress(k,player){ if(lampG.round>=LAMP_ROUNDS.length){ Snd.note(84,.08); burst(lamps[k].p.x,1.3,lamps[k].p.z,0xffd080,6,1,.3,0); return; }
-  lampFlip(k); lampShow(); Snd.note([72,74,76,77,79,81,83,84,86][k],.1); burst(lamps[k].p.x,1.3,lamps[k].p.z,0xffd080,8,1.2,.4,0);
-  if(lampG.on.every(Boolean)){ const id='lamp'+(lampG.round+1); setTimeout(()=>{ if(lampG.on.every(Boolean)) trigger(id); },400); } }
+  lampFlip(k); lampShow(); Snd.note([72,74,76,77,79,81,83,84,86][k],.1); burst(lamps[k].p.x,1.3,lamps[k].p.z,0xffd080,8,1.2,.4,0); lampG.presses++;
+  if(lampG.on.every(Boolean)){ lampG.hint=-1; const id='lamp'+(lampG.round+1); setTimeout(()=>{ if(lampG.on.every(Boolean)) trigger(id); },400); return; }
+  if(lampG.helping||lampG.presses>=6) lampHelp();
+  else if(lampG.presses===3&&!lampG.bellTold){ lampG.bellTold=true; toast('Якщо заплуталось: дзвіночок біля дверей поверне загадку на початок.',4600); } }
 for(const n of [1,2,3]) defMech('lamp'+n,inst=>{ lampG.round=Math.max(lampG.round,n);
   if(!inst){ Snd.secret(); for(const l of lamps) burst(l.p.x,1.4,l.p.z,0xffe0a0,8,1.4,.5,0); giveSparks(3,P(45,8).x,1.6,P(45,8).z);
     toast(n<3?'Усі дев’ять горять! Ліхтарики задоволено перемигнулись і загадали нову загадку.':'Усі дев’ять горять утретє! Зала сяє, як ярмарок.',4200); setTimeout(lampSetRound,inst?0:1600); }
@@ -2877,7 +2896,26 @@ for(const n of [1,2,3]) defMech('lamp'+n,inst=>{ lampG.round=Math.max(lampG.roun
   if(n===3) (inst?trigger('lampAll',true):setTimeout(()=>trigger('lampAll'),1800)); });
 defMech('lampAll',inst=>{ if(!inst) Snd.card(); spawnCard(35,P(44,11).x,1.25,P(44,11).z,{rise:inst?0:1}); });
 lampSetRound();
-hints.push({x:P(43,12).x,z:P(43,12).z,r:3,text:'Іскра перемикає ліхтарик і чотири сусідні. Засвіти всі дев’ять.',unless:'lampAll'});
+const lampHintGl=glow(0x8fe0ff,2.4,0); scene.add(lampHintGl);
+const lampRing=new T.Mesh(new T.RingGeometry(.42,.6,28),new T.MeshBasicMaterial({color:0x8fe0ff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+lampRing.rotation.x=-Math.PI/2; scene.add(lampRing);
+(function lampBell(){ const p=P(42,12), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g);
+  cyl(.05,.08,1.5,6,matIron,0,.75,0,g); cyl(.025,.025,.42,5,matIron,.2,1.48,0,g).rotation.z=Math.PI/2;
+  const bg=new T.Group(); bg.position.set(.38,1.48,0); g.add(bg); const bm=new T.Mesh(new T.CylinderGeometry(.04,.15,.2,10),matGold); bm.position.y=-.12; bg.add(bm);
+  const cl=new T.Mesh(new T.SphereGeometry(.035,6,5),matIron); cl.position.y=-.25; bg.add(cl);
+  circles.push({x:p.x,z:p.z,r:.25}); let swing=0;
+  updaters.push((t,dt)=>{ if(swing>0){ swing=Math.max(0,swing-dt*.8); bg.rotation.z=Math.sin(t*9)*.45*swing; } });
+  addIt({name:'Дзвіночок',pos:new T.Vector3(p.x+.38,1.36,p.z),range:6,cell:idx(42,12),onHit(){ swing=1; burst(p.x+.38,1.36,p.z,0x8fe0ff,10,1.2,.5,0);
+    Snd.note(88,.09); setTimeout(()=>Snd.note(84,.12),120);
+    if(lampG.round>=LAMP_ROUNDS.length) return;
+    lampSetRound(true); for(const l of lamps) if(lampG.on[l.k]) burst(l.p.x,1.3,l.p.z,0xffd080,4,.8,.3,0);
+    toast('Дзень! Ліхтарики повернулися на початок загадки.',3600); }});
+  hints.push({x:p.x,z:p.z,r:1.6,text:'Дзвіночок біля дверей повертає загадку на початок.',unless:'lampAll'}); })();
+updaters.push((t,dt)=>{ const show=lampG.hint>=0; lampHintGl.visible=lampRing.visible=show;
+  if(show){ const L=lamps[lampG.hint], k=.5+.4*Math.sin(t*4.5); lampHintGl.position.set(L.p.x,1.3,L.p.z); lampHintGl.material.opacity=k; lampRing.position.set(L.p.x,.05,L.p.z); lampRing.material.opacity=k; }
+  if(state!=='play'||lampG.helping||lampG.round>=LAMP_ROUNDS.length||lampG.on.every(Boolean)) return;
+  if(zone[idx(cellOf(hero.x),cellOf(hero.z))]!==29) return; lampG.stuckT+=dt; if(lampG.stuckT>=45) lampHelp(); });
+hints.push({x:P(43,12).x,z:P(43,12).z,r:3,text:'Іскра перемикає ліхтарик і чотири сусідні. Черговість не важлива, важливо, які саме. Засвіти всі дев’ять.',unless:'lampAll'});
 [[42,6],[48,6],[48,11],[42,9]].forEach(c=>addSpark(c[0],c[1]));
 
 /* ================= firefly meadow: Світлякова галявина ================= */
