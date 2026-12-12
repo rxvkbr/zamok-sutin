@@ -1,0 +1,40 @@
+# Викладає браузерну версію гри на GitHub Pages з гілки apple-app.
+# Публікується лише index.html: гра живе в одному файлі, а Three.js і mqtt.js
+# беруться з CDN. Папки apple/, tests/, docs/ і tools/ на сайт не потрапляють.
+name: pages
+
+on:
+  push:
+    branches: [apple-app]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Викласти на Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Зібрати сайт
+        run: |
+          mkdir _site
+          cp index.html _site/index.html
+          ls -la _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
