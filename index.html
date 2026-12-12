@@ -3606,7 +3606,7 @@ function nameTag(text,col){ const c=document.createElement('canvas'); c.width=51
 function addPeer(id,m){ const g=new T.Group(); scene.add(g); const parts=wizardMesh(g), cs=validCs(m.cs)?m.cs:[0,0], name=csName(cs);
   const halo=glow(0xd8ff70,2.4,0), orbS=glow(0xcfe6ff,1.3,0), shS=glow(0x9fe8ff,1.8,0); scene.add(halo,orbS,shS);
   const p={id,cs,name,host:!!m.h,g,parts,tag:null,o:-1,halo,orbS,shS,orbT:0,shT:0,last:time,pq:0,w:{x:m.x,y:m.y,z:m.z,yaw:m.r,speed:0,phase:0,castT:0,emo:null},tgt:{x:m.x,y:m.y,z:m.z,yaw:m.r,s:0},fx:{sc:1,l:0,rb:0}};
-  p.it=addIt({name,pos:new T.Vector3(m.x,m.y+1.2,m.z),range:9,w:3,cell:-1,peer:p,onHit(){ netSend({t:'z',to:p.id}); burst(p.w.x,p.w.y+1.3,p.w.z,0xffe9a0,26,2.4,.7,-.3); Snd.reveal(4); }});
+  p.it=addIt({name,pos:new T.Vector3(m.x,m.y+1.2,m.z),range:9,w:1.5,cell:-1,peer:p,onHit(){ netSend({t:'z',to:p.id}); burst(p.w.x,p.w.y+1.3,p.w.z,0xffe9a0,26,2.4,.7,-.3); Snd.reveal(4); }});
   dressPeer(p,(m.o|0)>=0&&(m.o|0)<OUTFITS.length?m.o|0:0); net.peers.set(id,p); return p; }
 function dressPeer(p,o){ const f=OUTFITS[o]; p.o=o; p.parts.cloakM.color.setHex(f.cloak); p.parts.trimM.color.setHex(f.trim); p.parts.tg.material.color.setHex(f.wand);
   if(p.tag){ scene.remove(p.tag); p.tag.material.map.dispose(); } p.tag=nameTag(p.name,'#'+f.wand.toString(16).padStart(6,'0')); scene.add(p.tag); }
