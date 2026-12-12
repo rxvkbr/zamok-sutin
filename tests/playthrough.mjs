@@ -815,7 +815,7 @@ async function together() {
     if (b.length) await page.evaluate(m => { (window.__netIn = window.__netIn || []).push(...m); }, b);
   } catch (e) {} await new Promise(r => setTimeout(r, 120)); } })();
   try {
-    await tp(22, 20, S);   // посеред холу, далеко від дверей і статуї: Іскра друга має знайти саме господаря
+    await tp(22, 17, S);   // посеред холу, далеко від дверей і статуї: Іскра друга має знайти саме господаря
     const homeB = await gB(() => [window.__g.hero.x, window.__g.hero.z]);
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.click('#mRazom'); await page.waitForTimeout(300);
