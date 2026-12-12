@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Замок Сутінь</title>
-<meta name="claude:search" content="Замок Сутінь: чернетка 3D-гри в браузері. Керуєш учнем у каптурі від третьої особи, ходиш нічним магічним замком, пускаєш закляття «Іскра», відкриваєш тайники за стінами, збираєш картки чаклунів і вчиш закляття «Сяйво» на уроці в привида-вчительки. Темні кам'яні зали, смолоскипи, місячне світло, меню паузи з моторошною музикою. Пригодницька гра про школу магії, дослідження замку, low-poly.">
+<meta name="claude:search" content="Замок Сутінь: чернетка 3D-гри в браузері. Керуєш учнем у каптурі від третьої особи, ходиш нічним магічним замком, пускаєш закляття «Іскра», відкриваєш схованки за стінами, збираєш картки чаклунів і вчиш закляття «Сяйво» на уроці в привида-вчительки. Темні кам'яні зали, смолоскипи, місячне світло, меню паузи з моторошною музикою. Пригодницька гра про школу магії, дослідження замку, low-poly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Kurale&display=swap" rel="stylesheet">
@@ -116,7 +116,7 @@ button,input{font:inherit;color:inherit}
     <p class="kick">Чернетка для проби</p>
     <h1>Сутінь</h1>
     <div class="rule"></div>
-    <p class="lead">Нічний замок школи магії. Знайди картки чаклунів, сховані в тайниках, і зазирни на урок до Класу заклять.</p>
+    <p class="lead">Нічний замок школи магії. Знайди картки чаклунів у потаємних схованках і зазирни на урок до Класу заклять.</p>
     <ul class="keys">
       <li><b>W A S D</b> або стрілки: рух і поворот, <b>Q E</b>: крок убік</li>
       <li><b>Пробіл</b> або клік: закляття «Іскра»</li>
@@ -292,7 +292,7 @@ const EN={
   "Дворик": "Courtyard",
   "Зала жаровень": "Hall of Braziers",
   "Комора": "Storeroom",
-  "Тайник": "Secret Nook",
+  "Схованка": "Secret Nook",
   "Східний коридор": "East Corridor",
   "Клас заклять": "Spell Class",
   "Темний поріг": "The Dark Threshold",
@@ -334,7 +334,7 @@ const EN={
   "Чаша іскор переповнилась. У холі з’явилася картка.": "The Bowl of Sparks is overflowing. A card has appeared in the hall.",
   "«Клас заклять». Двері вже не замкнені: торкни їх Іскрою.": "The Spell Class. The door is no longer locked: touch it with a Spark.",
   "Мерехтлива стіна": "Shimmering wall",
-  "Стіна розтанула. За нею тайник.": "The wall melted away. There is a nook behind it.",
+  "Стіна розтанула. За нею схованка.": "The wall melted away. There is a nook behind it.",
   "Ця стіна ледь мерехтить. Спробуй Іскру.": "This wall shimmers faintly. Try a Spark.",
   "Руна": "Rune",
   "Десь у бібліотеці зрушила книжкова шафа.": "Somewhere in the library a bookcase has moved.",
@@ -1125,7 +1125,7 @@ const ZONE={
   5:{name:'Дворик',ceil:7,floor:'grass',open:true},
   6:{name:'Зала жаровень',ceil:7.5,floor:'dark'},
   7:{name:'Комора',ceil:5,floor:'flag'},
-  8:{name:'Тайник',ceil:6.4,floor:'dark'},
+  8:{name:'Схованка',ceil:6.4,floor:'dark'},
   9:{name:'Східний коридор',ceil:4.6,floor:'flag'},
   10:{name:'Клас заклять',ceil:6.5,floor:'wood',amb:.3},
   11:{name:'Темний поріг',ceil:7,floor:'dark',amb:.22},
@@ -1752,7 +1752,7 @@ addPortalDoor(4,16,'W','Клас заклять',()=>warp(P(59,7).x,P(59,7).z,-M
   const pts=[]; for(let i=0;i<10;i++){ const s=glow(0x8ff0e0,.16,.0); s.position.set(24.1+R()*1.8,.4+R()*3.6,16*CS+.04); s.userData.ph=R()*6; scene.add(s); pts.push(s); }
   updaters.push(t=>{ if(!m.visible) return; for(const s of pts){ s.material.opacity=Math.max(0,Math.sin(t*1.3+s.userData.ph))*.55; s.position.y+=Math.sin(t+s.userData.ph)*.0015; } });
   const it=addIt({name:'Мерехтлива стіна',pos:new T.Vector3(25,1.6,16*CS+.08),range:6.5,cell,onHit(){ trigger('illus'); }});
-  defMech('illus',inst=>{ it.enabled=false; for(const s of pts) s.visible=false; if(!inst){ Snd.dissolve(); Snd.secret(); burst(25,2,16*CS,0x8ff0e0,60,3,1.2,0); toast('Стіна розтанула. За нею тайник.'); }
+  defMech('illus',inst=>{ it.enabled=false; for(const s of pts) s.visible=false; if(!inst){ Snd.dissolve(); Snd.secret(); burst(25,2,16*CS,0x8ff0e0,60,3,1.2,0); toast('Стіна розтанула. За нею схованка.'); }
     tween(1.1,k=>{ mat.opacity=1-k; },()=>{ m.visible=false; solid[cell]=0; },inst); });
   hints.push({x:25,z:33,r:2.2,text:'Ця стіна ледь мерехтить. Спробуй Іскру.'}); })();
 spawnCard(2,P(12,13).x,1.25,P(12,13).z);
