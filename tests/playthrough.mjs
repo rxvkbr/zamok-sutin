@@ -872,6 +872,51 @@ async function together() {
   } finally { pumping = false; await pump; await ctx.close(); }
 }
 
+// ---------- сенсорний екран ----------
+// Довгий натиск на iOS виділяв усю сторінку, дотик губився, і джойстик застрягав. Тут окрема сторінка з дотиком.
+async function touchScreen() {
+  await page.goto('about:blank');   // головна сторінка вже не потрібна, а її рендер на повільному CI не дає завантажитись другій
+  const tp_ = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, locale: 'uk-UA' });
+  await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; });
+  if (fs.existsSync(threeLocal)) await tp_.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
+  await tp_.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  tp_.on('pageerror', e => errors.push('pageerror (дотик): ' + e.message));
+  await tp_.goto(pathToFileURL(path.join(root, 'index.html')).href + '#touch', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await tp_.waitForFunction(() => window.__g && document.getElementById('btnStart'), null, { timeout: 120000 });
+  await tp_.waitForTimeout(1200);
+  await tp_.tap('#btnStart'); await tp_.waitForTimeout(600);
+  const t = (fn, arg) => tp_.evaluate(fn, arg);
+  check('дотик: гра стартує з кнопками', (await t(() => window.__g.state)) === 'play' && !!(await t(() => window.__sutinStick)));
+  const sel = await t(() => ['body', 'canvas', '#hud', '#tStick'].map(q => { const el = document.querySelector(q); return el ? getComputedStyle(el).userSelect : 'нема'; }));
+  check('дотик: сторінку не виділиш', sel.every(v => v === 'none'), sel.join(','));
+  check('дотик: повзунки гучності лишаються живими', (await t(() => getComputedStyle(document.querySelector('#vMusic')).userSelect)) !== 'none');
+  await t(() => { document.getSelection().selectAllChildren(document.body); });
+  await tp_.waitForTimeout(100);
+  check('дотик: випадкове виділення зникає саме', await t(() => document.getSelection().isCollapsed));
+  const cdp = await tp_.context().newCDPSession(tp_);
+  const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  await touch('touchStart', [{ x: 120, y: 280, id: 1 }]); await touch('touchMove', [{ x: 120, y: 230, id: 1 }]);
+  check('дотик: джойстик тягнеться', (await t(() => window.__sutinStick.id)) !== null && (await t(() => window.__sutinStick.y)) > 0.5);
+  await touch('touchCancel', []);   // так iOS губить дотик, коли забирає його під виділення
+  check('дотик: загублений дотик відпускає джойстик', (await t(() => window.__sutinStick.id)) === null && (await t(() => window.__sutinStick.y)) === 0);
+  const z0 = await t(() => window.__g.hero.z);
+  await touch('touchStart', [{ x: 120, y: 280, id: 2 }]);
+  for (const y of [270, 255, 240, 230]) await touch('touchMove', [{ x: 120, y, id: 2 }]);
+  const held = await t(() => ({ id: window.__sutinStick.id, y: window.__sutinStick.y }));
+  await tp_.waitForFunction(z0 => Math.abs(window.__g.hero.z - z0) > 0.5, z0, { timeout: 60000 }).catch(() => {});   // повільний CI: чекаємо ходу, а не годинника
+  const dz = Math.abs((await t(() => window.__g.hero.z)) - z0);
+  await touch('touchEnd', []);
+  const after = await t(() => window.__sutinStick.id);
+  check('дотик: новий дотик знову бере джойстик', held.id !== null && held.y > 0.5, JSON.stringify(held));
+  check('дотик: після цього герой знову ходить', dz > 0.5, 'зсув ' + dz.toFixed(2));
+  check('дотик: піднятий палець відпускає джойстик', after === null, String(after));
+  await touch('touchStart', [{ x: 120, y: 280, id: 3 }]); await touch('touchMove', [{ x: 160, y: 280, id: 3 }]);
+  await t(() => window.dispatchEvent(new Event('blur')));
+  check('дотик: втрата фокуса відпускає джойстик', (await t(() => window.__sutinStick.id)) === null);
+  await touch('touchEnd', []);
+  await tp_.close();
+}
+
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
@@ -949,6 +994,7 @@ try {
   await grounds();
   await together();
   await pauseAndSave();
+  await touchScreen();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
   await page.screenshot({ path: path.join(outDir, 'crash.png') }).catch(() => {});
