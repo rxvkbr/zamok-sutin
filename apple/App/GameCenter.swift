@@ -16,8 +16,8 @@ import AppKit
 /// The rules of the game hold here too: nothing is asked of the player. If they decline the Game Center sign-in, the
 /// game simply carries on without it, and «Друзі» and «Досягнення» stay hidden in the pause menu.
 ///
-/// Later co-op (walking the castle with friends) can build on the same signed-in GKLocalPlayer with GKMatchmaker;
-/// the Game Center entitlement already covers multiplayer.
+/// Walking the castle with friends («Гра разом») lives in Together.swift and uses the same signed-in GKLocalPlayer;
+/// `together` in the progress message is the most wizards ever together, for two achievements.
 @MainActor
 final class GameCenter {
     static let shared = GameCenter()
@@ -28,7 +28,7 @@ final class GameCenter {
             let cards: Int?          // that many cards found (reported as a percentage on the way)
             let mech: String?        // this game mechanism done
             let mechs: [String]?     // all of these done (percentage on the way)
-            let count: String?       // a counter from the progress message: sparks, barrels, zones, outfit
+            let count: String?       // a counter from the progress message: sparks, barrels, zones, outfit, together
             let need: Int?           // ...reaching this value
             let all: Bool?           // ...reaching its total (barrelsTotal, zonesTotal)
         }
@@ -83,13 +83,14 @@ final class GameCenter {
     /// Shows or hides «Друзі» and «Досягнення» in the pause menu.
     func tellPage() {
         webView?.evaluateJavaScript("window.sutinGameCenter&&window.sutinGameCenter(\(ready));0")
+        Together.shared.start()
     }
 
     func update(_ body: [String: Any]) {
         var p = Progress()
         p.found = body["found"] as? [Int] ?? []
         p.trig = Set(body["trig"] as? [String] ?? [])
-        for key in ["cards", "sparks", "barrels", "barrelsTotal", "zones", "zonesTotal", "outfit"] {
+        for key in ["cards", "sparks", "barrels", "barrelsTotal", "zones", "zonesTotal", "outfit", "together"] {
             p.counts[key] = (body[key] as? NSNumber)?.intValue ?? 0
         }
         progress = p
