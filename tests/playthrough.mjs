@@ -422,6 +422,7 @@ async function kitchen() {
     check('страва ' + id + ' готова', await has(id));
   }
   await snap('32-kitchen');
+  if (shots) { await tp(91, 21, E); await snap('32b-kitchen-hearth'); }   // камін: у відкритій топці видно вогонь
   await grabCard(23, 88, 21);
   check('картка 23: Кухня', await hasCard(23));
   await tp(83, 21, W); await cast('До комори'); await waitState('play', 5); await gw(0.5);
