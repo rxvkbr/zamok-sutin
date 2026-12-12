@@ -676,6 +676,40 @@ async function towerClimb() {
   check('двері з вежі ведуть до годинника', (await zoneNow()) === 28);
 }
 
+// ---------- Майстерня ящиків: Левітація, плити й сходинки з ящиків ----------
+async function crateWorkshop() {
+  await tp(58, 5, N); await cast('Книга левітації'); await talkThrough(); await gw(0.5);
+  check('закляття «Левітація» вивчено', await has('levLearn'));
+  await tp(54, 5, N); await cast('Майстерня ящиків'); await waitState('play', 5); await gw(0.5);
+  check('герой у Майстерні ящиків', (await zoneNow()) === 42);
+  const v = async () => { await page.keyboard.press('KeyV'); await gw(0.35); };
+  const held = () => g(() => window.__g.lev.held);
+  const hAt = (cx, cz) => g(([cx, cz]) => window.__g.baseH[window.__g.idx(cx, cz)], [cx, cz]);
+  await tp(67, 50, W); await v(); check('V піднімає ящик', (await held()) === 0);
+  await tp(69, 50, E); await v(); check('ящик на першій плиті', (await held()) === -1 && (await hAt(70, 50)) === 1 && await has('lev1'));
+  await tp(67, 54, W); await v(); await tp(69, 54, E); await v(); check('ящик на другій плиті', await has('lev2'));
+  await tp(70, 52, W); await v(); await tp(71, 53, E); await v(); check('ящик на третій плиті', await has('lev3'));
+  for (let i = 0; i < 30 && !(await has('levAll')); i++) await page.waitForTimeout(100);
+  check('три плити дають картку на полиці', await has('levAll'));
+  await tp(70, 53, S); await v(); await tp(71, 51, N); await v();
+  await tp(72, 52, S); await v(); await tp(72, 51, N); await v();
+  await tp(69, 50, E); await v(); await tp(72, 51, N); await v();
+  const steps = [await hAt(71, 50), await hAt(72, 50), await hAt(70, 50)];
+  check('сходинки з ящиків: 1 і 2 метри', steps.join(',') === '1,2,0', steps.join(','));
+  check('плити пам’ятають, хоч ящики й забрано', await has('lev1') && await has('lev2') && await has('lev3'));
+  await tp(70, 50, E);
+  for (const want of [1, 2, 3]) {
+    await page.keyboard.down('KeyW'); await page.keyboard.press('Space'); await gw(0.9); await page.keyboard.up('KeyW'); await gw(0.3);
+    const y = await g(() => window.__g.hero.y);
+    check('стрибок на висоту ' + want + ' м', Math.abs(y - want) < 0.2, 'y=' + y.toFixed(2));
+  }
+  await snap('45-crates');
+  await grabCard(43, 74, 49);
+  check('картка 43: Майстерня ящиків', await hasCard(43));
+  await tp(65, 52, W); await cast('До класу'); await waitState('play', 5); await gw(0.5);
+  check('двері майстерні ведуть у клас', (await zoneNow()) === 10);
+}
+
 async function lanternHall() {
   await tp(43, 19, N); await cast('Зала ліхтариків'); await waitState('play', 5); await gw(0.5);
   check('герой у Залі ліхтариків', (await zoneNow()) === 29);
@@ -1094,6 +1128,7 @@ try {
   await rink();
   await clockTower();
   await towerClimb();
+  await crateWorkshop();
   await lanternHall();
   await fireflies();
   await potions();
