@@ -76,8 +76,8 @@ check('після входу є й «Друзі»', await g(() => !document.getE
 await g(() => { document.getElementById('pause').hidden = false; document.getElementById('mFriends').click(); });
 check('«Друзі» просять у застосунку список', await g(() => window.__native.some(m => m.type === 'friends')) && await g(() => !document.getElementById('friendsPanel').hidden));
 await g(() => window.sutinFriends({ state: 'ok', list: [{ name: 'Я', cards: 0, mask: 0, me: true }, { name: 'Діма', cards: 3, mask: 2 ** 0 + 2 ** 1 + 2 ** 35, me: false }] }));
-const fr = await g(() => ({ n: document.querySelectorAll('#friendsList .dy').length, text: document.getElementById('friendsList').textContent, lit: [...document.querySelectorAll('#friendsList .fdots i')].filter(i => i.style.background).length }));
-check('друг видно з його картками, себе в списку немає', fr.n === 1 && /Діма/.test(fr.text) && /3 \/ 36/.test(fr.text) && fr.lit === 3, JSON.stringify(fr));
+const fr = await g(() => ({ n: document.querySelectorAll('#friendsList .dy').length, text: document.getElementById('friendsList').textContent, lit: [...document.querySelectorAll('#friendsList .fdots i')].filter(i => i.style.background).length, dots: document.querySelectorAll('#friendsList .fdots i').length }));
+check('друг видно з його картками, себе в списку немає', fr.n === 1 && /Діма/.test(fr.text) && fr.text.includes('3 / ' + fr.dots) && fr.lit === 3, JSON.stringify(fr));
 check('у друга є картка-підказка', /Має картку, якої в тебе ще немає/.test(fr.text));
 await g(() => window.sutinFriends({ state: 'ok', list: [] }));
 check('без друзів панель тепло пояснює', /Поки тут нікого/.test(await page.textContent('#friendsNote')));
