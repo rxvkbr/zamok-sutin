@@ -487,8 +487,6 @@ async function portraits() {
   await snap('34-portraits'); await talkThrough(); await waitState('play', 3);
   await grabCard(25, 82, 6);
   check('картка 25: Портретна зала', await hasCard(25));
-  for (let i = 0; i < 120 && !(await has('finale')); i++) await page.waitForTimeout(100);   // салют стартує за setTimeout
-  check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
   await tp(77, 6, W); await cast('До холу'); await waitState('play', 5); await gw(0.5);
   check('двері зали ведуть у хол', (await zoneNow()) === 2);
 }
@@ -688,6 +686,38 @@ async function fireflies() {
   check('двері галявини ведуть у Тиху заводь', (await zoneNow()) === 23);
 }
 
+async function potions() {
+  await tp(47, 27, S); await cast('Зіллярня'); await waitState('play', 5); await gw(0.5);
+  check('герой у Зіллярні', (await zoneNow()) === 40);
+  const jar = async (cx, cz, name) => { await tp(44, cz, W); await cast(name); };
+  const fx = () => g(() => { const f = window.__g.potion.fx; return { id: f.id, speed: f.speed, scale: f.scale, light: f.light, magnet: f.magnet, rainbow: f.rainbow, giggle: f.giggle }; });
+  const brew = async (a, b) => { await jar(42, a[1], a[0]); await jar(42, b[1], b[0]); for (let t = 0; t < 40 && (await g(() => window.__g.potion.busy || window.__g.potion.inCauldron.length > 0)); t++) await page.waitForTimeout(100); await gw(2.2); };
+  const M = ['Місячний мох', 31], Nm = ['Сніжна м’ята', 32], J = ['Жар-ягода', 33], R = ['Роса з латаття', 34], Sa = ['Зоряна сіль', 35], F = ['Світлячковий пилок', 36];
+  await jar(42, 33, 'Жар-ягода');
+  check('порожня баночка підказує, де шукати складник', /Залі жаровень/.test(await page.textContent('#toast')) && (await g(() => window.__g.potion.inCauldron.length)) === 0);
+  await brew(M, Nm);
+  check('мох і м’ята варять «Легкокрок»', (await has('pot1')) && (await fx()).speed > 1.5);
+  check('над героєм видно назву зілля', (await page.isVisible('#potion')) && /Легкокрок/.test(await page.textContent('#potName')));
+  await tp(47, 31, S); const z0 = await g(() => window.__g.hero.z); await hold('KeyW', 0.6);
+  check('з «Легкокроком» герой біжить швидше', (await g(() => window.__g.hero.z)) - z0 > 3.8, 'пробіг: ' + ((await g(() => window.__g.hero.z)) - z0).toFixed(2));
+  for (const [k, cx, cz] of [['J', 35, 10], ['R', 11, 39], ['S', 43, 39], ['F', 82, 44]]) { await tp(cx, cz, N); for (let t = 0; t < 20 && !(await has('ing' + k)); t++) await gw(0.2); }
+  check('чотири складники знайдено по замку', (await has('ingJ')) && (await has('ingR')) && (await has('ingS')) && (await has('ingF')));
+  await tp(47, 31, S); await gw(0.3);
+  await brew(M, J);
+  check('чужа пара дає жартівливе зілля гикавки', (await fx()).id === 'hic' && (await fx()).speed === 1);
+  await brew(M, F); check('«Пір’їнка» робить героя меншим', (await has('pot2')) && (await fx()).scale < 1);
+  await brew(F, R); check('«Світлячкове» дає світло', (await has('pot3')) && (await fx()).light > 0);
+  await brew(J, Sa); check('«Іскролов» притягує іскри', (await has('pot4')) && (await fx()).magnet);
+  await brew(R, Sa); check('«Веселкове» малює веселку', (await has('pot5')) && (await fx()).rainbow);
+  await tp(47, 31, S); await hold('KeyW', 0.5); await snap('46-potions');
+  await brew(J, Nm); check('«Сміхотливе» смішить', (await has('pot6')) && (await fx()).giggle);
+  await tp(49, 33, N); await cast('Книга зілль'); check('книга рецептів відкривається', (await state()) === 'talk'); await talkThrough();
+  await grabCard(37, 46, 35);
+  check('картка 37: Зіллярня', await hasCard(37));
+  await tp(47, 31, N); await cast('До Музичної кімнати'); await waitState('play', 5); await gw(0.5);
+  check('двері Зіллярні ведуть у Музичну кімнату', (await zoneNow()) === 25);
+}
+
 async function decorBarrels() {
   const d = await g(() => window.__g.decor);
   check('у кімнатах нові бра, гобелени, килими й люстри', d.sconces > 40 && d.banners > 30 && d.rugs >= 8 && d.chandeliers >= 8 && d.motes > 300, JSON.stringify(d));
@@ -702,7 +732,110 @@ async function decorBarrels() {
   check('розбиті бочки згодом збираються назад', await g(() => !window.__g.barrels.some(b => b.broken)));
 }
 
+async function grounds() {
+  await tp(20, 19, S); await cast('Головна брама'); await waitState('play', 5); await gw(0.5);
+  check('Головна брама веде в нічний сад', (await zoneNow()) === 31);
+  await tp(40, 62, N); await cast('Кам’яна сова'); await waitState('talk', 5); await talkThrough(); await gw(0.5);
+  check('сова Ухна знайомиться', await has('owl'));
+  await tp(46, 66, N); await cast('Фонтан');
+  check('фонтан приймає бажання', await has('wish'));
+  for (const [cx, cz, fx, fz, yaw] of [[38, 59, 38, 61, N], [54, 59, 54, 61, N], [38, 67, 38, 65, S], [54, 67, 54, 65, S], [43, 66, 43, 64, S], [50, 61, 50, 63, N]]) {
+    await tp(fx, fz, yaw); await cast('Садовий ліхтар'); }
+  for (let t = 0; t < 30 && !(await has('glampAll')); t++) await page.waitForTimeout(100);
+  check('усі шість садових ліхтарів світять', await has('glampAll'));
+  await snap('46-garden');
+  await tp(52, 64, S); await cast('Лавка');
+  check('на лавці можна перепочити', await has('bench0'));
+
+  // лабіринт: живоплоти не пускають і не дають цілитись крізь себе
+  await tp(29, 64, W); await hold('KeyW', 1.2);
+  check('герой у лабіринті', (await zoneNow()) === 32);
+  check('живопліт стоїть стіною', await g(() => { const G = window.__g; return (G.solid[G.idx(6, 57)] & 1) === 1; }));
+  const buns = await g(() => window.__g.bunnies.map(b => b.from));
+  check('у лабіринті четверо зайчиків', buns.length === 4);
+  for (const [k, [fx, fz, yaw]] of buns.entries()) { await tp(fx, fz, yaw); await cast('Кам’яний зайчик'); check('зайчик ' + (k + 1) + ' знайшовся', await has('bun' + k)); }
+  await snap('47-maze');
+  await grabCard(38, 17, 70);
+  check('картка 38: лабіринт', await hasCard(38));
+
+  // озеро: три важелі піднімають дошки до альтанки
+  await tp(46, 69, S); await hold('KeyW', 0.6);
+  check('герой на березі Місячного озера', (await zoneNow()) === 33);
+  check('вода не пускає на острів', await g(() => window.__g.baseH[window.__g.idx(46, 73)] < -0.5));
+  await tp(39, 71, S); await cast('Озеро');
+  check('риба вистрибує з озера', await has('fish'));
+  for (const [fx, fz, yaw] of [[35, 74, S], [57, 74, S], [44, 82, E]]) { await tp(fx, fz, yaw); await cast('Важіль'); }
+  const planksUp = () => g(() => [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0));
+  await gw(2);   // дошки виринають тривнем в ігровому часі, картка з'являється за setTimeout
+  for (let t = 0; t < 100 && !((await has('bridgeAll')) && (await planksUp())); t++) await page.waitForTimeout(100);
+  check('три дошки піднялися з води', (await has('bridgeAll')) && (await planksUp()));
+  await tp(46, 71, S); await hold('KeyW', 2.2);
+  check('містком можна дійти до острова', (await g(() => Math.floor(window.__g.hero.z / 2))) >= 75);
+  await snap('48-lake');
+  await grabCard(39, 46, 78);
+  check('картка 39: Місячне озеро', await hasCard(39));
+
+  // город: шість грядок і опудало
+  await tp(75, 63, E); await cast('Опудало'); await waitState('talk', 5); await talkThrough(); await gw(0.5);
+  check('опудало Гарбузик знайомиться', await has('scare'));
+  for (const [fx, fz, yaw] of [[65, 63, N], [70, 63, N], [75, 63, N], [65, 64, S], [70, 64, S], [75, 64, S]]) { await tp(fx, fz, yaw); await cast('Грядка'); }
+  for (let t = 0; t < 30 && !(await has('herbsAll')); t++) await page.waitForTimeout(100);
+  check('усі шість трав розказали запах', await has('herbsAll') && (await g(() => window.__g.herbs.length)) === 6);
+  await snap('49-herbs');
+  await grabCard(40, 70, 63);
+  check('картка 40: Трав’яний город', await hasCard(40));
+  for (let i = 0; i < 120 && !(await has('finale')); i++) await page.waitForTimeout(100);   // салют стартує за setTimeout
+  check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
+  await tp(46, 60, N); await cast('До замку'); await waitState('play', 5); await gw(0.5);
+  check('двері саду ведуть назад у хол', (await zoneNow()) === 2);
+}
+
 // ---------- пауза і збереження ----------
+// ---------- сенсорний екран ----------
+// Довгий натиск на iOS виділяв усю сторінку, дотик губився, і джойстик застрягав. Тут окрема сторінка з дотиком.
+async function touchScreen() {
+  await page.goto('about:blank');   // головна сторінка вже не потрібна, а її рендер на повільному CI не дає завантажитись другій
+  const tp_ = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, locale: 'uk-UA' });
+  await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; });
+  if (fs.existsSync(threeLocal)) await tp_.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
+  await tp_.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  tp_.on('pageerror', e => errors.push('pageerror (дотик): ' + e.message));
+  await tp_.goto(pathToFileURL(path.join(root, 'index.html')).href + '#touch', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await tp_.waitForFunction(() => window.__g && document.getElementById('btnStart'), null, { timeout: 120000 });
+  await tp_.waitForTimeout(1200);
+  await tp_.tap('#btnStart'); await tp_.waitForTimeout(600);
+  const t = (fn, arg) => tp_.evaluate(fn, arg);
+  check('дотик: гра стартує з кнопками', (await t(() => window.__g.state)) === 'play' && !!(await t(() => window.__sutinStick)));
+  const sel = await t(() => ['body', 'canvas', '#hud', '#tStick'].map(q => { const el = document.querySelector(q); return el ? getComputedStyle(el).userSelect : 'нема'; }));
+  check('дотик: сторінку не виділиш', sel.every(v => v === 'none'), sel.join(','));
+  check('дотик: повзунки гучності лишаються живими', (await t(() => getComputedStyle(document.querySelector('#vMusic')).userSelect)) !== 'none');
+  await t(() => { document.getSelection().selectAllChildren(document.body); });
+  await tp_.waitForTimeout(100);
+  check('дотик: випадкове виділення зникає саме', await t(() => document.getSelection().isCollapsed));
+  const cdp = await tp_.context().newCDPSession(tp_);
+  const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  await touch('touchStart', [{ x: 120, y: 280, id: 1 }]); await touch('touchMove', [{ x: 120, y: 230, id: 1 }]);
+  check('дотик: джойстик тягнеться', (await t(() => window.__sutinStick.id)) !== null && (await t(() => window.__sutinStick.y)) > 0.5);
+  await touch('touchCancel', []);   // так iOS губить дотик, коли забирає його під виділення
+  check('дотик: загублений дотик відпускає джойстик', (await t(() => window.__sutinStick.id)) === null && (await t(() => window.__sutinStick.y)) === 0);
+  const z0 = await t(() => window.__g.hero.z);
+  await touch('touchStart', [{ x: 120, y: 280, id: 2 }]);
+  for (const y of [270, 255, 240, 230]) await touch('touchMove', [{ x: 120, y, id: 2 }]);
+  const held = await t(() => ({ id: window.__sutinStick.id, y: window.__sutinStick.y }));
+  await tp_.waitForFunction(z0 => Math.abs(window.__g.hero.z - z0) > 0.5, z0, { timeout: 60000 }).catch(() => {});   // повільний CI: чекаємо ходу, а не годинника
+  const dz = Math.abs((await t(() => window.__g.hero.z)) - z0);
+  await touch('touchEnd', []);
+  const after = await t(() => window.__sutinStick.id);
+  check('дотик: новий дотик знову бере джойстик', held.id !== null && held.y > 0.5, JSON.stringify(held));
+  check('дотик: після цього герой знову ходить', dz > 0.5, 'зсув ' + dz.toFixed(2));
+  check('дотик: піднятий палець відпускає джойстик', after === null, String(after));
+  await touch('touchStart', [{ x: 120, y: 280, id: 3 }]); await touch('touchMove', [{ x: 160, y: 280, id: 3 }]);
+  await t(() => window.dispatchEvent(new Event('blur')));
+  check('дотик: втрата фокуса відпускає джойстик', (await t(() => window.__sutinStick.id)) === null);
+  await touch('touchEnd', []);
+  await tp_.close();
+}
+
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
@@ -723,7 +856,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує двадцять три розділи', (await page.locator('#diaryList .dy').count()) === 23);
+  check('щоденник показує двадцять вісім розділів', (await page.locator('#diaryList .dy').count()) === 28);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -776,8 +909,11 @@ try {
   await clockTower();
   await lanternHall();
   await fireflies();
+  await potions();
   await portraits();
+  await grounds();
   await pauseAndSave();
+  await touchScreen();
 } catch (e) {
   check('проходження дійшло до кінця', false, e.message);
   await page.screenshot({ path: path.join(outDir, 'crash.png') }).catch(() => {});
