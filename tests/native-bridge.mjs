@@ -52,7 +52,7 @@ for (const a of gc.achievements) if (a.mech && !mechs.includes(a.mech)) check('�
 const need = gc.achievements.flatMap(a => [a.mech, ...(a.mechs || [])]).filter(Boolean);
 for (const m of need) if (!mechs.includes(m)) check('механізм «' + m + '»', false, 'такого механізму в грі немає');
 check('усі механізми з маніфесту є в грі', need.every(m => mechs.includes(m)));
-const COUNTS = ['sparks', 'barrels', 'zones', 'outfit'];
+const COUNTS = ['sparks', 'barrels', 'zones', 'outfit', 'together'];
 check('лічильники в маніфесті відомі застосунку', gc.achievements.every(a => !a.count || (COUNTS.includes(a.count) && (a.need > 0 || (a.all && a.count !== 'sparks' && a.count !== 'outfit')))));
 
 let p = await progress();

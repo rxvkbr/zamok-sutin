@@ -28,7 +28,7 @@ final class GameCenter {
             let cards: Int?          // that many cards found (reported as a percentage on the way)
             let mech: String?        // this game mechanism done
             let mechs: [String]?     // all of these done (percentage on the way)
-            let count: String?       // a counter from the progress message: sparks, barrels, zones, outfit
+            let count: String?       // a counter from the progress message: sparks, barrels, zones, outfit, together
             let need: Int?           // ...reaching this value
             let all: Bool?           // ...reaching its total (barrelsTotal, zonesTotal)
         }
