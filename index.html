@@ -1077,6 +1077,15 @@ const EN={
   "Поки що тут тільки ти. Друзі з’являться, щойно приймуть запрошення.": "It’s just you for now. Friends will appear as soon as they accept the invitation.",
   "Друг із Game Center не відповів. Спробуйте ще раз.": "Your friend from Game Center didn’t answer. Try again together.",
   "Завершити гру разом": "End playing together",
+  "Щит відбив Іскру! Очко тобі.": "The Shield turned the Spark away! A point to you.",
+  "Іскра друга влучила. Підніми Щит (C), коли вона близько.": "Your friend’s Spark landed. Raise the Shield (C) when it is close.",
+  "Іскра друга влучила. Щит учить Панас Відсіч, тут-таки в клубі.": "Your friend’s Spark landed. Panas Rebuff teaches the Shield, right here in the club.",
+  "Щит друга відбив твою Іскру. Гарно захищається!": "Your friend’s Shield turned your Spark away. Nicely defended!",
+  "Влучно! Очко тобі.": "Right on target! A point to you.",
+  "Чудова дуель, і перемога твоя! Рахунок ": "A wonderful duel, and the win is yours! Score ",
+  "Чудова дуель! Друг цього разу спритніший. Рахунок ": "A wonderful duel! Your friend was quicker this time. Score ",
+  ". Ще раз?": ". Once more?",
+  " теж у Дуельному клубі. Дружня дуель: Іскра в друга, Щит (C) від його Іскри. До п’яти очок.": " is in the Duelling Club too. A friendly duel: Spark at your friend, Shield (C) against theirs. First to five points.",
   "Статуя засновниці": "The founder’s statue",
   "Ліхтар альтанки": "Gazebo lantern",
   "Ліхтар блимнув і чекає учня, що пройде весь шлях. Ще лишилось: ": "The lantern flickers and waits for the student who walks the whole path. Still to go: ",
@@ -3800,12 +3809,38 @@ function netRecv(s,gname){ if(typeof s!=='string'||s.length>2000) return; gname=
     if(Math.hypot(p.w.x-hero.x,p.w.z-hero.z)<18) Snd.cast(); }
   else if(m.t==='f'){ if(m.k==='orb') p.orbT=8; else if(m.k==='shield') p.shT=.6; }
   else if(m.t==='e'){ const k=m.k|0; if(k>=0&&k<EMOTES.length) emote(p.w,k,p); }
-  else if(m.t==='z'){ if(m.to!==net.id) return; burst(hero.x,hero.y+1.3,hero.z,0xffe9a0,34,2.6,.9,-.3); zapGlow.material.opacity=.8; Snd.ping(); setTimeout(()=>Snd.reveal(5),120);
+  else if(m.t==='z'){ if(m.to!==net.id) return; if(duelOn(p)){ duelZap(p); return; } burst(hero.x,hero.y+1.3,hero.z,0xffe9a0,34,2.6,.9,-.3); zapGlow.material.opacity=.8; Snd.ping(); setTimeout(()=>Snd.reveal(5),120);
     if(net.zapT<=0){ net.zapT=3; toast(tr('Іскра від друга: ')+p.name,3000); } }
+  else if(m.t==='d'){ if(m.to!==net.id||!duelOn(p)) return; duelBack(p,m.k==='b'); }
   else if(m.t==='b'){ if(m.to&&m.to!==net.id) return;
     if(m.to===net.id||p.id===net.hostId){ netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); return; }
     dropPeer(p); net.peers.delete(p.id); toast(tr('До зустрічі, ')+p.name+'!',3600); buildRazom(); updRazomBtn(); } }
 const zapGlow=glow(0xffe9a0,2.6,0); scene.add(zapGlow);
+/* a friendly duel: two friends together in the Duelling Club. A Spark that reaches a friend is a point for the caster,
+   unless the friend's Shield is up: then it is the friend's point. The one who is hit decides (only they know their Shield)
+   and answers 'd' to the caster, so both count the same. First to DUEL_TO, then both are cheered and the score starts over */
+const DUEL_TO=5;
+function inClub(o){ return zone[idx(cellOf(o.x),cellOf(o.z))]===17; }
+function duelOn(p){ return net.st==='on'&&!!p&&inClub(hero)&&inClub(p.w); }
+function duelOf(p){ return p.duel||(p.duel={me:0,them:0}); }
+function duelShow(p){ const d=duelOf(p); if(foes.some(f=>f.active)) return; duelHud({name:p.name+' · '+d.me+' : '+d.them,need:DUEL_TO,touches:d.me}); net.duelP=p.id; }
+function duelZap(p){ const d=duelOf(p), blocked=shield.t>0;
+  if(blocked){ d.me++; const fx=Math.sin(hero.yaw)*.6, fz=Math.cos(hero.yaw)*.6; burst(hero.x+fx,hero.y+1.2,hero.z+fz,0x72e2d2,26,2.2,.6,0); Snd.shield(); toast(tr('Щит відбив Іскру! Очко тобі.'),2400); }
+  else { d.them++; burst(hero.x,hero.y+1.3,hero.z,0xffe9a0,30,2.4,.8,-.3); zapGlow.material.opacity=.8; Snd.ping(); toast(tr(mech.shieldLearn.done?'Іскра друга влучила. Підніми Щит (C), коли вона близько.':'Іскра друга влучила. Щит учить Панас Відсіч, тут-таки в клубі.'),3200); }
+  netSend({t:'d',to:p.id,k:blocked?'b':'h'}); duelScore(p); }
+function duelBack(p,blocked){ const d=duelOf(p);
+  if(blocked){ d.them++; Snd.puff(); toast(tr('Щит друга відбив твою Іскру. Гарно захищається!'),2600); }
+  else { d.me++; Snd.reveal(3); toast(tr('Влучно! Очко тобі.'),2000); }
+  duelScore(p); }
+function duelScore(p){ const d=duelOf(p); duelShow(p); if(d.me<DUEL_TO&&d.them<DUEL_TO) return;
+  burst(hero.x,hero.y+1.6,hero.z,0xffd36a,60,3.2,1.2,-.4); Snd.reveal(5); setTimeout(()=>Snd.reveal(6),180);
+  toast(tr(d.me>d.them?'Чудова дуель, і перемога твоя! Рахунок ':'Чудова дуель! Друг цього разу спритніший. Рахунок ')+d.me+' : '+d.them+tr('. Ще раз?'),5200);
+  S.duels=(S.duels|0)+1; save(); d.me=0; d.them=0; setTimeout(()=>{ if(duelOn(p)) duelShow(p); },2200); }
+function duelTick(){ for(const p of net.peers.values()){ const on=duelOn(p);
+    if(on&&!p.duelHi){ p.duelHi=true; toast(p.name+tr(' теж у Дуельному клубі. Дружня дуель: Іскра в друга, Щит (C) від його Іскри. До п’яти очок.'),6000); duelShow(p); }
+    if(!on&&net.duelP===p.id){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } }
+  if(net.st!=='on'&&net.duelP){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } }
+updaters.push(duelTick);
 /* the most wizards ever together, for the two Game Center achievements («Прогулянка вдвох», «Четверо вогників») */
 function noteTogether(){ const n=Math.min(RZ_MAX,net.peers.size+1); if(n>(S.rzBest|0)){ S.rzBest=n; save(); } }
 /* the Apple app's side of the Game Center road. open: a match is ready (host: this player sent the invitation);
@@ -3981,7 +4016,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,goal:S.goal}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,goal:S.goal,duels:S.duels|0}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -3994,7 +4029,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
     if(d.modePicked) S.modePicked=true;
-    if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0);
+    if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0); if((d.duels|0)>0) S.duels=d.duels|0;
     if(d.goal===false) S.goal=false;
     if(typeof d.seen==='string') seenLoad(d.seen);
     if(d.outfit>0&&d.outfit<OUTFITS.length&&(d.sparks|0)>=OUTFITS[d.outfit].need) wearOutfit(d.outfit|0);

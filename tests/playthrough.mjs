@@ -873,6 +873,25 @@ async function together() {
     check('жест друга доходить', await until(() => g(() => (window.__g.net.got.e || 0) >= 1), 'жест'));
     check('кнопки жестів видно в грі разом', await page.isVisible('#emotes'));
     await gw(0.4); await snap('45-together-heart');
+    // дружня дуель: обоє в Дуельному клубі, Іскра друга дає очко йому, а піднятий Щит господаря відбиває її й дає очко господарю
+    await tp(53, 42, S);
+    await gB(() => { const G = window.__g, p = G.P(53, 40); G.trigger('clubIntro', true); G.trigger('shieldLearn', true); G.hero.x = p.x; G.hero.z = p.z; G.hero.y = G.heightAt(p.x, p.z); });
+    check('дуель разом вмикається в клубі', await until(() => g(() => { const p = [...window.__g.net.peers.values()][0]; return !!p && !!p.duelHi && !document.getElementById('duel').hidden; }), 'дуель у господаря'));
+    check('друг теж бачить рахунок дуелі', await until(() => gB(() => { const p = [...window.__g.net.peers.values()][0]; return !!p && !!p.duelHi && !document.getElementById('duel').hidden; }), 'дуель у друга'));
+    const aimB = async () => { await gB(() => { const G = window.__g, p = [...G.net.peers.values()][0]; G.hero.yaw = Math.atan2(p.w.x - G.hero.x, p.w.z - G.hero.z); G.cam.yaw = G.hero.yaw; G.hero.cool = 0; G.hero.castT = 0; }); await gwB(0.3); };
+    const score = (gg) => gg(() => { const p = [...window.__g.net.peers.values()][0], d = p && p.duel; return d ? d.me + ':' + d.them : '0:0'; });
+    await g(() => { window.__g.shield.t = 0; });
+    await aimB();
+    const tD = await gB(() => window.__g.target && window.__g.target.name);
+    check('у клубі друг цілиться в господаря', tD === hostName, 'бачу: ' + tD);
+    await pb.keyboard.press('Space');
+    check('влучна Іскра друга: очко другові в обох', await until(async () => (await score(gB)) === '1:0' && (await score(g)) === '0:1', 'очко за влучання'), (await score(gB)) + ' / ' + (await score(g)));
+    await gwB(0.6);
+    await g(() => { window.__g.shield.t = 60; });   // Щит господаря піднятий на весь політ Іскри
+    await aimB(); await pb.keyboard.press('Space');
+    check('Щит відбиває Іскру друга: очко господарю в обох', await until(async () => (await score(gB)) === '1:1' && (await score(g)) === '1:1', 'очко за Щит'), (await score(gB)) + ' / ' + (await score(g)));
+    await g(() => { window.__g.shield.t = 0; });
+    await gw(0.3); await snap('45b-together-duel');
     // друг іде, господар бачить, як він рухається
     await gwB(0.2); await pb.keyboard.down('KeyW'); await gwB(0.8); await pb.keyboard.up('KeyW'); await gwB(0.4);
     const bPos = await gB(() => [window.__g.hero.x, window.__g.hero.z]);
