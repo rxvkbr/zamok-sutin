@@ -112,7 +112,7 @@ async function castle() {
   check('статуя повторює мету', remind, await page.textContent('#talkText')); await talkThrough(); await waitState('play', 3);
 
   await tp(12, 16, N); await cast('Мерехтлива стіна'); await gw(1.3); await hold('KeyW', 1.5);
-  check('картка 2: тайник за мерехтливою стіною', await hasCard(2));
+  check('картка 2: схованка за мерехтливою стіною', await hasCard(2));
 
   await tp(5, 5, W); await cast('Руна'); await gw(2.6);
   check('книжкова шафа відчинилась', await has('book'));
