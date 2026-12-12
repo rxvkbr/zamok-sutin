@@ -653,10 +653,19 @@ async function lanternHall() {
   for (const [i, ks] of ROUNDS.entries()) {
     for (let t = 0; t < 50 && (await lit()) === 9; t++) await page.waitForTimeout(100);   // новий раунд ставиться за setTimeout
     check('загадка ' + (i + 1) + ' починається з погаслих', (await lit()) < 9);
+    if (i === 0) {   // м’якші правила: дзвіночок повертає раунд на початок, після шести спроб один ліхтарик підморгує
+      const start = await lit();
+      await press(0); check('ліхтарик 0 перемкнув сусідів', (await lit()) !== start);
+      await tp(43, 12, W); check('ціль: дзвіночок', await g(() => window.__g.target && window.__g.target.cell === window.__g.idx(42, 12))); await cast('Дзвіночок');
+      check('дзвіночок повернув загадку на початок', (await lit()) === start && (await g(() => window.__g.lampG.presses)) === 0);
+      for (let n = 0; n < 6; n++) await press(0);
+      check('після шести спроб підморгує потрібний ліхтарик', (await g(() => window.__g.lampG.hint)) === 4);
+    }
     await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9 || (await g(() => window.__g.lampG.round)) >= 1);   // на повільній машині нова загадка може встигнути з’явитися
     for (const k of ks.slice(1)) await press(k);
     for (let t = 0; t < 30 && !(await has('lamp' + (i + 1))); t++) await page.waitForTimeout(100);
     check('загадку ' + (i + 1) + ' розгадано', await has('lamp' + (i + 1)));
+    if (i === 0) check('підказка гасне, коли загадку розгадано', (await g(() => window.__g.lampG.hint)) === -1);
   }
   await snap('44-lanterns');
   await grabCard(35, 44, 11);
@@ -917,6 +926,32 @@ async function touchScreen() {
   await tp_.close();
 }
 
+async function escAndMusic() {
+  const st = () => g(() => window.__g.state);
+  if ((await st()) !== 'play') await g(() => window.__g.setPaused(false));
+  // повний екран у безголовому браузері не вмикається, тож підставляємо його: сторінка бачить fullscreenElement, а exitFullscreen рахує виходи
+  await g(() => { window.__fsEl = document.documentElement; window.__fsExits = 0;
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => window.__fsEl });
+    document.exitFullscreen = () => { window.__fsExits++; window.__fsEl = null; document.dispatchEvent(new Event('fullscreenchange')); return Promise.resolve(); }; });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  check('Esc у повному екрані лише виходить із нього, меню не відкриває', (await st()) === 'play' && (await g(() => window.__fsExits)) === 1, await st());
+  // Safari може вийти з повного екрана сам і лише потім віддати Esc сторінці
+  await g(() => { window.__fsEl = document.documentElement; document.dispatchEvent(new Event('fullscreenchange')); window.__fsEl = null; document.dispatchEvent(new Event('fullscreenchange')); });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+  check('Esc одразу після виходу з повного екрана меню не відкриває', (await st()) === 'play', await st());
+  await g(() => { delete document.fullscreenElement; delete document.exitFullscreen; });
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('без повного екрана Esc ставить на паузу', (await st()) === 'pause', await st());
+  // Esc швидко раз за разом: музика меню не має накладатися сама на себе
+  for (let i = 0; i < 6; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+  await page.waitForTimeout(1500);
+  const s = await g(() => window.__g.Snd.stats());
+  check('після частих Esc музика меню грає одна', s.running && s.menu && s.stray === 0, JSON.stringify(s));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('Esc знову повертає в гру', (await st()) === 'play', await st());
+}
+
 async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   check('Esc ставить на паузу', (await g(() => window.__g.state)) === 'pause');
@@ -997,6 +1032,7 @@ try {
   await portraits();
   await grounds();
   await together();
+  await escAndMusic();
   await pauseAndSave();
   await touchScreen();
 } catch (e) {
