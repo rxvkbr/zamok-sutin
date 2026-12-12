@@ -706,12 +706,14 @@ async function decorBarrels() {
 // ---------- сенсорний екран ----------
 // Довгий натиск на iOS виділяв усю сторінку, дотик губився, і джойстик застрягав. Тут окрема сторінка з дотиком.
 async function touchScreen() {
+  await page.goto('about:blank');   // головна сторінка вже не потрібна, а її рендер на повільному CI не дає завантажитись другій
   const tp_ = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, locale: 'uk-UA' });
   await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; });
   if (fs.existsSync(threeLocal)) await tp_.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
   await tp_.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   tp_.on('pageerror', e => errors.push('pageerror (дотик): ' + e.message));
-  await tp_.goto(pathToFileURL(path.join(root, 'index.html')).href + '#touch');
+  await tp_.goto(pathToFileURL(path.join(root, 'index.html')).href + '#touch', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await tp_.waitForFunction(() => window.__g && document.getElementById('btnStart'), null, { timeout: 120000 });
   await tp_.waitForTimeout(1200);
   await tp_.tap('#btnStart'); await tp_.waitForTimeout(600);
   const t = (fn, arg) => tp_.evaluate(fn, arg);
@@ -730,7 +732,7 @@ async function touchScreen() {
   check('дотик: загублений дотик відпускає джойстик', (await t(() => window.__sutinStick.id)) === null && (await t(() => window.__sutinStick.y)) === 0);
   const z0 = await t(() => window.__g.hero.z);
   await touch('touchStart', [{ x: 120, y: 280, id: 2 }]); await touch('touchMove', [{ x: 120, y: 230, id: 2 }]);
-  await tp_.waitForTimeout(1500);
+  await tp_.waitForFunction(z0 => Math.abs(window.__g.hero.z - z0) > 0.5, z0, { timeout: 60000 }).catch(() => {});   // повільний CI: чекаємо ходу, а не годинника
   await touch('touchEnd', []);
   check('дотик: після цього герой знову ходить', Math.abs((await t(() => window.__g.hero.z)) - z0) > 0.5 && (await t(() => window.__sutinStick.id)) === null);
   await touch('touchStart', [{ x: 120, y: 280, id: 3 }]); await touch('touchMove', [{ x: 160, y: 280, id: 3 }]);
