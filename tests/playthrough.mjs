@@ -653,10 +653,19 @@ async function lanternHall() {
   for (const [i, ks] of ROUNDS.entries()) {
     for (let t = 0; t < 50 && (await lit()) === 9; t++) await page.waitForTimeout(100);   // новий раунд ставиться за setTimeout
     check('загадка ' + (i + 1) + ' починається з погаслих', (await lit()) < 9);
+    if (i === 0) {   // м’якші правила: дзвіночок повертає раунд на початок, після шести спроб один ліхтарик підморгує
+      const start = await lit();
+      await press(0); check('ліхтарик 0 перемкнув сусідів', (await lit()) !== start);
+      await tp(43, 12, W); check('ціль: дзвіночок', await g(() => window.__g.target && window.__g.target.cell === window.__g.idx(42, 12))); await cast('Дзвіночок');
+      check('дзвіночок повернув загадку на початок', (await lit()) === start && (await g(() => window.__g.lampG.presses)) === 0);
+      for (let n = 0; n < 6; n++) await press(0);
+      check('після шести спроб підморгує потрібний ліхтарик', (await g(() => window.__g.lampG.hint)) === 4);
+    }
     await press(ks[0]); if (i === 0) check('іскра перемикає ліхтарик і сусідів', (await lit()) === 9 || (await g(() => window.__g.lampG.round)) >= 1);   // на повільній машині нова загадка може встигнути з’явитися
     for (const k of ks.slice(1)) await press(k);
     for (let t = 0; t < 30 && !(await has('lamp' + (i + 1))); t++) await page.waitForTimeout(100);
     check('загадку ' + (i + 1) + ' розгадано', await has('lamp' + (i + 1)));
+    if (i === 0) check('підказка гасне, коли загадку розгадано', (await g(() => window.__g.lampG.hint)) === -1);
   }
   await snap('44-lanterns');
   await grabCard(35, 44, 11);
