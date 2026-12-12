@@ -923,6 +923,27 @@ async function together() {
     check('Game Center: кінець матчу повертає господаря', (await g(() => window.__g.net.st)) === 'off');
     check('Game Center: друг теж повертається у свій замок', await until(() => gB(() => window.__g.net.st === 'off'), 'кінець матчу в друга'));
     gc = false;
+    // бот-друг: друга сторінка відкривається з #bot=КОД, сама заходить, іде за господарем і відповідає на Іскру Іскрою
+    const saveB = await gB(() => localStorage.getItem('sutin.castle.v1'));
+    await tp(22, 17, S);
+    await g(() => window.__g.netHost());
+    const botCode = await g(() => window.__g.net.code);
+    await pb.goto(pathToFileURL(path.join(root, 'index.html')).href + '#bot=' + botCode, { timeout: 180000 }); await pb.waitForTimeout(1200);
+    await pb.click('#btnStart', { timeout: 120000 }); await gwB(0.5);
+    check('бот-друг сам заходить за кодом', await until(() => gB(() => window.__g.BOT && window.__g.net.st === 'on'), 'бот у грі'));
+    check('господар бачить бота', await until(() => g(() => window.__g.net.peers.size === 1), 'бот у господаря'));
+    const e0 = await g(() => window.__g.net.got.e || 0);
+    check('бот-друг махає, коли зайшов', await until(() => g(e0 => (window.__g.net.got.e || 0) > e0, e0), 'привітання бота'));
+    await tp(19, 15, S);   // крок убік у межах холу: бот має сам дійти
+    check('бот-друг іде за господарем', await until(() => g(() => { const G = window.__g, p = [...G.net.peers.values()][0]; return !!p && Math.hypot(p.w.x - G.hero.x, p.w.z - G.hero.z) < 3.4; }), 'бот поруч'));
+    const z0 = await g(() => window.__g.net.got.z || 0);
+    await g(() => { const G = window.__g, p = [...G.net.peers.values()][0]; G.hero.yaw = Math.atan2(p.w.x - G.hero.x, p.w.z - G.hero.z); G.cam.yaw = G.hero.yaw; G.hero.cool = 0; });
+    await gw(0.3); await page.keyboard.press('Space');
+    check('бот-друг відповідає на Іскру Іскрою', await until(() => g(z0 => (window.__g.net.got.z || 0) > z0, z0), 'Іскра бота'));
+    await gw(0.3); await snap('47-together-bot');
+    check('бот-друг нічого не зберігає', (await gB(() => localStorage.getItem('sutin.castle.v1'))) === saveB);
+    await g(() => window.__g.netLeave());
+    check('після господаря бот теж виходить', await until(() => gB(() => window.__g.net.st === 'off'), 'бот вийшов'));
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     check('після гри разом гра триває', (await g(() => window.__g.state)) === 'play');
   } finally { pumping = false; await pump; await ctx.close(); }
