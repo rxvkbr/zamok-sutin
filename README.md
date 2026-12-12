@@ -6,7 +6,7 @@
 
 ## Як пограти
 
-**У браузері.** https://rxvkbr.github.io/zamok-sutin/ — сторінка оновлюється сама після кожного злиття в гілку `apple-app` (workflow `.github/workflows/pages.yml`).
+**У браузері.** Гра відкривається за посиланням https://rxvkbr.github.io/zamok-sutin/ і оновлюється сама після кожного злиття в гілку `apple-app` (workflow `.github/workflows/pages.yml`).
 
 **Windows.** Двічі клацни `start.bat` або сам `index.html`. Потрібен інтернет: бібліотека Three.js і шрифти вантажаться з CDN.
 
