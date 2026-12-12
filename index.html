@@ -258,6 +258,44 @@ const EN={
   "Друзі в замку": "Friends in the castle",
   "Покликати друга": "Invite a friend",
   "Шукаю друзів у Game Center…": "Looking for friends in Game Center…",
+  "Фоторежим": "Photo mode",
+  "фоторежим, знімки йдуть у щоденник": "photo mode, shots go to the journal",
+  "Без фільтра": "No filter",
+  "Стара світлина": "Old photograph",
+  "Місячне сяйво": "Moonlight",
+  "Тепло ліхтаря": "Lantern glow",
+  "Чорнило": "Ink",
+  "Казка": "Fairy tale",
+  "Чисто й чесно, як є.": "Clean and honest, just as it is.",
+  "Наче зі старого альбому замку.": "Like a page from the castle\u2019s old album.",
+  "Місяць любить цей кадр.": "The moon loves this shot.",
+  "Тепло, як біля ліхтаря.": "Warm, like standing by a lantern.",
+  "Строго й гарно, як чорнилом.": "Crisp and lovely, as if drawn in ink.",
+  "Кольори аж співають.": "The colours are singing.",
+  "Знімок": "Take a photo",
+  "Віддалити": "Zoom out",
+  "Наблизити": "Zoom in",
+  "Нижче": "Lower",
+  "Вище": "Higher",
+  "Назад у гру": "Back to the game",
+  "Назад": "Back",
+  "Фільтр": "Filter",
+  "Рамка": "Frame",
+  "Альбом": "Album",
+  "Так, прибрати": "Yes, remove it",
+  "Прибрати знімок": "Remove this photo",
+  "Назад до щоденника": "Back to the journal",
+  "Замок Сутінь": "Castle Sutin",
+  "Лівий стік: летіти. Тягни праворуч: дивитися. Кнопки праворуч: знімок, фільтр, рамка, наближення й висота.": "Left stick: fly. Drag on the right: look around. Buttons on the right: photo, filter, frame, zoom and height.",
+  "Лівий стік: летіти, правий: дивитися. LB і RB: нижче й вище, LT і RT: наближення. A: знімок, X: фільтр, Y: рамка, B: назад.": "Left stick: fly, right stick: look. LB and RB: lower and higher, LT and RT: zoom. A: photo, X: filter, Y: frame, B: back.",
+  "WASD: летіти, Q і E: нижче й вище. Стрілки чи миша: дивитися, колесо або + і −: наближення. Пробіл: знімок, F: фільтр, R: рамка, Esc або V: назад.": "WASD: fly, Q and E: lower and higher. Arrow keys or mouse: look, wheel or + and \u2212: zoom. Space: photo, F: filter, R: frame, Esc or V: back.",
+  "Альбом повний: ": "The album is full: ",
+  " знімків. Прибери якийсь у щоденнику, і буде місце для нового.": " photos. Remove one in the journal to make room for a new one.",
+  "Знімок не вийшов. Спробуй ще раз.": "The photo didn\u2019t come out. Try again.",
+  "Для цього знімка забракло місця. Прибери якийсь старий у щоденнику.": "There\u2019s no room left for this photo. Remove an old one in the journal.",
+  "в альбомі": "is in the album",
+  "Тут житимуть твої знімки. Фоторежим чекає в меню паузи.": "Your photos will live here. Photo mode waits in the pause menu.",
+  "Тут житимуть твої знімки. Фоторежим чекає в меню паузи, а з клавіатури це клавіша V.": "Your photos will live here. Photo mode waits in the pause menu, or press V on the keyboard.",
   "Game Center не показав друзів. Дозволити це можна в налаштуваннях Game Center.": "Game Center did not share your friends. You can allow it in the Game Center settings.",
   "Game Center зараз не відповідає. Спробуй трохи згодом.": "Game Center is not answering right now. Try again a little later.",
   "Друзі з Game Center, які теж гуляють замком.": "Your Game Center friends who wander the castle too.",
@@ -3462,10 +3500,10 @@ function buildTouch(){
    and tells the native shell when play starts */
 function touchPad(){
   if(nativeBridge&&state!==nativeState){ if(state==='play'&&(nativeState===''||nativeState==='title')) toNative({type:'play'}); nativeState=state; }
-  if(!touchUI) return; const show=state==='play'||state==='rune'||state==='talk'; if(touchUI.hidden===show) touchUI.hidden=!show;
+  if(!touchUI) return; const show=state==='play'||state==='rune'||state==='talk'||state==='photo'; if(touchUI.hidden===show) touchUI.hidden=!show; touchUI.classList.toggle('photo',state==='photo');
   if(!show){ tstick.x=tstick.y=0; return; }
   const o=!mech.learn.done, s=!(mech.shieldLearn.done||club.drill); if($('tOrb').hidden!==o) $('tOrb').hidden=o; if($('tShield').hidden!==s) $('tShield').hidden=s;
-  if(tstick.id!==null&&state==='play'){ pad.lx=clamp(pad.lx+tstick.x,-1,1); pad.ly=clamp(pad.ly+tstick.y,-1,1); }
+  if(tstick.id!==null&&(state==='play'||state==='photo')){ pad.lx=clamp(pad.lx+tstick.x,-1,1); pad.ly=clamp(pad.ly+tstick.y,-1,1); }
 }
 if(touchOn) buildTouch();
 
@@ -3828,6 +3866,183 @@ $('mYes').addEventListener('click',()=>{ try{ localStorage.removeItem(SAVE_KEY);
 $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVol('music',Snd.vol.music); state='play'; $('start').hidden=true; $('hud').hidden=false; canvas.focus(); updHud();
   showZone(ZONE[zone[idx(cellOf(hero.x),cellOf(hero.z))]].name); if(!S.cards.size&&!S.sparks) setTimeout(()=>toast('Іскра сама знаходить ціль: підійди й натисни Пробіл, коли з’явиться позначка.',6500),1400); });
 
+/* ================= photo mode: фоторежим і альбом у щоденнику ================= */
+/* V, the pause menu or the gamepad's Back button stops the castle and gives a free camera that flies up to 12 m from the hero.
+   Filters are colour matrices: the same numbers drive the SVG preview on the canvas and the pixels of the saved shot. The frame
+   carries the name of the hero's room. Shots live in the album in the journal under their own localStorage key, apart from the
+   save, as JPEG; PH_MAX of them at most, and only the player removes one. state 'photo' keeps updaters running, so the world moves. */
+const PH_KEY='sutin.photos.v1', PH_MAX=12, PH_W=800, PH_FOV=[22,80];
+const PH_FILTERS=[
+  {name:'Без фільтра',m:null,praise:'Чисто й чесно, як є.'},
+  {name:'Стара світлина',m:[[.393,.769,.189,0],[.349,.686,.168,0],[.272,.534,.131,0]],vig:.55,praise:'Наче зі старого альбому замку.'},
+  {name:'Місячне сяйво',m:[[.16,.54,.05,0],[.19,.64,.065,.02],[.245,.82,.083,.04]],vig:.4,praise:'Місяць любить цей кадр.'},
+  {name:'Тепло ліхтаря',m:[[1.15,0,0,.04],[0,1.02,0,.02],[0,0,.82,0]],vig:.3,praise:'Тепло, як біля ліхтаря.'},
+  {name:'Чорнило',m:[[.266,.894,.09,-.1],[.266,.894,.09,-.1],[.266,.894,.09,-.1]],vig:.45,praise:'Строго й гарно, як чорнилом.'},
+  {name:'Казка',m:[[1.3935,-.3575,-.036,.03],[-.1065,1.1425,-.036,.03],[-.1065,-.3575,1.464,.03]],praise:'Кольори аж співають.'}];
+const photo={x:0,y:0,z:0,yaw:0,pitch:0,fov:62,fov0:62,filter:0,frame:true,snap:false,hold:{},prev:[],padUD:0,padZ:0,drag:null,msgT:0,view:-1,del:false,album:null};
+function phAlbum(){ if(!photo.album){ let a=null; try{ a=JSON.parse(localStorage.getItem(PH_KEY)||'[]'); }catch(e){ a=null; }
+  photo.album=Array.isArray(a)?a.filter(p=>p&&typeof p.d==='string'&&p.d.startsWith('data:image/')):[]; } return photo.album; }
+function phStore(a){ try{ localStorage.setItem(PH_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function phPlace(){ const zi=ZONE[zone[idx(cellOf(hero.x),cellOf(hero.z))]]; return zi?zi.name:'Замок Сутінь'; }
+function padNow(){ try{ const l=navigator.getGamepads?navigator.getGamepads():[]; for(const g of l){ if(g&&g.connected&&g.buttons.length) return g; } }catch(e){} return null; }
+const padBtns=gp=>gp?Array.from({length:12},(_,i)=>!!(gp.buttons[i]&&gp.buttons[i].pressed)):[];
+(function buildPhotoUI(){
+  const st=document.createElement('style');
+  st.textContent='#photo{position:fixed;inset:0;z-index:4;pointer-events:none;font-family:var(--body);color:var(--moon)}#photo[hidden],#photo [hidden]{display:none}'+
+  '#phVig{position:absolute;inset:0}'+
+  '#phFrame{position:absolute;inset:0;border:2.6vmin solid #1b130c;box-shadow:inset 0 0 0 .35vmin #c9a24a}'+
+  '#phPlate{position:absolute;left:50%;bottom:2.6vmin;transform:translate(-50%,50%);padding:0 .9em;line-height:1.7;background:#22170e;border:.35vmin solid #c9a24a;color:#ecd9a8;font:italic 3.4vmin Georgia,"Times New Roman",serif;white-space:nowrap}'+
+  '#phInfo{position:absolute;left:50%;top:max(5vmin,env(safe-area-inset-top));transform:translateX(-50%);display:grid;justify-items:center;gap:2px;max-width:min(680px,calc(100% - 180px));padding:6px 14px;background:rgba(5,7,13,.55);border-radius:4px;text-align:center}'+
+  '#phInfo b{font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--ember)}#phInfo span{font-size:.9rem;color:var(--mist)}#phInfo small{font-size:.82rem;color:var(--mist);line-height:1.3}'+
+  '#phMsg{position:absolute;left:50%;bottom:calc(2.6vmin + 46px);transform:translateX(-50%);max-width:min(560px,calc(100% - 180px));padding:8px 16px;background:rgba(5,7,13,.74);border-left:3px solid var(--ember);font-size:1.05rem;line-height:1.35;opacity:0;transition:opacity .3s}#phMsg.on{opacity:1}'+
+  '#phBar{position:absolute;right:max(4vmin,env(safe-area-inset-right),var(--sa-r,0px));top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:9px;pointer-events:auto}'+
+  '#phBar .pair{display:flex;gap:8px}'+
+  '#phBar button{min-width:50px;height:50px;padding:0 10px;border-radius:25px;border:2px solid rgba(240,200,140,.55);background:rgba(5,7,13,.62);color:#ffe9b8;font:600 15px/1 system-ui,sans-serif;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}'+
+  '#phBar button:active{transform:scale(.92);background:rgba(240,165,88,.4)}#phBar button:hover{border-color:#ffe9b8}'+
+  '#phShot{width:72px;height:72px!important;border-radius:50%!important;font-size:30px!important;box-shadow:0 0 22px rgba(240,165,88,.4)}'+
+  '#phFlash{position:absolute;inset:0;background:#fff;opacity:0}#phFlash.on{animation:phFlash .5s ease-out}@keyframes phFlash{0%{opacity:.85}100%{opacity:0}}'+
+  '#touch.photo #tBtns,#touch.photo #tPause{display:none}'+
+  '#album{max-width:720px}#album p{margin:0;color:var(--mist);line-height:1.35}'+
+  '#album .phGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:4px}'+
+  '#album .phT{padding:0;border:1px solid rgba(240,165,88,.35);border-radius:3px;background:none;cursor:pointer;line-height:0}#album .phT:hover,#album .phT:focus-visible{border-color:var(--ember);outline:none}'+
+  '#album .phT img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:2px}'+
+  '#phView{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(5,7,13,.86)}#phView[hidden]{display:none}'+
+  '#phView .in{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;max-width:calc(100% - 32px)}'+
+  '#phView img{max-width:min(760px,92vw);max-height:72vh;border-radius:3px;box-shadow:0 0 30px rgba(240,165,88,.3)}'+
+  '#phView .tx{display:grid;gap:10px;max-width:260px}#phView p{margin:0;font-size:1.1rem;line-height:1.4}'+
+  '#phView button{justify-self:start;padding:6px 16px;background:none;border:1px solid var(--mist);border-radius:3px;color:var(--moon);font:inherit;cursor:pointer}#phView button:focus-visible,#phView button:hover{border-color:var(--rune);outline:none}';
+  document.head.appendChild(st);
+  // SVG colour matrices for the live preview: the same numbers as photoSnap applies to the pixels
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('width','0'); svg.setAttribute('height','0'); svg.setAttribute('aria-hidden','true'); svg.style.position='absolute';
+  PH_FILTERS.forEach((f,i)=>{ if(!f.m) return; const fl=document.createElementNS(svg.namespaceURI,'filter'); fl.id='phf'+i; fl.setAttribute('color-interpolation-filters','sRGB');
+    const cm=document.createElementNS(svg.namespaceURI,'feColorMatrix'); cm.setAttribute('type','matrix'); cm.setAttribute('values',f.m.map(r=>[r[0],r[1],r[2],0,r[3]].join(' ')).join(' ')+' 0 0 0 1 0'); fl.append(cm); svg.append(fl); });
+  document.body.append(svg);
+  const w=document.createElement('div'); w.id='photo'; w.hidden=true;
+  w.innerHTML='<div id="phVig"></div><div id="phFrame"></div><div id="phPlate"></div><div id="phInfo"><b id="phFilt"></b><span id="phCount"></span><small id="phHelp"></small></div><div id="phMsg" role="status"></div>'+
+    '<div id="phBar"><button id="phShot" type="button">◉</button><button id="phFil" type="button"></button><button id="phFrm" type="button"></button>'+
+    '<div class="pair"><button id="phOut" type="button">−</button><button id="phIn" type="button">+</button></div><div class="pair"><button id="phDn" type="button">▼</button><button id="phUp" type="button">▲</button></div>'+
+    '<button id="phExit" type="button"></button></div><div id="phFlash"></div>';
+  document.body.append(w);
+  for(const [id,label] of [['phShot','Знімок'],['phOut','Віддалити'],['phIn','Наблизити'],['phDn','Нижче'],['phUp','Вище'],['phExit','Назад у гру']]) $(id).setAttribute('aria-label',tr(label));
+  $('phExit').textContent='✕ '+tr('Назад');
+  const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fn(); });
+  tap('phShot',()=>photoShot()); tap('phFil',()=>photoFilter(1)); tap('phFrm',()=>photoFrame()); tap('phExit',()=>photoExit());
+  for(const [id,k] of [['phIn','in'],['phOut','out'],['phUp','up'],['phDn','dn']]){ const b=$(id), off=()=>{ photo.hold[k]=false; };
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); photo.hold[k]=true; try{ b.setPointerCapture(e.pointerId); }catch(_){} });
+    b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off); }
+  // the pause menu button, the album in the journal and the viewer for one shot
+  const mb=document.createElement('button'); mb.id='mPhoto'; mb.type='button'; mb.textContent=tr('Фоторежим'); $('mDiary').after(mb);
+  mb.addEventListener('click',()=>{ setPaused(false); photoEnter(); });
+  const al=document.createElement('section'); al.id='album'; al.className='dy'; $('diaryList').before(al);
+  $('mDiary').addEventListener('click',()=>{ if(!$('diaryPanel').hidden) buildAlbum(); });
+  const v=document.createElement('div'); v.id='phView'; v.hidden=true;
+  v.innerHTML='<div class="in"><img id="phImg" alt=""><div class="tx"><p id="phCap"></p><button id="phBack" type="button"></button><button id="phDel" type="button"></button></div></div>';
+  $('pause').append(v);
+  $('phBack').addEventListener('click',()=>phViewClose());
+  $('phDel').addEventListener('click',()=>{ if(!photo.del){ photo.del=true; $('phDel').textContent=tr('Так, прибрати'); Snd.ui(); return; }
+    const a=phAlbum(); if(photo.view>=0&&photo.view<a.length){ a.splice(photo.view,1); phStore(a); } $('phView').hidden=true; photo.view=-1; buildAlbum(); Snd.ui();
+    const t=$('album').querySelector('button'); if(t) t.focus(); else $('mDiary').focus(); });
+  const kl=document.querySelector('#start .keys'); if(kl&&!touchOn){ const li=document.createElement('li'); li.innerHTML='<b>V</b>: '+tr('фоторежим, знімки йдуть у щоденник'); kl.append(li); }
+})();
+function phMsg(text,sec){ const el=$('phMsg'); el.textContent=text; el.classList.add('on'); photo.msgT=sec||3; }
+function phRefresh(){ const f=PH_FILTERS[photo.filter];
+  $('phFilt').textContent=tr(f.name); $('phCount').textContent=tr('Альбом')+': '+phAlbum().length+' / '+PH_MAX;
+  $('phFil').textContent=tr('Фільтр'); $('phFrm').textContent=tr('Рамка')+(photo.frame?' ✓':'');
+  canvas.style.filter=f.m?'url(#phf'+photo.filter+')':'';
+  const W=innerWidth, H=innerHeight, inner=Math.min(W,H)*.35/(Math.hypot(W,H)/2)*100;
+  $('phVig').style.background=f.vig?'radial-gradient(circle farthest-corner at 50% 50%,rgba(0,0,0,0) '+inner.toFixed(1)+'%,rgba(0,0,0,'+f.vig+') 100%)':'none';
+  $('phFrame').hidden=$('phPlate').hidden=!photo.frame; $('phPlate').textContent=tr(phPlace()); }
+function photoEnter(){ if(state!=='play') return; state='photo'; for(const k in keys) keys[k]=false; drag=null;
+  const d=camera.getWorldDirection(new T.Vector3());
+  Object.assign(photo,{x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:Math.atan2(d.x,d.z),pitch:Math.asin(clamp(d.y,-1,1)),fov0:camera.fov,fov:camera.fov,hold:{},drag:null,snap:false,prev:padBtns(padNow())});
+  reticle.visible=false; $('prompt').classList.remove('on'); $('hud').hidden=true; $('photo').hidden=false; $('phMsg').classList.remove('on');
+  $('phHelp').textContent=tr(touchOn?'Лівий стік: летіти. Тягни праворуч: дивитися. Кнопки праворуч: знімок, фільтр, рамка, наближення й висота.':
+    padSeen?'Лівий стік: летіти, правий: дивитися. LB і RB: нижче й вище, LT і RT: наближення. A: знімок, X: фільтр, Y: рамка, B: назад.':
+    'WASD: летіти, Q і E: нижче й вище. Стрілки чи миша: дивитися, колесо або + і −: наближення. Пробіл: знімок, F: фільтр, R: рамка, Esc або V: назад.');
+  phRefresh(); Snd.note(84,.07); }
+function photoExit(){ if(state!=='photo') return; state='play'; for(const k in keys) keys[k]=false; photo.drag=null; photo.hold={};
+  camera.fov=photo.fov0; camera.updateProjectionMatrix(); canvas.style.filter=''; $('photo').hidden=true; $('hud').hidden=false;
+  const now=padBtns(padNow()); now.forEach((v,i)=>{ pad.prev[i]=v; });   // a button still held from photo mode must not cast or shield once play resumes
+  try{ canvas.focus(); }catch(e){} Snd.ui(); }
+function photoFilter(d){ if(state!=='photo') return; const n=PH_FILTERS.length; photo.filter=(photo.filter+d+n)%n; phRefresh(); Snd.ui(); }
+function photoFrame(){ if(state!=='photo') return; photo.frame=!photo.frame; phRefresh(); Snd.ui(); }
+function photoShot(){ if(state!=='photo'||photo.snap) return;
+  if(phAlbum().length>=PH_MAX){ phMsg(tr('Альбом повний: ')+PH_MAX+tr(' знімків. Прибери якийсь у щоденнику, і буде місце для нового.'),4.5); Snd.ui(); return; }
+  photo.snap=true; }
+/* called by frame() right after the render, while the drawing buffer still holds the picture */
+function photoSnap(){ photo.snap=false; let url=null;
+  try{ const src=renderer.domElement, sc=Math.min(1,PH_W/src.width), W=Math.max(2,Math.round(src.width*sc)), H=Math.max(2,Math.round(src.height*sc));
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.drawImage(src,0,0,W,H);
+    const F=PH_FILTERS[photo.filter];
+    if(F.m){ const im=g.getImageData(0,0,W,H), a=im.data, m=F.m;
+      for(let i=0;i<a.length;i+=4){ const r=a[i]/255, gn=a[i+1]/255, b=a[i+2]/255;
+        a[i]=(m[0][0]*r+m[0][1]*gn+m[0][2]*b+m[0][3])*255; a[i+1]=(m[1][0]*r+m[1][1]*gn+m[1][2]*b+m[1][3])*255; a[i+2]=(m[2][0]*r+m[2][1]*gn+m[2][2]*b+m[2][3])*255; }
+      g.putImageData(im,0,0); }
+    if(F.vig){ const rg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)/2); rg.addColorStop(0,'rgba(0,0,0,0)'); rg.addColorStop(1,'rgba(0,0,0,'+F.vig+')'); g.fillStyle=rg; g.fillRect(0,0,W,H); }
+    if(photo.frame){ const mn=Math.min(W,H), b=Math.round(mn*.026), gl=Math.max(1,Math.round(mn*.0035));
+      g.fillStyle='#1b130c'; g.fillRect(0,0,W,b); g.fillRect(0,H-b,W,b); g.fillRect(0,0,b,H); g.fillRect(W-b,0,b,H);
+      g.fillStyle='#c9a24a'; g.fillRect(b,b,W-2*b,gl); g.fillRect(b,H-b-gl,W-2*b,gl); g.fillRect(b,b,gl,H-2*b); g.fillRect(W-b-gl,b,gl,H-2*b);
+      const name=tr(phPlace()), fs=Math.round(mn*.034); g.font='italic '+fs+'px Georgia, "Times New Roman", serif';
+      const pw=g.measureText(name).width+fs*1.8, ph=fs*1.7, px=(W-pw)/2, py=H-b-ph/2;
+      g.fillStyle='#22170e'; g.fillRect(px,py,pw,ph); g.lineWidth=gl; g.strokeStyle='#c9a24a'; g.strokeRect(px+gl/2,py+gl/2,pw-gl,ph-gl);
+      g.fillStyle='#ecd9a8'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(name,W/2,py+ph/2); }
+    url=cv.toDataURL('image/jpeg',.8); }catch(e){ url=null; }
+  if(!url||!url.startsWith('data:image/')){ phMsg(tr('Знімок не вийшов. Спробуй ще раз.')); return; }
+  const a=phAlbum(); a.push({d:url,z:phPlace(),f:photo.filter,t:Date.now()});
+  if(!phStore(a)){ a.pop(); phMsg(tr('Для цього знімка забракло місця. Прибери якийсь старий у щоденнику.'),4.5); Snd.ui(); return; }
+  const fl=$('phFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+  Snd.note(91,.07); setTimeout(()=>Snd.note(86,.09),80);
+  phMsg(tr('«')+tr(phPlace())+tr('»')+' '+tr('в альбомі')+' ('+a.length+' / '+PH_MAX+'). '+tr(PH_FILTERS[photo.filter].praise)); phRefresh(); }
+function phFree(x,y,z){ return !camBlocked(x,y,z)&&Math.hypot(x-hero.x,z-hero.z)<=12&&y<hero.y+9; }
+/* the free camera: frame() calls this instead of updCamera while state is 'photo' */
+function photoCam(dt){ const p=photo, h=p.hold;
+  let f=pad.ly, s=pad.lx, u=p.padUD, ty=-pad.rx, tp=-pad.ry, zm=p.padZ;
+  if(keys.KeyW) f+=1; if(keys.KeyS) f-=1; if(keys.KeyD) s+=1; if(keys.KeyA) s-=1; if(keys.KeyE||h.up) u+=1; if(keys.KeyQ||h.dn) u-=1;
+  if(keys.ArrowLeft) ty+=1; if(keys.ArrowRight) ty-=1; if(keys.ArrowUp) tp+=1; if(keys.ArrowDown) tp-=1;
+  if(keys.Equal||keys.NumpadAdd||h.in) zm+=1; if(keys.Minus||keys.NumpadSubtract||h.out) zm-=1;
+  f=clamp(f,-1,1); s=clamp(s,-1,1); u=clamp(u,-1,1);
+  p.yaw+=clamp(ty,-1,1)*1.7*dt; p.pitch=clamp(p.pitch+clamp(tp,-1,1)*1.2*dt,-1.35,1.35); p.fov=clamp(p.fov-clamp(zm,-1,1)*28*dt,PH_FOV[0],PH_FOV[1]);
+  const sp=3.2*dt*(p.fov/62), fx=Math.sin(p.yaw), fz=Math.cos(p.yaw), mx=(fx*f-fz*s)*sp, mz=(fz*f+fx*s)*sp, my=u*2.2*dt;
+  if(mx&&phFree(p.x+mx,p.y,p.z)) p.x+=mx; if(mz&&phFree(p.x,p.y,p.z+mz)) p.z+=mz; if(my&&phFree(p.x,p.y+my,p.z)) p.y+=my;
+  if(camera.fov!==p.fov){ camera.fov=p.fov; camera.updateProjectionMatrix(); }
+  const cp=Math.cos(p.pitch); camera.position.set(p.x,p.y,p.z); camera.lookAt(p.x+Math.sin(p.yaw)*cp,p.y+Math.sin(p.pitch),p.z+Math.cos(p.yaw)*cp); hg.visible=true; }
+const PH_HOLD={KeyW:1,KeyA:1,KeyS:1,KeyD:1,KeyQ:1,KeyE:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Minus:1,Equal:1,NumpadAdd:1,NumpadSubtract:1};
+const PH_ACT={Space:1,Enter:1,KeyF:1,KeyR:1,KeyV:1,KeyP:1,Escape:1,Backspace:1,Tab:1};
+// capture phase: runs before the game's own key handler, so photo mode and the photo viewer keep their keys
+window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
+  if(state==='photo'){ if(PH_HOLD[c]||PH_ACT[c]) e.preventDefault(); e.stopImmediatePropagation(); if(PH_HOLD[c]) keys[c]=true; if(e.repeat) return;
+    if(c==='Space'||c==='Enter') photoShot(); else if(c==='KeyF') photoFilter(1); else if(c==='KeyR') photoFrame();
+    else if(c==='Escape'||c==='KeyV'||c==='KeyP'||c==='Backspace') photoExit(); else if(c==='KeyM') Snd.mute(); return; }
+  if(state==='play'&&c==='KeyV'&&!e.repeat){ e.preventDefault(); photoEnter(); return; }
+  if(state==='pause'&&!$('phView').hidden&&(c==='Escape'||c==='Backspace')){ e.preventDefault(); e.stopImmediatePropagation(); phViewClose(); } },true);
+canvas.addEventListener('pointerdown',e=>{ if(state!=='photo') return; photo.drag={x:e.clientX,y:e.clientY,id:e.pointerId}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
+canvas.addEventListener('pointermove',e=>{ const d=photo.drag; if(!d||state!=='photo'||e.pointerId!==d.id) return;
+  photo.yaw-=(e.clientX-d.x)*.005; photo.pitch=clamp(photo.pitch-(e.clientY-d.y)*.004,-1.35,1.35); d.x=e.clientX; d.y=e.clientY; });
+canvas.addEventListener('pointerup',()=>{ photo.drag=null; }); canvas.addEventListener('pointercancel',()=>{ photo.drag=null; });
+canvas.addEventListener('wheel',e=>{ if(state!=='photo') return; e.preventDefault(); photo.fov=clamp(photo.fov+e.deltaY*.03,PH_FOV[0],PH_FOV[1]); },{passive:false});
+addEventListener('resize',()=>{ if(state==='photo') phRefresh(); });
+window.__sutinPhoto={ get x(){ return photo.x; }, get y(){ return photo.y; }, get z(){ return photo.z; }, get filter(){ return photo.filter; }, get n(){ return phAlbum().length; } };   // для тесту
+updaters.push((t,dt)=>{ const gp=padNow(), now=padBtns(gp), ed=i=>now[i]&&!photo.prev[i];
+  if(state==='play'&&ed(8)) photoEnter();   // Back / Select / View
+  else if(state==='photo'){ photo.padUD=gp?(now[5]?1:0)-(now[4]?1:0):0; photo.padZ=gp?((gp.buttons[7]&&gp.buttons[7].value)||0)-((gp.buttons[6]&&gp.buttons[6].value)||0):0;
+    if(ed(0)) photoShot(); if(ed(2)) photoFilter(1); if(ed(3)) photoFrame(); if(ed(1)||ed(8)||ed(9)) photoExit(); }
+  photo.prev=now;
+  if(photo.msgT>0){ photo.msgT-=dt; if(photo.msgT<=0) $('phMsg').classList.remove('on'); }
+  if(!$('phView').hidden&&(state!=='pause'||$('diaryPanel').hidden)){ $('phView').hidden=true; photo.view=-1; } });
+function buildAlbum(){ const el=$('album'), a=phAlbum(); el.textContent='';
+  const h=document.createElement('h4'); h.textContent=tr('Альбом'); const sp=document.createElement('span'); sp.textContent=a.length+' / '+PH_MAX; h.append(sp); el.append(h);
+  if(!a.length){ const p=document.createElement('p'); p.textContent=tr(touchOn?'Тут житимуть твої знімки. Фоторежим чекає в меню паузи.':'Тут житимуть твої знімки. Фоторежим чекає в меню паузи, а з клавіатури це клавіша V.'); el.append(p); return; }
+  const grid=document.createElement('div'); grid.className='phGrid';
+  for(let i=a.length-1;i>=0;i--){ const b=document.createElement('button'); b.type='button'; b.className='phT'; const im=document.createElement('img'); im.src=a[i].d; im.alt=tr(a[i].z||'Замок Сутінь');
+    b.append(im); b.addEventListener('click',()=>phViewOpen(i)); grid.append(b); }
+  el.append(grid); }
+function phViewOpen(i){ const p=phAlbum()[i]; if(!p) return; photo.view=i; photo.del=false; $('phImg').src=p.d; $('phImg').alt=tr(p.z||'Замок Сутінь');
+  let when=''; try{ when=new Date(p.t).toLocaleDateString(LANG==='en'?'en-GB':'uk-UA',{day:'numeric',month:'long',year:'numeric'}); }catch(e){}
+  $('phCap').textContent=tr(p.z||'Замок Сутінь')+(when?' · '+when:''); $('phBack').textContent=tr('Назад до щоденника'); $('phDel').textContent=tr('Прибрати знімок');
+  $('phView').hidden=false; $('phBack').focus(); Snd.ui(); }
+function phViewClose(){ if($('phView').hidden) return; $('phView').hidden=true; const i=photo.view; photo.view=-1; Snd.ui();
+  const btns=$('album').querySelectorAll('button'), t=btns[phAlbum().length-1-i]||btns[0]; if(t) t.focus(); }
+
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
 function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null}; }
@@ -3915,12 +4130,12 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
   if(state==='play') updBolts(dt); updP(dt); animHero(dt); updLights(time,hero.x,hero.z);
   { const zi=ZONE[zone[idx(cellOf(hero.x),cellOf(hero.z))]]; ambK=damp(ambK,(zi&&zi.amb)||1,2.5,dt); ambL.intensity=.8*ambK; hemiL.intensity=.4*ambK; moonDir.intensity=.42*ambK; heroLight.intensity=.8*(.4+.6*ambK)+potFx.light; }
   heroLight.position.set(hero.x+Math.sin(hero.yaw)*.4,hero.y+2.1,hero.z+Math.cos(hero.yaw)*.4);
-  updCamera(dt,state==='pause'||state==='title'); sky.position.copy(camera.position); stars.position.copy(camera.position); moon.position.set(camera.position.x-70,camera.position.y+120,camera.position.z+120);
+  if(state==='photo') photoCam(dt); else updCamera(dt,state==='pause'||state==='title'); sky.position.copy(camera.position); stars.position.copy(camera.position); moon.position.set(camera.position.x-70,camera.position.y+120,camera.position.z+120);
   dust(time,hero.x,hero.y,hero.z); flies(time);
   if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.remove('on'); }
   if(zoneT>0){ zoneT-=dt; if(zoneT<=0) $('zone').classList.remove('on'); }
   if(revealT>0){ revealT-=dt; if(revealT<=0) $('reveal').hidden=true; }
-  renderer.render(scene,camera); }
+  renderer.render(scene,camera); if(photo.snap) photoSnap(); }
 
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
