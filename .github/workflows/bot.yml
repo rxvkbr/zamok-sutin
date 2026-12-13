@@ -1,0 +1,40 @@
+# Бот-друг для перевірки «Гри разом». У грі: «Гра разом» → «Мій код», потім тут «Run workflow» і цей код.
+# Бот живе, поки ти в грі разом, але не довше за вказані години (до трьох).
+name: Бот-друг
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: Код гри разом (шість знаків)
+        required: true
+      hours:
+        description: Скільки годин бот може бути в грі (до трьох)
+        default: '2'
+
+permissions:
+  contents: read
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - name: Сховати код у записі запуску
+        env:
+          BOT_CODE: ${{ inputs.code }}
+        run: echo "::add-mask::$BOT_CODE"
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "спроба $i не вдалася"; sleep 15; done
+          exit 1
+      - name: Бот-друг у грі
+        env:
+          BOT_CODE: ${{ inputs.code }}
+          BOT_HOURS: ${{ inputs.hours }}
+        run: node tools/bot.mjs
