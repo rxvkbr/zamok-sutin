@@ -36,7 +36,7 @@ const SCENES = [
   { key: '6-stars', cell: [67, 4], yaw: N, off: -0.45, pitch: 0.36,
     uk: ['Знайдене лишається', 'знайденим'], en: ['What you find', 'stays found'] },
   { key: '7-cards', pause: true,
-    uk: ['36 карток чаклунів', 'у твоїй колекції'], en: ['36 wizard cards', 'to collect'] },
+    uk: ['49 карток чаклунів', 'у твоїй колекції'], en: ['49 wizard cards', 'to collect'] },
 ];
 
 const want = process.argv.slice(2);
@@ -94,7 +94,7 @@ for (const lang of langs) {
     await page.evaluate(() => {
       const G = window.__g;
       const trig = Object.keys(G.mech).filter(id => id !== 'finale');
-      localStorage.setItem('sutin.castle.v1', JSON.stringify({ cards: Array.from({ length: 36 }, (_, i) => i + 1), sparks: 24, sparkIds: [], trig, mode: 'classic', music: 0, sfx: 0 }));
+      localStorage.setItem('sutin.castle.v1', JSON.stringify({ cards: Array.from({ length: 49 }, (_, i) => i + 1), sparks: 24, sparkIds: [], trig, mode: 'classic', music: 0, sfx: 0 }));
     });
     await page.reload(); await page.waitForTimeout(1500);
     await page.click('#btnStart'); await page.waitForTimeout(1200);
