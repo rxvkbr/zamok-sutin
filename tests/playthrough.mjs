@@ -58,6 +58,8 @@ async function domovyk() {
   const n = await g(() => window.__sutinNight.domCard);
   for (let k = 1; k <= 7; k++) {
     await tp(20, 17, N); await g(() => window.__sutinNight.domVisit(20, 15)); await gw(0.4);
+    // Жарівка ходить слідом і може стати між героєм і домовичком: відводимо її за спину
+    await g(() => { const G = window.__g, h = G.hero; if (G.fox) { G.fox.x = h.x - Math.sin(h.yaw) * 1.5; G.fox.z = h.z - Math.cos(h.yaw) * 1.5; } }); await gw(0.2);
     if (k === 1) await snap('61-domovyk');
     await cast('Домовичок Пічурко'); await gw(1.6);
   }
