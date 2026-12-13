@@ -1222,7 +1222,40 @@ async function touchScreen() {
   await t(() => window.dispatchEvent(new Event('blur')));
   check('дотик: втрата фокуса відпускає джойстик', (await t(() => window.__sutinStick.id)) === null);
   await touch('touchEnd', []);
+  await tp_.tap('#tPause'); await tp_.waitForTimeout(400); await tp_.tap('#mPhoto'); await tp_.waitForTimeout(400);
+  check('дотик: фоторежим із меню паузи, свої кнопки замість кнопок заклять', (await t(() => window.__g.state)) === 'photo' && (await tp_.isVisible('#phShot')) && !(await tp_.isVisible('#tCast')));
+  await tp_.tap('#phShot');
+  await tp_.waitForFunction(() => window.__sutinPhoto.n === 1, null, { timeout: 60000 }).catch(() => {});
+  check('дотик: кнопка знімка кладе його в альбом', (await t(() => window.__sutinPhoto.n)) === 1);
+  await tp_.tap('#phExit'); await tp_.waitForTimeout(300);
+  check('дотик: кнопка ✕ повертає в гру', (await t(() => window.__g.state)) === 'play');
   await tp_.close();
+}
+
+async function photoMode() {
+  await tp(4, 16, E);
+  const h0 = await g(() => [window.__g.hero.x, window.__g.hero.z]);
+  await page.keyboard.press('KeyO'); await gw(0.3);
+  check('O вмикає фоторежим', (await g(() => window.__g.state)) === 'photo' && (await page.isVisible('#photo')) && !(await page.isVisible('#hud')));
+  const p0 = await g(() => [window.__sutinPhoto.x, window.__sutinPhoto.z]);
+  await hold('KeyW', 0.6);
+  const p1 = await g(() => [window.__sutinPhoto.x, window.__sutinPhoto.z]), h1 = await g(() => [window.__g.hero.x, window.__g.hero.z]);
+  const moved = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), stood = Math.hypot(h1[0] - h0[0], h1[1] - h0[1]);
+  check('у фоторежимі летить камера, а учень стоїть', moved > 0.5 && stood < 0.01, 'камера ' + moved.toFixed(2) + ', учень ' + stood.toFixed(3));
+  await page.keyboard.press('KeyF'); await gw(0.2);
+  check('F міняє фільтр', (await g(() => window.__sutinPhoto.filter)) === 1 && /phf1/.test(await g(() => document.getElementById('view').style.filter)));
+  await snap('60-photo-mode');
+  await page.keyboard.press('Space'); await gw(0.6);
+  check('знімок лягає в альбом', (await g(() => window.__sutinPhoto.n)) === 1);
+  const stored = await g(() => { try { const a = JSON.parse(localStorage.getItem('sutin.photos.v1')); return a.length + ':' + a[0].d.slice(0, 15) + ':' + a[0].z; } catch (e) { return 'нема'; } });
+  check('альбом зберігся окремим ключем', /^1:data:image\/jpeg:/.test(stored), stored.slice(0, 40));
+  await page.keyboard.press('Escape'); await gw(0.3);
+  check('Esc повертає з фоторежиму в гру', (await g(() => window.__g.state)) === 'play' && (await page.isVisible('#hud')) && !(await g(() => document.getElementById('view').style.filter)));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.click('#mPhoto'); await gw(0.3);
+  check('фоторежим вмикається з меню паузи', (await g(() => window.__g.state)) === 'photo');
+  await page.keyboard.press('KeyO'); await gw(0.3);
+  check('O вимикає фоторежим', (await g(() => window.__g.state)) === 'play');
 }
 
 async function escAndMusic() {
@@ -1278,6 +1311,11 @@ async function pauseAndSave() {
   check('перший розділ щоденника це пройдений «Шлях учня»', (await page.locator('#diaryList .dy:first-child.story.full').count()) === 1);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
+  check('в альбомі щоденника є знімок', (await page.locator('#album img').count()) === 1);
+  await page.click('#album .phT'); await page.waitForTimeout(300); await snap('61-photo-view');
+  check('знімок можна розглянути', await page.isVisible('#phView'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  check('Esc закриває знімок, щоденник лишається', !(await page.isVisible('#phView')) && (await page.isVisible('#diaryPanel')));
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   check('Esc закриває щоденник, пауза лишається', !(await page.isVisible('#diaryPanel')) && (await g(() => window.__g.state)) === 'pause');
   await page.click('#mGoal'); await page.waitForTimeout(200);
@@ -1345,6 +1383,7 @@ try {
   await cranes();
   await grounds();
   await together();
+  await photoMode();
   await escAndMusic();
   await pauseAndSave();
   await touchScreen();
