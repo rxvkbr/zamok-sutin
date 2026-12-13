@@ -697,6 +697,85 @@ async function clockTower() {
   check('двері вежі ведуть на ковзанку', (await zoneNow()) === 27);
 }
 
+// ---------- Нутро вежі: стрибки по виступах угору ----------
+async function towerClimb() {
+  await tp(35, 31, N); await cast('Двері нагору'); await waitState('play', 5); await gw(0.5);
+  check('герой у нутрі вежі', (await zoneNow()) === 41);
+  await tp(91, 68, W);
+  check('поруч із першим виступом немає цілі', !(await g(() => window.__g.target)));
+  await page.keyboard.down('KeyW'); await page.keyboard.press('Space'); await gw(0.15);
+  check('пробіл без цілі стрибає', await g(() => window.__g.hero.air && window.__g.hero.vy > 0));
+  await gw(0.9); await page.keyboard.up('KeyW'); await gw(0.4);
+  const h1 = await g(() => { const G = window.__g; return { y: G.hero.y, cx: Math.floor(G.hero.x / 2), air: G.hero.air }; });
+  check('стрибок виносить на перший виступ', !h1.air && h1.y > 0.8 && h1.cx === 90, JSON.stringify(h1));
+  const TWR = [[89, 68], [88, 68], [88, 67], [88, 66], [88, 64], [88, 63], [88, 61], [88, 60], [89, 60], [91, 60], [92, 60], [95, 60], [96, 60], [96, 61], [96, 63], [96, 64], [96, 65]];
+  for (const [cx, cz] of TWR) { await tp(cx, cz, N); await gw(0.15); }
+  check('шестерні на виступах світяться', await has('twr1') && await has('twr2') && await has('twr3') && await has('twrTop'));
+  await snap('44-tower-top');
+  await grabCard(44, 96, 66);
+  check('картка 44: вершина вежі', await hasCard(44));
+  await tp(92, 66, N); await gw(0.3);
+  check('герой знову внизу', (await g(() => window.__g.hero.y)) < 0.5);
+  await cast('Дзвоник-підйомник'); await page.waitForTimeout(600); await waitState('play', 5); await gw(0.5);
+  check('дзвоник піднімає до засвіченої шестерні', (await g(() => window.__g.hero.y)) > 15);
+  await tp(94, 67, S); await cast('До годинника'); await waitState('play', 5); await gw(0.5);
+  check('двері з вежі ведуть до годинника', (await zoneNow()) === 28);
+}
+
+// ---------- Майстерня ящиків: Левітація, плити й сходинки з ящиків ----------
+async function crateWorkshop() {
+  await tp(58, 5, N); await cast('Книга левітації'); await talkThrough(); await gw(0.5);
+  check('закляття «Левітація» вивчено', await has('levLearn'));
+  await tp(54, 5, N); await cast('Майстерня ящиків'); await waitState('play', 5); await gw(0.5);
+  check('герой у Майстерні ящиків', (await zoneNow()) === 42);
+  const v = async () => { await page.keyboard.press('KeyV'); await gw(0.35); };
+  const held = () => g(() => window.__g.lev.held);
+  const hAt = (cx, cz) => g(([cx, cz]) => window.__g.baseH[window.__g.idx(cx, cz)], [cx, cz]);
+  await tp(67, 50, W); await v(); check('V піднімає ящик', (await held()) === 0);
+  await tp(69, 50, E); await v(); check('ящик на першій плиті', (await held()) === -1 && (await hAt(70, 50)) === 1 && await has('lev1'));
+  await tp(67, 54, W); await v(); await tp(69, 54, E); await v(); check('ящик на другій плиті', await has('lev2'));
+  await tp(70, 52, W); await v(); await tp(71, 53, E); await v(); check('ящик на третій плиті', await has('lev3'));
+  for (let i = 0; i < 30 && !(await has('levAll')); i++) await page.waitForTimeout(100);
+  check('три плити дають картку на полиці', await has('levAll'));
+  await tp(70, 53, S); await v(); await tp(71, 51, N); await v();
+  await tp(72, 52, S); await v(); await tp(72, 51, N); await v();
+  await tp(69, 50, E); await v(); await tp(72, 51, N); await v();
+  const steps = [await hAt(71, 50), await hAt(72, 50), await hAt(70, 50)];
+  check('сходинки з ящиків: 1 і 2 метри', steps.join(',') === '1,2,0', steps.join(','));
+  check('плити пам’ятають, хоч ящики й забрано', await has('lev1') && await has('lev2') && await has('lev3'));
+  await tp(70, 50, E);
+  for (const want of [1, 2, 3]) {
+    await page.keyboard.down('KeyW'); await page.keyboard.press('Space'); await gw(0.9); await page.keyboard.up('KeyW'); await gw(0.3);
+    const y = await g(() => window.__g.hero.y);
+    check('стрибок на висоту ' + want + ' м', Math.abs(y - want) < 0.2, 'y=' + y.toFixed(2));
+  }
+  await snap('45-crates');
+  await grabCard(45, 74, 49);
+  check('картка 45: Майстерня ящиків', await hasCard(45));
+  await tp(65, 52, W); await cast('До класу'); await waitState('play', 5); await gw(0.5);
+  check('двері майстерні ведуть у клас', (await zoneNow()) === 10);
+}
+
+// ---------- Мітла над Місячним озером: десять кілець ----------
+async function broomLake() {
+  await tp(41, 71, N); await cast('Мітла'); await gw(0.6);
+  check('Іскра в мітлу піднімає в повітря', await g(() => window.__g.broom.on && window.__g.hero.y > 0.3));
+  await page.keyboard.press('Space'); await page.waitForTimeout(900); await waitState('play', 5); await gw(0.3);
+  check('пробіл у польоті повертає на землю', await g(() => !window.__g.broom.on && window.__g.hero.y < 0.3));
+  await tp(41, 71, N); await cast('Мітла');
+  for (let i = 0; i < 900 && !(await has('broomDone')); i++) {
+    await g(() => { const G = window.__g, R = G.RINGS[G.broom.k]; if (R && G.broom.on) { G.hero.yaw = Math.atan2(R.x - G.hero.x, R.z - G.hero.z); } });
+    if (i === 40) await snap('46-broom');
+    await page.waitForTimeout(40);
+  }
+  check('десять кілець пролетіли', await has('broomDone'), 'кілець: ' + await g(() => window.__g.broom.k));
+  check('найкращий час збережено', await g(() => window.__g.S.broom > 0));
+  await page.waitForTimeout(1600); await waitState('play', 5); await gw(0.3);
+  check('після кола герой на березі', await g(() => !window.__g.broom.on && window.__g.hero.y > -0.2));
+  await grabCard(46, 43, 70);
+  check('картка 46: Мітла над озером', await hasCard(46));
+}
+
 async function lanternHall() {
   await tp(43, 19, N); await cast('Зала ліхтариків'); await waitState('play', 5); await gw(0.5);
   check('герой у Залі ліхтариків', (await zoneNow()) === 29);
@@ -1104,7 +1183,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує тридцять розділів', (await page.locator('#diaryList .dy').count()) === 30);
+  check('щоденник показує тридцять три розділи', (await page.locator('#diaryList .dy').count()) === 33);
   check('перший розділ щоденника це пройдений «Шлях учня»', (await page.locator('#diaryList .dy:first-child.story.full').count()) === 1);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
@@ -1162,6 +1241,9 @@ try {
   await hideSeek();
   await rink();
   await clockTower();
+  await towerClimb();
+  await crateWorkshop();
+  await broomLake();
   await lanternHall();
   await fireflies();
   await potions();
