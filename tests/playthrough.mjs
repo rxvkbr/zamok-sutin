@@ -1053,6 +1053,25 @@ async function together() {
     check('жест друга доходить', await until(() => g(() => (window.__g.net.got.e || 0) >= 1), 'жест'));
     check('кнопки жестів видно в грі разом', await page.isVisible('#emotes'));
     await gw(0.4); await snap('45-together-heart');
+    // дружня дуель: обоє в Дуельному клубі, Іскра друга дає очко йому, а піднятий Щит господаря відбиває її й дає очко господарю
+    await tp(53, 42, S);
+    await gB(() => { const G = window.__g, p = G.P(53, 40); G.trigger('clubIntro', true); G.trigger('shieldLearn', true); G.hero.x = p.x; G.hero.z = p.z; G.hero.y = G.heightAt(p.x, p.z); });
+    check('дуель разом вмикається в клубі', await until(() => g(() => { const p = [...window.__g.net.peers.values()][0]; return !!p && !!p.duelHi && !document.getElementById('duel').hidden; }), 'дуель у господаря'));
+    check('друг теж бачить рахунок дуелі', await until(() => gB(() => { const p = [...window.__g.net.peers.values()][0]; return !!p && !!p.duelHi && !document.getElementById('duel').hidden; }), 'дуель у друга'));
+    const aimB = async () => { await gB(() => { const G = window.__g, p = [...G.net.peers.values()][0]; G.hero.yaw = Math.atan2(p.w.x - G.hero.x, p.w.z - G.hero.z); G.cam.yaw = G.hero.yaw; G.hero.cool = 0; G.hero.castT = 0; }); await gwB(0.3); };
+    const score = (gg) => gg(() => { const p = [...window.__g.net.peers.values()][0], d = p && p.duel; return d ? d.me + ':' + d.them : '0:0'; });
+    await g(() => { window.__g.shield.t = 0; });
+    await aimB();
+    const tD = await gB(() => window.__g.target && window.__g.target.name);
+    check('у клубі друг цілиться в господаря', tD === hostName, 'бачу: ' + tD);
+    await pb.keyboard.press('Space');
+    check('влучна Іскра друга: очко другові в обох', await until(async () => (await score(gB)) === '1:0' && (await score(g)) === '0:1', 'очко за влучання'), (await score(gB)) + ' / ' + (await score(g)));
+    await gwB(0.6);
+    await g(() => { window.__g.shield.t = 60; });   // Щит господаря піднятий на весь політ Іскри
+    await aimB(); await pb.keyboard.press('Space');
+    check('Щит відбиває Іскру друга: очко господарю в обох', await until(async () => (await score(gB)) === '1:1' && (await score(g)) === '1:1', 'очко за Щит'), (await score(gB)) + ' / ' + (await score(g)));
+    await g(() => { window.__g.shield.t = 0; });
+    await gw(0.3); await snap('45b-together-duel');
     // друг іде, господар бачить, як він рухається
     await gwB(0.2); await pb.keyboard.down('KeyW'); await gwB(0.8); await pb.keyboard.up('KeyW'); await gwB(0.4);
     const bPos = await gB(() => [window.__g.hero.x, window.__g.hero.z]);
@@ -1084,7 +1103,34 @@ async function together() {
     check('Game Center: кінець матчу повертає господаря', (await g(() => window.__g.net.st)) === 'off');
     check('Game Center: друг теж повертається у свій замок', await until(() => gB(() => window.__g.net.st === 'off'), 'кінець матчу в друга'));
     gc = false;
-    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    // бот-друг: друга сторінка відкривається з #bot=КОД, сама заходить, іде за господарем і відповідає на Іскру Іскрою
+    const saveB = await gB(() => localStorage.getItem('sutin.castle.v1'));
+    await g(() => window.__g.setPaused(false)); await page.waitForTimeout(200);   // після Game Center господар ще стоїть у меню паузи
+    check('господар знову в грі перед ботом', (await g(() => window.__g.state)) === 'play');
+    await tp(19, 15, S);
+    await g(() => window.__g.netHost());
+    const botCode = await g(() => window.__g.net.code);
+    await pb.goto('about:blank');   // та сама адреса з новим #bot не перезавантажує сторінку, тож спершу йдемо геть
+    await pb.goto(pathToFileURL(path.join(root, 'index.html')).href + '#bot=' + botCode, { timeout: 180000 }); await pb.waitForTimeout(1200);
+    await pb.click('#btnStart', { timeout: 120000 }); await gwB(0.5);
+    check('бот-друг сам заходить за кодом', await until(() => gB(() => window.__g.BOT && window.__g.net.st === 'on'), 'бот у грі'));
+    check('господар бачить бота', await until(() => g(() => window.__g.net.peers.size === 1), 'бот у господаря'));
+    const e0 = await g(() => window.__g.net.got.e || 0);
+    check('бот-друг махає, коли зайшов', await until(() => g(e0 => (window.__g.net.got.e || 0) > e0, e0), 'привітання бота'));
+    await tp(22, 17, S);   // посеред холу, далеко від дверей і статуї: бот має сам дійти
+    check('бот-друг іде за господарем', await until(() => g(() => { const G = window.__g, p = [...G.net.peers.values()][0]; return !!p && Math.hypot(p.w.x - G.hero.x, p.w.z - G.hero.z) < 3.4; }), 'бот поруч'));
+    const z0 = await g(() => window.__g.net.got.z || 0);
+    await g(() => { const G = window.__g, p = [...G.net.peers.values()][0]; G.hero.yaw = Math.atan2(p.w.x - G.hero.x, p.w.z - G.hero.z); G.cam.yaw = G.hero.yaw; G.hero.cool = 0; });
+    await gw(0.3);
+    const botName = await g(() => [...window.__g.net.peers.values()][0].name), tBot = await g(() => window.__g.target && window.__g.target.name);
+    check('господар бачить бота як ціль', tBot === botName, 'бачу: ' + tBot + ', чекав: ' + botName);
+    await page.keyboard.press('Space');
+    check('Іскра господаря долітає до бота', await until(() => gB(() => (window.__g.net.got.z || 0) >= 1), 'Іскра в бота'));
+    check('бот-друг відповідає на Іскру Іскрою', await until(() => g(z0 => (window.__g.net.got.z || 0) > z0, z0), 'Іскра бота'));
+    await gw(0.3); await snap('47-together-bot');
+    check('бот-друг нічого не зберігає', (await gB(() => localStorage.getItem('sutin.castle.v1'))) === saveB);
+    await g(() => window.__g.netLeave());
+    check('після господаря бот теж виходить', await until(() => gB(() => window.__g.net.st === 'off'), 'бот вийшов'));
     check('після гри разом гра триває', (await g(() => window.__g.state)) === 'play');
   } finally { pumping = false; await pump; await ctx.close(); }
 }

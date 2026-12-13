@@ -256,6 +256,7 @@ button,input{font:inherit;color:inherit}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+const BOT=/^#bot(=|$)/i.test(location.hash);   // a bot friend for testing together; it never saves (see «бот-друг» near together)
 /* ================= language ================= */
 /* Source strings are Ukrainian. EN maps each one to English, and tr() translates at the points where text reaches the screen
    (toast, zone title, dialogue, signs, cards). A new Ukrainian string needs a line in EN, or English players see it untranslated.
@@ -1099,6 +1100,17 @@ const EN={
   "Поки що тут тільки ти. Друзі з’являться, щойно приймуть запрошення.": "It’s just you for now. Friends will appear as soon as they accept the invitation.",
   "Друг із Game Center не відповів. Спробуйте ще раз.": "Your friend from Game Center didn’t answer. Try again together.",
   "Завершити гру разом": "End playing together",
+  "Бот-друг шукає гру за кодом.": "The bot friend is looking for the game by its code.",
+  "Бот-друг готовий. Введи код друга в «Гра разом» (Esc), і далі він усе зробить сам.": "The bot friend is ready. Enter your friend’s code in Play together (Esc), and it will do the rest on its own.",
+  "Щит відбив Іскру! Очко тобі.": "The Shield turned the Spark away! A point to you.",
+  "Іскра друга влучила. Підніми Щит (C), коли вона близько.": "Your friend’s Spark landed. Raise the Shield (C) when it is close.",
+  "Іскра друга влучила. Щит учить Панас Відсіч, тут-таки в клубі.": "Your friend’s Spark landed. Panas Rebuff teaches the Shield, right here in the club.",
+  "Щит друга відбив твою Іскру. Гарно захищається!": "Your friend’s Shield turned your Spark away. Nicely defended!",
+  "Влучно! Очко тобі.": "Right on target! A point to you.",
+  "Чудова дуель, і перемога твоя! Рахунок ": "A wonderful duel, and the win is yours! Score ",
+  "Чудова дуель! Друг цього разу спритніший. Рахунок ": "A wonderful duel! Your friend was quicker this time. Score ",
+  ". Ще раз?": ". Once more?",
+  " теж у Дуельному клубі. Дружня дуель: Іскра в друга, Щит (C) від його Іскри. До п’яти очок.": " is in the Duelling Club too. A friendly duel: Spark at your friend, Shield (C) against theirs. First to five points.",
   "Статуя засновниці": "The founder’s statue",
   "Ліхтар альтанки": "Gazebo lantern",
   "Ліхтар блимнув і чекає учня, що пройде весь шлях. Ще лишилось: ": "The lantern flickers and waits for the student who walks the whole path. Still to go: ",
@@ -4348,15 +4360,68 @@ function netRecv(s,gname){ if(typeof s!=='string'||s.length>2000) return; gname=
   else if(m.t==='c'){ p.w.castT=.34; const o=(p.g.updateMatrixWorld(true),p.parts.tipO.getWorldPosition(new T.Vector3())), col=SPARK_COLS.includes(m.col)?m.col:SPARK_COLS[0];
     let tx,ty,tz; if(okNum(m.tx)&&okNum(m.ty)&&okNum(m.tz)){ tx=m.tx; ty=m.ty; tz=m.tz; } else { const yaw=okNum(m.r)?m.r:p.w.yaw; tx=o.x+Math.sin(yaw)*12; ty=o.y; tz=o.z+Math.cos(yaw)*12; }
     const b={x:o.x,y:o.y,z:o.z,tx,ty,tz,col,s:glow(col,.9,.95)}; scene.add(b.s); net.bolts.push(b); burst(o.x,o.y,o.z,col,6,1.4,.3,0);
-    if(Math.hypot(p.w.x-hero.x,p.w.z-hero.z)<18) Snd.cast(); }
+    if(Math.hypot(p.w.x-hero.x,p.w.z-hero.z)<18) Snd.cast();
+    if(BOT&&duelOn(p)&&Math.random()<.4) botLater(.12+Math.random()*.3,()=>{ shield.cool=0; raiseShield(); }); }
   else if(m.t==='f'){ if(m.k==='orb') p.orbT=8; else if(m.k==='shield') p.shT=.6; }
-  else if(m.t==='e'){ const k=m.k|0; if(k>=0&&k<EMOTES.length) emote(p.w,k,p); }
-  else if(m.t==='z'){ if(m.to!==net.id) return; burst(hero.x,hero.y+1.3,hero.z,0xffe9a0,34,2.6,.9,-.3); zapGlow.material.opacity=.8; Snd.ping(); setTimeout(()=>Snd.reveal(5),120);
+  else if(m.t==='e'){ const k=m.k|0; if(k>=0&&k<EMOTES.length){ emote(p.w,k,p); if(BOT) botLater(.8,()=>myEmote(k)); } }
+  else if(m.t==='z'){ if(m.to!==net.id) return; if(duelOn(p)){ duelZap(p); return; } if(BOT){ botLater(.7,()=>botSpark(p)); botLater(1.9,()=>myEmote(2)); } burst(hero.x,hero.y+1.3,hero.z,0xffe9a0,34,2.6,.9,-.3); zapGlow.material.opacity=.8; Snd.ping(); setTimeout(()=>Snd.reveal(5),120);
     if(net.zapT<=0){ net.zapT=3; toast(tr('Іскра від друга: ')+p.name,3000); } }
+  else if(m.t==='d'){ if(m.to!==net.id||!duelOn(p)) return; duelBack(p,m.k==='b'); }
   else if(m.t==='b'){ if(m.to&&m.to!==net.id) return;
     if(m.to===net.id||p.id===net.hostId){ netLeave('Гра разом закінчилась. Ти знову у своєму замку.'); return; }
     dropPeer(p); net.peers.delete(p.id); toast(tr('До зустрічі, ')+p.name+'!',3600); buildRazom(); updRazomBtn(); } }
 const zapGlow=glow(0xffe9a0,2.6,0); scene.add(zapGlow);
+/* a friendly duel: two friends together in the Duelling Club. A Spark that reaches a friend is a point for the caster,
+   unless the friend's Shield is up: then it is the friend's point. The one who is hit decides (only they know their Shield)
+   and answers 'd' to the caster, so both count the same. First to DUEL_TO, then both are cheered and the score starts over */
+const DUEL_TO=5;
+function inClub(o){ return zone[idx(cellOf(o.x),cellOf(o.z))]===17; }
+function duelOn(p){ return net.st==='on'&&!!p&&inClub(hero)&&inClub(p.w); }
+function duelOf(p){ return p.duel||(p.duel={me:0,them:0}); }
+function duelShow(p){ const d=duelOf(p); if(foes.some(f=>f.active)) return; duelHud({name:p.name+' · '+d.me+' : '+d.them,need:DUEL_TO,touches:d.me}); net.duelP=p.id; }
+function duelZap(p){ const d=duelOf(p), blocked=shield.t>0;
+  if(blocked){ d.me++; const fx=Math.sin(hero.yaw)*.6, fz=Math.cos(hero.yaw)*.6; burst(hero.x+fx,hero.y+1.2,hero.z+fz,0x72e2d2,26,2.2,.6,0); Snd.shield(); toast(tr('Щит відбив Іскру! Очко тобі.'),2400); }
+  else { d.them++; burst(hero.x,hero.y+1.3,hero.z,0xffe9a0,30,2.4,.8,-.3); zapGlow.material.opacity=.8; Snd.ping(); toast(tr(mech.shieldLearn.done?'Іскра друга влучила. Підніми Щит (C), коли вона близько.':'Іскра друга влучила. Щит учить Панас Відсіч, тут-таки в клубі.'),3200); }
+  netSend({t:'d',to:p.id,k:blocked?'b':'h'}); duelScore(p); }
+function duelBack(p,blocked){ const d=duelOf(p);
+  if(blocked){ d.them++; Snd.puff(); toast(tr('Щит друга відбив твою Іскру. Гарно захищається!'),2600); }
+  else { d.me++; Snd.reveal(3); toast(tr('Влучно! Очко тобі.'),2000); }
+  duelScore(p); }
+function duelScore(p){ const d=duelOf(p); duelShow(p); if(d.me<DUEL_TO&&d.them<DUEL_TO) return;
+  burst(hero.x,hero.y+1.6,hero.z,0xffd36a,60,3.2,1.2,-.4); Snd.reveal(5); setTimeout(()=>Snd.reveal(6),180);
+  toast(tr(d.me>d.them?'Чудова дуель, і перемога твоя! Рахунок ':'Чудова дуель! Друг цього разу спритніший. Рахунок ')+d.me+' : '+d.them+tr('. Ще раз?'),5200);
+  S.duels=(S.duels|0)+1; save(); d.me=0; d.them=0; setTimeout(()=>{ if(duelOn(p)) duelShow(p); },2200); }
+function duelTick(){ for(const p of net.peers.values()){ const on=duelOn(p);
+    if(on&&!p.duelIn){ p.duelIn=true; if(!p.duelHi){ p.duelHi=true; toast(p.name+tr(' теж у Дуельному клубі. Дружня дуель: Іскра в друга, Щит (C) від його Іскри. До п’яти очок.'),6000); } duelShow(p); }
+    if(!on&&p.duelIn){ p.duelIn=false; if(net.duelP===p.id){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } } }
+  if(net.duelP&&(net.st!=='on'||!net.peers.has(net.duelP))){ net.duelP=''; if(!foes.some(f=>f.active)) duelHud(null); } }
+updaters.push(duelTick);
+/* --- бот-друг: the game opened with #bot or #bot=CODE is a second player for testing together. It starts a fresh castle
+   and never saves (BOT guards save), joins by the code, keeps near the host, answers a Spark with a Spark and a gesture with
+   the same gesture, and in the Duelling Club plays a gentle duel: a Spark every few seconds, the Shield now and then.
+   tools/bot.mjs runs the same page headless, from the GitHub Actions workflow «Бот-друг» --- */
+const bot={code:'',ans:[],castT:4,on:false,tries:0,told:false};
+function botBoot(){ const raw=decodeURIComponent((location.hash.split('=')[1]||'')); bot.code=cleanCode(raw); S.goal=false;
+  for(const id of ['learn','clubIntro','shieldLearn']) trigger(id,true); }
+function botLater(t,fn){ bot.ans.push({t,fn}); }
+function botLead(){ let best=null; for(const p of net.peers.values()) if(!best||p.host) best=p; return best; }
+function botSpark(p){ if(state!=='play'||net.st!=='on'||!net.peers.has(p.id)) return; hero.yaw=Math.atan2(p.w.x-hero.x,p.w.z-hero.z); cam.yaw=hero.yaw; hero.aim=null; hero.cool=0; target=p.it; cast(); }   // aim at the friend itself: autoaim near a door or a statue may prefer those
+function botTick(t,dt){ if(!BOT) return;
+  for(let i=bot.ans.length-1;i>=0;i--){ const a=bot.ans[i]; a.t-=dt; if(a.t<=0){ bot.ans.splice(i,1); a.fn(); } }
+  if(state!=='play') return;
+  if(!bot.told){ bot.told=true; toast(tr(bot.code?'Бот-друг шукає гру за кодом.':'Бот-друг готовий. Введи код друга в «Гра разом» (Esc), і далі він усе зробить сам.'),6000); }
+  if(net.st==='off'){ bot.on=false; if(bot.code&&bot.tries<1){ bot.tries++; netJoin(bot.code); } return; }
+  if(net.st!=='on') return;
+  const p=botLead(); if(!p) return;
+  if(!bot.on){ bot.on=true; botLater(1,()=>myEmote(0)); }
+  const dx=p.w.x-hero.x, dz=p.w.z-hero.z, d=Math.hypot(dx,dz);
+  if(d>22||Math.abs(p.w.y-hero.y)>2.5){ standBy(p); return; }
+  if(d>2.6){ const v=Math.min(4.6,(d-2.2)*2.5+1.5)*dt, x=hero.x+dx/d*v, z=hero.z+dz/d*v, i=idx(cellOf(x),cellOf(z));
+    if(solid[i]||!zone[i]||Math.abs(heightAt(x,z)-hero.y)>.6){ standBy(p); return; }
+    hero.x=x; hero.z=z; hero.y=heightAt(x,z); hero.yaw=Math.atan2(dx,dz); cam.yaw=hero.yaw; hero.speed=v/Math.max(dt,1e-4); }
+  else { hero.speed=0; if(d>.5){ hero.yaw=Math.atan2(dx,dz); cam.yaw=hero.yaw; } }
+  if(duelOn(p)){ bot.castT-=dt; if(bot.castT<=0){ bot.castT=3.5+Math.random()*2.5; botSpark(p); } } else bot.castT=4; }
+updaters.push(botTick);
 /* the most wizards ever together, for the two Game Center achievements («Прогулянка вдвох», «Четверо вогників») */
 function noteTogether(){ const n=Math.min(RZ_MAX,net.peers.size+1); if(n>(S.rzBest|0)){ S.rzBest=n; save(); } }
 /* the Apple app's side of the Game Center road. open: a match is ready (host: this player sent the invitation);
@@ -4537,8 +4602,8 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:broom.on?[P(BROOM_AT[0],BROOM_AT[1]).x,P(BROOM_AT[0],BROOM_AT[1]).z+1.6,0]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,broom:S.broom||0,goal:S.goal,garden:S.garden}; }
-function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:broom.on?[P(BROOM_AT[0],BROOM_AT[1]).x,P(BROOM_AT[0],BROOM_AT[1]).z+1.6,0]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,broom:S.broom||0,goal:S.goal,garden:S.garden,duels:S.duels|0}; }
+function save(){ if(wiped||BOT) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
     (d.barrels||[]).forEach(n=>S.barrels.add(n));
@@ -4551,7 +4616,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
     if(d.modePicked) S.modePicked=true;
-    if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0);
+    if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0); if((d.duels|0)>0) S.duels=d.duels|0;
     if(d.goal===false) S.goal=false;
     if(typeof d.broom==='number'&&d.broom>0&&d.broom<3600) S.broom=d.broom;
     if(typeof d.seen==='string') seenLoad(d.seen);
@@ -4649,8 +4714,8 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
   renderer.render(scene,camera); }
 
 /* ================= boot ================= */
-function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
-  applySave(d); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); storyReady=true; goalLabel(); updGoal(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
+function start(hot){ let d=null; if(BOT) d=null; else if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
+  applySave(d); if(BOT) botBoot(); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); storyReady=true; goalLabel(); updGoal(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
   hero.y=heightAt(hero.x,hero.z); hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); nativeProgress(); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
 /* ================= decor pass: світло й оздоби в кожній кімнаті ================= */
 /* One deterministic pass after every room is built. It walks each zone's free wall slots (WALLUSED marks faces already
@@ -4722,7 +4787,7 @@ const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0
     for(const f of flames){ const k=.85+.12*Math.sin(t*9.5+f.ph)+.08*Math.sin(t*21+f.ph*2); f.f.scale.set(f.size*k,f.size*k*1.3,1); } });
   for(const k of Object.keys(ZONE)){ const Z=ZONE[k]; if(Z.amb!=null&&Z.amb<.4) Z.amb=Math.round((Z.amb+.08)*100)/100; }
   return out; })();
-window.__g={broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
+window.__g={broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256,bot,BOT};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 Object.assign(window.__g,{mouse,pickAt,mouseAimOn,screenOf(p){ const r=canvas.getBoundingClientRect(); _pv.copy(p).project(camera); return {x:r.left+(_pv.x+1)/2*r.width,y:r.top+(1-_pv.y)/2*r.height,front:_pv.z<1}; }});
