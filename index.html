@@ -2456,7 +2456,7 @@ ICON_ANIM.snowman=(g,t)=>{ g.translate(0,60); g.rotate(Math.sin(t*1.3)*.05); g.t
 ICON_FX.snowman=ICON_FX.snow;
 CARDS.push({n:SNOW_CARD,name:'Килина Сніжиця',lore:'Ліпила сніговиків, які пам’ятали кожного, хто їх ліпив, і махали йому гілкою.',icon:'snowman',hue:205});
 { const c=CARDS[SNOW_CARD-1]; c.tex=ctex(256,366,(g,w,h)=>drawCard(c,g,w,h),false); c.url=c.tex.userData.canvas.toDataURL('image/png'); }
-const snowman=(function(){ const DRIFTS=[[5,21],[10,24],[8,26]], spot=P(8,24), R0=[.62,.45,.32], Y0=[.55,1.4,2.03];
+const snowman=(function(){ const DRIFTS=[[5,21],[10,24],[8,26]], spot=P(6,24), R0=[.62,.45,.32], Y0=[.55,1.4,2.03];
   const matSnow=L({color:0xeef3ff,emissive:0x2a3550,emissiveIntensity:.55,flatShading:true});
   const g=new T.Group(); g.position.set(spot.x,0,spot.z); scene.add(g); circles.push({x:spot.x,z:spot.z,r:.75});
   const sm={built:0,parts:[],rolls:[],hop:0,wave:0,line:0,alive:false,g};
@@ -2485,7 +2485,7 @@ const snowman=(function(){ const DRIFTS=[[5,21],[10,24],[8,26]], spot=P(8,24), R
   const hat=new T.Mesh(new T.ConeGeometry(.24,.42,10),matScarf); hat.position.y=Y0[2]+.38; hat.rotation.z=-.15; extra.add(hat);
   const brim=new T.Mesh(new T.TorusGeometry(.23,.05,5,12),matScarf2); brim.rotation.x=Math.PI/2; brim.position.y=Y0[2]+.2; extra.add(brim);
   const pom=new T.Mesh(new T.SphereGeometry(.08,6,5),matScarf2); pom.position.set(.07,Y0[2]+.6,0); extra.add(pom);
-  sm.it=addIt({name:'Сніговик Пухтій',pos:new T.Vector3(spot.x,1.5,spot.z),range:9,cell:idx(8,24),enabled:false,onHit(){ chat(); }});
+  sm.it=addIt({name:'Сніговик Пухтій',pos:new T.Vector3(spot.x,1.5,spot.z),range:9,cell:idx(6,24),enabled:false,onHit(){ chat(); }});
   const LINES=[()=>'Пухтій махає гілкою: «Мені тепло, бо ти поруч».', ()=>tr('Пухтій рахує твої картки: ')+S.cards.size+tr('. Каже, що це більше, ніж у нього ґудзиків.'),
     ()=>'Пухтій підстрибує й осипає тебе сніжком. Це він так обіймається.', ()=>tr('Пухтій бачив твої іскри: ')+S.sparks+tr('. Він радіє кожній.'),
     ()=>'Пухтій каже, що ти ліпиш найкращих сніговиків у замку. Він трохи упереджений.', ()=>mech.xmasTree&&mech.xmasTree.done?'Пухтій шепоче: «Ялинка сьогодні світить для тебе».':'Пухтій підстрибує й осипає тебе сніжком. Це він так обіймається.',
@@ -2513,7 +2513,7 @@ const snowman=(function(){ const DRIFTS=[[5,21],[10,24],[8,26]], spot=P(8,24), R
     if(sm.built===3) (inst?trigger('snowAll',true):setTimeout(()=>trigger('snowAll'),2200)); });
   defMech('snowAll',inst=>{ extra.visible=true; sm.alive=true; sm.it.enabled=true;
     if(!inst){ sm.hop=1; sm.wave=1; Snd.secret(); burst(spot.x,1.6,spot.z,0xeef4ff,60,3.2,1.2,1); burst(spot.x,2.4,spot.z,0xffe08a,24,2,.8,0); toast('Сніговик Пухтій ожив і махає тобі гілкою!',4600); giveSparks(3,spot.x,2,spot.z); }
-    const cp=P(9,23); spawnCard(SNOW_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
+    const cp=P(7,25); spawnCard(SNOW_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
   hints.push({x:P(7,22).x,z:P(7,22).z,r:3.2,text:'Три пухкі кучугури снігу. Цікаво, що з них можна скачати? Торкни їх Іскрою.',unless:'snow0'});
   window.__sutinNight=Object.assign(window.__sutinNight||{},{snowCard:SNOW_CARD,snowman:sm});
   return sm; })();
@@ -3469,6 +3469,198 @@ for(const r of RECIPES) defMech(r.id,inst=>{
 defMech('potAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість зілль! Над казаном з’явилась картка.',4600); } spawnCard(37,P(46,35).x,1.25,P(46,35).z,{rise:inst?0:1}); });
 hints.push({x:P(47,31).x,z:P(47,31).z,r:3,text:'Казан, полиця зі складниками й книга рецептів. Торкни Іскрою баночку, і складник полетить у казан.',unless:'potAll'});
 
+/* ================= flower garden: закляття «Дощик», шість рослин по замку й букети для засновниці ================= */
+/* A silver watering can at the greenhouse pond teaches «Дощик». After that a Spark on a planting spot calls a small rain
+   cloud over it. A seed needs two rains to bloom (seed, sprout, flower), with a short rest in between. A Spark on a bloom
+   picks the flower into the basket (S.garden.fl) and leaves a sprout that blooms again after one more rain. Nothing ever
+   wilts: the rest timer only asks the student to come back a little later. At the founder's statue in the hall the
+   «Квітник засновниці» takes the flowers in fixed bouquets (BOUQUETS); every bouquet stays there for good.
+   State: mechs gdLearn, gdBloom0..5 (first bloom), gdAll (all six bloomed, card), gdBq1..3, gdBqAll (card);
+   S.garden = {st:[stage per plant 0..2], fl:[flowers per plant]} in the save. Strings go into EN here, cards are
+   pushed onto CARDS here, so this block numbers its cards after whatever cards come before it. */
+Object.assign(EN,{
+  "Срібна лійка": "Silver watering can",
+  "Квітник засновниці": "The founder's flower stand",
+  "Місячний дзвоник": "Moonbell",
+  "Чорнобривці": "Marigolds",
+  "Шепітка": "Whisperbloom",
+  "Мальва": "Hollyhock",
+  "Соняшник": "Sunflower",
+  "Барвінок": "Periwinkle",
+  "«Вечірній»": "“Evening”",
+  "«Теплий»": "“Warm”",
+  "«Букет засновниці»": "“The founder's bouquet”",
+  "«Дощик» тепер твій! Торкнися Іскрою насінини чи паростка, і над ним збереться теплий дощик.": "«Drizzle» is yours! Touch a seed or a sprout with the Spark and a warm little rain gathers over it.",
+  "Насіння чекає по всьому замку: в обсерваторії, пекарні, Портретній залі, дворику, на городі й у нічному саду.": "Seeds are waiting all over the castle: in the observatory, the bakery, the portrait hall, the courtyard, the herb garden and the night garden.",
+  "Лійка повна. Насіння по замку чекає на «Дощик».": "The can is full. Seeds around the castle are waiting for «Drizzle».",
+  "Лійка задоволено дзенькає. Усі шість рослин уже цвіли.": "The can chimes happily. All six plants have bloomed.",
+  "Тут у землі спить насінина. Її розбудить вода, а поливати вчить срібна лійка біля ставка в оранжереї.": "A seed is asleep in the soil here. Water will wake it, and the silver can by the greenhouse pond teaches watering.",
+  "Росток ще п’є воду. Зазирни трохи згодом.": "The sprout is still drinking. Come back a little later.",
+  "Проклюнувся росток! Дай йому трохи часу й полий ще раз.": "A sprout popped up! Give it a little time and water it once more.",
+  "Знову розцвіло. Можна зривати.": "It bloomed again. Ready to pick.",
+  "Квітку зірвано: ": "Flower picked: ",
+  "У кошику квітів: ": "Flowers in the basket: ",
+  "Місячний дзвоник розцвів і тихенько дзеленькнув. Зірви його Іскрою для букета.": "The moonbell bloomed with a soft ring. Pick it with the Spark for a bouquet.",
+  "Чорнобривці розцвіли й пахнуть, як бабусин двір. Зірви їх Іскрою для букета.": "The marigolds bloomed and smell like grandma's yard. Pick them with the Spark for a bouquet.",
+  "Шепітка розцвіла й шепоче портретам добраніч. Зірви її Іскрою для букета.": "The whisperbloom opened and whispers goodnight to the portraits. Pick it with the Spark for a bouquet.",
+  "Мальва розцвіла й випросталась вище за тебе. Зірви її Іскрою для букета.": "The hollyhock bloomed and stands taller than you. Pick it with the Spark for a bouquet.",
+  "Соняшник розцвів і шукає сонце серед ночі. Зірви його Іскрою для букета.": "The sunflower bloomed and looks for the sun in the middle of the night. Pick it with the Spark for a bouquet.",
+  "Барвінок розцвів синіми зірочками. Зірви його Іскрою для букета.": "The periwinkle bloomed in little blue stars. Pick it with the Spark for a bouquet.",
+  "Усі шість рослин цвіли! Біля срібної лійки в оранжереї з’явилася картка.": "All six plants have bloomed! A card appeared by the silver can in the greenhouse.",
+  "Квітник засновниці чекає на букети. Квіти ростуть по замку, а поливати їх учить срібна лійка в оранжереї.": "The founder's flower stand is waiting for bouquets. Flowers grow around the castle, and the silver can in the greenhouse teaches watering.",
+  "Для букета ": "For the bouquet ",
+  " ще бракує: ": " you still need: ",
+  "Три букети стоять біля засновниці. Її ліхтар світить тепліше, ніж будь-коли.": "Three bouquets stand by the founder. Her lantern glows warmer than ever.",
+  "Які прохолодні, тихі квіти. Ними добре засинати після довгого дня.": "Such cool, quiet flowers. Just right for falling asleep after a long day.",
+  "Дякую. Поставлю їх ближче до ліхтаря, хай теж трохи погріються.": "Thank you. I'll set them closer to the lantern so they can warm up a little too.",
+  "Мальва, чорнобривці й соняшник! Від них у холі ніби зійшло сонце.": "Hollyhock, marigolds and sunflower! It's as if the sun rose in the hall.",
+  "Мені аж тепло в кам’яних руках.": "Even my stone hands feel warm.",
+  "Усі шість квітів замку в одному букеті.": "All six flowers of the castle in one bouquet.",
+  "Я триста років світила ліхтарем для інших, а сьогодні хтось посвітив мені.": "For three hundred years I held the lantern for others, and today someone brought light to me.",
+  "Дякую тобі за кожну краплю.": "Thank you for every drop.",
+  "Букет склався! Засновниця ще мугикає щось собі під ніс.": "The bouquet is done! The founder is still humming something to herself.",
+  "Усі три букети біля засновниці. Під квітником з’явилася картка.": "All three bouquets are with the founder. A card appeared under the flower stand.",
+  "Срібна лійка на краю ставка. Торкни її Іскрою.": "A silver watering can at the edge of the pond. Touch it with the Spark.",
+  "Квітник біля статуї засновниці. Сюди приносять букети.": "A flower stand by the founder's statue. Bouquets go here.",
+  "«Дощик» вивчено": "«Drizzle» learned",
+  "Місячний дзвоник розцвів": "The moonbell bloomed",
+  "Чорнобривці розцвіли": "The marigolds bloomed",
+  "Шепітка розцвіла": "The whisperbloom bloomed",
+  "Мальва розцвіла": "The hollyhock bloomed",
+  "Соняшник розцвів": "The sunflower bloomed",
+  "Барвінок розцвів": "The periwinkle bloomed",
+  "Букет «Вечірній»": "The “Evening” bouquet",
+  "Букет «Теплий»": "The “Warm” bouquet",
+  "Букет засновниці": "The founder's bouquet",
+  "Сад засновниці": "The founder's garden",
+  "Горпина Лійка": "Horpyna Waterkin",
+  "Поливала сад так лагідно, що квіти самі тяглися їй назустріч і дякували пелюстками.": "Watered the garden so gently that the flowers reached out to meet her and said thank you with their petals.",
+  "Северин Букетник": "Severyn Posyfold",
+  "Складав букети, від яких усміхалися навіть кам’яні статуї.": "Made bouquets that made even stone statues smile."
+});
+ICON.can=g=>{ g.beginPath(); g.moveTo(-34,-14); g.lineTo(-28,42); g.lineTo(26,42); g.lineTo(32,-14); g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(30,4); g.lineTo(58,-32); g.stroke(); g.beginPath(); g.ellipse(60,-35,9,5,-.9,0,TAU); g.stroke();
+  g.beginPath(); g.arc(0,-14,26,Math.PI,0); g.stroke(); g.beginPath(); g.arc(-48,10,14,-1.4,1.4,true); g.stroke(); };
+ICON_ANIM.can=(g,t)=>{ g.rotate(Math.sin(t*.9)*.07); };
+ICON_FX.can=(g,t)=>{ for(let i=0;i<4;i++){ const k=(t*.8+i/4)%1; dot(g,62+i*3,-28+k*70,3,1-k); } };
+ICON.bouquet=g=>{ for(const [x,y,r] of [[-24,-34,13],[0,-44,15],[24,-32,13],[-10,-14,11],[12,-14,11]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); g.beginPath(); g.arc(x,y,3.5,0,TAU); g.fill(); }
+  for(const sx of [-18,-6,6,18]){ g.beginPath(); g.moveTo(sx*.4,50); g.quadraticCurveTo(sx*.6,20,sx,-2); g.stroke(); }
+  g.beginPath(); g.moveTo(-14,22); g.lineTo(14,22); g.lineTo(6,30); g.lineTo(-6,30); g.closePath(); g.fill(); };
+ICON_ANIM.bouquet=(g,t)=>{ g.translate(0,50); g.rotate(Math.sin(t*1.2)*.05); g.translate(0,-50); };
+ICON_FX.bouquet=(g,t)=>{ for(let i=0;i<3;i++){ const k=(t*.35+i/3)%1; dot(g,-30+i*30+Math.sin(t+i*2)*6,-50-k*40,3,Math.sin(k*Math.PI)*.8); } };
+const GD_CARD_CAN=CARDS.length+1, GD_CARD_BQ=CARDS.length+2;
+CARDS.push({n:GD_CARD_CAN,name:'Горпина Лійка',lore:'Поливала сад так лагідно, що квіти самі тяглися їй назустріч і дякували пелюстками.',icon:'can',hue:200},
+  {n:GD_CARD_BQ,name:'Северин Букетник',lore:'Складав букети, від яких усміхалися навіть кам’яні статуї.',icon:'bouquet',hue:330});
+const GD_PLANTS=[
+  {name:'Місячний дзвоник',cx:44,cz:47,col:0xcfe0ff,mid:0xffffff,shape:'bell',h:.95,note:84,line:'Місячний дзвоник розцвів і тихенько дзеленькнув. Зірви його Іскрою для букета.',diary:'Місячний дзвоник розцвів'},
+  {name:'Чорнобривці',cx:79,cz:22,col:0xffa020,mid:0xc04a10,shape:'pom',h:.7,note:76,line:'Чорнобривці розцвіли й пахнуть, як бабусин двір. Зірви їх Іскрою для букета.',diary:'Чорнобривці розцвіли'},
+  {name:'Шепітка',cx:80,cz:4,col:0x8fa8ff,mid:0xe8eeff,shape:'disc',petals:6,h:.8,note:88,line:'Шепітка розцвіла й шепоче портретам добраніч. Зірви її Іскрою для букета.',diary:'Шепітка розцвіла'},
+  {name:'Мальва',cx:8,cz:23,col:0xff7ab0,mid:0xfff0a0,shape:'spire',h:1.5,note:79,line:'Мальва розцвіла й випросталась вище за тебе. Зірви її Іскрою для букета.',diary:'Мальва розцвіла'},
+  {name:'Соняшник',cx:62,cz:67,col:0xffd030,mid:0x5a3010,shape:'sun',h:1.8,note:72,line:'Соняшник розцвів і шукає сонце серед ночі. Зірви його Іскрою для букета.',diary:'Соняшник розцвів'},
+  {name:'Барвінок',cx:47,cz:67,col:0x7a80ff,mid:0xffffff,shape:'disc',petals:5,h:.45,note:81,line:'Барвінок розцвів синіми зірочками. Зірви його Іскрою для букета.',diary:'Барвінок розцвів'}];
+const BOUQUETS=[{name:'«Вечірній»',need:[5,2,0],col:0x9fb0ff,say:['Які прохолодні, тихі квіти. Ними добре засинати після довгого дня.','Дякую. Поставлю їх ближче до ліхтаря, хай теж трохи погріються.']},
+  {name:'«Теплий»',need:[3,1,4],col:0xffb060,say:['Мальва, чорнобривці й соняшник! Від них у холі ніби зійшло сонце.','Мені аж тепло в кам’яних руках.']},
+  {name:'«Букет засновниці»',need:[0,1,2,3,4,5],col:0xffe0f0,say:['Усі шість квітів замку в одному букеті.','Я триста років світила ліхтарем для інших, а сьогодні хтось посвітив мені.','Дякую тобі за кожну краплю.']}];
+S.garden={st:GD_PLANTS.map(()=>0),fl:GD_PLANTS.map(()=>0)};
+const GD={plants:[],rest:20,rains:[],cards:[GD_CARD_CAN,GD_CARD_BQ],get basket(){ return S.garden.fl.slice(); },get stages(){ return S.garden.st.slice(); }};
+const matSoil=L({color:0x2a1c12,flatShading:true});
+function gdFlowerHead(pl,parent){ const pm=L({color:pl.col,flatShading:true,emissive:pl.col,emissiveIntensity:.18}), mm=L({color:pl.mid,flatShading:true}), head=new T.Group(); parent.add(head);
+  if(pl.shape==='bell'){ for(let i=0;i<3;i++){ const b=new T.Mesh(new T.ConeGeometry(.12,.2,7,1,true),pm); b.material.side=T.DoubleSide; const a=i/3*TAU; b.position.set(Math.cos(a)*.16,-.06*i,Math.sin(a)*.16); head.add(b); const c=new T.Mesh(new T.SphereGeometry(.04,5,4),mm); c.position.set(b.position.x,b.position.y-.1,b.position.z); head.add(c); } }
+  else if(pl.shape==='pom'){ for(let i=0;i<7;i++){ const s=new T.Mesh(new T.IcosahedronGeometry(.11,0),i%2?pm:mm); const a=i/7*TAU; s.position.set(Math.cos(a)*.1,(i%3)*.04,Math.sin(a)*.1); head.add(s); } }
+  else if(pl.shape==='spire'){ for(let i=0;i<4;i++){ const f=new T.Group(); f.position.y=-i*.28; head.add(f); for(let k=0;k<5;k++){ const pe=new T.Mesh(new T.SphereGeometry(.11-i*.012,6,4),pm); const a=k/5*TAU+i; pe.position.set(Math.cos(a)*.1,0,Math.sin(a)*.1); pe.scale.set(1,.35,1); f.add(pe); } const c=new T.Mesh(new T.SphereGeometry(.035,5,4),mm); f.add(c); } }
+  else if(pl.shape==='sun'){ const d=new T.Mesh(new T.CylinderGeometry(.22,.22,.06,14),mm); d.rotation.x=Math.PI/2; head.add(d); for(let k=0;k<14;k++){ const pe=new T.Mesh(new T.SphereGeometry(.09,6,4),pm); const a=k/14*TAU; pe.position.set(Math.cos(a)*.3,Math.sin(a)*.3,0); pe.scale.set(1.5,.5,.3); pe.rotation.z=a; head.add(pe); } }
+  else { const n=pl.petals||5; for(let k=0;k<n;k++){ const pe=new T.Mesh(new T.SphereGeometry(.12,6,4),pm); const a=k/n*TAU; pe.position.set(Math.cos(a)*.13,0,Math.sin(a)*.13); pe.scale.set(1,.3,1); head.add(pe); } const c=new T.Mesh(new T.SphereGeometry(.05,6,4),mm); c.position.y=.03; head.add(c); }
+  return head; }
+function gdPlant(pl,k){ const p=P(pl.cx,pl.cz), g=new T.Group(); g.position.set(p.x,p.h,p.z); scene.add(g); const top=.62;
+  cyl(.42,.32,.6,10,matPot,0,.3,0,g); const soil=cyl(.38,.38,.04,10,matSoil,0,top-.02,0,g); circles.push({x:p.x,z:p.z,r:.5});
+  const seed=new T.Group(); g.add(seed); const sd=new T.Mesh(new T.SphereGeometry(.06,6,5),L({color:0xd8b070,emissive:0x302010})); sd.position.y=top+.03; seed.add(sd); const sg=glow(pl.col,.45,.5); sg.position.y=top+.08; seed.add(sg);
+  const sprout=new T.Group(); sprout.position.y=top; g.add(sprout); cyl(.02,.025,.3,5,matLeaf,0,.15,0,sprout);
+  for(const sx of [-1,1]){ const lf=new T.Mesh(new T.SphereGeometry(.09,6,4),matLeaf); lf.scale.set(1.4,.3,.7); lf.position.set(sx*.1,.27,0); lf.rotation.z=sx*.4; sprout.add(lf); }
+  const bloom=new T.Group(); bloom.position.y=top; g.add(bloom); cyl(.025,.03,pl.h,5,matLeaf,0,pl.h/2,0,bloom);
+  for(let i=0;i<3;i++){ const lf=new T.Mesh(new T.SphereGeometry(.12,6,4),matLeaf); lf.scale.set(1.5,.3,.6); const a=i*2.1; lf.position.set(Math.cos(a)*.12,.18+i*pl.h*.22,Math.sin(a)*.12); lf.rotation.y=-a; bloom.add(lf); }
+  const head=gdFlowerHead(pl,bloom); head.position.y=pl.h+(pl.shape==='bell'?.02:.04); if(pl.shape==='sun') head.rotation.y=Math.PI/2;
+  const bg=glow(pl.col,1.3,.35); bg.position.y=pl.h+.05; bloom.add(bg);
+  const drop=glow(0x7fd0ff,.5,0); drop.position.y=top+.9; g.add(drop);
+  const e={pl,k,p,g,seed,sprout,bloom,drop,bg,head,top,restUntil:0,wob:0,grow:1};
+  e.it=addIt({name:pl.name,pos:new T.Vector3(p.x,p.h+.9,p.z),range:7,cell:idx(pl.cx,pl.cz),onHit(){ gdHit(e); }});
+  defMech('gdBloom'+k,inst=>{ if(!inst){ Snd.secret(); giveSparks(1,p.x,p.h+1.4,p.z); toast(pl.line,5200); }
+    if(GD_PLANTS.every((q,j)=>mech['gdBloom'+j].done)) (inst?trigger('gdAll',true):setTimeout(()=>trigger('gdAll'),2600)); });
+  GD.plants.push(e); gdShow(e,true); return e; }
+function gdShow(e,instant){ const st=S.garden.st[e.k]; e.seed.visible=st===0; e.sprout.visible=st===1; e.bloom.visible=st===2;
+  const part=st===0?e.seed:st===1?e.sprout:e.bloom; if(instant){ part.scale.setScalar(1); return; } tween(.9,k=>{ part.scale.setScalar(.2+.8*ease(k)); },null,false); }
+function gdRain(x,y,z,dur){ const cloud=[]; for(let i=0;i<4;i++){ const c=glow(0xdfe8f4,1.1-i*.12,0); c.position.set(x+(i-1.5)*.32,y+(i%2)*.1,z+(i%2?.18:-.12)); scene.add(c); cloud.push(c); }
+  GD.rains.push({x,y,z,t:0,dur:dur||1.6,cloud}); [96,91,88,93,86].forEach((m,i)=>setTimeout(()=>Snd.note(m,.05),120+i*170)); }
+updaters.push((t,dt)=>{ for(let i=GD.rains.length-1;i>=0;i--){ const r=GD.rains[i]; r.t+=dt; const a=r.t<.3?r.t/.3:r.t>r.dur-.3?Math.max(0,(r.dur-r.t)/.3):1;
+    for(const c of r.cloud){ c.material.opacity=a*.75; c.position.x+=Math.sin(t*2+c.id)*.002; }
+    if(r.t<r.dur-.2){ for(let n=0;n<2;n++) if(Math.random()<dt*28) spawnP(r.x+(Math.random()-.5)*.9,r.y-.1,r.z+(Math.random()-.5)*.5,0,-3.2,0,.45,0x9fd8ff,0); }
+    if(r.t>=r.dur){ for(const c of r.cloud) scene.remove(c); GD.rains.splice(i,1); } }
+  const learnt=mech.gdLearn&&mech.gdLearn.done;
+  for(const e of GD.plants){ const st=S.garden.st[e.k], thirsty=learnt&&st<2&&time>=e.restUntil;
+    e.drop.material.opacity=damp(e.drop.material.opacity,thirsty?.75:0,4,dt); e.drop.position.y=e.top+.9+Math.sin(t*2.4+e.k)*.08;
+    if(e.wob>0){ e.wob=Math.max(0,e.wob-dt*1.5); } const part=st===0?e.seed:st===1?e.sprout:e.bloom; part.rotation.z=Math.sin(t*9)*e.wob*.12;
+    if(st===2){ e.head.rotation.y+=dt*.15; e.bg.material.opacity=.3+Math.sin(t*1.6+e.k)*.08; } } });
+function gdHit(e){ const pl=e.pl, st=S.garden.st[e.k], x=e.p.x, y=e.p.h, z=e.p.z;
+  if(!mech.gdLearn.done){ Snd.blip(); burst(x,y+.7,z,pl.col,8,1,.4,0); toast('Тут у землі спить насінина. Її розбудить вода, а поливати вчить срібна лійка біля ставка в оранжереї.',5200); return; }
+  if(st===2){ S.garden.st[e.k]=1; S.garden.fl[e.k]++; e.restUntil=time+GD.rest; Snd.touch(3); Snd.note(pl.note,.1);
+    burst(x,y+e.top+pl.h,z,pl.col,26,2.2,.8,0); gdShow(e); toast(tr('Квітку зірвано: ')+tr(pl.name)+'. '+tr('У кошику квітів: ')+gdBasketN()+'.',3600); save(); return; }
+  if(time<e.restUntil){ e.wob=1; Snd.note(pl.note+12,.05); toast('Росток ще п’є воду. Зазирни трохи згодом.',2600); return; }
+  gdRain(x,y+e.top+1.6,z); e.restUntil=time+GD.rest; e.wob=1;
+  setTimeout(()=>{ S.garden.st[e.k]=st+1; gdShow(e); burst(x,y+e.top+.4,z,0x8dff9a,14,1.4,.6,0);
+    if(st+1===1){ Snd.reveal(2); toast('Проклюнувся росток! Дай йому трохи часу й полий ще раз.',3800); }
+    else { Snd.note(pl.note,.12); setTimeout(()=>Snd.note(pl.note+7,.1),160); if(!trigger('gdBloom'+e.k)) toast('Знову розцвіло. Можна зривати.',3000); }
+    save(); },1300); }
+function gdBasketN(){ return S.garden.fl.reduce((a,b)=>a+b,0); }
+GD_PLANTS.forEach((pl,k)=>gdPlant(pl,k));
+/* the silver watering can on the south shore of the greenhouse pond */
+const gdCan=(function(){ const p=P(18,46), g=new T.Group(); g.position.set(p.x,0,p.z-.2); g.rotation.y=-.6; scene.add(g);
+  box(.9,.5,.7,matStone,0,.25,0,g); const silver=new T.MeshLambertMaterial({color:0xc8d4e4,emissive:0x1a2430,flatShading:true});
+  const can=new T.Group(); can.position.y=.5; g.add(can); cyl(.2,.24,.36,10,silver,0,.18,0,can);
+  const sp=cyl(.025,.04,.5,6,silver,.28,.3,0,can); sp.rotation.z=-1.0; cyl(.06,.03,.06,8,silver,.48,.44,0,can).rotation.z=-1.0;
+  const hd=new T.Mesh(new T.TorusGeometry(.14,.022,5,10,Math.PI),silver); hd.position.set(0,.36,0); can.add(hd);
+  const gl=glow(0x9fd8ff,1.1,.5); gl.position.set(p.x,.95,p.z-.2); scene.add(gl); circles.push({x:p.x,z:p.z-.2,r:.55});
+  const it=addIt({name:'Срібна лійка',pos:new T.Vector3(p.x,.85,p.z-.2),range:8,cell:idx(18,46),onHit(){
+    if(!mech.gdLearn.done){ trigger('gdLearn'); return; }
+    can.rotation.z=.5; setTimeout(()=>{ can.rotation.z=0; },700); Snd.note(91,.08);
+    toast(GD_PLANTS.every((q,j)=>mech['gdBloom'+j].done)?'Лійка задоволено дзенькає. Усі шість рослин уже цвіли.':'Лійка повна. Насіння по замку чекає на «Дощик».',3600); }});
+  defMech('gdLearn',inst=>{ if(inst) return; Snd.secret(); tween(.5,k=>{ can.rotation.z=-.9*Math.sin(k*Math.PI); },null,false);
+    gdRain(P(17,44).x,1.6,P(17,44).z,2.2); burst(p.x,1,p.z,0x9fd8ff,40,2.6,1,0);
+    toast('«Дощик» тепер твій! Торкнися Іскрою насінини чи паростка, і над ним збереться теплий дощик.',6000);
+    setTimeout(()=>toast('Насіння чекає по всьому замку: в обсерваторії, пекарні, Портретній залі, дворику, на городі й у нічному саду.',6500),6200); });
+  updaters.push(t=>{ gl.material.opacity=mech.gdLearn&&mech.gdLearn.done?.25:.45+Math.sin(t*2)*.15; });
+  hints.push({x:p.x,z:p.z-1.5,r:3,text:'Срібна лійка на краю ставка. Торкни її Іскрою.',unless:'gdLearn'});
+  return {p,it}; })();
+defMech('gdAll',inst=>{ if(!inst){ Snd.card(); toast('Усі шість рослин цвіли! Біля срібної лійки в оранжереї з’явилася картка.',5200); } spawnCard(GD_CARD_CAN,P(17,46).x,1.25,P(17,46).z,{rise:inst?0:1}); });
+/* the founder's flower stand: a low stone table in front of the statue; it lights up after the founder's lantern does */
+const gdVase=(function(){ const p=P(22,13), g=new T.Group(); g.position.set(p.x-.4,0,p.z-.4); scene.add(g);
+  box(1.5,.55,.8,matStone,0,.275,0,g); box(1.7,.08,.95,matStone,0,.59,0,g);
+  const slots=[-.5,0,.5].map((sx,i)=>{ const b=new T.Group(); b.position.set(sx,.63,0); b.visible=false; g.add(b);
+    cyl(.1,.07,.22,8,new T.MeshLambertMaterial({color:[0x6a7ac8,0xc87a4a,0xe8d8c0][i],flatShading:true}),0,.11,0,b);
+    const cols=i===2?GD_PLANTS.map(q=>q.col):BOUQUETS[i].need.map(n=>GD_PLANTS[n].col);
+    cols.forEach((c,j)=>{ const a=j/cols.length*TAU, r=i===2?.13:.09; cyl(.012,.012,.45,4,matLeaf,Math.cos(a)*r*.5,.38,Math.sin(a)*r*.5,b);
+      const f=new T.Mesh(new T.SphereGeometry(.08,6,5),L({color:c,emissive:c,emissiveIntensity:.25,flatShading:true})); f.position.set(Math.cos(a)*r,.62+(j%2)*.06,Math.sin(a)*r); b.add(f); });
+    const gl=glow(BOUQUETS[i].col,1,.0); gl.position.y=.7; b.add(gl); return {b,gl}; });
+  circles.push({x:p.x-.4,z:p.z-.4,r:.85});
+  const it=addIt({name:'Квітник засновниці',pos:new T.Vector3(p.x-.4,.9,p.z-.4),range:7,cell:idx(22,13),onHit(){ gdArrange(); }});
+  updaters.push(t=>{ it.enabled=!!(mech.statue&&mech.statue.done); for(let i=0;i<3;i++){ const s=slots[i]; if(s.b.visible) s.gl.material.opacity=.35+Math.sin(t*1.3+i*2)*.1; } });
+  hints.push({x:p.x-.4,z:p.z+1.4,r:2.6,text:'Квітник біля статуї засновниці. Сюди приносять букети.',unless:'gdBq1'});
+  return {p,slots,it,x:p.x-.4,z:p.z-.4}; })();
+function gdArrange(){ const i=BOUQUETS.findIndex((b,k)=>!mech['gdBq'+(k+1)].done);
+  if(i<0){ Snd.note(84,.08); burst(gdVase.x,1.4,gdVase.z,0xffd890,16,1.4,.6,0); toast('Три букети стоять біля засновниці. Її ліхтар світить тепліше, ніж будь-коли.',4200); return; }
+  if(!mech.gdLearn.done&&!gdBasketN()){ Snd.blip(); toast('Квітник засновниці чекає на букети. Квіти ростуть по замку, а поливати їх учить срібна лійка в оранжереї.',5600); return; }
+  const bq=BOUQUETS[i], miss=bq.need.filter(n=>S.garden.fl[n]<1);
+  if(miss.length){ Snd.blip(); toast(tr('Для букета ')+tr(bq.name)+tr(' ще бракує: ')+miss.map(n=>tr(GD_PLANTS[n].name)).join(', ')+'.',5200); return; }
+  for(const n of bq.need) S.garden.fl[n]--;
+  trigger('gdBq'+(i+1)); }
+BOUQUETS.forEach((bq,i)=>defMech('gdBq'+(i+1),inst=>{ const s=gdVase.slots[i]; s.b.visible=true;
+  if(inst) return; tween(.8,k=>{ s.b.scale.setScalar(.2+.8*ease(k)); },null,false); Snd.card(); burst(gdVase.x,1.3,gdVase.z,bq.col,46,2.6,1.1,0);
+  for(let n=0;n<10;n++) setTimeout(()=>spawnP(hero.x,hero.y+1.2,hero.z,(gdVase.x-hero.x)*.9,1.2,(gdVase.z-hero.z)*.9,1.1,GD_PLANTS[bq.need[n%bq.need.length]].col,1.6),n*60);
+  giveSparks(i===2?5:3,gdVase.x,1.4,gdVase.z);
+  setTimeout(()=>{ if(state==='play') say('Орина Сутінкова',bq.say,()=>{ if(BOUQUETS.every((q,k)=>mech['gdBq'+(k+1)].done)) setTimeout(()=>trigger('gdBqAll'),600); else toast('Букет склався! Засновниця ще мугикає щось собі під ніс.',3400); });
+    else if(BOUQUETS.every((q,k)=>mech['gdBq'+(k+1)].done)) trigger('gdBqAll'); },900); }));
+defMech('gdBqAll',inst=>{ if(!inst){ Snd.secret(); toast('Усі три букети біля засновниці. Під квітником з’явилася картка.',5200); } spawnCard(GD_CARD_BQ,P(22,14).x,1.25,P(22,14).z,{rise:inst?0:1}); });
+function gdLoad(d){ if(!d||typeof d!=='object') return; GD_PLANTS.forEach((pl,k)=>{ const st=Array.isArray(d.st)?d.st[k]|0:0, fl=Array.isArray(d.fl)?d.fl[k]|0:0;
+    S.garden.st[k]=clamp(st,0,2); if(mech['gdBloom'+k].done&&S.garden.st[k]===0) S.garden.st[k]=1; S.garden.fl[k]=clamp(fl,0,99); gdShow(GD.plants[k],true); }); }
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -4090,6 +4282,7 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Зала ліхтариків',[['lamp1','Перша загадка'],['lamp2','Друга загадка'],['lamp3','Третя загадка']]],
   ['Світлякова галявина',[['ff1','Перші чотири'],['ff2','Вісім у банці'],['ff3','Усі дванадцять']]],
   ['Зіллярня',[['ingJ','Жар-ягода'],['ingR','Роса з латаття'],['ingS','Зоряна сіль'],['ingF','Світлячковий пилок'],['pot1','Легкокрок'],['pot2','Пір’їнка'],['pot3','Світлячкове'],['pot4','Іскролов'],['pot5','Веселкове'],['pot6','Сміхотливе']]],
+  ['Сад засновниці',[['gdLearn','«Дощик» вивчено'],...GD_PLANTS.map((q,k)=>['gdBloom'+k,q.diary]),['gdBq1','Букет «Вечірній»'],['gdBq2','Букет «Теплий»'],['gdBq3','Букет засновниці']]],
   ['Нічний сад',[['owl','Знайомство з совою Ухною'],['wish','Бажання біля фонтана'],['glampAll','Шість садових ліхтарів']]],
   ['Лабіринт',[['bun0','Вушко'],['bun1','Хвостик'],['bun2','Стрибунець'],['bun3','Пухнасте']]],
   ['Місячне озеро',[['lever1','Перша дошка'],['lever2','Друга дошка'],['lever3','Третя дошка'],['fish','Риба привіталась']]],
@@ -4159,7 +4352,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,goal:S.goal}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,goal:S.goal,garden:S.garden}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -4169,6 +4362,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     S.sparks=d.sparks|0;
     const trg=d.trig||[]; if(!trg.includes('gateG')&&d.block) block.restore(d.block);
     trg.forEach(id=>trigger(id,true));
+    if(d.garden) gdLoad(d.garden);
     if(trg.includes('gateG')) block.restore([35,23]);
     if(d.mode==='relative') S.mode='relative';
     if(d.modePicked) S.modePicked=true;
@@ -4508,7 +4702,7 @@ const cranes=(function(){ const HUB=P(20,16), TOP=10.6;
     const cp=P(21,17); spawnCard(CRANE_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
   return st; })();
 window.__sutinNight=Object.assign(window.__sutinNight||{},{craneCard:CRANE_CARD,cranes});
-window.__g={Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
+window.__g={Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 Object.assign(window.__g,{mouse,pickAt,mouseAimOn,screenOf(p){ const r=canvas.getBoundingClientRect(); _pv.copy(p).project(camera); return {x:r.left+(_pv.x+1)/2*r.width,y:r.top+(1-_pv.y)/2*r.height,front:_pv.z<1}; }});

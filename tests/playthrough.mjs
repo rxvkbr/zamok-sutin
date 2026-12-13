@@ -681,8 +681,8 @@ async function snowman() {
   for (let i = 0; i < 60 && !(await has('snowAll')); i++) await page.waitForTimeout(100);   // сніговик оживає за setTimeout
   check('сніговик Пухтій ожив', await has('snowAll'));
   check('сніговик зліплений із трьох куль', await g(() => window.__sutinNight.snowman.parts.length === 3));
-  await tp(8, 22, S); await snap('60-snowman'); await cast('Сніговик Пухтій');
-  await grabCard(n, 9, 23);
+  await tp(6, 21, S); await snap('60-snowman'); await cast('Сніговик Пухтій');
+  await grabCard(n, 7, 25);
   check('картка ' + n + ': сніговик Пухтій', await hasCard(n));
 }
 
@@ -890,6 +890,51 @@ async function grounds() {
   check('двері саду ведуть назад у хол', (await zoneNow()) === 2);
 }
 
+// ---------- Сад засновниці: «Дощик», шість рослин і букети біля статуї ----------
+// Відпочинок рослини між поливами в тесті вимкнено (garden.rest = 0), бо ігровий час у CI повільний.
+const GD_STAND = [[44, 45, S], [77, 22, E], [80, 6, N], [8, 21, S], [62, 65, S], [47, 65, S]];
+const GD_NAMES = ['Місячний дзвоник', 'Чорнобривці', 'Шепітка', 'Мальва', 'Соняшник', 'Барвінок'];
+const gdStage = k => g(k => window.__g.garden.stages[k], k);
+const gdWait = async (k, s) => { for (let i = 0; i < 80 && (await gdStage(k)) !== s; i++) await page.waitForTimeout(100); return (await gdStage(k)) === s; };
+async function gdTouch(k) { const [cx, cz, yaw] = GD_STAND[k]; await tp(cx, cz, yaw); await cast(GD_NAMES[k]); }
+async function flowerGarden() {
+  await g(() => { window.__g.garden.rest = 0; });
+  await gdTouch(3);
+  check('без «Дощику» насінина лише підказує', (await gdStage(3)) === 0 && !(await has('gdLearn')));
+  await tp(20, 46, W); await cast('Срібна лійка');
+  check('срібна лійка вчить «Дощику»', await has('gdLearn'));
+  await snap('50-watering-can');
+  for (let k = 0; k < 6; k++) {
+    await gdTouch(k);
+    check(GD_NAMES[k] + ': з насінини проклюнувся росток', await gdWait(k, 1));
+    await gdTouch(k);
+    check(GD_NAMES[k] + ': розцвіло', (await gdWait(k, 2)) && (await has('gdBloom' + k)));
+    if (k === 4) await snap('51-sunflower');
+    await gdTouch(k);
+    check(GD_NAMES[k] + ': квітка в кошику', (await gdWait(k, 1)) && (await g(k => window.__g.garden.basket[k], k)) === 1);
+  }
+  const [cCan, cBq] = await g(() => window.__g.garden.cards);
+  await grabCard(cCan, 17, 46);
+  check('картка ' + cCan + ': усі шість рослин цвіли', await hasCard(cCan));
+  for (let b = 1; b <= 2; b++) {
+    await tp(22, 15, N); await cast('Квітник засновниці');
+    check('засновниця дякує за букет ' + b, await waitState('talk', 6)); await talkThrough(); await waitState('play', 3);
+    check('букет ' + b + ' стоїть у квітнику', await has('gdBq' + b));
+  }
+  await tp(22, 15, N); await cast('Квітник засновниці');
+  check('без квітів третій букет лише підказує, чого бракує', !(await has('gdBq3')) && (await state()) === 'play');
+  for (let k = 0; k < 6; k++) {
+    await gdTouch(k); check(GD_NAMES[k] + ': після зривання розцвіло знову', await gdWait(k, 2));
+    await gdTouch(k); await gdWait(k, 1);
+  }
+  await tp(22, 15, N); await cast('Квітник засновниці');
+  check('засновниця дякує за великий букет', await waitState('talk', 6)); await talkThrough(); await waitState('play', 3);
+  check('усі три букети біля статуї', await has('gdBq3'));
+  await snap('52-bouquets');
+  await grabCard(cBq, 22, 14);
+  check('картка ' + cBq + ': букети засновниці', await hasCard(cBq));
+}
+
 // ---------- пауза і збереження ----------
 // ---------- гра разом: два гравці через тестову дорогу ----------
 // Другий гравець живе в окремому контексті браузера (своє збереження). Повідомлення між сторінками носить сам тест:
@@ -1086,7 +1131,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує тридцять один розділ', (await page.locator('#diaryList .dy').count()) === 31);
+  check('щоденник показує тридцять два розділи', (await page.locator('#diaryList .dy').count()) === 32);
   check('перший розділ щоденника це пройдений «Шлях учня»', (await page.locator('#diaryList .dy:first-child.story.full').count()) === 1);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
@@ -1100,6 +1145,7 @@ async function pauseAndSave() {
   await gw(5.5);                                   // автозбереження раз на 5 с
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
+  check('сад пережив перезавантаження', (await g(() => window.__g.garden.stages.join(','))) === '1,1,1,1,1,1' && (await has('gdBq3')));
   check('плащ пережив перезавантаження', (await g(() => window.__g.S.outfit)) === 1);
   check('вимкнений рядок мети пережив перезавантаження', (await g(() => window.__g.S.goal)) === false);
   check('мапа пережила перезавантаження', (await g(() => { let n = 0; for (const b of window.__g.seen) n += b ? 1 : 0; return n; })) > 50);
@@ -1147,6 +1193,7 @@ try {
   await fireflies();
   await potions();
   await portraits();
+  await flowerGarden();
   await domovyk();
   await cranes();
   await grounds();
