@@ -1223,7 +1223,8 @@ async function together() {
 async function touchScreen() {
   await page.goto('about:blank');   // головна сторінка вже не потрібна, а її рендер на повільному CI не дає завантажитись другій
   const tp_ = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, locale: 'uk-UA' });
-  await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; });
+  await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; window.__sutinHidden = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) window.__sutinHidden++; }); });
+  await tp_.bringToFront();   // на Windows-CI нова сторінка часом лишається схованою: кадри стоять, а гра сама стає на паузу
   if (fs.existsSync(threeLocal)) await tp_.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
   await tp_.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   tp_.on('pageerror', e => errors.push('pageerror (дотик): ' + e.message));
@@ -1245,16 +1246,21 @@ async function touchScreen() {
   check('дотик: джойстик тягнеться', (await t(() => window.__sutinStick.id)) !== null && (await t(() => window.__sutinStick.y)) > 0.5);
   await touch('touchCancel', []);   // так iOS губить дотик, коли забирає його під виділення
   check('дотик: загублений дотик відпускає джойстик', (await t(() => window.__sutinStick.id)) === null && (await t(() => window.__sutinStick.y)) === 0);
-  const z0 = await t(() => window.__g.hero.z);
+  // Пауза, яку поставило сховане вікно браузера, це середовище тесту, а не гра: знімаємо її й пишемо, що так було.
+  await t(() => { if (window.__sutinHidden && window.__g.state === 'pause') window.__g.setPaused(false); });
+  const where = () => t(() => ({ x: window.__g.hero.x, z: window.__g.hero.z, time: window.__g.time, state: window.__g.state }));
+  const p0 = await where();
   await touch('touchStart', [{ x: 120, y: 280, id: 2 }]);
   for (const y of [270, 255, 240, 230]) await touch('touchMove', [{ x: 120, y, id: 2 }]);
   const held = await t(() => ({ id: window.__sutinStick.id, y: window.__sutinStick.y }));
-  await tp_.waitForFunction(z0 => Math.abs(window.__g.hero.z - z0) > 0.5, z0, { timeout: 60000 }).catch(() => {});   // повільний CI: чекаємо ходу, а не годинника
-  const dz = Math.abs((await t(() => window.__g.hero.z)) - z0);
+  // повільний CI: чекаємо ходу, а не годинника; опитуємо таймером, бо requestAnimationFrame на схованій сторінці стоїть
+  await tp_.waitForFunction(p => { const G = window.__g; if (window.__sutinHidden && G.state === 'pause') G.setPaused(false); return Math.hypot(G.hero.x - p.x, G.hero.z - p.z) > 0.5; }, p0, { timeout: 60000, polling: 250 }).catch(() => {});
+  const p1 = await where(), hid2 = await t(() => window.__sutinHidden);
+  const dz = Math.hypot(p1.x - p0.x, p1.z - p0.z);
   await touch('touchEnd', []);
   const after = await t(() => window.__sutinStick.id);
   check('дотик: новий дотик знову бере джойстик', held.id !== null && held.y > 0.5, JSON.stringify(held));
-  check('дотик: після цього герой знову ходить', dz > 0.5, 'зсув ' + dz.toFixed(2));
+  check('дотик: після цього герой знову ходить', dz > 0.5, 'зсув ' + dz.toFixed(2) + ', стан ' + p0.state + '→' + p1.state + ', ігровий час +' + (p1.time - p0.time).toFixed(1) + ' с' + (hid2 ? ', сторінка ховалась ' + hid2 + ' р.' : ''));
   check('дотик: піднятий палець відпускає джойстик', after === null, String(after));
   await touch('touchStart', [{ x: 120, y: 280, id: 3 }]); await touch('touchMove', [{ x: 160, y: 280, id: 3 }]);
   await t(() => window.dispatchEvent(new Event('blur')));
