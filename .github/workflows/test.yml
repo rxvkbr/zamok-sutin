@@ -1,9 +1,16 @@
 name: test
 
+# Гілка з відкритим PR проходить тест один раз, як PR, а не вдруге ще й як push: інакше кожен збій приходив двома листами.
+# Новий пуш у ту саму гілку чи PR скасовує ще не завершене проходження: скасований запуск листа не шле.
 on:
   push:
+    branches: [main, apple-app]
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   playthrough:
