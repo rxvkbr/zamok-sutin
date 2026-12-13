@@ -776,6 +776,15 @@ const EN={
   "Жарівка": "Ember",
   "Лисичка-вогник": "Fire fox",
   "Жарівка задоволено махає хвостом.": "Ember wags her tail happily.",
+  "Жарівка завмерла й принюхується. Десь зовсім поруч картка!": "Ember freezes and sniffs. A card is very close!",
+  "Жарівка тягнеться носиком до скрині. Пахне іскрами.": "Ember stretches her nose toward a chest. It smells of sparks.",
+  "Жарівка пирхає на стіну, наче за нею щось є.": "Ember snorts at the wall, as if something is behind it.",
+  "Жарівка вдивляється в темряву. Може, Сяйво щось там покаже?": "Ember peers into the dark. Maybe Radiance will show something there?",
+  "Нюх Жарівки": "Ember’s nose",
+  "увімкнено": "on",
+  "вимкнено": "off",
+  "Жарівка знову принюхується до схованок.": "Ember is sniffing out hiding places again.",
+  "Жарівка тепер просто гуляє поруч.": "Ember just walks beside you now.",
   "Жарівка чхнула іскоркою.": "Ember sneezed out a spark.",
   "Жарівка робить коло й сідає поруч.": "Ember runs a circle and sits down beside you.",
   "Жарівка дивиться на тебе так, ніби ти щойно знайшов картку.": "Ember looks at you as if you had just found a card.",
@@ -4360,6 +4369,48 @@ updaters.push((t,dt)=>{ const F=fox;
   F.body.rotation.x=damp(F.body.rotation.x,sit?-.35:0,6,dt); F.head.rotation.x=damp(F.head.rotation.x,sit?.35:0,6,dt); F.tail.rotation.y=Math.sin(t*(sit?2:6))*.5;
   F.gl.material.opacity=.3+.1*Math.sin(t*3); F.it.enabled=F.idle>1.5&&!foes.some(o=>o.active); F.it.pos.set(F.x,hy+.5,F.z); F.it.cell=idx(cellOf(F.x),cellOf(F.z)); });
 hints.push({x:P(4,44).x,z:P(4,44).z,r:3,text:'У кутку хтось тихо сопе, згорнувшись клубочком.',unless:'fox'});
+
+/* ================= fox nose: Жарівка чує схованки ================= */
+/* When the fox walks with the hero she sniffs out what is still hidden nearby: an uncollected card, a closed chest,
+   a secret wall, or (once Radiance is learnt) something that only Radiance shows. She turns her nose to it, sniffs,
+   and a thin trail of sparks drifts that way; the first time for each find a gentle toast says what she smells.
+   Purely a hint: it never blocks anything, and the pause menu can switch it off (kept in its own localStorage key). */
+const NOSE_KEY='sutin.foxnose.v1', NOSE_R=6, NOSE_GAP=20;
+const NOSE_SECRETS=[['illus',25,32],['book',21,23],['tap',57,33]];
+const nose={on:true,target:null,seen:new Set(),t:0,trailT:0,toastAt:-1e9,extra:[]};
+try{ nose.on=localStorage.getItem(NOSE_KEY)!=='0'; }catch(e){}
+const NOSE_TEXT={card:'Жарівка завмерла й принюхується. Десь зовсім поруч картка!',chest:'Жарівка тягнеться носиком до скрині. Пахне іскрами.',
+  secret:'Жарівка пирхає на стіну, наче за нею щось є.',dark:'Жарівка вдивляється в темряву. Може, Сяйво щось там покаже?'};
+function noseTargets(){ const out=[];
+  for(const n in cardEnts){ const e=cardEnts[n]; if(e.rise<1||S.cards.has(e.n)) continue; out.push({id:'card'+n,kind:'card',x:e.x,z:e.z,y:e.y0-1.2}); }
+  for(const it of interactables) if(it.name==='Скриня'&&it.enabled) out.push({id:'chest'+it.cell,kind:'chest',x:it.pos.x,z:it.pos.z,y:it.pos.y-.5});
+  for(const [id,x,z] of NOSE_SECRETS) if(mech[id]&&!mech[id].done) out.push({id,kind:'secret',x,z,y:Math.max(0,heightAt(x,z))});
+  if(mech.learn&&mech.learn.done) for(const l of lites) if(mech[l.id]&&!mech[l.id].done) out.push({id:l.id,kind:'dark',x:l.x,z:l.z,y:Math.max(0,heightAt(l.x,l.z))});
+  for(const e of nose.extra) out.push(e);
+  return out; }
+function noseFind(){ if(!nose.on||!fox.awake||fox.hiding||state!=='play'||foes.some(o=>o.active)) return null;
+  if(Math.hypot(fox.x-hero.x,fox.z-hero.z)>4) return null;
+  let best=null, bd=NOSE_R; for(const c of noseTargets()){ if(Math.abs(c.y-hero.y)>3) continue; const d=Math.hypot(c.x-hero.x,c.z-hero.z); if(d<bd){ bd=d; best=c; } } return best; }
+updaters.push((t,dt)=>{ const F=fox; nose.t-=dt;
+  if(nose.t<=0){ nose.t=.4; const prev=nose.target; nose.target=noseFind();
+    if(nose.target&&(!prev||prev.id!==nose.target.id)&&!nose.seen.has(nose.target.id)){ nose.seen.add(nose.target.id); F.hop=Math.max(F.hop,.8);
+      Snd.note(86,.05); setTimeout(()=>Snd.note(86,.04),110); setTimeout(()=>Snd.note(91,.05),230);
+      if(toastT<=0&&time-nose.toastAt>NOSE_GAP){ nose.toastAt=time; toast(NOSE_TEXT[nose.target.kind],4200); } } }
+  const c=nose.target; if(!c||!F.awake||F.hiding){ if(F.awake) F.head.rotation.y=damp(F.head.rotation.y,0,6,dt); return; }
+  const ang=Math.atan2(c.x-F.x,c.z-F.z);
+  if(!F.chase){ F.yaw+=angDiff(F.yaw,ang)*Math.min(1,5*dt); F.g.rotation.y=F.yaw+F.spin*TAU; }
+  F.head.rotation.y=damp(F.head.rotation.y,Math.max(-.9,Math.min(.9,angDiff(F.yaw,ang))),8,dt);
+  F.head.rotation.x=-.25+Math.sin(t*22)*.07; F.tail.rotation.y=Math.sin(t*14)*.6;
+  nose.trailT-=dt; if(nose.trailT<=0){ nose.trailT=.16; const hy=F.g.position.y+.5, nx=F.x+Math.sin(ang)*.3, nz=F.z+Math.cos(ang)*.3;
+    spawnP(nx,hy,nz,Math.sin(ang)*1.6+(Math.random()-.5)*.3,.15,Math.cos(ang)*1.6+(Math.random()-.5)*.3,1.1,0xffb060,0); } });
+(function noseButton(){ const b=document.createElement('button'); b.id='mFox'; b.type='button'; b.hidden=true; const v=document.createElement('span'); v.id='mFoxV';
+  b.append(document.createTextNode(tr('Нюх Жарівки')+' '),v); $('mMode').before(b);
+  const label=()=>{ v.textContent=tr(nose.on?'увімкнено':'вимкнено'); };
+  label(); b.addEventListener('click',()=>{ nose.on=!nose.on; nose.target=null; try{ localStorage.setItem(NOSE_KEY,nose.on?'1':'0'); }catch(e){} label(); Snd.ui();
+    toast(nose.on?'Жарівка знову принюхується до схованок.':'Жарівка тепер просто гуляє поруч.',2600); });
+  updaters.push(()=>{ if(state==='pause') b.hidden=!fox.awake; }); })();
+window.__sutinFox={get on(){ return nose.on; },get target(){ return nose.target&&nose.target.id; },get seen(){ return [...nose.seen]; },
+  add(e){ nose.extra.push(Object.assign({kind:'secret',y:hero.y},e)); },clear(){ nose.extra.length=0; }};
 
 /* ================= wardrobe: Дзеркало вбрань ================= */
 /* Sparks unlock cloak colours at thresholds; nothing is ever spent, so a colour once unlocked stays. The mirror in the hall cycles them. */

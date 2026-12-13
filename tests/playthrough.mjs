@@ -486,6 +486,21 @@ async function foxFriend() {
   await tp(10, 40, E); await hold('KeyW', 1.2); await gw(2.5);
   const d = await g(() => Math.hypot(window.__g.fox.x - window.__g.hero.x, window.__g.fox.z - window.__g.hero.z));
   check('Жарівка тримається поруч', d < 3, 'd=' + d.toFixed(1));
+  // нюх: тестова схованка за півтора метра від учня
+  await g(() => { const G = window.__g; window.__sutinFox.add({ id: '__t', x: G.hero.x + 1.5, z: G.hero.z, y: G.hero.y }); });
+  await gw(1.2);
+  check('Жарівка чує схованку поруч', (await g(() => window.__sutinFox.target)) === '__t', String(await g(() => window.__sutinFox.target)));
+  check('Жарівка пам’ятає, що вже чула', (await g(() => window.__sutinFox.seen)).includes('__t'));
+  await g(() => window.__g.setPaused(true)); await page.waitForTimeout(300);
+  check('у меню паузи є перемикач нюху', await page.isVisible('#mFox'));
+  await page.click('#mFox'); await page.waitForTimeout(200);
+  check('нюх вимикається', !(await g(() => window.__sutinFox.on)) && /вимкнено|off/.test(await page.textContent('#mFoxV')));
+  await g(() => window.__g.setPaused(false)); await gw(0.8);
+  check('без нюху Жарівка нічого не показує', (await g(() => window.__sutinFox.target)) === null);
+  await g(() => window.__g.setPaused(true)); await page.waitForTimeout(200);
+  await page.click('#mFox'); await page.waitForTimeout(200);
+  check('нюх вмикається знову', await g(() => window.__sutinFox.on));
+  await g(() => { window.__g.setPaused(false); window.__sutinFox.clear(); }); await gw(0.5);
   const fp = await g(() => [window.__g.fox.x, window.__g.fox.z, window.__g.hero.x, window.__g.hero.z]);
   await g(y => { const G = window.__g; G.hero.yaw = y; G.cam.yaw = y; }, Math.atan2(fp[0] - fp[2], fp[1] - fp[3])); await gw(0.4);
   await snap('31-fox'); await cast('Жарівка');
