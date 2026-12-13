@@ -62,6 +62,7 @@ button,input{font:inherit;color:inherit}
   <div id="zone"></div>
   <div id="goal" hidden></div>
   <div id="duel" hidden><b id="duelName"></b><span id="duelPips"></span></div>
+  <div id="broomHud" hidden></div>
   <div id="potion" hidden><i></i><b id="potName"></b><span id="potSec"></span></div>
   <div id="emotes" hidden><button type="button" data-k="0"><kbd>1</kbd> <span>Помахати</span></button><button type="button" data-k="1"><kbd>2</kbd> <span>Вклонитися</span></button><button type="button" data-k="2"><kbd>3</kbd> <span>Сердечко</span></button></div>
   <div id="toast" role="status"></div>
@@ -78,6 +79,7 @@ button,input{font:inherit;color:inherit}
 #duelPips{display:flex;gap:6px}
 #duelPips i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ember)}
 #duelPips i.on{background:var(--ember);box-shadow:0 0 10px var(--ember)}
+#broomHud{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:5px 16px;background:rgba(5,7,13,.6);border:1px solid rgba(143,240,224,.55);border-radius:3px;font-family:var(--display);font-size:1.1rem;white-space:nowrap;color:#bff8ee}
 #potion{position:absolute;left:18px;top:58px;display:flex;align-items:center;gap:10px;padding:5px 14px;background:rgba(5,7,13,.6);border:1px solid rgba(143,240,224,.45);border-radius:3px;font-family:var(--display);font-size:1.05rem;white-space:nowrap}
 #potion i{width:10px;height:14px;border-radius:3px 3px 6px 6px;background:#8ff0e0;box-shadow:0 0 8px #8ff0e0}
 #potSec{min-width:2ch;text-align:right;opacity:.8}
@@ -122,13 +124,14 @@ button,input{font:inherit;color:inherit}
     <p class="lead">Нічний замок школи магії. Знайди картки чаклунів у потаємних схованках і зазирни на урок до Класу заклять.</p>
     <ul class="keys">
       <li><b>W A S D</b> або стрілки: рух і поворот, <b>Q E</b>: крок убік</li>
-      <li><b>Пробіл</b>: закляття «Іскра» в те, що перед тобою</li>
+      <li><b>Пробіл</b>: закляття «Іскра», коли є позначка цілі, а без неї стрибок. <b>F</b> чи <b>Enter</b>: завжди «Іскра»</li>
       <li><b>Мишка</b>: наведи курсор на предмет і клацни, щоб пустити туди «Іскру»</li>
       <li><b>X</b>: закляття «Сяйво», коли вивчиш його в Класі заклять</li>
+      <li><b>V</b>: закляття «Левітація», коли знайдеш його книгу в Класі заклять</li>
       <li><b>C</b> або правий клік: закляття «Щит», коли вивчиш його в Дуельному клубі</li>
       <li><b>Тягни мишкою чи тачпадом</b>: повернутись і оглянутись, коліщатко чи два пальці: ближче й далі</li>
       <li><b>Esc</b> або <b>P</b>: пауза</li>
-      <li><b>Геймпад</b>: лівий стік рухає, <b>A</b>: закляття, <b>Start</b>: пауза</li>
+      <li><b>Геймпад</b>: лівий стік рухає, <b>A</b>: закляття біля цілі, інакше стрибок, <b>X</b>: закляття, <b>Start</b>: пауза</li>
     </ul>
     <button id="btnStart" class="go" type="button">Увійти до замку</button>
     <button id="btnLang" class="lang" type="button">English</button>
@@ -1140,7 +1143,67 @@ const EN={
   "Шлях пройдено, учню. Свято першого вогню твоє, і замок теж.": "You have walked the path, student. The Feast of the First Flame is yours, and so is the castle.",
   "Зараз ": "Now ",
   "Свято першого вогню твоє.": "The Feast of the First Flame is yours.",
-  "»": "”"
+  "»": "”",
+  "Нутро вежі": "Inside the Tower",
+  "Двері нагору": "Door Upward",
+  "Двері нагору, у нутро вежі. Звідти чути, як цокають величезні шестерні.": "A door upward, into the inside of the tower. You can hear huge gears ticking up there.",
+  "До годинника": "To the Clock",
+  "Шестерня засвітилась! Тепер дзвоник унизу підніме тебе сюди.": "The gear lit up! Now the bell down below will lift you back here.",
+  "Ще одна шестерня світиться. Дзвоник пам’ятає, докуди ти дістався.": "Another gear is glowing. The bell remembers how high you got.",
+  "Ти на самій вершині вежі! Над тобою лише зорі, а поруч картка.": "You are at the very top of the tower! Only the stars above you, and a card beside you.",
+  "Дзвоник-підйомник": "Lift Bell",
+  "Дзвоник дзенькнув, але шестерні мовчать. Засвіти першу шестерню на виступі, і він підніматиме тебе до неї.": "The bell rings, but the gears stay quiet. Light the first gear on a ledge, and the bell will lift you up to it.",
+  "Пробіл стрибає, коли поруч немає цілі. Стрибай з виступу на виступ угору, аж до зір. Впадеш, то не біда: дзвоник посеред вежі підніме тебе до засвіченої шестерні.": "Space jumps when no target is marked. Jump from ledge to ledge, all the way up to the stars. If you fall, no harm done: the bell in the middle of the tower lifts you to the lit gear.",
+  "М’яко приземлився! Дзвоник посеред вежі підніме тебе назад до засвіченої шестерні.": "A soft landing! The bell in the middle of the tower will lift you back to the lit gear.",
+  "М’яко приземлився! Виступи нікуди не дінуться, пробуй ще.": "A soft landing! The ledges are not going anywhere, have another go.",
+  "Мирон Зубчик": "Myron Cogtooth",
+  "Стрибав по шестернях годинника так спритно, що вежа спізнювалась, лише коли він зупинявся помахати.": "Hopped across the clock’s gears so nimbly that the tower only ran late when he stopped to wave.",
+  "Перша шестерня": "First gear",
+  "Друга шестерня": "Second gear",
+  "Третя шестерня": "Third gear",
+  "Вершина вежі": "Top of the tower",
+  "Кнопка ⤒: стрибок": "The ⤒ button: jump",
+  "Стрибок": "Jump",
+  "Майстерня ящиків": "Crate Workshop",
+  "Майстерня ящиків. Там вчаться піднімати речі Левітацією.": "The Crate Workshop. That is where you learn to lift things with Levitation.",
+  "До класу": "To the Class",
+  "Книга левітації": "Book of Levitation",
+  "Левітація вже твоя: клавіша V, на геймпаді LT. Майстерня ящиків за північними дверима.": "Levitation is already yours: the V key, LT on a gamepad. The Crate Workshop is behind the north door.",
+  "На сторінці намальовано ящик, що пливе над підлогою, і руку, яка веде його, мов на нитці.": "The page shows a crate floating above the floor, and a hand leading it as if on a thread.",
+  "Левітація тепер твоя: клавіша V, на геймпаді LT, на дотику кнопка «Левітація». Ще раз V ставить ящик перед тобою.": "Levitation is yours now: the V key, LT on a gamepad, the Levitation button on a touch screen. Press V again to set the crate down in front of you.",
+  "Майстерня ящиків за північними дверима. Там три плити чекають на вантаж.": "The Crate Workshop is behind the north door. Three plates are waiting for a load there.",
+  "Усі три плити світяться! На високій полиці в кутку з’явилася картка. Ящики тепер вільні: склади з них сходинки.": "All three plates are glowing! A card has appeared on the high shelf in the corner. The crates are free now: build steps out of them.",
+  "Плита засвітилась і такою лишиться. Ящик можна забрати, вона пам’ятає.": "The plate lit up and will stay lit. You can take the crate away, the plate remembers.",
+  "Цього закляття ти ще не знаєш. Книга левітації лежить у Класі заклять біля північної стіни.": "You do not know this spell yet. The Book of Levitation lies in the Spell Class by the north wall.",
+  "Тут ящик не стане. Обернись до вільної підлоги або до іншого ящика.": "The crate will not stand here. Turn to some free floor or to another crate.",
+  "Левітація піднімає ящики в Майстерні ящиків. Тут нема що піднімати.": "Levitation lifts the crates in the Crate Workshop. There is nothing to lift here.",
+  "Підійди до ящика й обернись до нього обличчям.": "Walk up to a crate and face it.",
+  "V піднімає ящик перед тобою, ще одне V ставить його на клітинку попереду. Постав ящики на три плити. На ящик можна вистрибнути, а два ящики стають один на один.": "V lifts the crate in front of you, another V sets it down on the square ahead. Put crates on the three plates. You can jump up onto a crate, and two crates can stand one on the other.",
+  "Ярема Пушинка": "Yarema Featherlight",
+  "Піднімав скрині без жодного зусилля й завжди ставив їх трошки рівніше, ніж вони стояли до нього.": "Lifted chests without the slightest effort and always set them down a little straighter than they had stood before.",
+  "Закляття «Левітація»": "The Levitation spell",
+  "Перша плита": "First plate",
+  "Друга плита": "Second plate",
+  "Третя плита": "Third plate",
+  "Левітація": "Levitation",
+  "«Сяйво», «Щит» і «Левітація» стануть кнопками, коли їх вивчиш": "Radiance, Shield and Levitation become buttons once you learn them",
+  "Мітла": "Broom",
+  "Кільце": "Ring",
+  "с": "s",
+  "Злітаємо! Лети крізь кільця по черзі. Висоту мітла тримає сама, пробіл повертає на землю.": "Up we go! Fly through the rings in order. The broom keeps its height by itself, Space brings you back to the ground.",
+  "Мітла на місці. Кільця чекають, коли захочеш ще.": "The broom is back in place. The rings will wait until you want another go.",
+  "Усі десять кілець! Коло за": "All ten rings! A lap in",
+  "Біля мітли на тебе чекає картка.": "A card is waiting for you by the broom.",
+  "Новий рекорд:": "New record:",
+  "Попередній був": "The previous one was",
+  "Коло за": "A lap in",
+  "Твій рекорд": "Your record is",
+  "і він нікуди не дінеться.": "and it is not going anywhere.",
+  "Мітла на березі. Іскра в неї, і ти в повітрі: десять кілець над озером, а час лише для цікавості.": "A broom on the shore. A Spark at it and you are in the air: ten rings over the lake, and the time is only for fun.",
+  "Орися Вітрогонка": "Orysia Windchaser",
+  "Облітала озеро швидше за власну тінь і щоразу махала рибам, які визирали подивитися.": "Flew round the lake faster than her own shadow and always waved to the fish that peeked out to watch.",
+  "Мітла над озером": "Broom over the Lake",
+  "Десять кілець": "Ten rings"
   };
 const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
 function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{ location.hash=l; }catch(e){} location.reload(); }
@@ -1151,7 +1214,7 @@ function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{
   for(const [sel,mode,t] of [
     ['#cOrb small','t','Radiance'],['#cShield small','t','Shield'],['#reveal small','t','New card'],['#talk small','t','Space: next'],['#rune h4','t','The Radiance rune'],
     ['#start .kick','t','A playable draft'],['#start h1','t','Sutin'],['#start .lead','t','A magic school\u2019s castle at night. Find the wizard cards hidden in its secrets, and drop by the Spell Class for a lesson.'],
-    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b>: the Spark spell at what is in front of you</li><li><b>Mouse</b>: point at a thing and click to send the Spark there</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag with the mouse or touchpad</b>: turn and look around, wheel or two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell, <b>Start</b>: pause</li>'],
+    ['#start .keys','h','<li><b>W A S D</b> or arrow keys: move and turn, <b>Q E</b>: sidestep</li><li><b>Space</b>: the Spark spell when a target is marked, otherwise a jump. <b>F</b> or <b>Enter</b>: always the Spark</li><li><b>Mouse</b>: point at a thing and click to send the Spark there</li><li><b>X</b>: the Radiance spell, once you learn it in the Spell Class</li><li><b>V</b>: the Levitation spell, once you find its book in the Spell Class</li><li><b>C</b> or right click: the Shield spell, once you learn it in the Duelling Club</li><li><b>Drag with the mouse or touchpad</b>: turn and look around, wheel or two fingers: zoom</li><li><b>Esc</b> or <b>P</b>: pause</li><li><b>Gamepad</b>: left stick moves, <b>A</b>: spell at a target, otherwise jump, <b>X</b>: spell, <b>Start</b>: pause</li>'],
     ['#btnStart','t','Enter the castle'],['#start .note','t','Sound on. The music waits in the pause menu.'],
     ['#pause .kick','t','Castle Sutin'],['#pause h2','t','Paused'],['#mResume','t','Resume'],['#mCards','f','Cards '],['#mMap','t','Map'],['#mDiary','t','Journal'],['#mRazom','f','Play together '],['#razomPanel h3','t','Play together'],['#rzAbout','t','Play in one castle with friends, up to four together. Share the code only with people you know: it lasts two hours.'],['#emotes [data-k="0"] span','t','Wave'],['#emotes [data-k="1"] span','t','Bow'],['#emotes [data-k="2"] span','t','Heart'],['#mGC','t','Achievements'],['#mFriends','t','Friends'],['#friendsPanel h3','t','Friends in the castle'],['#fAdd','t','Invite a friend'],['#diaryPanel h3','t','Student\u2019s journal'],['#mapPanel h3','t','Map'],['#mapNote','t','The map fills in wherever you have been. The arrow is you.'],['#mMode','f','Controls '],['#mGoal','f','Show the goal '],['#mLang','f','Language '],
     ['label[for=vMusic]','f','Music '],['label[for=vSfx]','f','Sound '],['#mFull','t','Full screen'],['#mReset','t','Start over'],
@@ -1225,7 +1288,9 @@ const ZONE={
   32:{name:'Лабіринт',ceil:7,floor:'grass',open:true,amb:.5},
   33:{name:'Місячне озеро',ceil:7,floor:'grass',open:true,amb:.5},
   34:{name:'Трав’яний город',ceil:7,floor:'grass',open:true,amb:.6},
-  40:{name:'Зіллярня',ceil:6,floor:'flag',amb:.5}
+  40:{name:'Зіллярня',ceil:6,floor:'flag',amb:.5},
+  41:{name:'Нутро вежі',ceil:20,floor:'wood',open:true,amb:.5,fall:true},
+  42:{name:'Майстерня ящиків',ceil:7,floor:'wood',amb:.55,fall:true}
 };
 const zone=new Uint8Array(GW*GH), baseH=new Float32Array(GW*GH), ramps=new Array(GW*GH).fill(null), solid=new Uint8Array(GW*GH);
 const idx=(x,z)=>z*GW+x, inb=(x,z)=>x>=0&&z>=0&&x<GW&&z<GH;
@@ -1289,6 +1354,14 @@ rect(34,70,58,82,33); rect(36,72,56,81,33,-.8); rect(43,75,49,80,33);
 rect(62,58,78,68,34);
 /* potion lab (zone 40): south of the music room */
 rect(42,30,50,36,40);
+/* inner tower (zone 41): a tall shaft open to the sky, far south-east, entered through a door in the clock tower's north
+   wall. Its ledges are cells with raised floors that rise along the walls; most rises are too high to step and need a
+   jump. It is the one zone with fall:true, where the hero may drop off a ledge (a soft fall, never a loss). */
+const TWR=[[90,68,1],[89,68,2],[88,68,3],[88,67,3.5],[88,66,4.5],[88,64,5],[88,63,6],[88,62,7],[88,61,7.5],[88,60,8.5],[89,60,9],
+  [91,60,9.5],[92,60,10.5],[94,60,11],[95,60,12],[96,60,13],[96,61,13.5],[96,63,14],[96,64,15],[96,65,16],[96,66,16]];
+rect(88,60,96,68,41); for(const [x,z,h] of TWR) baseH[idx(x,z)]=h;
+// Майстерня ящиків: the Levitation puzzle room, with a high shelf in the north-east corner
+rect(64,49,74,55,42); rect(73,49,74,50,42,3);
 for(let i=0;i<GW*GH;i++) if(!zone[i]) solid[i]=3;
 
 const STEPS=5;
@@ -1521,6 +1594,8 @@ const Snd=(function(){
     shield:sf(t=>{ const sc=BRIGHT; if(spellStyle!=='harp'){ glass(sc[7],t,.045,.8); glass(sc[4],t+.06,.035,.8); return; } [7,5,3].forEach((i,n)=>pluck(sc[i],t+n*.045,.075-n*.01)); glass(sc[7]+12,t,.012,.7); }),
     radiance:sf(t=>{ const sc=BRIGHT; tone({type:'triangle',f:mtof(sc[0]-12),t,dur:.5,a:.25,rel:1.2,vol:.035,dest:sfxG}); [0,2,3,5,7].forEach((i,n)=>{ if(spellStyle==='harp') pluck(sc[i],t+n*.07,.075); else glass(sc[i]+12,t+n*.07,.035,1.2); }); glass(sc[10],t+.36,.022,1.6); }),
     block:sf((t,perfect)=>{ const m=perfect?92:85; box(m,t,.16,sfxG); box(m+7,t+.06,.09,sfxG); if(perfect) box(m+12,t+.13,.07,sfxG); }),
+    jump:sf(t=>{ tone({type:'triangle',f:mtof(76),to:mtof(83),t,dur:.07,rel:.16,vol:.05,dest:sfxG}); tone({f:mtof(88),t:t+.04,dur:.02,rel:.25,vol:.02,dest:sfxG}); }),
+    land:sf((t,k)=>{ k=k||0; tone({type:'triangle',f:120+k*20,to:80,t,dur:.04,rel:.12+k*.15,vol:.06+k*.05,dest:sfxG}); if(k>.35) [80,76].forEach((m,i)=>tone({f:mtof(m),t:t+.06+i*.08,dur:.02,rel:.4,vol:.025,dest:sfxG})); }),
     puff:sf(t=>{ tone({f:620,to:300,t,dur:.1,rel:.2,vol:.045,dest:sfxG}); tone({f:mtof(76),t:t+.05,dur:.02,rel:.3,vol:.03,dest:sfxG}); }),
     charge:sf(t=>{ tone({type:'triangle',f:330,to:660,t,dur:.45,a:.08,rel:.08,vol:.028,dest:sfxG}); }),
     touch:sf((t,n)=>{ const sc=[73,76,80,83,85,88,92], m=sc[((n||1)-1)%sc.length]; box(m,t,.15,sfxG); box(m+12,t+.08,.06,sfxG); for(let i=0;i<3;i++) tone({f:1500+Math.random()*1800,t:t+i*.03,dur:.02,rel:.25,vol:.04,dest:sfxG}); }),
@@ -1671,6 +1746,8 @@ const CARDS=[
 ];
 const ICON={
   torch(g){ g.beginPath(); g.moveTo(-6,52); g.lineTo(-11,2); g.lineTo(11,2); g.lineTo(6,52); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(-22,2); g.lineTo(22,2); g.stroke(); g.beginPath(); g.moveTo(0,-58); g.bezierCurveTo(24,-30,20,-6,0,-6); g.bezierCurveTo(-20,-6,-24,-30,0,-58); g.fill(); },
+  broom(g){ g.beginPath(); g.moveTo(-46,40); g.lineTo(30,-36); g.stroke(); g.beginPath(); g.moveTo(-34,26); g.lineTo(-58,30); g.lineTo(-50,58); g.lineTo(-22,52); g.closePath(); g.stroke(); for(const k of [0,1,2]){ g.beginPath(); g.moveTo(-40+k*6,34+k*2); g.lineTo(-52+k*10,54); g.stroke(); } g.setLineDash([4,8]); g.beginPath(); g.moveTo(40,-30); g.quadraticCurveTo(52,-10,30,6); g.stroke(); g.setLineDash([]); },
+  crate(g){ g.strokeRect(-40,-22,80,64); g.beginPath(); g.moveTo(-40,-22); g.lineTo(40,42); g.moveTo(40,-22); g.lineTo(-40,42); g.stroke(); g.setLineDash([5,7]); for(const x of [-26,0,26]){ g.beginPath(); g.moveTo(x,-34); g.lineTo(x,-50); g.stroke(); } g.setLineDash([]); },
   shadow(g){ g.beginPath(); g.arc(0,-42,17,0,TAU); g.stroke(); g.beginPath(); g.moveTo(-32,44); g.quadraticCurveTo(-22,-22,0,-22); g.quadraticCurveTo(22,-22,32,44); g.closePath(); g.stroke(); g.setLineDash([6,7]); g.beginPath(); g.ellipse(0,58,40,8,0,0,TAU); g.stroke(); g.setLineDash([]); },
   wind(g){ for(let k=0;k<3;k++){ const y=-30+k*30; g.beginPath(); g.moveTo(-48,y); g.bezierCurveTo(-12,y-22,18,y+18,40,y-2); g.arc(40,y-12,10,Math.PI/2,-Math.PI*.9,true); g.stroke(); } },
   bell(g){ g.beginPath(); g.moveTo(-36,30); g.quadraticCurveTo(-28,-42,0,-46); g.quadraticCurveTo(28,-42,36,30); g.closePath(); g.stroke(); g.beginPath(); g.arc(0,44,8,0,TAU); g.fill(); g.beginPath(); g.arc(0,-54,7,0,TAU); g.stroke(); },
@@ -1708,16 +1785,17 @@ const ICON={
   lamps(g){ for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const x=-34+c*34, y=-34+r*34; g.beginPath(); g.arc(x,y,11,0,TAU); (r+c)%2?g.stroke():g.fill(); } },
   hare(g){ g.beginPath(); g.ellipse(-6,20,30,22,0,0,TAU); g.stroke(); g.beginPath(); g.arc(24,-6,15,0,TAU); g.stroke(); for(const [x,a] of [[18,-.25],[30,.15]]){ g.save(); g.translate(x,-18); g.rotate(a); g.beginPath(); g.ellipse(0,-22,6,22,0,0,TAU); g.stroke(); g.restore(); } g.beginPath(); g.arc(-38,14,7,0,TAU); g.fill(); g.beginPath(); g.arc(29,-8,3,0,TAU); g.fill(); g.beginPath(); g.moveTo(-50,46); g.lineTo(50,46); g.stroke(); },
   fish(g){ g.beginPath(); g.ellipse(-4,-6,34,18,0,0,TAU); g.stroke(); g.beginPath(); g.moveTo(28,-6); g.lineTo(50,-22); g.lineTo(50,10); g.closePath(); g.stroke(); g.beginPath(); g.arc(-22,-10,4,0,TAU); g.fill(); g.beginPath(); g.moveTo(-54,36); g.quadraticCurveTo(-27,26,0,36); g.quadraticCurveTo(27,46,54,36); g.stroke(); },
+  gear(g){ const n=10; g.beginPath(); for(let i=0;i<n*2;i++){ const a0=i/(n*2)*TAU, r=i%2?34:46; g.arc(0,0,r,a0,a0+TAU/(n*2)); } g.closePath(); g.stroke(); g.beginPath(); g.arc(0,0,14,0,TAU); g.stroke(); for(let i=0;i<4;i++){ const a=i/4*TAU+.4; g.beginPath(); g.moveTo(Math.cos(a)*14,Math.sin(a)*14); g.lineTo(Math.cos(a)*32,Math.sin(a)*32); g.stroke(); } },
   herb(g){ g.beginPath(); g.moveTo(0,52); g.quadraticCurveTo(-4,0,0,-50); g.stroke(); for(let k=0;k<4;k++){ const y=34-k*24, s=1-k*.15; for(const sx of [-1,1]){ g.beginPath(); g.ellipse(sx*18*s,y-6,16*s,7*s,sx*-.5,0,TAU); g.stroke(); } } g.beginPath(); g.arc(0,-52,5,0,TAU); g.fill(); },
   bowl(g){ g.beginPath(); g.moveTo(-40,-2); g.quadraticCurveTo(0,60,40,-2); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0,30); g.lineTo(0,48); g.moveTo(-20,48); g.lineTo(20,48); g.stroke(); for(const [x,y,r] of [[-14,-20,4],[4,-34,5],[18,-14,3.5],[-2,-12,3]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); } }
 };
 /* drawCard paints a card face. With t (seconds) it is a living card for the gallery: each icon has its own small motion
    (ICON_ANIM moves the icon, ICON_FX adds a few sparks on top) and a soft foil glint sweeps across now and then. */
-const ICON_ANIM={torch:(g,t)=>{ g.translate(0,2); const k=1+Math.sin(t*7.3)*.02+Math.sin(t*13.1)*.015; g.scale(k,1); g.translate(0,-2); }, shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
+const ICON_ANIM={broom:(g,t)=>{ g.translate(Math.sin(t*1.1)*6,Math.cos(t*2.2)*3); g.rotate(Math.sin(t*1.1)*.06); }, crate:(g,t)=>g.translate(0,Math.sin(t*1.4)*5), torch:(g,t)=>{ g.translate(0,2); const k=1+Math.sin(t*7.3)*.02+Math.sin(t*13.1)*.015; g.scale(k,1); g.translate(0,-2); }, shadow:(g,t)=>g.translate(Math.sin(t*.9)*3,0), wind:(g,t)=>g.translate(Math.sin(t*1.5)*6,0), bell:(g,t)=>{ g.translate(0,-54); g.rotate(Math.sin(t*2.2)*.18); g.translate(0,54); },
   key:(g,t)=>g.rotate(Math.sin(t)*.12), ghost:(g,t)=>g.translate(0,Math.sin(t*1.6)*5), moon:(g,t)=>g.rotate(Math.sin(t*.7)*.12), sun:(g,t)=>g.rotate(t*.3),
   shield:(g,t)=>{ const k=1+Math.sin(t*1.8)*.035; g.scale(k,k); }, mask:(g,t)=>g.rotate(Math.sin(t*.8)*.08), flower:(g,t)=>{ g.translate(0,-6); g.rotate(t*.4); g.translate(0,6); },
   lily:(g,t)=>g.translate(0,Math.sin(t*1.3)*3), snow:(g,t)=>g.rotate(t*.25), pot:(g,t)=>g.translate(Math.sin(t*9)*.6,0), comet:(g,t)=>{ const k=(t*.35)%1; g.translate(-10+k*16,10-k*16); }, scope:(g,t)=>g.rotate(Math.sin(t*.6)*.05), prism:(g,t)=>g.rotate(Math.sin(t*.7)*.04), frame:(g,t)=>g.rotate(Math.sin(t*1.1)*.03), chimes:(g,t)=>g.rotate(Math.sin(t*2.2)*.03), book:(g,t)=>g.translate(0,Math.sin(t*1.2)*3), bread:(g,t)=>{ const k=1+Math.sin(t*1.5)*.03; g.scale(k,k); }, paw:(g,t)=>{ g.translate(0,Math.abs(Math.sin(t*2))*-4); }, clock:(g,t)=>{}, lamps:(g,t)=>{}, jar:(g,t)=>{}, skate:(g,t)=>{ g.translate(Math.sin(t*.9)*10,0); g.rotate(Math.sin(t*.9)*.06); }, sock:(g,t)=>{ g.translate(0,-50); g.rotate(Math.sin(t*1.4)*.1); g.translate(0,50); }, bubble:(g,t)=>g.translate(Math.sin(t*1.2)*3,Math.sin(t*.9)*4), boat:(g,t)=>{ g.translate(Math.sin(t*.8)*4,Math.sin(t*1.6)*2); g.rotate(Math.sin(t*1.6)*.05); },
-  hare:(g,t)=>g.translate(0,-Math.abs(Math.sin(t*2.2))*6), fish:(g,t)=>g.rotate(Math.sin(t*1.4)*.08), herb:(g,t)=>{ g.translate(0,52); g.rotate(Math.sin(t*1.1)*.06); g.translate(0,-52); },
+  hare:(g,t)=>g.translate(0,-Math.abs(Math.sin(t*2.2))*6), fish:(g,t)=>g.rotate(Math.sin(t*1.4)*.08), herb:(g,t)=>{ g.translate(0,52); g.rotate(Math.sin(t*1.1)*.06); g.translate(0,-52); }, gear:(g,t)=>g.rotate(t*.6),
   bridge:(g,t)=>g.translate(0,Math.sin(t*.9)*2), echo:()=>{}, cup:(g,t)=>g.rotate(Math.sin(t*1.1)*.05), hush:()=>{}, stars:()=>{}, flask:()=>{}, lantern:()=>{}, bowl:()=>{} };
 function dot(g,x,y,r,a){ g.globalAlpha=clamp(a,0,1); g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.globalAlpha=1; }
 const ICON_FX={
@@ -1945,7 +2023,7 @@ updaters.push((t,dt)=>{
 
 /* --- doors between the castle and the wing: fade out, move the hero, fade in --- */
 function warp(x,z,yaw,after){ if(state!=='play') return; state='warp'; reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false; $('fade').classList.add('on'); Snd.slide();
-  setTimeout(()=>{ hero.x=x; hero.z=z; hero.y=heightAt(x,z); hero.yaw=yaw; hero.aim=null; cam.yaw=yaw; cam.off=0; cam.dist=1; lastZone=0;
+  setTimeout(()=>{ hero.x=x; hero.z=z; hero.y=heightAt(x,z); hero.air=false; hero.vy=0; hero.jq=0; hero.yaw=yaw; hero.aim=null; cam.yaw=yaw; cam.off=0; cam.dist=1; lastZone=0;
     setTimeout(()=>{ $('fade').classList.remove('on'); state='play'; save(); if(after) after(); },260); },480); }
 
 /* --- dialogue: a typewriter box; Space, click or pad A moves on --- */
@@ -3695,6 +3773,166 @@ defMech('gdBqAll',inst=>{ if(!inst){ Snd.secret(); toast('Усі три буке
 function gdLoad(d){ if(!d||typeof d!=='object') return; GD_PLANTS.forEach((pl,k)=>{ const st=Array.isArray(d.st)?d.st[k]|0:0, fl=Array.isArray(d.fl)?d.fl[k]|0:0;
     S.garden.st[k]=clamp(st,0,2); if(mech['gdBloom'+k].done&&S.garden.st[k]===0) S.garden.st[k]=1; S.garden.fl[k]=clamp(fl,0,99); gdShow(GD.plants[k],true); }); }
 
+/* the cards of the tower, the crate workshop and the broom come after the garden's, so card numbers in old saves stay put */
+const TWR_CARD=CARDS.length+1, LEV_CARD=CARDS.length+2, BROOM_CARD=CARDS.length+3;
+CARDS.push({n:TWR_CARD,name:'Мирон Зубчик',lore:'Стрибав по шестернях годинника так спритно, що вежа спізнювалась, лише коли він зупинявся помахати.',icon:'gear',hue:42},
+  {n:LEV_CARD,name:'Ярема Пушинка',lore:'Піднімав скрині без жодного зусилля й завжди ставив їх трошки рівніше, ніж вони стояли до нього.',icon:'crate',hue:28},
+  {n:BROOM_CARD,name:'Орися Вітрогонка',lore:'Облітала озеро швидше за власну тінь і щоразу махала рибам, які визирали подивитися.',icon:'broom',hue:172});
+/* cards pushed after the face pass above (the garden's and these) get their faces here */
+for(const c of CARDS) if(!c.tex){ c.tex=ctex(256,366,(g,w,h)=>drawCard(c,g,w,h),false); c.url=c.tex.userData.canvas.toDataURL('image/png'); }
+/* ================= inner tower: Нутро вежі, стрибки по виступах ================= */
+/* A tall shaft behind the clock (zone 41). Ledges (TWR, set in the level grid) rise along the walls; most rises need a
+   jump. Two ledges carry turning cogs that slowly carry the hero round. Three brass gears on the way light up when the
+   hero stands by them (twr1..3); a fall is soft, and the lift bell on the floor brings the hero back up to the highest
+   lit gear. The top ledge holds the tower card (twrTop). Nothing here can be lost: lit gears stay lit. */
+addPortalDoor(35,30,'N','Двері нагору',()=>warp(P(94,67).x,P(94,67).z,Math.PI),'Двері нагору, у нутро вежі. Звідти чути, як цокають величезні шестерні.');
+addPortalDoor(94,68,'S','До годинника',()=>warp(P(35,31).x,P(35,31).z,0));
+for(const c of [[95,68,'S',3],[88,65,'W',6],[93,60,'N',11],[96,62,'E',14.5],[90,60,'N',10]]) addTorch(c[0],c[1],c[2],{y:c[3],power:1.5,dist:12});
+function cogMesh(r,teeth,th,mat){ const g=new T.Group(), c=cyl(r*.82,r*.82,th,Math.max(12,teeth*2),mat,0,0,0,g);
+  for(let i=0;i<teeth;i++){ const a=i/teeth*TAU, b=box(r*.3,th,r*.24,mat,Math.cos(a)*r*.9,0,Math.sin(a)*r*.9,g); b.rotation.y=-a; }
+  cyl(r*.22,r*.22,th*1.6,10,matIron,0,0,0,g); return g; }
+// big cogs turning on the walls and a slow pendulum in the middle of the shaft
+const twrSpin=[];
+for(const [cx,cz,d,y,r,w] of [[91,68,'S',6,2.2,.25],[93,68,'S',9.5,1.6,-.4],[96,67,'E',8,2.4,.18],[90,60,'N',13.5,1.8,-.3],[92,60,'N',15,2.6,.15]]){
+  const f=wallFace(cx,cz,d), g=cogMesh(r,Math.round(r*7),.3,matGold); g.rotation.x=Math.PI/2; const h=new T.Group(); h.position.set(f.x+f.nx*.25,y,f.z+f.nz*.25); h.rotation.y=f.rot; h.add(g); scene.add(h); twrSpin.push({m:g,w}); }
+const pend=new T.Group(); pend.position.set(P(92,64).x,17,P(92,64).z); scene.add(pend);
+cyl(.05,.05,9,6,matIron,0,-4.5,0,pend); const bob=new T.Mesh(new T.SphereGeometry(.55,14,10),matGold); bob.position.y=-9.2; pend.add(bob);
+// turning cogs that carry the hero: TWR rows 7 and 13
+const twrCogs=[7,13].map((k,i)=>{ const [cx,cz,h]=TWR[k], p=P(cx,cz), g=cogMesh(1.02,12,.12,matGold); g.position.set(p.x,h+.06,p.z); scene.add(g); return {cx,cz,x:p.x,z:p.z,m:g,w:i?-.75:.6}; });
+// brass gears that light up: the checkpoints
+const TWR_CP=[{id:'twr1',k:6},{id:'twr2',k:12},{id:'twr3',k:17},{id:'twrTop',k:19}];
+const twrLit=TWR_CP.map(cp=>{ const [cx,cz,h]=TWR[cp.k], p=P(cx,cz), g=cogMesh(.42,9,.1,L({color:0x8a6a3a,flatShading:true,emissive:0x000000})); g.rotation.x=Math.PI/2;
+  const hold=new T.Group(); hold.position.set(p.x,h+.75,p.z); scene.add(hold); hold.add(g); cyl(.05,.05,.7,6,matIron,0,-.4,0,hold); const gl=glow(0xffd27a,1.4,0); hold.add(gl); return {cp,cx,cz,h,p,g,gl}; });
+let twrBest=-1;
+for(const [i,L_] of twrLit.entries()) defMech(L_.cp.id,inst=>{ twrBest=Math.max(twrBest,i); L_.g.children[0].material.emissive.setHex(0x8a5a10); L_.gl.material.opacity=.7;
+  if(L_.cp.id==='twrTop') spawnCard(TWR_CARD,P(96,66).x,16+1.25,P(96,66).z,{rise:inst?0:1});
+  if(inst) return; Snd.reveal(i+2); burst(L_.p.x,L_.h+.9,L_.p.z,0xffd27a,26,2.6,.8,0);
+  if(L_.cp.id!=='twrTop'){ giveSparks(2,L_.p.x,L_.h+1,L_.p.z); toast(i===0?'Шестерня засвітилась! Тепер дзвоник унизу підніме тебе сюди.':'Ще одна шестерня світиться. Дзвоник пам’ятає, докуди ти дістався.',4600); }
+  else toast('Ти на самій вершині вежі! Над тобою лише зорі, а поруч картка.',5200); });
+updaters.push((t,dt)=>{ for(const s of twrSpin) s.m.rotation.y+=s.w*dt; pend.rotation.z=Math.sin(t*.9)*.32;
+  for(const c of twrCogs) c.m.rotation.y+=c.w*dt;
+  for(const L_ of twrLit) if(mech[L_.cp.id].done) L_.g.rotation.y=t*.8;
+  if(state!=='play'||hero.air) return; const hx=cellOf(hero.x), hz=cellOf(hero.z);
+  for(const c of twrCogs){ if(c.cx!==hx||c.cz!==hz) continue; const a=-c.w*dt, ox=hero.x-c.x, oz=hero.z-c.z, nx=ox*Math.cos(a)-oz*Math.sin(a), nz=ox*Math.sin(a)+oz*Math.cos(a); moveHero(nx-ox,nz-oz); }
+  for(const L_ of twrLit){ if(mech[L_.cp.id].done) continue; if(L_.cx===hx&&L_.cz===hz&&Math.abs(hero.y-L_.h)<.4) trigger(L_.cp.id); } });
+// the lift bell on the floor: a Spark sends the hero up to the highest lit gear
+(function(){ const p=P(92,65), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g); cyl(.35,.45,1,10,matStone,0,.5,0,g); box(.08,1.1,.08,matIron,0,1.55,0,g);
+  const bell=new T.Mesh(new T.CylinderGeometry(.18,.42,.55,14,1,true),L({color:0xd2a94c,side:T.DoubleSide,emissive:0x2a1c04})); bell.position.y=1.75; g.add(bell); circles.push({x:p.x,z:p.z,r:.5});
+  let sw=0; updaters.push((t,dt)=>{ if(sw>0) sw=Math.max(0,sw-dt); bell.rotation.z=Math.sin(t*14)*.35*sw; });
+  addIt({name:'Дзвоник-підйомник',pos:new T.Vector3(p.x,1.75,p.z),range:4.5,cell:idx(92,65),onHit(){ sw=1.2; Snd.bell();
+    if(twrBest<0){ toast('Дзвоник дзенькнув, але шестерні мовчать. Засвіти першу шестерню на виступі, і він підніматиме тебе до неї.',5200); return; }
+    const L_=twrLit[twrBest], k=TWR.findIndex(r=>r[0]===L_.cx&&r[1]===L_.cz), nx=TWR[k+1]||TWR[k], yaw=Math.atan2(P(nx[0],nx[1]).x-L_.p.x,P(nx[0],nx[1]).z-L_.p.z);
+    burst(p.x,1.8,p.z,0xffd27a,20,2.4,.6,0); setTimeout(()=>warp(L_.p.x,L_.p.z,yaw||0),350); }}); })();
+let twrSoftT=0; var onLand=drop=>{ if(drop<4||zone[idx(cellOf(hero.x),cellOf(hero.z))]!==41||time<twrSoftT) return; twrSoftT=time+45; toast(twrBest>=0?'М’яко приземлився! Дзвоник посеред вежі підніме тебе назад до засвіченої шестерні.':'М’яко приземлився! Виступи нікуди не дінуться, пробуй ще.',4200); };
+hints.push({x:P(94,67).x,z:P(94,67).z,r:3,text:'Пробіл стрибає, коли поруч немає цілі. Стрибай з виступу на виступ угору, аж до зір. Впадеш, то не біда: дзвоник посеред вежі підніме тебе до засвіченої шестерні.',unless:'twrTop'});
+[[88,66],[88,60],[94,60],[96,61],[95,64]].forEach(c=>addSpark(c[0],c[1]));
+
+/* ================= Майстерня ящиків: закляття «Левітація» =================
+   V (pad LT, touch button) lifts the nearest crate in front, carries it in front of the hero and sets it down in the cell ahead.
+   A crate adds one metre to its cell's height (baseH), two can stand on each other. Three plates light for good. */
+addPortalDoor(54,4,'N','Майстерня ящиків',()=>warp(P(65,52).x,P(65,52).z,Math.PI/2),'Майстерня ящиків. Там вчаться піднімати речі Левітацією.');
+addPortalDoor(64,52,'W','До класу',()=>warp(P(54,5).x,P(54,5).z,0));
+(function(){ const p=P(58,4), f=wallFace(58,4,'N'), g=new T.Group(); g.position.set(p.x,0,f.z+.7); scene.add(g);
+  box(.5,1.05,.4,matDarkWood,0,.52,0,g); const top=box(.8,.06,.6,matDarkWood,0,1.12,0,g); top.rotation.x=-.35;
+  const pg=new T.Mesh(new T.PlaneGeometry(.66,.46),L({color:0xf0e2c0,emissive:0x3a2a10})); pg.position.set(0,1.17,.02); pg.rotation.x=-Math.PI/2+.35; g.add(pg);
+  const gl=glow(0xbfe8ff,.9,.5); gl.position.y=1.5; g.add(gl); updaters.push(t=>{ gl.material.opacity=mech.levLearn.done?.15:.4+.2*Math.sin(t*2.4); });
+  addIt({name:'Книга левітації',pos:new T.Vector3(p.x,1.2,f.z+.7),range:6,cell:idx(58,4),onHit(){
+    if(mech.levLearn.done){ toast('Левітація вже твоя: клавіша V, на геймпаді LT. Майстерня ящиків за північними дверима.',4800); return; }
+    Snd.reveal(3); say('Книга левітації',['На сторінці намальовано ящик, що пливе над підлогою, і руку, яка веде його, мов на нитці.','Левітація тепер твоя: клавіша V, на геймпаді LT, на дотику кнопка «Левітація». Ще раз V ставить ящик перед тобою.','Майстерня ящиків за північними дверима. Там три плити чекають на вантаж.'],()=>trigger('levLearn')); }}); })();
+defMech('levLearn',inst=>{ if(!inst){ giveSparks(2,hero.x,hero.y+1.4,hero.z); burst(hero.x,hero.y+1.6,hero.z,0xbfe8ff,24,2.4,.7,0); } });
+for(const c of [[66,49,'N'],[72,55,'S'],[74,53,'E']]) addTorch(c[0],c[1],c[2],{power:1.4,dist:11});
+const LEV_HOME=[[66,50],[66,54],[69,52]], LEV_PLATES=[[70,50],[70,54],[72,53]], LEV_NO=new Set([idx(64,51),idx(64,52),idx(64,53),idx(65,52)]);
+const levBase=new Map(), levStk=new Map(), matCrate=L({map:texWood,color:0xc89a62});
+const lev={held:-1,boxes:[]};
+function levTop(c){ return (levBase.get(c)||0)+(levStk.get(c)||[]).length; }
+function levPut(b,c){ if(!levBase.has(c)) levBase.set(c,baseH[c]); const st=levStk.get(c)||[]; st.push(b.i); levStk.set(c,st); b.cell=c; baseH[c]=levTop(c);
+  const p=P(c%GW,Math.floor(c/GW)); b.m.position.set(p.x,levBase.get(c)+st.length-.5,p.z); b.m.rotation.set(0,0,0); }
+function levTake(b){ const st=levStk.get(b.cell)||[]; st.splice(st.indexOf(b.i),1); baseH[b.cell]=levTop(b.cell); b.cell=-1; }
+for(const [i,[cx,cz]] of LEV_HOME.entries()){ const m=new T.Group(); box(1.7,1,1.7,matCrate,0,0,0,m); for(const y of [-.42,.42]) box(1.74,.12,1.74,matDarkWood,0,y,0,m);
+  for(const [x,z] of [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]]) box(.16,1.02,.16,matDarkWood,x,0,z,m); const gl=glow(0xbfe8ff,2.4,0); m.add(gl); scene.add(m);
+  const b={i,m,gl,cell:-1,home:idx(cx,cz)}; lev.boxes.push(b); levPut(b,b.home); }
+const levPl=LEV_PLATES.map(([cx,cz],k)=>{ const p=P(cx,cz), m=new T.Mesh(new T.CylinderGeometry(.85,.9,.08,20),L({color:0x6d6a64,emissive:0x000000})); m.position.set(p.x,.04,p.z); scene.add(m);
+  const r=new T.Mesh(new T.TorusGeometry(.78,.04,6,24),matGold); r.rotation.x=Math.PI/2; r.position.set(p.x,.09,p.z); scene.add(r); const gl=glow(0xffd27a,2.2,0); gl.position.set(p.x,.6,p.z); scene.add(gl);
+  return {id:'lev'+(k+1),cell:idx(cx,cz),m,gl,p}; });
+for(const [k,pl] of levPl.entries()) defMech(pl.id,inst=>{ pl.m.material.emissive.setHex(0x6a4a10); pl.gl.material.opacity=.55;
+  if(inst) return; Snd.reveal(k+2); burst(pl.p.x,.6,pl.p.z,0xffd27a,22,2.4,.7,0); giveSparks(2,pl.p.x,1.2,pl.p.z);
+  const all=levPl.every(q=>mech[q.id].done);
+  toast(all?'Усі три плити світяться! На високій полиці в кутку з’явилася картка. Ящики тепер вільні: склади з них сходинки.':'Плита засвітилась і такою лишиться. Ящик можна забрати, вона пам’ятає.',5200);
+  if(all) setTimeout(()=>trigger('levAll'),900); });
+defMech('levAll',inst=>{ spawnCard(LEV_CARD,P(74,49).x,3+1.25,P(74,49).z,{rise:inst?0:1.2}); });
+function levCheckPlates(){ for(const pl of levPl) if(!mech[pl.id].done&&(levStk.get(pl.cell)||[]).length) trigger(pl.id); }
+function levAhead(){ const d=Math.round(hero.yaw/(Math.PI/2)), dx=Math.round(Math.sin(d*Math.PI/2)), dz=Math.round(Math.cos(d*Math.PI/2)); return idx(cellOf(hero.x)+dx,cellOf(hero.z)+dz); }
+function castLev(){ if(state!=='play') return;
+  if(!mech.levLearn.done){ toast('Цього закляття ти ще не знаєш. Книга левітації лежить у Класі заклять біля північної стіни.',4600); return; }
+  hero.castT=.34; castGlow('radiance',0xbfe8ff); const hc=idx(cellOf(hero.x),cellOf(hero.z));
+  if(lev.held>=0){ const b=lev.boxes[lev.held], c=levAhead(), st=levStk.get(c)||[];
+    if(zone[c]!==42||c===hc||LEV_NO.has(c)||st.length>=2||(levBase.has(c)?levBase.get(c):baseH[c])>0){ Snd.deny(); toast('Тут ящик не стане. Обернись до вільної підлоги або до іншого ящика.',3200); return; }
+    lev.held=-1; levPut(b,c); b.gl.material.opacity=0; Snd.land(.6); const p=b.m.position; burst(p.x,p.y-.4,p.z,0xbfe8ff,16,2,.5,0); levCheckPlates(); return; }
+  if(zone[hc]!==42){ Snd.deny(); toast('Левітація піднімає ящики в Майстерні ящиків. Тут нема що піднімати.',3600); return; }
+  const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw); let best=null, bs=1e9;
+  for(const b of lev.boxes){ if(b.cell<0) continue; const st=levStk.get(b.cell); if(st[st.length-1]!==b.i) continue; if(b.cell===hc) continue;
+    const dx=b.m.position.x-hero.x, dz=b.m.position.z-hero.z, d=Math.hypot(dx,dz); if(d>4.6||d<.3) continue; const dot=(dx*fx+dz*fz)/d; if(dot<.45) continue; const sc=d*(1.7-dot); if(sc<bs){ bs=sc; best=b; } }
+  if(!best){ Snd.deny(); toast('Підійди до ящика й обернись до нього обличчям.',2800); return; }
+  levTake(best); lev.held=best.i; best.gl.material.opacity=.6; Snd.radiance(); burst(best.m.position.x,best.m.position.y,best.m.position.z,0xbfe8ff,18,2,.5,0); }
+updaters.push((t,dt)=>{ if(lev.held<0) return; const b=lev.boxes[lev.held];
+  if(zone[idx(cellOf(hero.x),cellOf(hero.z))]!==42){ lev.held=-1; b.gl.material.opacity=0; let c=b.home; if((levStk.get(c)||[]).length>=2) c=LEV_HOME.map(([x,z])=>idx(x,z)).find(h=>(levStk.get(h)||[]).length<2); levPut(b,c); return; }
+  const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), k=Math.min(1,dt*8);
+  b.m.position.x+=(hero.x+fx*2-b.m.position.x)*k; b.m.position.z+=(hero.z+fz*2-b.m.position.z)*k; b.m.position.y+=(hero.y+1.6+Math.sin(t*2.6)*.12-b.m.position.y)*k;
+  b.m.rotation.y=hero.yaw+Math.sin(t*1.3)*.08; b.m.rotation.z=Math.sin(t*1.9)*.05; });
+hints.push({x:P(65,52).x,z:P(65,52).z,r:3,text:'V піднімає ящик перед тобою, ще одне V ставить його на клітинку попереду. Постав ящики на три плити. На ящик можна вистрибнути, а два ящики стають один на один.',unless:'levAll'});
+[[73,49],[68,55],[68,49]].forEach(c=>addSpark(c[0],c[1]));
+
+/* ================= Мітла над Місячним озером: траса з десяти кілець =================
+   A Spark on the broom by the north shore lifts the hero into the air. Steering turns, forward/back change the speed,
+   height follows the next ring by itself and a gentle pull helps into it. Space, pad A or the ⤒ button lands back by the
+   broom. The lap time shows at the top; the best time is kept in the save (S.broom). */
+const BROOM_AT=[41,70], RINGS=[[40,74,2.4],[37,77,3.2],[39,81,2.2],[44,81,3.6],[51,81,2.4],[55,78,3.8],[54,73,2.6],[50,72,4.6],[46,74,2.6],[41,72,3]].map(([cx,cz,y])=>({x:P(cx,cz).x,z:P(cx,cz).z,y}));
+const broom={on:false,t:0,k:0,bank:0};
+const matRing=new T.MeshBasicMaterial({color:0x8ff0e0,transparent:true,opacity:.3,depthWrite:false});
+RINGS.forEach((r,k)=>{ const n=RINGS[k+1]||RINGS[0], pv=RINGS[k-1]||{x:P(BROOM_AT[0],BROOM_AT[1]).x,z:P(BROOM_AT[0],BROOM_AT[1]).z};
+  const g=new T.Group(); g.position.set(r.x,r.y,r.z); g.rotation.y=Math.atan2(n.x-pv.x,n.z-pv.z); scene.add(g);
+  r.m=new T.Mesh(new T.TorusGeometry(1.7,.09,8,36),matRing.clone()); g.add(r.m); r.gl=glow(0x8ff0e0,4.2,0); g.add(r.gl); r.g=g; });
+(function(){ const p=P(BROOM_AT[0],BROOM_AT[1]), g=new T.Group(); g.position.set(p.x,0,p.z); scene.add(g);
+  for(const x of [-.6,.6]) cyl(.06,.07,1.3,6,matDarkWood,x,.65,0,g); box(1.4,.08,.12,matDarkWood,0,1.25,0,g);
+  const b=new T.Group(); b.position.set(0,.75,.18); b.rotation.x=-.25; g.add(b); cyl(.035,.035,1.7,6,matWood,0,.2,0,b);
+  const br=new T.Mesh(new T.ConeGeometry(.2,.55,10),L({color:0xc8a060,flatShading:true})); br.position.y=-.85; br.rotation.x=Math.PI; b.add(br);
+  circles.push({x:p.x,z:p.z,r:.5}); const gl=glow(0x8ff0e0,1.2,.4); gl.position.y=1.3; g.add(gl); updaters.push(t=>{ gl.material.opacity=broom.on?0:.3+.15*Math.sin(t*2); b.visible=!broom.on; });
+  addIt({name:'Мітла',pos:new T.Vector3(p.x,1.1,p.z),range:6,cell:idx(BROOM_AT[0],BROOM_AT[1]),onHit(){ broomStart(); }}); })();
+const broomG=new T.Group(); broomG.position.set(0,.62,.05); broomG.visible=false; /* hg is made a few lines below; broomStart() puts the broom on the hero */
+cyl(.035,.035,1.9,6,matWood,0,0,0,broomG).rotation.x=Math.PI/2; { const br=new T.Mesh(new T.ConeGeometry(.22,.6,10),L({color:0xc8a060,flatShading:true})); br.rotation.x=-Math.PI/2; br.position.z=-1.15; broomG.add(br); }
+const broomTrail=glow(0x8ff0e0,.9,0); scene.add(broomTrail);
+const fmtSec=t=>{ const s=t.toFixed(1); return LANG==='en'?s:s.replace('.',','); };
+function broomHud(){ const el=$('broomHud'); if(!broom.on){ el.hidden=true; return; } el.hidden=false; el.textContent=tr('Кільце')+' '+Math.min(broom.k+1,RINGS.length)+' / '+RINGS.length+' · '+fmtSec(broom.t)+' '+tr('с'); }
+function broomRings(){ RINGS.forEach((r,k)=>{ const next=broom.on?k===broom.k:k===0, after=broom.on&&k===broom.k+1, done=broom.on&&k<broom.k;
+  r.m.material.opacity=done?.06:next?.95:after?.45:.22; r.gl.material.opacity=next?.55:0; r.m.material.color.setHex(next?0xbff8ee:0x8ff0e0); }); }
+function broomStart(){ if(!broomG.parent) hg.add(broomG); if(broom.on||state!=='play') return; broom.on=true; broom.t=0; broom.k=0; broomG.visible=true; hero.air=false; hero.vy=0; hero.jq=0;
+  hero.yaw=Math.atan2(RINGS[0].x-hero.x,RINGS[0].z-hero.z); cam.yaw=hero.yaw; cam.off=0; Snd.radiance(); burst(hero.x,hero.y+.5,hero.z,0x8ff0e0,26,2.6,.7,0);
+  broomRings(); broomHud(); toast('Злітаємо! Лети крізь кільця по черзі. Висоту мітла тримає сама, пробіл повертає на землю.',5200); }
+function broomStop(quiet){ if(!broom.on) return; broom.on=false; broomG.visible=false; broomTrail.material.opacity=0; hg.rotation.z=0; broomRings(); broomHud();
+  const p=P(BROOM_AT[0],BROOM_AT[1]); if(state==='play') warp(p.x,p.z+1.6,0); else placeHero(p.x,p.z+1.6,0); if(!quiet) toast('Мітла на місці. Кільця чекають, коли захочеш ще.',3600); }
+function broomFinish(){ const t=broom.t, prev=S.broom||0, first=!mech.broomDone.done; if(!prev||t<prev) S.broom=t;
+  Snd.secret(); burst(hero.x,hero.y+1,hero.z,0xffd27a,40,3.6,1,2);
+  if(first){ trigger('broomDone'); toast(tr('Усі десять кілець! Коло за')+' '+fmtSec(t)+' '+tr('с')+'. '+tr('Біля мітли на тебе чекає картка.'),6000); }
+  else if(t<prev) toast(tr('Новий рекорд:')+' '+fmtSec(t)+' '+tr('с')+'! '+tr('Попередній був')+' '+fmtSec(prev)+' '+tr('с')+'.',5600);
+  else toast(tr('Коло за')+' '+fmtSec(t)+' '+tr('с')+'. '+tr('Твій рекорд')+' '+fmtSec(prev)+' '+tr('с')+', '+tr('і він нікуди не дінеться.'),5600);
+  save(); setTimeout(()=>broomStop(true),1400); }
+defMech('broomDone',inst=>{ spawnCard(BROOM_CARD,P(43,70).x,1.25,P(43,70).z,{rise:inst?0:1}); if(!inst) giveSparks(3,hero.x,hero.y+1.4,hero.z); });
+const flyOk=(x,z)=>{ const cx=cellOf(x), cz=cellOf(z); return inb(cx,cz)&&zone[idx(cx,cz)]===33&&!(solid[idx(cx,cz)]&1); };
+function updBroom(dt,mv,trn){ broom.t+=dt; const R=RINGS[broom.k];
+  const turn=clamp(trn-pad.lx-pad.rx*.6,-1,1), fwd=clamp(mv+pad.ly,-1,1), sp=6+fwd*2.5;
+  if(R&&Math.abs(turn)<.1){ const want=Math.atan2(R.x-hero.x,R.z-hero.z), a=angDiff(hero.yaw,want), d=Math.hypot(R.x-hero.x,R.z-hero.z); if(d<16&&Math.abs(a)<1.3) hero.yaw+=a*Math.min(1,1.6*dt); }
+  hero.yaw+=turn*2.2*dt; const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), nx=hero.x+fx*sp*dt, nz=hero.z+fz*sp*dt;
+  if(flyOk(nx,hero.z)) hero.x=nx; else hero.yaw+=(turn||1)*1.5*dt; if(flyOk(hero.x,nz)) hero.z=nz; else hero.yaw+=(turn||1)*1.5*dt;
+  const floor=Math.max(0,heightAt(hero.x,hero.z))+.9, wantY=(R?R.y:3)-1; hero.y+=clamp(wantY-hero.y,-2.8*dt,2.8*dt); hero.y=clamp(hero.y,floor,5.6);
+  hero.speed=damp(hero.speed,0,10,dt); broom.bank=damp(broom.bank,-turn*.35,5,dt); hg.rotation.z=broom.bank;
+  cam.yaw+=angDiff(cam.yaw,hero.yaw)*Math.min(1,3*dt); if(cam.manual<=0) cam.off=damp(cam.off,0,3,dt);
+  broomTrail.position.set(hero.x-fx*1.3,hero.y+.6,hero.z-fz*1.3); broomTrail.material.opacity=.35+.15*Math.sin(time*9);
+  if(R&&Math.hypot(R.x-hero.x,R.y-(hero.y+1),R.z-hero.z)<2.1){ Snd.reveal(broom.k); burst(R.x,R.y,R.z,0x8ff0e0,22,2.6,.6,0); broom.k++; broomRings();
+    if(broom.k>=RINGS.length){ broomHud(); broomFinish(); return; } }
+  broomHud(); }
+broomRings();
+hints.push({x:P(BROOM_AT[0],BROOM_AT[1]).x,z:P(BROOM_AT[0],BROOM_AT[1]).z,r:3.2,text:'Мітла на березі. Іскра в неї, і ти в повітрі: десять кілець над озером, а час лише для цікавості.',unless:'broomDone'});
+
 /* ================= sky, ambience ================= */
 const sky=new T.Mesh(new T.SphereGeometry(200,20,12),new T.MeshBasicMaterial({map:texSky,side:T.BackSide,fog:false,depthWrite:false})); sky.renderOrder=-2; scene.add(sky);
 const stars=(function(){ const n=420, a=new Float32Array(n*3); for(let i=0;i<n;i++){ const th=R()*TAU, ph=Math.acos(R()*.95), r=190; a[i*3]=Math.sin(ph)*Math.cos(th)*r; a[i*3+1]=Math.cos(ph)*r; a[i*3+2]=Math.sin(ph)*Math.sin(th)*r; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(a,3)); const p=new T.Points(g,new T.PointsMaterial({color:0xdfe8ff,size:1.7,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true,opacity:.9})); p.renderOrder=-1; scene.add(p); return p; })();
@@ -3712,7 +3950,7 @@ const flies=(function(){ const n=34, seed=[], a=new Float32Array(n*3); for(let i
 
 /* ================= hero ================= */
 const HR=.42;
-const hero={x:P(20,18).x,z:P(20,18).z,y:0,yaw:Math.PI,speed:0,phase:0,castT:0,cool:0,aim:null,stepAcc:0};
+const hero={x:P(20,18).x,z:P(20,18).z,y:0,yaw:Math.PI,speed:0,phase:0,castT:0,cool:0,aim:null,stepAcc:0,vy:0,air:false,fy:0,coy:0,jq:0,fall0:0};
 const hg=new T.Group(); scene.add(hg);
 /* wizardMesh builds a hooded wizard into group hg: the hero, and in «Гра разом» every friend (each with own materials, so cloaks differ) */
 function wizardMesh(hg){ hg.rotation.order='YXZ';   // yaw first, then a bow tilts the wizard forward along its own facing
@@ -3739,7 +3977,12 @@ const _v=new T.Vector3();
 function wandTip(){ hg.updateMatrixWorld(true); return heroParts.tipO.getWorldPosition(_v).clone(); }
 
 /* ================= collision ================= */
-function cellBlocks(x,z,px,pz){ if(!inb(x,z)) return true; const i=idx(x,z); if(solid[i]&1) return true; const qx=clamp(px,x*CS+.001,(x+1)*CS-.001), qz=clamp(pz,z*CS+.001,(z+1)*CS-.001), h=heightAt(qx,qz); return h>hero.y+.5||h<hero.y-.75; }
+/* Up: a cell higher than half a metre above the feet blocks (a jump lifts the feet, so it reaches higher ledges).
+   Down: walking blocks drops over 0.75 m. In the air the drop is measured from where the jump started, and a jump may
+   come down up to 1.8 m, but never below 0 (water and pits stay closed). Zones with fall:true let the hero drop freely. */
+function cellBlocks(x,z,px,pz){ if(!inb(x,z)) return true; const i=idx(x,z); if(solid[i]&1) return true; const qx=clamp(px,x*CS+.001,(x+1)*CS-.001), qz=clamp(pz,z*CS+.001,(z+1)*CS-.001), h=heightAt(qx,qz);
+  if(h>hero.y+.5) return true; const zn=zone[i]; if(ZONE[zn]&&ZONE[zn].fall&&h>PIT+1) return false;
+  const ref=hero.air?hero.fy:hero.y; return h<ref-.75&&!(hero.air&&h>=0&&h>=ref-1.8); }
 function moveHero(dx,dz){ let nx=hero.x+dx, nz=hero.z+dz;
   for(let it=0;it<2;it++){ const cx=cellOf(nx), cz=cellOf(nz);
     for(let z=cz-1;z<=cz+1;z++)for(let x=cx-1;x<=cx+1;x++){ if(!cellBlocks(x,z,nx,nz)) continue; const px=clamp(nx,x*CS,(x+1)*CS), pz=clamp(nz,z*CS,(z+1)*CS), ox=nx-px, oz=nz-pz, d2=ox*ox+oz*oz;
@@ -3760,14 +4003,14 @@ function updCamera(dt,orbiting){ const tx=hero.x, ty=hero.y+1.5, tz=hero.z, yaw=
 
 /* ================= input ================= */
 const keys=Object.create(null); let state='title', pad={lx:0,ly:0,rx:0,ry:0,prev:{}}, padSeen=false;
-const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1,KeyQ:1,KeyE:1,KeyF:1,ShiftLeft:1,ShiftRight:1}; // walking keys too: in the Mac app an unhandled held key made the system beep
+const GAMEKEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1,Tab:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1,KeyQ:1,KeyE:1,KeyF:1,KeyV:1,ShiftLeft:1,ShiftRight:1}; // walking keys too: in the Mac app an unhandled held key made the system beep
 // Esc у повному екрані лише виводить із нього. Браузер на Mac віддає той самий Esc і сторінці, а Safari буває виходить із повного екрана ще до того, тож Esc за пів секунди після виходу теж не чіпаємо.
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement; let fsLeftAt=-1e9;
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{ if(!fsEl()) fsLeftAt=performance.now(); }));
 function escLeavesFullscreen(){ if(fsEl()){ try{ const x=document.exitFullscreen||document.webkitExitFullscreen, p=x&&x.call(document); if(p&&p.catch) p.catch(()=>{}); }catch(e){} return true; } return performance.now()-fsLeftAt<500; }
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code;
   if(c==='Escape'&&escLeavesFullscreen()){ e.preventDefault(); return; }
-  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'||c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyC') raiseShield(); else if(c==='Digit1'||c==='Digit2'||c==='Digit3') myEmote(+c.slice(5)-1); } }
+  if(state==='play'){ if(GAMEKEYS[c]) e.preventDefault(); keys[c]=true; if(!e.repeat){ if(c==='Space'){ if(target) cast(); else jumpPress(); } else if(c==='Enter'||c==='KeyF') cast(); else if(c==='Escape'||c==='KeyP') setPaused(true); else if(c==='KeyM') toast(Snd.mute()?'Звук вимкнено.':'Звук увімкнено.'); else if(c==='KeyX') castOrb(); else if(c==='KeyV') castLev(); else if(c==='KeyC') raiseShield(); else if(c==='Digit1'||c==='Digit2'||c==='Digit3') myEmote(+c.slice(5)-1); } }
   else if(state==='pause'){ if(c==='Escape'||c==='KeyP'){ e.preventDefault(); if(viewing&&c==='Escape'){ closeView(); } else if(panelOpen()&&c==='Escape'){ closePanels(); } else setPaused(false); } else if(c==='ArrowDown'||c==='KeyS'){ e.preventDefault(); menuMove(1); } else if(c==='ArrowUp'||c==='KeyW'){ e.preventDefault(); menuMove(-1); } else if(c==='KeyM'){ Snd.mute(); } }
   else if(state==='talk'){ if(c==='Space'||c==='Enter'||c==='KeyF'){ e.preventDefault(); if(!e.repeat) talkNext(); } }
   else if(state==='rune'){ const d=RKEY[c]; if(d){ e.preventDefault(); if(!e.repeat) runeKey(d); } }
@@ -3816,7 +4059,7 @@ function pollPad(){ let gp=null; try{ const l=navigator.getGamepads?navigator.ge
   const up=edge(12)|| (pad.ly>.6&&!pad.prev.su), dn=edge(13)||(pad.ly<-.6&&!pad.prev.sd), lf=edge(14)||(pad.lx<-.6&&!pad.prev.sl), rt=edge(15)||(pad.lx>.6&&!pad.prev.sr);
   pad.prev.su=pad.ly>.6; pad.prev.sd=pad.ly<-.6; pad.prev.sl=pad.lx<-.6; pad.prev.sr=pad.lx>.6;
   const A=edge(0), B=edge(1), X=edge(2), RB=edge(5), RT=edge(7), ST=edge(9);
-  if(state==='play'){ if(A||X||RT) cast(); if(edge(3)||edge(4)) castOrb(); if(B||RB) raiseShield(); if(ST) setPaused(true); }
+  if(state==='play'){ if(A){ if(target) cast(); else jumpPress(); } if(X||RT) cast(); if(edge(3)||edge(4)) castOrb(); if(edge(6)) castLev(); if(B||RB) raiseShield(); if(ST) setPaused(true); }
   else if(state==='talk'){ if(A) talkNext(); }
   else if(state==='rune'){ if(up) runeKey('U'); if(dn) runeKey('D'); if(lf) runeKey('L'); if(rt) runeKey('R'); }
   else if(state==='pause'){ if(up) menuMove(-1); if(dn) menuMove(1); const el=document.activeElement;
@@ -3893,6 +4136,7 @@ function buildTouch(){
   '#tBtns div{display:flex;flex-direction:column;gap:14px}'+
   '#touch button{width:62px;height:62px;padding:0;border-radius:50%;border:2px solid rgba(240,200,140,.55);background:rgba(5,7,13,.55);color:#ffe9b8;font:600 15px/1.1 system-ui,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .08s}'+
   '#touch button[hidden]{display:none}#touch button:active{transform:scale(.9);background:rgba(240,165,88,.4)}'+
+  '#tLev{font-size:11px!important}'+
   '#tCast{width:88px!important;height:88px!important;font-size:34px!important;box-shadow:0 0 24px rgba(240,165,88,.35)}'+
   '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:46px!important;height:46px!important;pointer-events:auto;font-size:16px!important}'+
   'html,body{touch-action:none;-webkit-text-size-adjust:100%}.veil,.veil *{touch-action:pan-y}'+
@@ -3914,15 +4158,15 @@ function buildTouch(){
   '#start .go,#start .lang{justify-self:start}#start .go{margin-top:4px;padding:10px 24px;font-size:1.25rem}#start .note{font-size:.78rem}}';
   document.body.appendChild(st); // after the page's own <style> blocks, so these rules win at equal specificity
   const keysEl=document.querySelector('#start .keys');
-  if(keysEl) keysEl.innerHTML=['Тягни пальцем у лівій половині: ходити','Тягни праворуч: оглянутись','Кнопка ✦ або дотик: закляття «Іскра»','«Сяйво» і «Щит» стануть кнопками, коли їх вивчиш','Клавіатура й геймпад теж працюють'].map(t=>'<li>'+tr(t)+'</li>').join('');
+  if(keysEl) keysEl.innerHTML=['Тягни пальцем у лівій половині: ходити','Тягни праворуч: оглянутись','Кнопка ✦ або дотик: закляття «Іскра»','Кнопка ⤒: стрибок','«Сяйво», «Щит» і «Левітація» стануть кнопками, коли їх вивчиш','Клавіатура й геймпад теж працюють'].map(t=>'<li>'+tr(t)+'</li>').join('');
   const w=document.createElement('div'); w.id='touch'; w.hidden=true;
   w.innerHTML='<div id="tStick"><div id="tBase"><div id="tKnob"></div></div></div>'+
-    '<div id="tBtns"><div><button id="tShield" hidden></button><button id="tOrb" hidden></button></div><button id="tCast">✦</button></div>'+
+    '<div id="tBtns"><div><button id="tShield" hidden></button><button id="tOrb" hidden></button><button id="tLev" hidden></button></div><div><button id="tJump">⤒</button><button id="tCast">✦</button></div></div>'+
     '<button id="tPause">❚❚</button>';
   document.body.appendChild(w); touchUI=w;
-  $('tCast').setAttribute('aria-label',tr('Іскра')); $('tOrb').textContent=tr('Сяйво'); $('tShield').textContent=tr('Щит'); $('tPause').setAttribute('aria-label',tr('Пауза'));
+  $('tCast').setAttribute('aria-label',tr('Іскра')); $('tJump').setAttribute('aria-label',tr('Стрибок')); $('tOrb').textContent=tr('Сяйво'); $('tShield').textContent=tr('Щит'); $('tLev').textContent=tr('Левітація'); $('tPause').setAttribute('aria-label',tr('Пауза'));
   const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fn(); });
-  tap('tCast',()=>{ if(state==='talk') talkNext(); else cast(); }); tap('tOrb',castOrb); tap('tShield',raiseShield); tap('tPause',()=>setPaused(true));
+  tap('tCast',()=>{ if(state==='talk') talkNext(); else cast(); }); tap('tOrb',castOrb); tap('tLev',castLev); tap('tJump',jumpPress); tap('tShield',raiseShield); tap('tPause',()=>setPaused(true));
   const pad_=$('tStick'), base=$('tBase'), knob=$('tKnob'), R=52;
   pad_.addEventListener('pointerdown',e=>{ if(tstick.id!==null) return; e.preventDefault(); tstick.id=e.pointerId; tstick.ox=e.clientX; tstick.oy=e.clientY; tstick.x=tstick.y=0; tstick.flick=false;
     base.style.left=e.clientX+'px'; base.style.top=(e.clientY-pad_.getBoundingClientRect().top)+'px'; knob.style.transform=''; base.classList.add('on'); try{ pad_.setPointerCapture(e.pointerId); }catch(_){} });
@@ -3948,7 +4192,7 @@ function touchPad(){
   if(nativeBridge&&state!==nativeState){ if(state==='play'&&(nativeState===''||nativeState==='title')) toNative({type:'play'}); nativeState=state; }
   if(!touchUI) return; const show=state==='play'||state==='rune'||state==='talk'; if(touchUI.hidden===show) touchUI.hidden=!show;
   if(!show){ tstick.x=tstick.y=0; return; }
-  const o=!mech.learn.done, s=!(mech.shieldLearn.done||club.drill); if($('tOrb').hidden!==o) $('tOrb').hidden=o; if($('tShield').hidden!==s) $('tShield').hidden=s;
+  const o=!mech.learn.done, s=!(mech.shieldLearn.done||club.drill); if($('tOrb').hidden!==o) $('tOrb').hidden=o; if($('tShield').hidden!==s) $('tShield').hidden=s; const lv=!mech.levLearn.done; if($('tLev').hidden!==lv) $('tLev').hidden=lv;
   if(tstick.id!==null&&state==='play'){ pad.lx=clamp(pad.lx+tstick.x,-1,1); pad.ly=clamp(pad.ly+tstick.y,-1,1); }
 }
 if(touchOn) buildTouch();
@@ -4162,7 +4406,7 @@ function netLeave(why,quiet){ if(net.st==='off') return; const r=net.road; if(r)
   if(net.home){ placeHero(net.home.x,net.home.z,net.home.yaw); net.home=null; }
   net.msg=why||''; if(why&&!quiet) toast(why,5200); buildRazom(); updRazomBtn(); save(); }
 /* placing the hero: next to a friend, or back home. The spot must be open floor about as high as the friend stands */
-function placeHero(x,z,yaw){ hero.x=x; hero.z=z; hero.y=heightAt(x,z); hero.yaw=yaw; hero.aim=null; hero.ivx=hero.ivz=0; cam.yaw=yaw; cam.off=0; hg.position.set(hero.x,hero.y,hero.z);
+function placeHero(x,z,yaw){ hero.x=x; hero.z=z; hero.y=heightAt(x,z); hero.air=false; hero.vy=0; hero.yaw=yaw; hero.aim=null; hero.ivx=hero.ivz=0; cam.yaw=yaw; cam.off=0; hg.position.set(hero.x,hero.y,hero.z);
   burst(hero.x,hero.y+1,hero.z,0xbfe0ff,26,2.2,.7,0); }
 function standBy(p){ const w=p.tgt; if(!net.home) net.home={x:hero.x,z:hero.z,yaw:hero.yaw};
   for(const [ox,oz] of [[1.3,0],[-1.3,0],[0,1.3],[0,-1.3],[1,1],[-1,-1],[1,-1],[-1,1]]){ const x=w.x+ox, z=w.z+oz, cx=cellOf(x), cz=cellOf(z); if(!inb(cx,cz)) continue; const i=idx(cx,cz);
@@ -4313,6 +4557,9 @@ const DIARY=[['Головний хол',[['statue','Ліхтар засновн�
   ['Хованки',[['hide1','Знайдено вперше'],['hide2','Знайдено вдруге'],['hide3','Знайдено втретє']]],
   ['Ковзанка',[['flakesAll','Вісім сніжинок над льодом']]],
   ['Годинникова вежа',[['clock1','Обід'],['clock2','Вечірній чай'],['clock3','Колискова']]],
+  ['Нутро вежі',[['twr1','Перша шестерня'],['twr2','Друга шестерня'],['twr3','Третя шестерня'],['twrTop','Вершина вежі']]],
+  ['Майстерня ящиків',[['levLearn','Закляття «Левітація»'],['lev1','Перша плита'],['lev2','Друга плита'],['lev3','Третя плита']]],
+  ['Мітла над озером',[['broomDone','Десять кілець']]],
   ['Зала ліхтариків',[['lamp1','Перша загадка'],['lamp2','Друга загадка'],['lamp3','Третя загадка']]],
   ['Світлякова галявина',[['ff1','Перші чотири'],['ff2','Вісім у банці'],['ff3','Усі дванадцять']]],
   ['Зіллярня',[['ingJ','Жар-ягода'],['ingR','Роса з латаття'],['ingS','Зоряна сіль'],['ingF','Світлячковий пилок'],['pot1','Легкокрок'],['pot2','Пір’їнка'],['pot3','Світлячкове'],['pot4','Іскролов'],['pot5','Веселкове'],['pot6','Сміхотливе']]],
@@ -4387,7 +4634,7 @@ $('btnStart').addEventListener('click',()=>{ Snd.init(); Snd.resume(); Snd.setVo
 
 /* ================= save ================= */
 const SAVE_KEY='sutin.castle.v1'; let wiped=false;
-function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,goal:S.goal,garden:S.garden}; }
+function serialize(){ return {cards:[...S.cards],sparks:S.sparks,sparkIds:[...S.sparkIds],trig:[...S.trig],block:S.block||null,mode:S.mode,music:Snd.vol.music,sfx:Snd.vol.sfx,hero:net.home?[net.home.x,net.home.z,net.home.yaw]:broom.on?[P(BROOM_AT[0],BROOM_AT[1]).x,P(BROOM_AT[0],BROOM_AT[1]).z+1.6,0]:[hero.x,hero.z,hero.yaw],seen:seenB64(),outfit:S.outfit||0,modePicked:!!S.modePicked,barrels:[...S.barrels],cs:validCs(S.cs)?S.cs:null,rzBest:S.rzBest|0,broom:S.broom||0,goal:S.goal,garden:S.garden}; }
 function save(){ if(wiped) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serialize())); }catch(e){} nativeProgress(); }
 function applySave(d){ if(!d||typeof d!=='object') return;
   try{
@@ -4403,6 +4650,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
     if(d.modePicked) S.modePicked=true;
     if(validCs(d.cs)) S.cs=d.cs; if((d.rzBest|0)>0) S.rzBest=Math.min(RZ_MAX,d.rzBest|0);
     if(d.goal===false) S.goal=false;
+    if(typeof d.broom==='number'&&d.broom>0&&d.broom<3600) S.broom=d.broom;
     if(typeof d.seen==='string') seenLoad(d.seen);
     if(d.outfit>0&&d.outfit<OUTFITS.length&&(d.sparks|0)>=OUTFITS[d.outfit].need) wearOutfit(d.outfit|0);
     if(typeof d.music==='number'){ Snd.vol.music=d.music; $('vMusic').value=Math.round(d.music*100); }
@@ -4416,6 +4664,7 @@ function applySave(d){ if(!d||typeof d!=='object') return;
 const clock=new T.Clock(); let time=0, hintT=0; const hintSeen=new Set();
 function updPlay(dt){
   let mv=0,trn=0,st=0; if(keys.KeyW||keys.ArrowUp) mv+=1; if(keys.KeyS||keys.ArrowDown) mv-=1; if(keys.KeyA||keys.ArrowLeft) trn+=1; if(keys.KeyD||keys.ArrowRight) trn-=1; if(keys.KeyE) st+=1; if(keys.KeyQ) st-=1;
+  if(broom.on) updBroom(dt,mv,trn); else {
   let vx=0, vz=0, moving=false;
   if(hero.aim!=null){ hero.yaw+=angDiff(hero.yaw,hero.aim)*Math.min(1,16*dt); if(hero.castT<=0) hero.aim=null; }
   if(S.mode==='classic'){
@@ -4437,11 +4686,11 @@ function updPlay(dt){
   const ox=hero.x, oz=hero.z; if(moving) moveHero(vx*dt,vz*dt); else moveHero(0,0);
   if(ice){ hero.ivx=(hero.x-ox)/Math.max(dt,1e-4); hero.ivz=(hero.z-oz)/Math.max(dt,1e-4); } else { hero.ivx=vx; hero.ivz=vz; }
   const real=Math.hypot(hero.x-ox,hero.z-oz)/Math.max(dt,1e-4); hero.speed=damp(hero.speed,real,12,dt);
-  hero.y=damp(hero.y,heightAt(hero.x,hero.z),16,dt);
+  updJump(dt); }
   hero.phase+=hero.speed*dt*2.1; hero.stepAcc+=hero.speed*dt; if(hero.stepAcc>1.55){ hero.stepAcc=0; Snd.step(zone[idx(cellOf(hero.x),cellOf(hero.z))]===ZN.YARD); }
   if(hero.cool>0) hero.cool-=dt; if(hero.castT>0) hero.castT-=dt;
   // target + prompt
-  const over=mouseAimOn()?pickAt(mouse.x,mouse.y):null; target=over||findTarget(); const pr=$('prompt');
+  const over=!broom.on&&mouseAimOn()?pickAt(mouse.x,mouse.y):null; target=broom.on?null:(over||findTarget()); const pr=$('prompt');
   if(over!==mouse.over){ mouse.over=over; canvas.style.cursor=over?'pointer':''; }
   if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; const pn=(over?'m:':'k:')+target.name; if(pr.dataset.n!==pn){ pr.dataset.n=pn; pr.innerHTML=tr(over?'<kbd>Клік</kbd> Іскра → ':'<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
   else { reticle.visible=false; pr.classList.remove('on'); if(mouse.over){ mouse.over=null; canvas.style.cursor=''; } }
@@ -4452,6 +4701,18 @@ function updPlay(dt){
   const zn=zone[idx(cellOf(hero.x),cellOf(hero.z))]; if(zn&&zn!==lastZone){ if(!lastZone||ZONE[zn].name!==ZONE[lastZone].name) showZone(ZONE[zn].name); Snd.setOpen(!!ZONE[zn].open); lastZone=zn; }
   hintT-=dt; if(hintT<=0){ hintT=.3; for(let i=0;i<hints.length;i++){ const h=hints[i]; if(hintSeen.has(i)) continue; if(h.unless&&mech[h.unless]&&mech[h.unless].done){ hintSeen.add(i); continue; } if(h.when&&!h.when()) continue; const dx=hero.x-h.x, dz=hero.z-h.z; if(dx*dx+dz*dz<h.r*h.r&&toastT<=0){ hintSeen.add(i); toast(h.text,h.ms||5200); break; } } }
 }
+/* jumping: Space or pad A jump when no target is marked (else they cast), the touch button ⤒ always jumps. A short
+   buffer and coyote time make it forgiving. Gravity is softer on the way down and the fall speed is capped. */
+const JUMP_V=7.2, GRAV=21;
+function jumpPress(){ if(state!=='play') return; if(broom.on){ broomStop(); return; } hero.jq=.16; }
+function updJump(dt){ const gh=heightAt(hero.x,hero.z);
+  if(hero.jq>0){ hero.jq-=dt; if(!hero.air||hero.coy>0){ hero.jq=0; hero.coy=0; if(!hero.air) hero.fy=gh; hero.air=true; hero.vy=JUMP_V*(potFx.scale<1?1.2:1); hero.fall0=hero.y; Snd.jump(); burst(hero.x,hero.y+.1,hero.z,0x8ff0e0,8,1.4,.35,0); } }
+  if(hero.air){ if(hero.coy>0) hero.coy-=dt; hero.vy-=GRAV*(hero.vy<0?.78:1)*dt; if(hero.vy<-10) hero.vy=-10; hero.y+=hero.vy*dt; hero.fall0=Math.max(hero.fall0,hero.y);
+    if(hero.y<=gh&&hero.vy<=0){ const drop=hero.fall0-gh; hero.air=false; hero.vy=0; hero.coy=0; Snd.land(Math.min(1,drop/6)); if(drop>2.2) burst(hero.x,gh+.1,hero.z,0xffe2b8,14,2,.5,0); if(onLand) onLand(drop); } }
+  else if(gh<hero.y-.6&&(ZONE[zone[idx(cellOf(hero.x),cellOf(hero.z))]]||{}).fall){ hero.air=true; hero.vy=0; hero.fy=hero.y; hero.coy=.12; hero.fall0=hero.y; }
+  else hero.y=damp(hero.y,gh,16,dt);
+  if(!hero.air) hero.fy=hero.y; }
+
 /* animWizard poses one wizard from its state w (x, y, z, yaw, speed, phase, castT, emo); the hero and friends share it */
 function animWizard(P_,hg,w){ const k=clamp(w.speed/5,0,1), s=Math.sin(w.phase);
   hg.position.set(w.x,w.y+Math.abs(Math.sin(w.phase))*.05*k,w.z); hg.rotation.y=w.yaw;
@@ -4461,6 +4722,8 @@ function animWizard(P_,hg,w){ const k=clamp(w.speed/5,0,1), s=Math.sin(w.phase);
     else if(em.k===1){ hg.rotation.x=.42*a; P_.head.rotation.x=.3*a; }
     else { P_.armL.rotation.x=lerp(P_.armL.rotation.x,-1.2,a); P_.armR.rotation.x=lerp(P_.armR.rotation.x,-1.2,a); } }
   P_.fL.position.z=.05+s*.2*k; P_.fR.position.z=.05-s*.2*k; P_.fL.position.y=.05+Math.max(0,-Math.cos(w.phase))*.08*k; P_.fR.position.y=.05+Math.max(0,Math.cos(w.phase))*.08*k;
+  if(w===hero&&broom.on){ P_.fL.position.set(P_.fL.position.x,.42,.32); P_.fR.position.set(P_.fR.position.x,.42,.32); P_.armL.rotation.x=-1.2; if(!(w.castT>0)) P_.armR.rotation.x=-.9; hg.position.y+=Math.sin(time*2.2)*.06; }
+  else if(w.air){ P_.fL.position.y=.2; P_.fR.position.y=.14; P_.armL.rotation.x=-.9; if(!(w.castT>0)) P_.armR.rotation.x=-.7; }
   P_.cloak.rotation.x=.1*k; if(!(em&&em.t>0&&em.k===1)) P_.head.rotation.x=-.06*k; P_.tg.scale.setScalar(.2+castK*.5+Math.sin(time*4)*.02);
   P_.sh.position.set(w.x,heightAt(w.x,w.z)+.025,w.z); P_.sh.visible=hg.visible; }
 function animHero(dt){ if(hero.emo&&hero.emo.t>0) hero.emo.t-=dt; animWizard(heroParts,hg,hero); }
@@ -4485,14 +4748,14 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
 /* ================= boot ================= */
 function start(hot){ let d=null; if(hot&&hot.save) d=hot.save; else { try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ d=null; } }
   applySave(d); if(touchOn&&!S.modePicked) S.mode='relative'; /* on a touch screen the stick walks where you drag it, unless the player chose otherwise in the pause menu */ checkBowl(); modeLabel(); storyReady=true; goalLabel(); updGoal(); updHud(); if(d&&((d.cards&&d.cards.length)||d.sparks)) $('btnStart').textContent=tr('Повернутися до замку');
-  hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); nativeProgress(); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
+  hero.y=heightAt(hero.x,hero.z); hg.position.set(hero.x,hero.y,hero.z); cam.dist=6; nativeCards(false); nativeProgress(); frame(); setInterval(()=>{ if(state==='play') save(); },5000); }
 /* ================= decor pass: світло й оздоби в кожній кімнаті ================= */
 /* One deterministic pass after every room is built. It walks each zone's free wall slots (WALLUSED marks faces already
    taken by doors, torches, windows and boards) and corners, and adds candle sconces (pooled lights), tapestries, a rug,
    a chandelier, corner candles, plants or breakable barrels, and drifting dust. Repeated meshes are instanced, so the
    whole pass costs a handful of draw calls. Zones whose floor is a puzzle get no floor props. */
 const decor=(function(){ const Rd=rng(20261211), out={sconces:0,banners:0,rugs:0,chandeliers:0,corners:0,barrels:0,motes:0};
-  const NOFLOOR=new Set([ZN.STORE,23,27]), NORUG=new Set([ZN.HALL,10,12,17]);
+  const NOFLOOR=new Set([ZN.STORE,23,27,42]), NORUG=new Set([ZN.HALL,10,12,17]);
   const cells={}; for(let z=0;z<GH;z++) for(let x=0;x<GW;x++){ const i=idx(x,z), zn=zone[i]; if(!zn||!ZONE[zn]||solid[i]) continue; (cells[zn]=cells[zn]||[]).push([x,z]); }
   const occ=new Set(), mark=(x,z,r)=>{ for(let dz=-r;dz<=r;dz++) for(let dx=-r;dx<=r;dx++) occ.add(idx(x+dx,z+dz)); };
   for(const it of interactables){ if(it.cell!=null) mark(it.cell%GW,Math.floor(it.cell/GW),1); else if(it.pos) mark(cellOf(it.pos.x),cellOf(it.pos.z),1); }
@@ -4737,7 +5000,7 @@ const cranes=(function(){ const HUB=P(20,16), TOP=10.6;
     const cp=P(21,17); spawnCard(CRANE_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
   return st; })();
 window.__sutinNight=Object.assign(window.__sutinNight||{},{craneCard:CRANE_CARD,cranes});
-window.__g={Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
+window.__g={broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 Object.assign(window.__g,{mouse,pickAt,mouseAimOn,screenOf(p){ const r=canvas.getBoundingClientRect(); _pv.copy(p).project(camera); return {x:r.left+(_pv.x+1)/2*r.width,y:r.top+(1-_pv.y)/2*r.height,front:_pv.z<1}; }});
