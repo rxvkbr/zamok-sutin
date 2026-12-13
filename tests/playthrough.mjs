@@ -696,8 +696,8 @@ async function towerClimb() {
   for (const [cx, cz] of TWR) { await tp(cx, cz, N); await gw(0.15); }
   check('шестерні на виступах світяться', await has('twr1') && await has('twr2') && await has('twr3') && await has('twrTop'));
   await snap('44-tower-top');
-  await grabCard(42, 96, 66);
-  check('картка 42: вершина вежі', await hasCard(42));
+  await grabCard(44, 96, 66);
+  check('картка 44: вершина вежі', await hasCard(44));
   await tp(92, 66, N); await gw(0.3);
   check('герой знову внизу', (await g(() => window.__g.hero.y)) < 0.5);
   await cast('Дзвоник-підйомник'); await page.waitForTimeout(600); await waitState('play', 5); await gw(0.5);
@@ -734,8 +734,8 @@ async function crateWorkshop() {
     check('стрибок на висоту ' + want + ' м', Math.abs(y - want) < 0.2, 'y=' + y.toFixed(2));
   }
   await snap('45-crates');
-  await grabCard(43, 74, 49);
-  check('картка 43: Майстерня ящиків', await hasCard(43));
+  await grabCard(45, 74, 49);
+  check('картка 45: Майстерня ящиків', await hasCard(45));
   await tp(65, 52, W); await cast('До класу'); await waitState('play', 5); await gw(0.5);
   check('двері майстерні ведуть у клас', (await zoneNow()) === 10);
 }
@@ -756,8 +756,8 @@ async function broomLake() {
   check('найкращий час збережено', await g(() => window.__g.S.broom > 0));
   await page.waitForTimeout(1600); await waitState('play', 5); await gw(0.3);
   check('після кола герой на березі', await g(() => !window.__g.broom.on && window.__g.hero.y > -0.2));
-  await grabCard(44, 43, 70);
-  check('картка 44: Мітла над озером', await hasCard(44));
+  await grabCard(46, 43, 70);
+  check('картка 46: Мітла над озером', await hasCard(46));
 }
 
 async function lanternHall() {
@@ -924,6 +924,51 @@ async function grounds() {
   check('усі картки: замок святкує', await has('finale')); await gw(1); await snap('35-finale');
   await tp(46, 60, N); await cast('До замку'); await waitState('play', 5); await gw(0.5);
   check('двері саду ведуть назад у хол', (await zoneNow()) === 2);
+}
+
+// ---------- Сад засновниці: «Дощик», шість рослин і букети біля статуї ----------
+// Відпочинок рослини між поливами в тесті вимкнено (garden.rest = 0), бо ігровий час у CI повільний.
+const GD_STAND = [[44, 45, S], [77, 22, E], [80, 6, N], [8, 21, S], [62, 65, S], [47, 65, S]];
+const GD_NAMES = ['Місячний дзвоник', 'Чорнобривці', 'Шепітка', 'Мальва', 'Соняшник', 'Барвінок'];
+const gdStage = k => g(k => window.__g.garden.stages[k], k);
+const gdWait = async (k, s) => { for (let i = 0; i < 80 && (await gdStage(k)) !== s; i++) await page.waitForTimeout(100); return (await gdStage(k)) === s; };
+async function gdTouch(k) { const [cx, cz, yaw] = GD_STAND[k]; await tp(cx, cz, yaw); await cast(GD_NAMES[k]); }
+async function flowerGarden() {
+  await g(() => { window.__g.garden.rest = 0; });
+  await gdTouch(3);
+  check('без «Дощику» насінина лише підказує', (await gdStage(3)) === 0 && !(await has('gdLearn')));
+  await tp(20, 46, W); await cast('Срібна лійка');
+  check('срібна лійка вчить «Дощику»', await has('gdLearn'));
+  await snap('50-watering-can');
+  for (let k = 0; k < 6; k++) {
+    await gdTouch(k);
+    check(GD_NAMES[k] + ': з насінини проклюнувся росток', await gdWait(k, 1));
+    await gdTouch(k);
+    check(GD_NAMES[k] + ': розцвіло', (await gdWait(k, 2)) && (await has('gdBloom' + k)));
+    if (k === 4) await snap('51-sunflower');
+    await gdTouch(k);
+    check(GD_NAMES[k] + ': квітка в кошику', (await gdWait(k, 1)) && (await g(k => window.__g.garden.basket[k], k)) === 1);
+  }
+  const [cCan, cBq] = await g(() => window.__g.garden.cards);
+  await grabCard(cCan, 17, 46);
+  check('картка ' + cCan + ': усі шість рослин цвіли', await hasCard(cCan));
+  for (let b = 1; b <= 2; b++) {
+    await tp(22, 15, N); await cast('Квітник засновниці');
+    check('засновниця дякує за букет ' + b, await waitState('talk', 6)); await talkThrough(); await waitState('play', 3);
+    check('букет ' + b + ' стоїть у квітнику', await has('gdBq' + b));
+  }
+  await tp(22, 15, N); await cast('Квітник засновниці');
+  check('без квітів третій букет лише підказує, чого бракує', !(await has('gdBq3')) && (await state()) === 'play');
+  for (let k = 0; k < 6; k++) {
+    await gdTouch(k); check(GD_NAMES[k] + ': після зривання розцвіло знову', await gdWait(k, 2));
+    await gdTouch(k); await gdWait(k, 1);
+  }
+  await tp(22, 15, N); await cast('Квітник засновниці');
+  check('засновниця дякує за великий букет', await waitState('talk', 6)); await talkThrough(); await waitState('play', 3);
+  check('усі три букети біля статуї', await has('gdBq3'));
+  await snap('52-bouquets');
+  await grabCard(cBq, 22, 14);
+  check('картка ' + cBq + ': букети засновниці', await hasCard(cBq));
 }
 
 // ---------- пауза і збереження ----------
@@ -1122,7 +1167,7 @@ async function pauseAndSave() {
   const lit = await page.evaluate(() => { const d = document.getElementById('mapCv').getContext('2d').getImageData(0, 0, 750, 480).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check('на мапі щось намальовано', lit > 20000, 'пікселів: ' + lit);
   await page.click('#mDiary'); await page.waitForTimeout(300); await snap('30-diary');
-  check('щоденник показує тридцять два розділи', (await page.locator('#diaryList .dy').count()) === 32);
+  check('щоденник показує тридцять три розділи', (await page.locator('#diaryList .dy').count()) === 33);
   check('перший розділ щоденника це пройдений «Шлях учня»', (await page.locator('#diaryList .dy:first-child.story.full').count()) === 1);
   const full = await page.locator('#diaryList .dy.full').count();
   check('пройдене в щоденнику позначено', full >= 7, 'повних: ' + full);
@@ -1136,6 +1181,7 @@ async function pauseAndSave() {
   await gw(5.5);                                   // автозбереження раз на 5 с
   await page.reload(); await page.waitForTimeout(1200);
   check('поступ пережив перезавантаження', (await cards()) === before, before);
+  check('сад пережив перезавантаження', (await g(() => window.__g.garden.stages.join(','))) === '1,1,1,1,1,1' && (await has('gdBq3')));
   check('плащ пережив перезавантаження', (await g(() => window.__g.S.outfit)) === 1);
   check('вимкнений рядок мети пережив перезавантаження', (await g(() => window.__g.S.goal)) === false);
   check('мапа пережила перезавантаження', (await g(() => { let n = 0; for (const b of window.__g.seen) n += b ? 1 : 0; return n; })) > 50);
@@ -1185,6 +1231,7 @@ try {
   await fireflies();
   await potions();
   await portraits();
+  await flowerGarden();
   await grounds();
   await together();
   await escAndMusic();
