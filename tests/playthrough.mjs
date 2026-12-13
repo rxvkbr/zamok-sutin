@@ -935,6 +935,8 @@ async function together() {
     gc = false;
     // бот-друг: друга сторінка відкривається з #bot=КОД, сама заходить, іде за господарем і відповідає на Іскру Іскрою
     const saveB = await gB(() => localStorage.getItem('sutin.castle.v1'));
+    await g(() => window.__g.setPaused(false)); await page.waitForTimeout(200);   // після Game Center господар ще стоїть у меню паузи
+    check('господар знову в грі перед ботом', (await g(() => window.__g.state)) === 'play');
     await tp(19, 15, S);
     await g(() => window.__g.netHost());
     const botCode = await g(() => window.__g.net.code);
@@ -959,7 +961,6 @@ async function together() {
     check('бот-друг нічого не зберігає', (await gB(() => localStorage.getItem('sutin.castle.v1'))) === saveB);
     await g(() => window.__g.netLeave());
     check('після господаря бот теж виходить', await until(() => gB(() => window.__g.net.st === 'off'), 'бот вийшов'));
-    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     check('після гри разом гра триває', (await g(() => window.__g.state)) === 'play');
   } finally { pumping = false; await pump; await ctx.close(); }
 }
