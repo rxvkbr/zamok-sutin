@@ -13,12 +13,12 @@
 | Content Rights | Не містить чужого контенту (Does not contain third-party content) |
 | Age Rating | усі відповіді «None» / «No» → 4+ |
 | Price | Free |
-| App Privacy | Data Not Collected |
-| Privacy Policy URL | https://github.com/rxvkbr/zamok-sutin/blob/main/apple/AppStore/privacy.md |
+| App Privacy | Data Not Collected (відповідь у формі дає Андрій; що й куди надсилає «Гра разом», описано в `privacy.md`) |
+| Privacy Policy URL | https://github.com/rxvkbr/zamok-sutin/blob/apple-app/apple/AppStore/privacy.md |
 | Support URL | https://github.com/rxvkbr/zamok-sutin/issues |
 | Copyright | 2026 Andrii |
 
-Посилання на політику приватності запрацює, коли гілку з цим файлом зіллють у `main`.
+Посилання на політику приватності веде на гілку `apple-app`, де цей файл є. Коли гілку зіллють у `main`, його можна перевести на `main`.
 
 ## Українська
 
@@ -37,7 +37,7 @@
 **Promotional Text (170)**
 
 ```
-Нічний замок школи магії чекає на тебе. Пускай закляття, відчиняй схованки, збирай 36 карток чаклунів разом із лисичкою Жарівкою. Без реклами, таймерів і покарань.
+Нічний замок школи магії чекає на тебе. Пускай закляття, вирощуй квіти, літай на мітлі й збирай 49 карток чаклунів, сам чи з друзями. Без реклами, таймерів і покарань.
 ```
 
 **Keywords (100)**
@@ -51,14 +51,21 @@
 ```
 Замок Сутінь — нічна школа магії, яка рада тебе бачити.
 
-Тут ніхто не квапить. Ходи коридорами, у яких горять факели, піднімайся на галереї, зазирай у бібліотеку, оранжерею, кухню й обсерваторію. У кожній кімнаті своя таємниця, а за кожною таємницею картка чаклуна з коротенькою історією.
+Тут ніхто не квапить. Ходи коридорами, у яких горять факели, піднімайся на галереї, зазирай у бібліотеку, оранжерею, кухню й обсерваторію. А через Головну браму виходь у нічний сад, де сова Ухна стереже квіти. У кожному куточку своя таємниця, а за кожною таємницею картка чаклуна з коротенькою історією.
 
 ЩО ТУТ РОБИТИ
 • Пускати Іскру: вона сама знаходить ціль і запалює ліхтарі, дзвонить у дзвони, відчиняє скрині.
-• Запалювати Сяйво в темних залах і ставити Щит у Дуельному клубі.
-• Розгадувати загадки: ловити промені дзеркалами, складати мелодії, пекти хліб, пускати паперові кораблики й водити світлячків.
+• Запалювати Сяйво в темних залах, ставити Щит у Дуельному клубі й підніматися в повітря Левітацією.
+• Стрибати шестернями Годинникової вежі й пролітати кільця на мітлі над озером.
+• Розгадувати загадки: ловити промені дзеркалами, складати мелодії, шукати сузір’я в обсерваторії, варити зілля й пекти хліб.
+• Вирощувати квіти, складати букети для статуї засновниці, ліпити сніговика й приймати гостинці від домовичка Пічурка.
 • Грати в схованки з лисичкою Жарівкою, яка ходить слідом і радіє кожній знахідці.
-• Збирати 36 карток чаклунів, переодягатися, вести щоденник і дивитися на мапу замку.
+• Іти «Шляхом учня», збирати 49 карток чаклунів, переодягатися, вести щоденник і дивитися на мапу замку.
+
+ГРА РАЗОМ
+• До чотирьох гравців в одному замку: створи кімнату й дай друзям код із шести знаків або запроси їх через Game Center.
+• Махайте одне одному, пускайте закляття разом і влаштовуйте дружні дуелі.
+• Досягнення Game Center за знахідки.
 
 ЧОМУ ТУТ СПОКІЙНО
 • Немає життів, таймерів і «гру закінчено».
@@ -66,7 +73,7 @@
 • Кожна дія дістає відповідь: звук, іскри, тепле слово.
 • Жодної реклами, покупок і нагадувань.
 
-Грається з дотику, клавіатури чи геймпада. На iPhone, iPad і Mac, українською та англійською, без інтернету. Віджети показують останню знайдену картку й колекцію.
+Грається з дотику, клавіатури чи геймпада. На iPhone, iPad і Mac, українською та англійською. Сам замок працює без інтернету, інтернет потрібен лише для гри разом. Віджети показують останню знайдену картку й колекцію.
 ```
 
 **What's New (перша версія)**
@@ -83,7 +90,7 @@
 4. Закляття, що світять у темних залах
 5. Лисичка Жарівка складе компанію
 6. Знайдене лишається знайденим
-7. 36 карток чаклунів у твоїй колекції
+7. 36 карток чаклунів у твоїй колекції (вшито в картинку; у грі тепер 49, див. нижче)
 
 ## English
 
@@ -102,13 +109,13 @@ A cozy night school of magic
 **Promotional Text (170)**
 
 ```
-A night castle school of magic is waiting for you. Cast spells, open secret rooms and collect 36 wizard cards with Ember the fox. No ads, no timers, no penalties.
+A night castle school of magic awaits you. Cast spells, grow flowers, fly a broom and collect 49 wizard cards, alone or with friends. No ads, no timers, no penalties.
 ```
 
 **Keywords (100)**
 
 ```
-magic,castle,wizard,spells,puzzle,adventure,cards,fox,cozy,calm,relaxing,kids,explore,school
+magic,castle,wizard,spells,puzzle,adventure,cards,fox,cozy,calm,relaxing,kids,explore,school,friends
 ```
 
 **Description**
@@ -116,14 +123,21 @@ magic,castle,wizard,spells,puzzle,adventure,cards,fox,cozy,calm,relaxing,kids,ex
 ```
 Zamok Sutin is a night school of magic that is glad to see you.
 
-Nobody rushes you here. Walk torch-lit corridors, climb to the galleries, peek into the library, the greenhouse, the kitchen and the observatory. Every room keeps a secret, and every secret hides a wizard card with a short story.
+Nobody rushes you here. Walk torch-lit corridors, climb to the galleries, peek into the library, the greenhouse, the kitchen and the observatory. Then step through the Main Gate into the night garden, where Ukhna the owl watches over the flowers. Every corner keeps a secret, and every secret hides a wizard card with a short story.
 
 WHAT YOU DO
 • Cast the Spark: it finds its own target and lights lanterns, rings bells and opens chests.
-• Light Radiance in dark halls and raise a Shield in the Duel Club.
-• Solve puzzles: bend light beams with mirrors, play tunes, bake bread, sail paper boats and guide fireflies.
+• Light Radiance in dark halls, raise a Shield in the Duelling Club and rise into the air with Levitation.
+• Jump across the gears of the Clock Tower and fly a broom through rings over the lake.
+• Solve puzzles: bend light beams with mirrors, play tunes, find constellations in the observatory, brew potions and bake bread.
+• Grow flowers, make bouquets for the founder's statue, build a snowman and collect little gifts from Pichurko the house sprite.
 • Play hide-and-seek with Ember the fox, who follows you around and cheers every find.
-• Collect 36 wizard cards, change outfits, keep a diary and check the castle map.
+• Follow the Student's path, collect 49 wizard cards, change outfits, keep a diary and check the castle map.
+
+PLAY TOGETHER
+• Up to four players in one castle: open a room and give friends a six-character code, or invite them through Game Center.
+• Wave to each other, cast spells side by side and hold friendly duels.
+• Game Center achievements for your finds.
 
 WHY IT FEELS CALM
 • No lives, no timers, no game over.
@@ -131,7 +145,7 @@ WHY IT FEELS CALM
 • Every action gets a reply: a sound, sparks, a kind word.
 • No ads, no purchases, no reminders.
 
-Play with touch, keyboard or a game controller. On iPhone, iPad and Mac, in English and Ukrainian, fully offline. Widgets show your latest card and your collection.
+Play with touch, keyboard or a game controller. On iPhone, iPad and Mac, in English and Ukrainian. The castle itself works offline; you only need the internet to play together. Widgets show your latest card and your collection.
 ```
 
 **What's New (first version)**
@@ -149,5 +163,7 @@ The first App Store version of Zamok Sutin. Enjoy your walks around the castle.
 | `iphone` | 2868×1320 | iPhone 6.9" Display (App Store сам зменшить для менших iPhone) |
 | `ipad` | 2752×2064 | iPad 13" Display |
 | `mac` | 2880×1800 | Mac |
+
+Сьомий знімок ще каже «36 карток» (так було, коли знімали). Скрипт уже пише 49, тож щоб число збігалося, перезніми лише цей знімок: `node apple/tools/store-shots.mjs cards`.
 
 Перезняти: `npm ci`, потім `node apple/tools/store-shots.mjs`. Сцени й підписи лежать на початку скрипта. Гра на знімках справжня, з трохи піднятою яскравістю, щоб нічні зали не губилися на сторінці магазину.
