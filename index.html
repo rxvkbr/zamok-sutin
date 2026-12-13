@@ -3912,7 +3912,7 @@ function botBoot(){ const raw=decodeURIComponent((location.hash.split('=')[1]||'
   for(const id of ['learn','clubIntro','shieldLearn']) trigger(id,true); }
 function botLater(t,fn){ bot.ans.push({t,fn}); }
 function botLead(){ let best=null; for(const p of net.peers.values()) if(!best||p.host) best=p; return best; }
-function botSpark(p){ if(state!=='play'||net.st!=='on'||!net.peers.has(p.id)) return; hero.yaw=Math.atan2(p.w.x-hero.x,p.w.z-hero.z); cam.yaw=hero.yaw; hero.aim=null; hero.cool=0; cast(); }
+function botSpark(p){ if(state!=='play'||net.st!=='on'||!net.peers.has(p.id)) return; hero.yaw=Math.atan2(p.w.x-hero.x,p.w.z-hero.z); cam.yaw=hero.yaw; hero.aim=null; hero.cool=0; target=p.it; cast(); }   // aim at the friend itself: autoaim near a door or a statue may prefer those
 function botTick(t,dt){ if(!BOT) return;
   for(let i=bot.ans.length-1;i>=0;i--){ const a=bot.ans[i]; a.t-=dt; if(a.t<=0){ bot.ans.splice(i,1); a.fn(); } }
   if(state!=='play') return;

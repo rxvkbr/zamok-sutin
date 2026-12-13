@@ -935,7 +935,7 @@ async function together() {
     gc = false;
     // бот-друг: друга сторінка відкривається з #bot=КОД, сама заходить, іде за господарем і відповідає на Іскру Іскрою
     const saveB = await gB(() => localStorage.getItem('sutin.castle.v1'));
-    await tp(22, 17, S);
+    await tp(19, 15, S);
     await g(() => window.__g.netHost());
     const botCode = await g(() => window.__g.net.code);
     await pb.goto('about:blank');   // та сама адреса з новим #bot не перезавантажує сторінку, тож спершу йдемо геть
@@ -945,11 +945,15 @@ async function together() {
     check('господар бачить бота', await until(() => g(() => window.__g.net.peers.size === 1), 'бот у господаря'));
     const e0 = await g(() => window.__g.net.got.e || 0);
     check('бот-друг махає, коли зайшов', await until(() => g(e0 => (window.__g.net.got.e || 0) > e0, e0), 'привітання бота'));
-    await tp(19, 15, S);   // крок убік у межах холу: бот має сам дійти
+    await tp(22, 17, S);   // посеред холу, далеко від дверей і статуї: бот має сам дійти
     check('бот-друг іде за господарем', await until(() => g(() => { const G = window.__g, p = [...G.net.peers.values()][0]; return !!p && Math.hypot(p.w.x - G.hero.x, p.w.z - G.hero.z) < 3.4; }), 'бот поруч'));
     const z0 = await g(() => window.__g.net.got.z || 0);
     await g(() => { const G = window.__g, p = [...G.net.peers.values()][0]; G.hero.yaw = Math.atan2(p.w.x - G.hero.x, p.w.z - G.hero.z); G.cam.yaw = G.hero.yaw; G.hero.cool = 0; });
-    await gw(0.3); await page.keyboard.press('Space');
+    await gw(0.3);
+    const botName = await g(() => [...window.__g.net.peers.values()][0].name), tBot = await g(() => window.__g.target && window.__g.target.name);
+    check('господар бачить бота як ціль', tBot === botName, 'бачу: ' + tBot + ', чекав: ' + botName);
+    await page.keyboard.press('Space');
+    check('Іскра господаря долітає до бота', await until(() => gB(() => (window.__g.net.got.z || 0) >= 1), 'Іскра в бота'));
     check('бот-друг відповідає на Іскру Іскрою', await until(() => g(z0 => (window.__g.net.got.z || 0) > z0, z0), 'Іскра бота'));
     await gw(0.3); await snap('47-together-bot');
     check('бот-друг нічого не зберігає', (await gB(() => localStorage.getItem('sutin.castle.v1'))) === saveB);
