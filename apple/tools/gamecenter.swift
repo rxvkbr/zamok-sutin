@@ -3,6 +3,9 @@
 //
 //   swift apple/tools/gamecenter.swift --key ~/Downloads/AuthKey_ABC123XYZ.p8 --issuer 69a6de7f-…
 //   swift apple/tools/gamecenter.swift … --dry-run     only show what would change
+//   swift apple/tools/gamecenter.swift … --add-to-review [--platform IOS|MAC_OS] [--dry-run]
+//       puts every achievement and leaderboard from GameCenter.json into the app's draft review submission
+//       (the one that waits for "Submit for Review"), making the draft if there is none. It never submits.
 //
 // The key comes from App Store Connect → Users and Access → Integrations → App Store Connect API (role App Manager).
 // The key ID is read from the file name AuthKey_<ID>.p8, or pass --key-id. Needs only Swift (Xcode), no packages.
@@ -17,15 +20,17 @@ let api = URL(string: "https://api.appstoreconnect.apple.com")!
 
 var options: [String: String] = [:]
 var dryRun = false
+var addToReview = false
 do {
     var it = CommandLine.arguments.dropFirst().makeIterator()
     while let a = it.next() {
-        if a == "--dry-run" { dryRun = true } else if a.hasPrefix("--"), let v = it.next() { options[String(a.dropFirst(2))] = v }
+        if a == "--dry-run" { dryRun = true } else if a == "--add-to-review" { addToReview = true }
+        else if a.hasPrefix("--"), let v = it.next() { options[String(a.dropFirst(2))] = v }
     }
 }
 func fail(_ message: String) -> Never { FileHandle.standardError.write((message + "\n").data(using: .utf8)!); exit(1) }
 guard let keyPath = options["key"].map({ NSString(string: $0).expandingTildeInPath }), let issuer = options["issuer"] else {
-    fail("Usage: swift apple/tools/gamecenter.swift --key AuthKey_<ID>.p8 --issuer <issuer id> [--key-id <ID>] [--dry-run]")
+    fail("Usage: swift apple/tools/gamecenter.swift --key AuthKey_<ID>.p8 --issuer <issuer id> [--key-id <ID>] [--dry-run] [--add-to-review [--platform IOS|MAC_OS]]")
 }
 let keyID = options["key-id"] ?? URL(fileURLWithPath: keyPath).deletingPathExtension().lastPathComponent
     .replacingOccurrences(of: "AuthKey_", with: "")
@@ -108,6 +113,74 @@ func upload(_ file: URL, type: String, relation: JSON) async throws {
     try await call("PATCH", "/v1/\(type)/\(id(obj))", ["data": ["type": type, "id": id(obj), "attributes": ["uploaded": true]]])
 }
 
+// MARK: review submission
+
+/// Puts the editable version of every achievement and leaderboard from the manifest into the draft review submission.
+/// A draft is a submission in state READY_FOR_REVIEW: App Store Connect shows it under "Draft Submissions".
+/// Review submissions belong to one platform, so the draft for --platform (IOS by default) is used or made.
+/// Items already in the draft are skipped, so running it again is safe. Nothing here submits for review.
+@MainActor func addAllToReview(appID: String, detailID: String) async {
+    let platform = (options["platform"] ?? "IOS").uppercased()
+    guard ["IOS", "MAC_OS"].contains(platform) else { fail("--platform must be IOS or MAC_OS") }
+    var submissionID = ""
+    var inDraft = Set<String>()   // "type/id" of the versions already in the draft
+    do {
+        let drafts = try await list("/v1/reviewSubmissions?filter%5Bapp%5D=\(appID)&filter%5Bstate%5D=READY_FOR_REVIEW&filter%5Bplatform%5D=\(platform)")
+        if let draft = drafts.first {
+            submissionID = id(draft)
+            for item in try await list("/v1/reviewSubmissions/\(submissionID)/items?limit=200") {
+                for (_, r) in item["relationships"] as? JSON ?? [:] {
+                    if let d = (r as? JSON)?["data"] as? JSON, let t = d["type"] as? String, let i = d["id"] as? String { inDraft.insert(t + "/" + i) }
+                }
+            }
+            print("Draft review submission \(submissionID) (\(platform)), \(inDraft.count) item(s) in it already")
+        } else if dryRun {
+            print("No draft review submission for \(platform) yet: one would be made")
+        } else {
+            let r = try await call("POST", "/v1/reviewSubmissions", ["data": ["type": "reviewSubmissions",
+                "attributes": ["platform": platform], "relationships": rel("app", "apps", appID)]])
+            submissionID = (r["data"] as? JSON).map(id) ?? ""
+            print("Made a draft review submission \(submissionID) (\(platform))")
+        }
+    } catch { fail("Cannot read or make the draft review submission: \(error)") }
+    print("")
+
+    // kind: achievements or leaderboards; versionType and relation name the review item's link
+    let kinds: [(String, [JSON], String, String)] = [
+        ("Achievements", achievements, "gameCenterAchievementVersions", "gameCenterAchievementVersion"),
+        ("Leaderboards", leaderboards, "gameCenterLeaderboardVersions", "gameCenterLeaderboardVersion")]
+    for (kind, manifestItems, versionType, relation) in kinds {
+        let wanted = Set(manifestItems.compactMap { $0["id"] as? String })
+        var found: [String: String] = [:]   // vendor id → resource id
+        await step("list \(kind.lowercased())") {
+            for o in try await list("/v1/gameCenterDetails/\(detailID)/gameCenter\(kind)V2?limit=200") {
+                if let vid = attrs(o)["vendorIdentifier"] as? String, wanted.contains(vid) { found[vid] = id(o) }
+            }
+        }
+        print("\(kind): \(found.count) of \(wanted.count) found in App Store Connect")
+        var added = 0, already = 0, other = 0
+        for vid in wanted.sorted() {
+            guard let objID = found[vid] else { print("  ✗ \(vid) is not in App Store Connect: run the script without --add-to-review first"); problems += 1; continue }
+            await step(vid) {
+                let path = kind == "Achievements" ? "/v2/gameCenterAchievements/\(objID)/versions" : "/v2/gameCenterLeaderboards/\(objID)/versions"
+                let versions = try await list(path + "?limit=50")
+                if versions.contains(where: { inDraft.contains(versionType + "/" + id($0)) }) { already += 1; return }
+                guard let v = versions.first(where: { attrs($0)["state"] as? String == "PREPARE_FOR_SUBMISSION" }) else {
+                    other += 1
+                    print("  · \(vid): no version waiting for review (\(versions.map { attrs($0)["state"] as? String ?? "?" }.joined(separator: ", ")))")
+                    return
+                }
+                if dryRun { print("  + \(vid)"); added += 1; return }
+                try await call("POST", "/v1/reviewSubmissionItems", ["data": ["type": "reviewSubmissionItems", "relationships":
+                    rel("reviewSubmission", "reviewSubmissions", submissionID).merging(rel(relation, versionType, id(v))) { a, _ in a }]])
+                print("  ✓ \(vid)")
+                added += 1
+            }
+        }
+        print("  \(dryRun ? "would add" : "added") \(added), already in the draft \(already)\(other > 0 ? ", not waiting for review \(other)" : "")\n")
+    }
+}
+
 // MARK: run
 
 print(dryRun ? "Dry run: nothing will change.\n" : "")
@@ -121,6 +194,13 @@ do {
     let r = try await call("GET", "/v1/apps/\(appID)/gameCenterDetail")
     detailID = (r["data"] as? JSON).map(id) ?? ""
 } catch let e as APIError where e.status == 404 { detailID = "" }
+if addToReview {
+    if detailID.isEmpty { fail("Game Center is not on for the app yet. Run the script without --add-to-review first.") }
+    await addAllToReview(appID: appID, detailID: detailID)
+    print(problems == 0 ? "\nDone. Nothing was submitted: press Submit for Review in App Store Connect when the draft is complete."
+                        : "\nDone with \(problems) problem(s), shown with ✗ above. Running the script again retries them.")
+    exit(problems == 0 ? 0 : 1)
+}
 if detailID.isEmpty {
     print("Turning Game Center on for the app")
     if dryRun { print("\n(dry run stops here: Game Center is not on yet)"); exit(0) }
