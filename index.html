@@ -1018,6 +1018,18 @@ const EN={
   "Сторінка не дозволила повний екран.": "The page would not allow full screen.",
   "Іскра сама знаходить ціль: підійди й натисни Пробіл, коли з’явиться позначка.": "The Spark finds its own target: walk up and press Space when the marker appears.",
   "<kbd>Пробіл</kbd> Іскра → ": "<kbd>Space</kbd> Spark → ",
+  "<kbd>✦</kbd> Іскра → ": "<kbd>✦</kbd> Spark → ",
+  "Торкнися: далі": "Tap: next",
+  "Іскра сама знаходить ціль: підійди й торкнися ✦, коли з’явиться позначка.": "The Spark finds its own target: walk up and tap ✦ when the marker appears.",
+  "Гарно. Сяйво тепер твоє: кнопка «Сяйво» праворуч унизу.": "Good. Radiance is yours now: the Radiance button at the bottom right.",
+  "Імла: «Провалля тільки здається порожнім. Торкнися кнопки «Сяйво».»": "Imla: “The pit only looks empty. Tap the Radiance button.”",
+  "На трьох стінах ледь видно карти сузір’їв. Підійди до кожної й кинь Сяйво кнопкою «Сяйво».": "Star charts are faintly visible on three walls. Go up to each one and cast Radiance with the Radiance button.",
+  "Кнопка ⤒ стрибає. Стрибай з виступу на виступ угору, аж до зір. Впадеш, то не біда: дзвоник посеред вежі підніме тебе до засвіченої шестерні.": "The ⤒ button jumps. Jump from ledge to ledge, all the way up to the stars. If you fall, no harm done: the bell in the middle of the tower lifts you to the lit gear.",
+  "Левітація вже твоя: кнопка «Левітація». Майстерня ящиків за північними дверима.": "Levitation is already yours: the Levitation button. The Crate Workshop is behind the north door.",
+  "Левітація тепер твоя: кнопка «Левітація». Ще раз торкнися її, і ящик стане перед тобою.": "Levitation is yours now: the Levitation button. Tap it again and the crate is set down in front of you.",
+  "Кнопка «Левітація» піднімає ящик перед тобою, ще один дотик ставить його на клітинку попереду. Постав ящики на три плити. На ящик можна вистрибнути, а два ящики стають один на один.": "The Levitation button lifts the crate in front of you, another tap sets it down on the square ahead. Put crates on the three plates. You can jump up onto a crate, and two crates can stand one on the other.",
+  "Злітаємо! Лети крізь кільця по черзі. Висоту мітла тримає сама, кнопка ⤒ повертає на землю.": "Up we go! Fly through the rings in order. The broom keeps its height by itself, the ⤒ button brings you back to the ground.",
+  "Слизько! На льоду герой котиться далі, навіть коли відпустиш палець.": "Slippery! On the ice you keep gliding even after you lift your finger.",
   "<kbd>Клік</kbd> Іскра → ": "<kbd>Click</kbd> Spark → ",
   "Повернутися до замку": "Return to the castle",
   "Нічний сад. На захід лабіринт, на південь озеро, на схід город. Кам’яна сова знає, куди далі.": "The Night Garden. The maze lies west, the lake south, the herb plot east. The stone owl knows where to go next.",
@@ -1286,6 +1298,20 @@ const EN={
   "Десять кілець": "Ten rings"
   };
 const tr=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
+const touchOn=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/touch/.test(location.hash);
+/* On a touch screen a line that names a key gets its touch twin (each twin has its own line in EN). */
+const TOUCH_TXT={
+  'Іскра сама знаходить ціль: підійди й натисни Пробіл, коли з’явиться позначка.':'Іскра сама знаходить ціль: підійди й торкнися ✦, коли з’явиться позначка.',
+  'Гарно. Сяйво тепер твоє: клавіша X, на геймпаді Y.':'Гарно. Сяйво тепер твоє: кнопка «Сяйво» праворуч унизу.',
+  'Імла: «Провалля тільки здається порожнім. Сяйво: клавіша X.»':'Імла: «Провалля тільки здається порожнім. Торкнися кнопки «Сяйво».»',
+  'На трьох стінах ледь видно карти сузір’їв. Підійди до кожної й кинь Сяйво: клавіша X.':'На трьох стінах ледь видно карти сузір’їв. Підійди до кожної й кинь Сяйво кнопкою «Сяйво».',
+  'Пробіл стрибає, коли поруч немає цілі. Стрибай з виступу на виступ угору, аж до зір. Впадеш, то не біда: дзвоник посеред вежі підніме тебе до засвіченої шестерні.':'Кнопка ⤒ стрибає. Стрибай з виступу на виступ угору, аж до зір. Впадеш, то не біда: дзвоник посеред вежі підніме тебе до засвіченої шестерні.',
+  'Левітація вже твоя: клавіша V, на геймпаді LT. Майстерня ящиків за північними дверима.':'Левітація вже твоя: кнопка «Левітація». Майстерня ящиків за північними дверима.',
+  'Левітація тепер твоя: клавіша V, на геймпаді LT, на дотику кнопка «Левітація». Ще раз V ставить ящик перед тобою.':'Левітація тепер твоя: кнопка «Левітація». Ще раз торкнися її, і ящик стане перед тобою.',
+  'V піднімає ящик перед тобою, ще одне V ставить його на клітинку попереду. Постав ящики на три плити. На ящик можна вистрибнути, а два ящики стають один на один.':'Кнопка «Левітація» піднімає ящик перед тобою, ще один дотик ставить його на клітинку попереду. Постав ящики на три плити. На ящик можна вистрибнути, а два ящики стають один на один.',
+  'Злітаємо! Лети крізь кільця по черзі. Висоту мітла тримає сама, пробіл повертає на землю.':'Злітаємо! Лети крізь кільця по черзі. Висоту мітла тримає сама, кнопка ⤒ повертає на землю.',
+  'Слизько! На льоду герой котиться далі, навіть коли відпустиш клавішу.':'Слизько! На льоду герой котиться далі, навіть коли відпустиш палець.'};
+const keyless=s=>touchOn&&Object.prototype.hasOwnProperty.call(TOUCH_TXT,s)?TOUCH_TXT[s]:s;
 function setLang(l){ try{ localStorage.setItem('sutin.lang',l); }catch(e){} try{ location.hash=l; }catch(e){} location.reload(); }
 (function applyLang(){ document.documentElement.lang=LANG; $('btnLang').textContent=LANG==='en'?'Українською':'English'; $('mLangV').textContent=LANG==='en'?'English':'українська';
   $('btnLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en')); $('mLang').addEventListener('click',()=>setLang(LANG==='en'?'uk':'en'));
@@ -1557,10 +1583,11 @@ const Snd=(function(){
   const ANEXT=[[1,2,4],[3,0,2,4],[3,5,0],[0,1,5],[0,1,3],[0,0,2]], ASTEP=.62, ACH=16;
   function impulse(sec,decay){ const len=ctx.sampleRate*sec|0,b=ctx.createBuffer(2,len,ctx.sampleRate); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<len;i++){ const t=i/len; lp+=((Math.random()*2-1)-lp)*(.2+.65*(1-t)); d[i]=lp*Math.pow(1-t,decay); } } return b; }
   const apple=!!(window.webkit&&window.webkit.messageHandlers)||/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
-  let timer=0, hidden=false;
+  let timer=0, hidden=false, stale=false, wakeT=0, gen=0;   // stale: після згортання чи перерваного звуку перший дотик будує звук наново
   function init(){ if(ctx) return true; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
     // На iPhone, iPad і в застосунку беремо більший аудіобуфер: під навантаженням гри малий буфер не встигає наповнитись, і звук тріщить, як рація.
     try{ ctx=apple?new AC({latencyHint:'playback'}):new AC(); }catch(e){ try{ ctx=new AC(); }catch(e2){ ctx=null; return false; } }
+    gen++; { const c=ctx; c.onstatechange=()=>{ if(c===ctx&&!hidden&&c.state!=='running') stale=true; }; }   // iOS: «interrupted» після дзвінка, Siri чи іншого застосунку
     master=ctx.createGain(); master.gain.value=.9; const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; master.connect(comp); comp.connect(ctx.destination);
     musicG=ctx.createGain(); musicG.gain.value=vol.music; musicG.connect(master);
     sfxG=ctx.createGain(); sfxG.gain.value=vol.sfx; sfxG.connect(master);
@@ -1647,13 +1674,20 @@ const Snd=(function(){
   function fresh(){ const old=ctx, wasMenu=menuOn; ctx=null; menuOn=false; bars.length=0; clearInterval(timer); try{ if(old) old.close().catch(()=>{}); }catch(e){}
     if(!init()) return; if(muted) master.gain.value=0; if(wasMenu) menu(true); if(ctx.state!=='running') ctx.resume().catch(()=>{}); }
   return {init,menu,setVol,setOpen,mute,vol,
-    stats(){ const now=ctx?ctx.currentTime:0; return {running:!!ctx&&ctx.state==='running',menu:menuOn,stray:bars.filter(b=>b.end>now&&b.sess!==sess&&!gone.has(b.sess)).length}; },   // для автотесту: такти з попередніх заходів у меню, які ще чути
-    suspend(){ hidden=true; if(ctx&&ctx.state==='running') ctx.suspend(); },
-    resume(gesture){ if(!ctx) return;
-      if(hidden&&!gesture){ hidden=false; if(apple){ fresh(); return; } }   // iOS після згортання часто лишає старий контекст німим, хоч той і каже «running»: будуємо звук заново
+    stats(){ const now=ctx?ctx.currentTime:0; return {running:!!ctx&&ctx.state==='running',menu:menuOn,gen,stale,stray:bars.filter(b=>b.end>now&&b.sess!==sess&&!gone.has(b.sess)).length}; },   // для автотесту: такти з попередніх заходів у меню, які ще чути
+    suspend(){ hidden=true; stale=true; clearTimeout(wakeT); if(ctx&&ctx.state==='running') ctx.suspend(); },
+    // Повернення в гру: visibilitychange, pageshow і виклик із застосунку приходять у будь-якому порядку. На Apple будуємо звук наново
+    // один раз, коли вони всі вляглися, а застосунок уже ввімкнув свою аудіосесію; старий контекст iOS часто лишає німим, хоч той і каже «running».
+    back(){ if(!ctx) return; const was=hidden; hidden=false; clearTimeout(wakeT);
+      if(!apple){ if(ctx.state!=='running') ctx.resume().catch(()=>{}); return; }
+      if(!was&&!stale&&ctx.state==='running') return;
+      wakeT=setTimeout(()=>{ if(!document.hidden&&!hidden) fresh(); },300); },
+    // Дотик чи клавіша. tap: touchend, click чи keydown, тобто жест, у якому iOS точно дозволяє звук: якщо звук міг заніміти, будуємо його тут.
+    resume(tap){ if(!ctx||hidden) return;
+      if(apple&&stale&&tap){ stale=false; clearTimeout(wakeT); fresh(); return; }
       if(ctx.state==='running') return;
       ctx.resume().catch(()=>{});
-      if(apple) setTimeout(()=>{ if(ctx&&ctx.state!=='running'&&!document.hidden) fresh(); },500); },
+      if(apple) setTimeout(()=>{ if(ctx&&ctx.state!=='running'&&!document.hidden) stale=true; },500); },
     step:sf((t,grass)=>{ const f=(grass?95:135)+Math.random()*25; tone({type:'triangle',f,to:f*.6,t,dur:.03,rel:.09,vol:grass?.07:.06,dest:sfxG}); tone({f:f*2.02,t,dur:.01,rel:.05,vol:.015,dest:sfxG}); }),   // м'який «тук» без шуму
     cast:sf(t=>{ castVoice(t); }),
     hit:sf(t=>{ hitVoice(t); }),
@@ -1718,7 +1752,9 @@ function addChandelier(cx,cz,y){ CHANDZ.add(zone[idx(cx,cz)]); const p=P(cx,cz),
   const ring=new T.Mesh(new T.TorusGeometry(1.15,.06,6,18),matIron); ring.rotation.x=Math.PI/2; ring.position.set(p.x,y,p.z); scene.add(ring);
   for(let i=0;i<8;i++){ const a=i/8*TAU, x=p.x+Math.cos(a)*1.15, z=p.z+Math.sin(a)*1.15; cyl(.035,.035,.2,5,L({color:0xe8dcc0}),x,y+.14,z); const s=glow(0xffb866,.5,.9); s.position.set(x,y+.32,z); scene.add(s); }
   lightsC.push({x:p.x,y:y-.3,z:p.z,color:0xffa850,power:2.1,dist:20,lit:true,ph:Math.random()*20,spr:null,base:1}); }
-function addWindow(cx,cz,d,y0,y1,o){ o=o||{}; const f=wallFace(cx,cz,d), w=1.3;
+/* Windows and doors on the walls, for the test: a window must never stand in the same place as a door. */
+const WALLITEMS=[]; function wallItem(kind,f,w,y0,y1,label){ WALLITEMS.push({kind,label:label||'',ax:f.nx?'x':'z',line:f.nx?f.x:f.z,c:f.nx?f.z:f.x,w,y0,y1}); }
+function addWindow(cx,cz,d,y0,y1,o){ o=o||{}; const f=wallFace(cx,cz,d), w=1.3; wallItem('window',f,w,y0,y1);
   const m=new T.Mesh(new T.PlaneGeometry(w,y1-y0),matWindow); m.position.set(f.x+f.nx*.03,(y0+y1)/2,f.z+f.nz*.03); m.rotation.y=f.rot; scene.add(m);
   const fy=o.floorY==null?f.h:o.floorY, D=o.D||Math.min(6,(y1-fy)*.8), rx=f.nz, rz=-f.nx, ex=f.nx*D, ez=f.nz*D, hw=w/2, yt=y1-.4;
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute([f.x-rx*hw,yt,f.z-rz*hw, f.x+rx*hw,yt,f.z+rz*hw, f.x+rx*(hw+.6)+ex,fy+.05,f.z+rz*(hw+.6)+ez, f.x-rx*(hw+.6)+ex,fy+.05,f.z-rz*(hw+.6)+ez],3)); g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,1,0,0,0],2)); g.setIndex([0,1,2,0,2,3]);
@@ -1763,12 +1799,12 @@ function addGate(cx,cz){ const p=P(cx,cz), g=new T.Group(); g.position.set(p.x,0
   for(let i=0;i<6;i++) cyl(.05,.05,H,6,matIron,-.85+i*.34,H/2,0,g); for(const y of [.5,2,3.5,5]) box(1.95,.08,.08,matIron,0,y,0,g);
   solid[idx(cx,cz)]|=1; return {g,cell:idx(cx,cz),x:p.x,z:p.z}; }
 function openGate(G,instant){ if(!instant){ Snd.rumble(1.8); } tween(1.9,k=>{ G.g.position.y=ease(k)*6.6; },()=>{ solid[G.cell]&=~1; G.g.visible=false; },instant); }
-function addLockedDoor(cx,cz,d,label,msg){ const f=wallFace(cx,cz,d);
+function addLockedDoor(cx,cz,d,label,msg){ const f=wallFace(cx,cz,d); wallItem('door',f,1.8,f.h,f.h+3.96,label);
   const m=new T.Mesh(new T.PlaneGeometry(1.8,3.3),matDoor); m.position.set(f.x+f.nx*.03,f.h+1.65,f.z+f.nz*.03); m.rotation.y=f.rot; scene.add(m);
   const s=new T.Mesh(new T.PlaneGeometry(1.7,.42),new T.MeshLambertMaterial({map:signTex(label),emissive:0x221a10})); s.position.set(f.x+f.nx*.05,f.h+3.75,f.z+f.nz*.05); s.rotation.y=f.rot; scene.add(s);
   addIt({name:label,pos:new T.Vector3(f.x+f.nx*.2,f.h+1.6,f.z+f.nz*.2),range:5,cell:idx(cx,cz),onHit(){ Snd.deny(); toast(msg); }});
   hints.push({x:f.x+f.nx,z:f.z+f.nz,r:2.6,text:msg}); }
-function addPortalDoor(cx,cz,d,label,go,hint){ const f=wallFace(cx,cz,d);
+function addPortalDoor(cx,cz,d,label,go,hint){ const f=wallFace(cx,cz,d); wallItem('door',f,1.8,f.h,f.h+3.96,label);
   const m=new T.Mesh(new T.PlaneGeometry(1.8,3.3),matDoor); m.position.set(f.x+f.nx*.03,f.h+1.65,f.z+f.nz*.03); m.rotation.y=f.rot; scene.add(m);
   const s=new T.Mesh(new T.PlaneGeometry(1.7,.42),new T.MeshLambertMaterial({map:signTex(label),emissive:0x221a10})); s.position.set(f.x+f.nx*.05,f.h+3.75,f.z+f.nz*.05); s.rotation.y=f.rot; scene.add(s);
   addIt({name:label,pos:new T.Vector3(f.x+f.nx*.2,f.h+1.6,f.z+f.nz*.2),range:5.5,cell:idx(cx,cz),onHit(){ go(); }});
@@ -1952,7 +1988,7 @@ addChandelier(20,16,7.2);
 for(const x of [16,18,20,22,24]) addWindow(x,10,'N',4.3,10.2,{floorY:0,D:8.5});
 addTorch(15,10,'W',{y:2.3}); addTorch(25,10,'E',{y:2.3});
 addBanner(18,20,'S',null,{top:6.2,h:3,w:1.25}); addBanner(22,20,'S',null,{top:6.2,h:3,w:1.25});
-(function mainDoor(){ const f=wallFace(20,20,'S'); const m=new T.Mesh(new T.PlaneGeometry(2,4.4),matDoor); m.position.set(f.x,2.2,f.z-.03); m.rotation.y=f.rot; scene.add(m);
+(function mainDoor(){ const f=wallFace(20,20,'S'); wallItem('door',f,2,0,4.4,'Головна брама'); const m=new T.Mesh(new T.PlaneGeometry(2,4.4),matDoor); m.position.set(f.x,2.2,f.z-.03); m.rotation.y=f.rot; scene.add(m);
   addIt({name:'Головна брама',pos:new T.Vector3(f.x,1.7,f.z-.25),range:5,cell:idx(20,20),onHit(){ const first=!S.trig.has('gateOut'); trigger('gateOut'); warp(P(46,59).x,P(46,59).z,0,()=>{ if(first) toast('Брама прочинилася. Сьогодні замок відпускає тебе в нічний сад.',4200); }); }}); })();
 defMech('gateOut',inst=>{ if(!inst) Snd.rumble(1); });
 (function rug(){ const m=new T.Mesh(new T.PlaneGeometry(1.7,14.6),L({map:texRug})); texRug.repeat.set(1,4); m.rotation.x=-Math.PI/2; m.position.set(41,.02,33.6); scene.add(m); })();
@@ -2108,7 +2144,7 @@ function warp(x,z,yaw,after){ if(state!=='play') return; state='warp'; reticle.v
 
 /* --- dialogue: a typewriter box; Space, click or pad A moves on --- */
 const talk={q:[],i:0,shown:0,full:'',done:null,acc:0};
-function say(who,lines,done){ talk.q=lines.map(tr); talk.i=0; talk.done=done||null; state='talk'; revealT=0; $('reveal').hidden=true; toastT=0; $('toast').classList.remove('on'); reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false; $('talkWho').textContent=tr(who); $('talk').hidden=false; talkLine(); }
+function say(who,lines,done){ talk.q=lines.map(s=>tr(keyless(s))); talk.i=0; talk.done=done||null; state='talk'; revealT=0; $('reveal').hidden=true; toastT=0; $('toast').classList.remove('on'); reticle.visible=false; $('prompt').classList.remove('on'); for(const k in keys) keys[k]=false; $('talkWho').textContent=tr(who); $('talk').hidden=false; talkLine(); }
 function talkLine(){ talk.full=talk.q[talk.i]; talk.shown=0; talk.acc=0; $('talkText').textContent=''; }
 function talkNext(){ if(state!=='talk') return; if(talk.shown<talk.full.length){ talk.shown=talk.full.length; $('talkText').textContent=talk.full; return; }
   talk.i++; if(talk.i<talk.q.length){ talkLine(); Snd.ui(); return; }
@@ -2165,6 +2201,7 @@ function addWriting(id,cx,cz,d,w,h,y,draw,faint){ faint=faint||0; const f=wallFa
   const m=new T.Mesh(new T.PlaneGeometry(w,h),mat); m.position.set(f.x+f.nx*.08,y,f.z+f.nz*.08); m.rotation.y=f.rot; scene.add(m);
   addLite(id,f.x+f.nx,f.z+f.nz,inst=>{ if(!inst) burst(f.x+f.nx*.3,y,f.z+f.nz*.3,0x9fe8e0,24,1.6,.9,0); tween(1.2,k=>{ mat.opacity=faint+k*(.95-faint); },null,inst); }); }
 function addMoonDoor(id,cx,cz,axis,height,msg){ const p=P(cx,cz), i=idx(cx,cz), mat=new T.MeshLambertMaterial({map:texStone,transparent:true,opacity:1});
+  WALLITEMS.push({kind:'door',label:id,ax:axis==='x'?'x':'z',line:axis==='x'?p.x:p.z,c:axis==='x'?p.z:p.x,w:CS,y0:0,y1:height});
   const m=box(axis==='x'?.7:CS,height,axis==='x'?CS:.7,mat,p.x,height/2,p.z); { const uv=m.geometry.attributes.uv; for(let k=0;k<uv.count;k++) uv.setY(k,uv.getY(k)*height/2); }
   const rm=new T.MeshBasicMaterial({map:texRune,color:0x9fc4ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}), marks=[];
   for(const s of [-1,1]){ const r=new T.Mesh(new T.PlaneGeometry(1.5,1.5),rm); r.position.set(p.x+(axis==='x'?s*.37:0),1.7,p.z+(axis==='x'?0:s*.37)); if(axis==='x') r.rotation.y=Math.PI/2; scene.add(r); marks.push(r); }
@@ -3907,9 +3944,10 @@ hints.push({x:P(94,67).x,z:P(94,67).z,r:3,text:'Пробіл стрибає, к�
 
 /* ================= Майстерня ящиків: закляття «Левітація» =================
    V (pad LT, touch button) lifts the nearest crate in front, carries it in front of the hero and sets it down in the cell ahead.
-   A crate adds one metre to its cell's height (baseH), two can stand on each other. Three plates light for good. */
-addPortalDoor(54,4,'N','Майстерня ящиків',()=>warp(P(65,52).x,P(65,52).z,Math.PI/2),'Майстерня ящиків. Там вчаться піднімати речі Левітацією.');
-addPortalDoor(64,52,'W','До класу',()=>warp(P(54,5).x,P(54,5).z,0));
+   A crate adds one metre to its cell's height (baseH), two can stand on each other. Three plates light for good.
+   The door stands at 53,4, between the corner and the classroom's first window (a door at 54,4 showed the window through it). */
+addPortalDoor(53,4,'N','Майстерня ящиків',()=>warp(P(65,52).x,P(65,52).z,Math.PI/2),'Майстерня ящиків. Там вчаться піднімати речі Левітацією.');
+addPortalDoor(64,52,'W','До класу',()=>warp(P(53,5).x,P(53,5).z,0));
 (function(){ const p=P(58,4), f=wallFace(58,4,'N'), g=new T.Group(); g.position.set(p.x,0,f.z+.7); scene.add(g);
   box(.5,1.05,.4,matDarkWood,0,.52,0,g); const top=box(.8,.06,.6,matDarkWood,0,1.12,0,g); top.rotation.x=-.35;
   const pg=new T.Mesh(new T.PlaneGeometry(.66,.46),L({color:0xf0e2c0,emissive:0x3a2a10})); pg.position.set(0,1.17,.02); pg.rotation.x=-Math.PI/2+.35; g.add(pg);
@@ -4095,11 +4133,12 @@ window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return
   else if(state==='title'){ if(c==='Enter'&&document.activeElement!==$('btnStart')) $('btnStart').focus(); } });
 window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 window.addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play') setPaused(true); Snd.suspend(); } else Snd.resume(); });
-// iOS після згортання може лишити звук «перерваним», і resume() без дотику не спрацює: пробуємо ще раз на першому дотику чи клавіші.
-['pointerdown','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(!document.hidden) Snd.resume(true); },{capture:true,passive:true}));
-window.addEventListener('pageshow',()=>{ if(!document.hidden) Snd.resume(); });
-window.__sutinAudio={ sleep(){ Snd.suspend(); }, wake(){ Snd.resume(); } };   // застосунок для iOS кличе це сам, коли його згортають і відкривають
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play') setPaused(true); Snd.suspend(); } else Snd.back(); });
+// iOS після згортання може лишити звук «перерваним» чи німим: перший дотик чи клавіша після повернення будує його наново.
+window.addEventListener('pointerdown',()=>{ if(!document.hidden) Snd.resume(false); },{capture:true,passive:true});
+['touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(!document.hidden) Snd.resume(true); },{capture:true,passive:true}));
+window.addEventListener('pageshow',()=>{ if(!document.hidden) Snd.back(); });
+window.__sutinAudio={ sleep(){ Snd.suspend(); }, wake(){ Snd.back(); } };   // застосунок для iOS кличе це сам, коли його згортають і відкривають
 /* Mouse and trackpad: the cursor aims. pickAt() takes the interactable nearest the cursor on screen (within its own range and in the
    hero's sight, no facing cone), so the ring follows the cursor and a click casts there, turning the hero toward it. A click on empty
    space casts at the ring if there is one, otherwise toward the cursor. Dragging turns the hero with the camera in classic mode, and
@@ -4116,10 +4155,13 @@ function pickAt(px,py){ const r=canvas.getBoundingClientRect(), R=Math.max(44,Ma
 function cursorYaw(px,py){ const r=canvas.getBoundingClientRect(); _ray.setFromCamera({x:(px-r.left)/r.width*2-1,y:1-(py-r.top)/r.height*2},camera); const o=_ray.ray.origin, d=_ray.ray.direction, h=hero.y+1.3;
   if(d.y<-1e-3){ const t=(h-o.y)/d.y, x=o.x+d.x*t, z=o.z+d.z*t; if(t>0&&Math.hypot(x-hero.x,z-hero.z)>.6) return Math.atan2(x-hero.x,z-hero.z); }
   return Math.atan2(d.x,d.z); }
-canvas.addEventListener('pointerdown',e=>{ if(isMouse(e)){ mouse.in=true; mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=performance.now(); } if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0,mouse:isMouse(e)}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
-canvas.addEventListener('pointermove',e=>{ if(isMouse(e)){ mouse.in=true; mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=performance.now(); }
-  if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
-  if(drag.moved>6){ if(S.mode==='classic'){ if(drag.mouse){ hero.yaw-=dx*.006; cam.yaw-=dx*.006; } else cam.off=clamp(cam.off-dx*.006,-2.6,2.6); } else cam.yaw-=dx*.006; cam.pitch=clamp(cam.pitch+dy*.004,.04,.95); cam.manual=1.2; } });
+canvas.addEventListener('pointerdown',e=>{ if(isMouse(e)){ mouse.in=true; mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=performance.now(); } if(state!=='play') return; canvas.focus(); if(e.button===2){ raiseShield(); return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0,mouse:isMouse(e)}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
+/* a drag that began on a touch button: it never casts on release and needs a longer slide before it turns the camera */
+function btnDrag(e){ return {id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:-1e9,moved:0,mouse:false,btn:true}; }
+/* A finger turns the camera a little faster than the mouse does: on a phone the free part of the screen is short. */
+function dragMove(e){ if(!drag||state!=='play') return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(drag.moved>(drag.btn?14:6)){ const k=drag.mouse?.006:.0085; if(S.mode==='classic'){ if(drag.mouse){ hero.yaw-=dx*k; cam.yaw-=dx*k; } else cam.off=clamp(cam.off-dx*k,-2.6,2.6); } else cam.yaw-=dx*k; cam.pitch=clamp(cam.pitch+dy*(drag.mouse?.004:.0055),.04,.95); cam.manual=1.2; } }
+canvas.addEventListener('pointermove',e=>{ if(isMouse(e)){ mouse.in=true; mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=performance.now(); } if(drag&&drag.id===e.pointerId) dragMove(e); });
 function endDrag(){ if(!drag) return; const d=drag, quick=performance.now()-d.t<320&&d.moved<7; drag=null; if(!quick||state!=='play') return;
   if(!d.mouse){ cast(); return; }
   const tg=pickAt(d.sx,d.sy)||target; cast(tg?{tg}:{yaw:cursorYaw(d.sx,d.sy)}); }
@@ -4201,7 +4243,6 @@ window.sutinFriends=r=>{ if(!r||$('friendsPanel').hidden) return; const L=$('fri
     const ul=document.createElement('ul'), li=document.createElement('li'), gift=CARDS.find(c=>hasBit(f.mask||0,c.n)&&!S.cards.has(c.n)&&!hinted.has(c.n))||CARDS.find(c=>hasBit(f.mask||0,c.n)&&!S.cards.has(c.n)); if(gift) hinted.add(gift.n);
     li.textContent=gift?tr('Має картку, якої в тебе ще немає: «')+tr(gift.name)+tr('». Може, підкаже, де шукати.'):(f.cards|0)?tr('Усі їхні картки є і в тебе. Можна порівняти, хто де знайшов.'):tr('Ще тільки зайшли в замок.');
     ul.append(li); d.append(ul); L.append(d); } };
-const touchOn=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/touch/.test(location.hash);
 const tstick={x:0,y:0,id:null,ox:0,oy:0,flick:false};
 let touchUI=null, nativeState='';
 function buildTouch(){
@@ -4210,13 +4251,19 @@ function buildTouch(){
   '#tStick{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto;touch-action:none}'+
   '#tBase{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(240,200,140,.35);background:rgba(5,7,13,.3);opacity:0;transition:opacity .18s}'+
   '#tBase.on{opacity:1}#tKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1c9,#f0a558 70%);box-shadow:0 0 22px rgba(240,165,88,.75)}'+
-  '#tBtns{position:absolute;right:max(18px,env(safe-area-inset-right),var(--sa-r,0px));bottom:max(20px,env(safe-area-inset-bottom),var(--sa-b,0px));display:flex;align-items:flex-end;gap:14px;pointer-events:auto}'+
-  '#tBtns div{display:flex;flex-direction:column;gap:14px}'+
-  '#touch button{width:62px;height:62px;padding:0;border-radius:50%;border:2px solid rgba(240,200,140,.55);background:rgba(5,7,13,.55);color:#ffe9b8;font:600 15px/1.1 system-ui,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .08s}'+
-  '#touch button[hidden]{display:none}#touch button:active{transform:scale(.9);background:rgba(240,165,88,.4)}'+
-  '#tLev{font-size:11px!important}'+
-  '#tCast{width:88px!important;height:88px!important;font-size:34px!important;box-shadow:0 0 24px rgba(240,165,88,.35)}'+
-  '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:46px!important;height:46px!important;pointer-events:auto;font-size:16px!important}'+
+  /* The spell buttons sit in a small arc round ✦ in the corner. The cluster itself lets touches through, so the rest of the
+     right side turns the camera; a drag that starts on a button turns it too, once the finger slides off the spot. */
+  '#tBtns{position:absolute;right:max(12px,env(safe-area-inset-right),var(--sa-r,0px));bottom:max(12px,env(safe-area-inset-bottom),var(--sa-b,0px));width:0;height:0;pointer-events:none}'+
+  '#touch button{width:48px;height:48px;padding:0;border-radius:50%;border:1.5px solid rgba(240,200,140,.5);background:rgba(5,7,13,.5);color:#ffe9b8;font:600 11px/1.05 system-ui,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .08s,box-shadow .3s;pointer-events:auto}'+
+  '#tBtns button{position:absolute;transform:translate(50%,50%)}'+
+  '#touch button[hidden]{display:none}#touch button:active{background:rgba(240,165,88,.4)}#tBtns button:active{transform:translate(50%,50%) scale(.9)}#tPause:active{transform:scale(.9)}'+
+  '#touch button.on{box-shadow:0 0 14px rgba(207,230,255,.75);border-color:rgba(207,230,255,.85)}'+
+  '#tCast{width:68px!important;height:68px!important;font-size:28px!important;right:34px;bottom:34px;box-shadow:0 0 18px rgba(240,165,88,.3)}'+
+  '#tJump{width:50px!important;height:50px!important;font-size:19px!important;right:110px;bottom:34px}'+
+  '#tOrb{right:88px;bottom:88px}#tShield{right:34px;bottom:110px}#tLev{right:156px;bottom:92px;font-size:9.5px!important}'+
+  '#tPause{position:absolute;right:max(14px,env(safe-area-inset-right),var(--sa-r,0px));top:max(14px,env(safe-area-inset-top),var(--sa-t,0px));width:44px!important;height:44px!important;font-size:15px!important}'+
+  /* the keyboard letters next to Сяйво and Щит in the corner mean nothing on a phone: the buttons show the same */
+  '#cOrb,#cShield{display:none!important}'+
   'html,body{touch-action:none;-webkit-text-size-adjust:100%}.veil,.veil *{touch-action:pan-y}'+
   /* no text selection, magnifier or long-press menu on a touch screen: a stray long press used to select the whole page and freeze the stick */
   'html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:auto;user-select:auto}'+
@@ -4239,11 +4286,16 @@ function buildTouch(){
   if(keysEl) keysEl.innerHTML=['Тягни пальцем у лівій половині: ходити','Тягни праворуч: оглянутись','Кнопка ✦ або дотик: закляття «Іскра»','Кнопка ⤒: стрибок','«Сяйво», «Щит» і «Левітація» стануть кнопками, коли їх вивчиш','Клавіатура й геймпад теж працюють'].map(t=>'<li>'+tr(t)+'</li>').join('');
   const w=document.createElement('div'); w.id='touch'; w.hidden=true;
   w.innerHTML='<div id="tStick"><div id="tBase"><div id="tKnob"></div></div></div>'+
-    '<div id="tBtns"><div><button id="tShield" hidden></button><button id="tOrb" hidden></button><button id="tLev" hidden></button></div><div><button id="tJump">⤒</button><button id="tCast">✦</button></div></div>'+
+    '<div id="tBtns"><button id="tCast">✦</button><button id="tJump">⤒</button><button id="tOrb" hidden></button><button id="tShield" hidden></button><button id="tLev" hidden></button></div>'+
     '<button id="tPause">❚❚</button>';
   document.body.appendChild(w); touchUI=w;
   $('tCast').setAttribute('aria-label',tr('Іскра')); $('tJump').setAttribute('aria-label',tr('Стрибок')); $('tOrb').textContent=tr('Сяйво'); $('tShield').textContent=tr('Щит'); $('tLev').textContent=tr('Левітація'); $('tPause').setAttribute('aria-label',tr('Пауза'));
-  const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fn(); });
+  $('talk').querySelector('small').textContent=tr('Торкнися: далі');
+  /* A button acts the moment it is touched. If the finger then slides on, the same touch turns the camera, as a drag on empty screen does. */
+  const tap=(id,fn)=>{ const b=$(id);
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fn(); if(state==='play'&&!drag&&id!=='tPause'){ drag=btnDrag(e); try{ b.setPointerCapture(e.pointerId); }catch(_){} } });
+    b.addEventListener('pointermove',e=>{ if(drag&&drag.id===e.pointerId) dragMove(e); });
+    const up=e=>{ if(drag&&drag.id===e.pointerId) drag=null; }; b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up); b.addEventListener('lostpointercapture',up); };
   tap('tCast',()=>{ if(state==='talk') talkNext(); else cast(); }); tap('tOrb',castOrb); tap('tLev',castLev); tap('tJump',jumpPress); tap('tShield',raiseShield); tap('tPause',()=>setPaused(true));
   const pad_=$('tStick'), base=$('tBase'), knob=$('tKnob'), R=52;
   pad_.addEventListener('pointerdown',e=>{ if(tstick.id!==null) return; e.preventDefault(); tstick.id=e.pointerId; tstick.ox=e.clientX; tstick.oy=e.clientY; tstick.x=tstick.y=0; tstick.flick=false;
@@ -4271,6 +4323,7 @@ function touchPad(){
   if(!touchUI) return; const show=state==='play'||state==='rune'||state==='talk'||state==='photo'; if(touchUI.hidden===show) touchUI.hidden=!show; touchUI.classList.toggle('photo',state==='photo');
   if(!show){ tstick.x=tstick.y=0; return; }
   const o=!mech.learn.done, s=!(mech.shieldLearn.done||club.drill); if($('tOrb').hidden!==o) $('tOrb').hidden=o; if($('tShield').hidden!==s) $('tShield').hidden=s; const lv=!mech.levLearn.done; if($('tLev').hidden!==lv) $('tLev').hidden=lv;
+  const og=orb.t>0, sg=shield.t>0; if($('tOrb').classList.contains('on')!==og) $('tOrb').classList.toggle('on',og); if($('tShield').classList.contains('on')!==sg) $('tShield').classList.toggle('on',sg);
   if(tstick.id!==null&&(state==='play'||state==='photo')){ pad.lx=clamp(pad.lx+tstick.x,-1,1); pad.ly=clamp(pad.ly+tstick.y,-1,1); }
 }
 if(touchOn) buildTouch();
@@ -4298,7 +4351,7 @@ function updBolts(dt){ let lit=null;
 
 /* ================= HUD ================= */
 let toastT=0, zoneT=0, revealT=0, lastZone=0;
-function toast(text,ms){ const el=$('toast'); el.textContent=tr(text); el.classList.add('on'); toastT=(ms||4200)/1000; }
+function toast(text,ms){ const el=$('toast'); el.textContent=tr(keyless(text)); el.classList.add('on'); toastT=(ms||4200)/1000; }
 function showZone(name){ const el=$('zone'); el.textContent=tr(name); el.classList.add('on'); zoneT=2.6; }
 let revCard=null, revAcc=0;
 updaters.push((t,dt)=>{ if(revealT<=0||!revCard) return; revAcc+=dt; if(revAcc<1/30) return; revAcc=0; drawCard(revCard,revG,256,366,t); });
@@ -5139,7 +5192,7 @@ function updPlay(dt){
   // target + prompt
   const over=!broom.on&&mouseAimOn()?pickAt(mouse.x,mouse.y):null; target=broom.on?null:(over||findTarget()); const pr=$('prompt');
   if(over!==mouse.over){ mouse.over=over; canvas.style.cursor=over?'pointer':''; }
-  if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; const pn=(over?'m:':'k:')+target.name; if(pr.dataset.n!==pn){ pr.dataset.n=pn; pr.innerHTML=tr(over?'<kbd>Клік</kbd> Іскра → ':'<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
+  if(target){ reticle.visible=true; reticle.position.copy(target.pos); const s=.75+Math.sin(time*5)*.08; reticle.scale.set(s,s,1); reticle.material.rotation=time*.9; const pn=(over?'m:':'k:')+target.name; if(pr.dataset.n!==pn){ pr.dataset.n=pn; pr.innerHTML=tr(over?'<kbd>Клік</kbd> Іскра → ':touchOn?'<kbd>✦</kbd> Іскра → ':'<kbd>Пробіл</kbd> Іскра → '); pr.append(tr(target.name)); } pr.classList.add('on'); }
   else { reticle.visible=false; pr.classList.remove('on'); if(mouse.over){ mouse.over=null; canvas.style.cursor=''; } }
   // pickups
   for(const e of sparkList){ if(e.gone) continue; const dx=hero.x-e.s.position.x, dz=hero.z-e.s.position.z, d2=dx*dx+dz*dz, dy=Math.abs(hero.y+.95-e.y); if(potFx.magnet&&zone[idx(cellOf(e.x),cellOf(e.z))]===zone[idx(cellOf(hero.x),cellOf(hero.z))]?dy<3.5&&d2<81:dy<1.6&&d2<5.3){ const d=Math.sqrt(d2)||1, k=Math.min(1,9*dt/d); e.s.position.x+=dx*k; e.s.position.z+=dz*k; if(d2<.75) takeSpark(e); } }
@@ -5452,7 +5505,7 @@ const cranes=(function(){ const HUB=P(20,16), TOP=10.6;
     const cp=P(21,17); spawnCard(CRANE_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
   return st; })();
 window.__sutinNight=Object.assign(window.__sutinNight||{},{craneCard:CRANE_CARD,cranes});
-window.__g={broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256,bot,BOT};
+window.__g={WALLITEMS,broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256,bot,BOT};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 Object.assign(window.__g,{mouse,pickAt,mouseAimOn,screenOf(p){ const r=canvas.getBoundingClientRect(); _pv.copy(p).project(camera); return {x:r.left+(_pv.x+1)/2*r.width,y:r.top+(1-_pv.y)/2*r.height,front:_pv.z<1}; }});
