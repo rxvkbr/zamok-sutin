@@ -786,7 +786,7 @@ async function towerClimb() {
 async function crateWorkshop() {
   await tp(58, 5, N); await cast('Книга левітації'); await talkThrough(); await gw(0.5);
   check('закляття «Левітація» вивчено', await has('levLearn'));
-  await tp(54, 5, N); await cast('Майстерня ящиків'); await waitState('play', 5); await gw(0.5);
+  await tp(53, 5, N); await cast('Майстерня ящиків'); await waitState('play', 5); await gw(0.5);
   check('герой у Майстерні ящиків', (await zoneNow()) === 42);
   const v = async () => { await page.keyboard.press('KeyV'); await gw(0.35); };
   const held = () => g(() => window.__g.lev.held);
@@ -1222,7 +1222,8 @@ async function together() {
 // Довгий натиск на iOS виділяв усю сторінку, дотик губився, і джойстик застрягав. Тут окрема сторінка з дотиком.
 async function touchScreen() {
   await page.goto('about:blank');   // головна сторінка вже не потрібна, а її рендер на повільному CI не дає завантажитись другій
-  const tp_ = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, locale: 'uk-UA' });
+  const tp_ = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, locale: 'uk-UA',
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });   // як на iPhone: звук іде гілкою для Apple
   await tp_.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; });
   if (fs.existsSync(threeLocal)) await tp_.route('**/three.min.js', r => r.fulfill({ path: threeLocal, contentType: 'application/javascript' }));
   await tp_.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -1260,6 +1261,37 @@ async function touchScreen() {
   await t(() => window.dispatchEvent(new Event('blur')));
   check('дотик: втрата фокуса відпускає джойстик', (await t(() => window.__sutinStick.id)) === null);
   await touch('touchEnd', []);
+  // кнопки малі й тиснуться в кут, а решта правого боку крутить камеру
+  const box = await t(() => { const r = q => document.getElementById(q).getBoundingClientRect(); const c = r('tCast'), j = r('tJump'); return { cast: c.width, jump: j.width, left: j.left, top: c.top, jx: j.left + j.width / 2, jy: j.top + j.height / 2 }; });
+  check('дотик: кнопки менші й тісні в куті', box.cast <= 70 && box.jump <= 52 && box.left > 640 - 200 && box.top > 360 - 120, JSON.stringify(box));
+  const yaw = () => t(() => window.__g.cam.yaw);
+  let y0 = await yaw();
+  await touch('touchStart', [{ x: 470, y: 140, id: 4 }]); for (const x of [450, 420, 390, 360]) await touch('touchMove', [{ x, y: 140, id: 4 }]); await touch('touchEnd', []);
+  check('дотик: тягнеш по порожньому екрану праворуч, камера крутиться', Math.abs((await yaw()) - y0) > 0.5, ((await yaw()) - y0).toFixed(2));
+  y0 = await yaw();
+  await touch('touchStart', [{ x: box.jx, y: box.jy, id: 5 }]); for (const d of [10, 30, 60, 90]) await touch('touchMove', [{ x: box.jx - d, y: box.jy, id: 5 }]); await touch('touchEnd', []);
+  check('дотик: тягнеш із кнопки, камера теж крутиться', Math.abs((await yaw()) - y0) > 0.4, ((await yaw()) - y0).toFixed(2));
+  // клавіатурні підказки на телефоні заміщені дотиковими
+  await t(() => { document.getElementById('cOrb').hidden = false; });
+  check('дотик: у куті немає клавіш X і C', (await t(() => getComputedStyle(document.getElementById('cOrb')).display)) === 'none');
+  check('дотик: у розмові «Торкнися: далі»', (await t(() => document.querySelector('#talk small').textContent)) === 'Торкнися: далі');
+  await t(() => { const G = window.__g, p = G.P(36, 16); G.hero.x = p.x; G.hero.z = p.z; G.hero.y = G.heightAt(p.x, p.z); G.hero.yaw = Math.PI / 2; G.cam.yaw = Math.PI / 2; });
+  await tp_.waitForFunction(() => document.getElementById('prompt').classList.contains('on'), null, { timeout: 60000 }).catch(() => {});
+  const pr = await t(() => document.getElementById('prompt').textContent);
+  check('дотик: підказка цілі показує ✦, а не Пробіл', /✦/.test(pr) && !/Пробіл/.test(pr), pr);
+  // звук після згортання застосунку: повертається, будується наново й не двоїться
+  const au = () => t(() => window.__g.Snd.stats());
+  const a0 = await au();
+  await t(() => window.__sutinAudio.sleep()); await tp_.waitForTimeout(300);
+  const a1 = await au();
+  await t(() => window.__sutinAudio.wake()); await tp_.waitForTimeout(800);
+  const a2 = await au();
+  check('звук: згорнули й повернули, звук будується наново', a0.running && !a1.running && a2.running && a2.gen === a0.gen + 1, JSON.stringify([a0, a1, a2]));
+  await tp_.tap('#tPause'); await tp_.waitForTimeout(500);   // перший дотик після повернення; пауза, щоб дотик не кинув Іскру
+  const a3 = await au();
+  check('звук: перший дотик після повернення ще раз будує його в жесті, і він один', a3.running && a3.gen === a2.gen + 1 && !a3.stale && a3.stray === 0, JSON.stringify(a3));
+  await tp_.tap('#mResume'); await tp_.waitForTimeout(400);
+  check('звук: наступні дотики його не чіпають', (await au()).gen === a3.gen && (await t(() => window.__g.state)) === 'play');
   await tp_.tap('#tPause'); await tp_.waitForTimeout(400); await tp_.tap('#mPhoto'); await tp_.waitForTimeout(400);
   check('дотик: фоторежим із меню паузи, свої кнопки замість кнопок заклять', (await t(() => window.__g.state)) === 'photo' && (await tp_.isVisible('#phShot')) && !(await tp_.isVisible('#tCast')));
   await tp_.tap('#phShot');
@@ -1383,7 +1415,17 @@ async function pauseAndSave() {
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
 }
 
+// ---------- вікна не стоять на дверях ----------
+async function wallsClear() {
+  const clash = await g(() => { const W = window.__g.WALLITEMS, out = [];
+    for (const d of W) if (d.kind === 'door') for (const w of W) if (w.kind === 'window' && w.ax === d.ax && Math.abs(w.line - d.line) < 0.8
+      && Math.abs(w.c - d.c) < (w.w + d.w) / 2 && w.y0 < d.y1 && d.y0 < w.y1) out.push(d.label + ' @' + d.c.toFixed(1));
+    return { n: W.length, out }; });
+  check('жодне вікно не стоїть на дверях', clash.n > 20 && !clash.out.length, clash.out.join('; ') || clash.n + ' вікон і дверей');
+}
+
 try {
+  await wallsClear();
   await mouseAim();
   await castle();
   await observatoryEarly();
