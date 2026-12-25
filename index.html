@@ -275,6 +275,9 @@ const BOT=/^#bot(=|$)/i.test(location.hash);   // a bot friend for testing toget
    (toast, zone title, dialogue, signs, cards). A new Ukrainian string needs a line in EN and in ZH, or those players see it untranslated.
    The choice lives in localStorage under sutin.lang; switching reloads the page because signs and cards are drawn once on canvas. */
 const LANG=SUTIN_LANG;
+/* «Та сама ніч у Сучжоу»: свій звук (далі й свій вигляд саду) китайської версії. Механізми, сітка й збереження ті самі.
+   Адреса з #sad вмикає цю ніч з українським чи англійським текстом, щоб її можна було послухати й роздивитись. */
+const SUZHOU=LANG==='zh'||/^#sad\b/i.test(location.hash);
 const EN={
   "Друзі": "Friends",
   "Друзі в замку": "Friends in the castle",
@@ -1307,7 +1310,14 @@ const EN={
   "Орися Вітрогонка": "Orysia Windchaser",
   "Облітала озеро швидше за власну тінь і щоразу махала рибам, які визирали подивитися.": "Flew round the lake faster than her own shadow and always waved to the fish that peeked out to watch.",
   "Мітла над озером": "Broom over the Lake",
-  "Десять кілець": "Ten rings"
+  "Десять кілець": "Ten rings",
+  "Перша струна": "First string",
+  "Друга струна": "Second string",
+  "Третя струна": "Third string",
+  "Четверта струна": "Fourth string",
+  "П’ята струна": "Fifth string",
+  "Шоста струна": "Sixth string",
+  "Сьома струна": "Seventh string"
   };
 /* Simplified Chinese, a draft until a native speaker has proofread it. Same keys as EN; tests/zh-hans.mjs checks that none is missing. */
 const ZH={
@@ -1666,7 +1676,7 @@ const ZH={
   "Хома дістав з-під столу картку: «Це теж хтось загубив. Тепер вона твоя».": "霍马从桌子底下摸出一张卡片：「这也是有人丢的。现在归你了。」",
   "Бюро знахідок. Привид за столом радий будь-якій знайденій речі.": "失物招领处。桌后的幽灵见到什么捡来的东西都高兴。",
   "Знаходив загублене раніше, ніж його встигали загубити.": "东西还没来得及丢，他就先找到了。",
-  "«Музична кімната». Хтось за дверима настроює дзвіночки, й ніяк не настроїть.": "音乐室。门后有人在给风铃调音，怎么也调不准。",
+  "«Музична кімната». Хтось за дверима настроює дзвіночки, й ніяк не настроїть.": "音乐室。门后有人在调琴弦，怎么也调不准。",
   "Браво!": "好极了！",
   "Мелодія ": "曲子 ",
   "До": "Do",
@@ -1684,13 +1694,13 @@ const ZH={
   "Дзвіночок «Ля»": "风铃「La」",
   "Дзвіночок «Сі»": "风铃「Si」",
   "Чисто зіграно! Табличка гортає сторінку.": "弹得真准！乐谱翻到了下一页。",
-  "Усі три мелодії! Дзвіночки дзвенять самі від радості.": "三首曲子都会了！风铃高兴得自己响个不停。",
-  "Сім дзвіночків і нотна табличка. Кольори нот на табличці такі самі, як у дзвіночків.": "七只风铃和一张乐谱。谱上音符的颜色，和风铃的颜色一一对应。",
+  "Усі три мелодії! Дзвіночки дзвенять самі від радості.": "三首曲子都会了！琴弦高兴得自己响个不停。",
+  "Сім дзвіночків і нотна табличка. Кольори нот на табличці такі самі, як у дзвіночків.": "七根琴弦和一张乐谱。谱上音符的颜色，和琴弦的颜色一一对应。",
   "Перша мелодія": "第一首曲子",
   "Друга мелодія": "第二首曲子",
   "Третя мелодія": "第三首曲子",
   "Мелася Дзвінка": "梅拉霞·清铃",
-  "Настроювала дзвіночки за скрипом дверей. Двері досі тримають тон.": "照着门的吱呀声给风铃调音。那些门到现在音还是准的。",
+  "Настроювала дзвіночки за скрипом дверей. Двері досі тримають тон.": "照着门的吱呀声调琴。那些门到现在音还是准的。",
   "«Мильня». З-під дверей вилітають бульбашки й лопаються від цікавості.": "皂泡间。泡泡从门缝里飘出来，好奇得啪一声破了。",
   "До Портретної зали": "去画像厅",
   "Бульбашка": "泡泡",
@@ -1974,11 +1984,11 @@ const ZH={
   "Дзеркало вбрань. Торкни Іскрою, щоб приміряти плащ.": "衣装镜。用星火碰一下，就能试穿斗篷。",
   "«Оранжерея». Двері пахнуть м’ятою й нічною росою.": "温室。门上有薄荷和夜露的味道。",
   "До дворика": "去庭院",
-  "Біла квітка": "白色的花",
-  "Жовта квітка": "黄色的花",
-  "Рожева квітка": "粉色的花",
-  "Синя квітка": "蓝色的花",
-  "Фіалкова квітка": "紫色的花",
+  "Біла квітка": "宫音白花",
+  "Жовта квітка": "商音黄花",
+  "Рожева квітка": "角音粉花",
+  "Синя квітка": "徵音蓝花",
+  "Фіалкова квітка": "羽音紫花",
   "Співоча квітка": "会唱歌的花",
   "Співоча квітка задоволено мугикає. Пісня вже твоя.": "会唱歌的花满足地哼着。这首歌已经是你的了。",
   "Спершу послухай Співочу квітку: торкни її Іскрою.": "先听听会唱歌的花：用星火碰它一下。",
@@ -2457,7 +2467,14 @@ const ZH={
   "Журавлик у музичній кімнаті": "音乐室的纸鹤",
   "Журавлик у мильні": "皂泡间的纸鹤",
   "Журавлик у зіллярні": "药剂室的纸鹤",
-  "Гірлянда журавликів у холі": "大厅里的纸鹤花环"
+  "Гірлянда журавликів у холі": "大厅里的纸鹤花环",
+  "Перша струна": "第一弦",
+  "Друга струна": "第二弦",
+  "Третя струна": "第三弦",
+  "Четверта струна": "第四弦",
+  "П’ята струна": "第五弦",
+  "Шоста струна": "第六弦",
+  "Сьома струна": "第七弦"
   };
 const has=(d,s)=>Object.prototype.hasOwnProperty.call(d,s);
 const tr=LANG==='zh'?s=>has(ZH,s)?ZH[s]:has(EN,s)?EN[s]:s:s=>LANG==='en'&&has(EN,s)?EN[s]:s;
@@ -2826,7 +2843,35 @@ const Snd=(function(){
     return true; }
   function tone(o){ const os=ctx.createOscillator(), g=ctx.createGain(); os.type=o.type||'sine'; os.frequency.setValueAtTime(o.f,o.t); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); if(o.det) os.detune.value=o.det; const a=o.a==null?.005:o.a, rel=o.rel==null?.25:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); os.connect(g); g.connect(o.dest); os.onended=()=>{ os.disconnect(); g.disconnect(); if(o.done) o.done(); }; os.start(o.t); os.stop(o.t+Math.max(a,o.dur)+rel+.05); return os; }
   function noise(o){ const s=ctx.createBufferSource(); s.buffer=nbuf; s.loop=true; const f=ctx.createBiquadFilter(); f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f,o.t); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to,o.t+o.dur); f.Q.value=o.q||1; const g=ctx.createGain(), a=o.a==null?.005:o.a, rel=o.rel==null?.08:o.rel; g.gain.setValueAtTime(.0001,o.t); g.gain.linearRampToValueAtTime(o.vol,o.t+a); g.gain.setValueAtTime(o.vol,o.t+Math.max(a,o.dur)); g.gain.exponentialRampToValueAtTime(.0001,o.t+Math.max(a,o.dur)+rel); s.connect(f); f.connect(g); g.connect(o.dest); s.onended=()=>{ s.disconnect(); f.disconnect(); g.disconnect(); }; s.start(o.t,Math.random()*1.5); s.stop(o.t+Math.max(a,o.dur)+rel+.05); }
-  function box(m,t,v,dest){ const f=mtof(m); tone({f,t,dur:.04,rel:1.7,vol:v,dest}); tone({f:f*2.01,t,dur:.02,rel:.9,vol:v*.32,dest}); tone({f:f*5.43,t,dur:.01,rel:.22,vol:v*.1,dest}); }
+  /* ---- гуцінь (лише SUZHOU) ----
+     Сім струн і три способи звучання: open (вільна струна, довга й глибока), harm (флажолет, майже чистий тон), stop (притиснута
+     струна, яка вміє ковзати до ноти й тихенько тремтіти). Усе в ладу фа, соль, ля, до, ре: у ньому немає півтонів. */
+  const FIVE=[5,7,9,0,2], inFive=m=>{ while(!FIVE.includes(((m%12)+12)%12)) m--; return m; };
+  const key=m=>inFive(m+1);   // ефекти гри написано в мі-мажорній пентатоніці, вона на півтон нижча
+  const QIN={open:[[1,1,3.4],[2,.5,2.3],[3,.26,1.5],[4,.12,.9],[5,.06,.6],[6,.03,.4]],harm:[[1,1,2.3],[2,.16,1.1],[3,.04,.5]],stop:[[1,1,2],[2,.4,1.3],[3,.16,.8],[4,.06,.45]]};
+  function qin(m,t,v,o){ o=o||{}; const f=mtof(m), dest=o.dest||sfxG, k0=o.from==null?1:mtof(o.from)/f, t1=t+.1, t2=t1+(o.glide||.18);
+    for(const [r,a,d] of QIN[o.way||'stop']){ const os=ctx.createOscillator(), g=ctx.createGain(), fr=f*r*(1+(r-1)*(r-1)*.0003), end=t+d*(o.len||1);
+      os.frequency.setValueAtTime(fr*k0,t); if(k0!==1){ os.frequency.setValueAtTime(fr*k0,t1); os.frequency.exponentialRampToValueAtTime(fr,t2); }
+      if(o.vib) for(let i=0;i<6;i++) os.frequency.linearRampToValueAtTime(fr*(1+(i%2?-1:1)*.005*(1-i/6)),t2+.12*(i+1));
+      g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v*a,t+.007); g.gain.exponentialRampToValueAtTime(.0001,end);
+      os.connect(g); g.connect(dest); os.onended=()=>{ os.disconnect(); g.disconnect(); }; os.start(t); os.stop(end+.05); }
+    if(o.way!=='harm') tone({f:105,to:70,t,dur:.03,rel:.06,vol:v*.22,dest}); }   // палець торкається дерева
+  /* Нічна музика без сітки: коротка фраза дихає, як їй хочеться, а далі довга тиша. Повертає, скільки триває все разом. */
+  const NIGHT=[53,55,57,60,62,65,67,69,72,74,77]; let nAt=5;
+  function breath(t){ const n=2+((Math.random()*(aOpen?5:4))|0); let at=0, v=.115+Math.random()*.025;
+    if(Math.random()<.6){ qin([41,43,45,48][(Math.random()*4)|0],t,v*.9,{way:'open',dest:ambG}); at=.5+Math.random()*.7; }
+    for(let i=0;i<n;i++){ const was=NIGHT[nAt]; nAt=clamp(nAt+[-2,-1,-1,1,1,2][(Math.random()*6)|0],1,NIGHT.length-1); const m=NIGHT[nAt], x=Math.random(), last=i===n-1;
+      if(last&&x<.45) qin(m+12,t+at,v*.5,{way:'harm',dest:chimeG,len:1.3});
+      else if(x<.4) qin(m,t+at,v,{dest:ambG,from:Math.abs(was-m)<=3?was:m-2,glide:.14+Math.random()*.2,vib:last});
+      else qin(m,t+at,v,{dest:ambG,vib:last||x>.8});
+      at+=[.45,.6,.9,1.3,1.8][(Math.random()*5)|0]*(.9+Math.random()*.25); v*=.93; }
+    return at+(aOpen?2.6:3.8)+Math.random()*4.5; }
+  /* Меню паузи: чотири прості фрази на низьких вільних струнах, теж без рівного такту. [час, нота, звідки ковзає]. */
+  const SONG=[[[0,41],[.9,65],[1.75,67],[2.9,69,67],[4.1,67]],[[0,48],[.75,72],[1.9,69],[2.6,67],[3.5,65]],[[0,43],[1.1,67],[1.65,69],[2.8,74,72]],[[0,45],[.8,72],[2,69],[3.05,67],[4.2,65]]];
+  function songBar(b,t0){ bars.push({end:t0+BAR+2.5,sess}); if(bars.length>16) bars.shift();
+    SONG[b%4].forEach(([at,m,from],i)=>qin(m,t0+at+Math.random()*.05,i?.19:.21,{way:i?'stop':'open',dest:bus,from,vib:i>2}));
+    if(b%8>3) qin([77,79,81,84][(Math.random()*4)|0],t0+3.4+Math.random(),.08,{way:'harm',dest:bus}); }
+  function box(m,t,v,dest){ if(SUZHOU){ qin(key(m),t,v*.7,{way:v<.1?'harm':'stop',dest}); return; } const f=mtof(m); tone({f,t,dur:.04,rel:1.7,vol:v,dest}); tone({f:f*2.01,t,dur:.02,rel:.9,vol:v*.32,dest}); tone({f:f*5.43,t,dur:.01,rel:.22,vol:v*.1,dest}); }
   function pad(notes,t,dur,v){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(380,t); f.frequency.linearRampToValueAtTime(720,t+dur*.6); f.frequency.linearRampToValueAtTime(360,t+dur+1.5); f.Q.value=.7; f.connect(bus); for(const m of notes){ for(const det of [-8,7]){ tone({type:'sawtooth',f:mtof(m),det,t,dur,a:1.5,rel:1.9,vol:v,dest:f}); } } }
   function sub(m,t,dur){ tone({f:mtof(m),t,dur,a:.5,rel:1.4,vol:.1,dest:bus}); tone({type:'triangle',f:mtof(m+12),t,dur,a:.8,rel:1.4,vol:.075,dest:bus}); }
   function thump(t,v){ tone({f:74,to:36,t,dur:.5,rel:.5,vol:v,dest:bus}); noise({type:'lowpass',f:160,t,dur:.08,rel:.3,vol:v*.5,dest:bus}); }
@@ -2853,8 +2898,8 @@ const Snd=(function(){
   function spellScale(){ return BRIGHT; }
   function pickVar(n,last){ let k=(Math.random()*n)|0; if(k===last) k=(k+1+((Math.random()*(n-1))|0))%n; return k; }
   // Арфа: чисті синусоїдні обертони з м'якою атакою. Вищі обертони гаснуть швидше, тож звук теплішає, як у справжньої струни, але без шуму щипка.
-  function pluck(m,t,v){ const f=mtof(m); for(const [r,a,d] of [[1,1,1.5],[2,.32,.85],[3,.1,.45],[4,.035,.25]]) tone({f:f*r*(1+(r-1)*.0007),t,dur:.004,a:.008,rel:d,vol:v*a,dest:sfxG}); }
-  function glass(m,t,v,dur){ const f=mtof(m), c=ctx.createOscillator(), mo=ctx.createOscillator(), mg=ctx.createGain(), g=ctx.createGain(); dur=dur||1.4;
+  function pluck(m,t,v){ if(SUZHOU){ qin(key(m),t,v,{way:'harm'}); return; } const f=mtof(m); for(const [r,a,d] of [[1,1,1.5],[2,.32,.85],[3,.1,.45],[4,.035,.25]]) tone({f:f*r*(1+(r-1)*.0007),t,dur:.004,a:.008,rel:d,vol:v*a,dest:sfxG}); }
+  function glass(m,t,v,dur){ if(SUZHOU){ qin(key(m),t,v,{way:'harm',len:.6}); return; } const f=mtof(m), c=ctx.createOscillator(), mo=ctx.createOscillator(), mg=ctx.createGain(), g=ctx.createGain(); dur=dur||1.4;
     c.frequency.value=f; mo.frequency.value=f*3.5; mg.gain.setValueAtTime(f*1.6,t); mg.gain.exponentialRampToValueAtTime(f*.05,t+.35);
     g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     mo.connect(mg); mg.connect(c.frequency); c.connect(g); g.connect(sfxG); c.onended=()=>{ c.disconnect(); mo.disconnect(); mg.disconnect(); g.disconnect(); }; c.start(t); mo.start(t); c.stop(t+dur+.05); mo.stop(t+dur+.05); }
@@ -2872,7 +2917,7 @@ const Snd=(function(){
   // Кожен захід у меню грає через власну шину bus. Вихід із меню гасить і відрізає її, тож такти, заплановані наперед,
   // не дограють поверх нового заходу. Без цього часті Esc накладали музику меню саму на себе.
   let sess=0, bus=null; const bars=[], gone=new Set();   // які такти меню ще звучать і з якого заходу в меню вони
-  function scheduleBar(b,t0){ const k=b%4, second=(b%8)>=4, o=OST[k]; bars.push({end:t0+BAR+2.5,sess}); if(bars.length>16) bars.shift();
+  function scheduleBar(b,t0){ if(SUZHOU){ songBar(b,t0); return; } const k=b%4, second=(b%8)>=4, o=OST[k]; bars.push({end:t0+BAR+2.5,sess}); if(bars.length>16) bars.shift();
     for(let i=0;i<10;i++){ const t=t0+i*E8, acc=i===0?1:(i%2===0?.72:.48); box(o[i],t,.22*acc,bus); if(second&&(i===0||i===4||i===6)) box(o[i]+12,t+.01,.085,bus); }
     pad(PAD[k],t0,BAR+.5,second?.042:.03); sub(BASS[k],t0,BAR);
     if(k===0||k===2) thump(t0,k===0?.2:.12);
@@ -2882,7 +2927,7 @@ const Snd=(function(){
   function tick(){ if(!ctx||ctx.state!=='running') return; const now=ctx.currentTime;
     if(menuOn){ while(nextBar<now+.6){ scheduleBar(bar,nextBar); nextBar+=BAR; bar++; } }
     if(aNext<now-2) aNext=now+.1;   // після паузи вкладки не доганяємо пропущене
-    while(aNext<now+.6){ if(!menuOn) ambStep(aNext); aNext+=ASTEP; } }
+    while(aNext<now+.6){ if(SUZHOU&&!menuOn){ aNext+=breath(aNext); continue; } if(!menuOn) ambStep(aNext); aNext+=ASTEP; } }
   function menu(on){ if(!ctx) return; const t=ctx.currentTime; if(on&&!menuOn){ menuOn=true; sess++; bus=ctx.createGain(); bus.connect(menuG); bar=0; nextBar=t+.12; menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(1,t,.2); ambG.gain.setTargetAtTime(0,t,.5); } else if(!on&&menuOn){ menuOn=false; const old=bus; old.gain.setTargetAtTime(0,t,.12); gone.add(sess); setTimeout(()=>{ try{ old.disconnect(); }catch(e){} },900); menuG.gain.cancelScheduledValues(t); menuG.gain.setTargetAtTime(0,t,.22); ambG.gain.setTargetAtTime(1,t,1.4); aStep=0; aRun=0; } }
   function setVol(kind,v){ vol[kind]=v; if(!ctx) return; (kind==='music'?musicG:sfxG).gain.setTargetAtTime(v,ctx.currentTime,.04); }
   function setOpen(open){ aOpen=!!open; }
@@ -2891,7 +2936,7 @@ const Snd=(function(){
   // Новий AudioContext замість «перерваного»: старий закриваємо, таймер планувальника не дублюємо, стан меню й тиші відновлюємо.
   function fresh(){ const old=ctx, wasMenu=menuOn; ctx=null; menuOn=false; bars.length=0; clearInterval(timer); try{ if(old) old.close().catch(()=>{}); }catch(e){}
     if(!init()) return; if(muted) master.gain.value=0; if(wasMenu) menu(true); if(ctx.state!=='running') ctx.resume().catch(()=>{}); }
-  return {init,menu,setVol,setOpen,mute,vol,
+  const api={init,menu,setVol,setOpen,mute,vol,
     stats(){ const now=ctx?ctx.currentTime:0; return {running:!!ctx&&ctx.state==='running',menu:menuOn,gen,stale,stray:bars.filter(b=>b.end>now&&b.sess!==sess&&!gone.has(b.sess)).length}; },   // для автотесту: такти з попередніх заходів у меню, які ще чути
     suspend(){ hidden=true; stale=true; clearTimeout(wakeT); if(ctx&&ctx.state==='running') ctx.suspend(); },
     // Повернення в гру: visibilitychange, pageshow і виклик із застосунку приходять у будь-якому порядку. На Apple будуємо звук наново
@@ -2910,7 +2955,7 @@ const Snd=(function(){
     cast:sf(t=>{ castVoice(t); }),
     hit:sf(t=>{ hitVoice(t); }),
     fizz:sf(t=>{ tone({f:1300,to:480,t,dur:.12,rel:.15,vol:.04,dest:sfxG}); }),
-    spark:sf((t,n)=>{ const m=80+((n||0)%8)*2; tone({f:mtof(m),t,dur:.03,rel:.35,vol:.09,dest:sfxG}); tone({f:mtof(m+7),t:t+.05,dur:.03,rel:.4,vol:.06,dest:sfxG}); }),
+    spark:sf((t,n)=>{ if(SUZHOU){ const s=[77,79,81,84,86,89,91,93][(n||0)%8]; qin(s,t,.075,{way:'harm'}); qin(s+12,t+.06,.03,{way:'harm',len:.6}); return; } const m=80+((n||0)%8)*2; tone({f:mtof(m),t,dur:.03,rel:.35,vol:.09,dest:sfxG}); tone({f:mtof(m+7),t:t+.05,dur:.03,rel:.4,vol:.06,dest:sfxG}); }),
     card:sf(t=>{ [73,76,80,85,88].forEach((m,i)=>box(m,t+i*.11,.14,sfxG)); [97,100,104].forEach((m,i)=>tone({f:mtof(m),t:t+.5+i*.07,dur:.02,rel:.9,vol:.02,dest:sfxG})); }),
     secret:sf(t=>{ [80,76,73,79,85].forEach((m,i)=>box(m,t+.25+i*.17,.11,sfxG)); }),
     rumble:sf((t,dur)=>{ dur=dur||1.6; noise({type:'lowpass',f:110,q:.8,t,dur,a:.25,rel:.4,vol:.42,dest:sfxG}); tone({f:46,to:38,t,dur,a:.2,rel:.4,vol:.2,dest:sfxG}); tone({f:60,to:30,t:t+dur,dur:.12,rel:.3,vol:.3,dest:sfxG}); }),
@@ -2920,11 +2965,12 @@ const Snd=(function(){
     deny:sf(t=>{ tone({type:'triangle',f:150,to:105,t,dur:.14,rel:.18,vol:.16,dest:sfxG}); noise({type:'lowpass',f:240,t,dur:.04,rel:.12,vol:.14,dest:sfxG}); }),
     dissolve:sf(t=>{ [92,88,85,80,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.12,dur:.02,rel:.6,vol:.04,dest:sfxG})); tone({f:880,to:220,t,dur:.9,rel:.3,vol:.05,dest:sfxG}); }),
     slide:sf(t=>{ noise({type:'lowpass',f:420,q:.7,t,dur:.3,a:.03,rel:.12,vol:.2,dest:sfxG}); }),
-    note:sf((t,m,v)=>{ box(m,t,v||.12,sfxG); }),
+    note:sf((t,m,v)=>{ if(SUZHOU){ qin(inFive(m),t,(v||.12)*.8,{way:m<76?'open':'stop'}); return; } box(m,t,v||.12,sfxG); }),
     reveal:sf((t,n)=>{ const sc=[76,80,83,85,88,92,95], m=sc[(n||0)%sc.length]; box(m,t,.13,sfxG); box(m+7,t+.09,.07,sfxG); }),
-    ghost:sf(t=>{ [61,68,73,76].forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
+    ghost:sf(t=>{ (SUZHOU?[62,69,74,77]:[61,68,73,76]).forEach((m,i)=>tone({f:mtof(m),t:t+i*.07,dur:.6,a:.3,rel:1.4,vol:.05,dest:sfxG})); }),
     shield:sf(t=>{ const sc=BRIGHT; if(spellStyle!=='harp'){ glass(sc[7],t,.045,.8); glass(sc[4],t+.06,.035,.8); return; } [7,5,3].forEach((i,n)=>pluck(sc[i],t+n*.045,.075-n*.01)); glass(sc[7]+12,t,.012,.7); }),
-    radiance:sf(t=>{ const sc=BRIGHT; tone({type:'triangle',f:mtof(sc[0]-12),t,dur:.5,a:.25,rel:1.2,vol:.035,dest:sfxG}); [0,2,3,5,7].forEach((i,n)=>{ if(spellStyle==='harp') pluck(sc[i],t+n*.07,.075); else glass(sc[i]+12,t+n*.07,.035,1.2); }); glass(sc[10],t+.36,.022,1.6); }),
+    radiance:sf(t=>{ if(SUZHOU){ [48,53,60,65,69,72].forEach((m,i)=>qin(m,t+i*.075,.07-i*.004,{way:'open'})); qin(84,t+.55,.03,{way:'harm',len:1.4}); return; } const sc=BRIGHT; tone({type:'triangle',f:mtof(sc[0]-12),t,dur:.5,a:.25,rel:1.2,vol:.035,dest:sfxG}); [0,2,3,5,7].forEach((i,n)=>{ if(spellStyle==='harp') pluck(sc[i],t+n*.07,.075); else glass(sc[i]+12,t+n*.07,.035,1.2); }); glass(sc[10],t+.36,.022,1.6); }),
+    lift:sf(t=>{ if(SUZHOU){ qin(72,t,.1,{from:60,glide:.5,vib:true}); return; } api.radiance(); }),   // Левітація: палець ковзає по струні вгору
     block:sf((t,perfect)=>{ const m=perfect?92:85; box(m,t,.16,sfxG); box(m+7,t+.06,.09,sfxG); if(perfect) box(m+12,t+.13,.07,sfxG); }),
     jump:sf(t=>{ tone({type:'triangle',f:mtof(76),to:mtof(83),t,dur:.07,rel:.16,vol:.05,dest:sfxG}); tone({f:mtof(88),t:t+.04,dur:.02,rel:.25,vol:.02,dest:sfxG}); }),
     land:sf((t,k)=>{ k=k||0; tone({type:'triangle',f:120+k*20,to:80,t,dur:.04,rel:.12+k*.15,vol:.06+k*.05,dest:sfxG}); if(k>.35) [80,76].forEach((m,i)=>tone({f:mtof(m),t:t+.06+i*.08,dur:.02,rel:.4,vol:.025,dest:sfxG})); }),
@@ -2933,8 +2979,9 @@ const Snd=(function(){
     touch:sf((t,n)=>{ const sc=[73,76,80,83,85,88,92], m=sc[((n||1)-1)%sc.length]; box(m,t,.15,sfxG); box(m+12,t+.08,.06,sfxG); for(let i=0;i<3;i++) tone({f:1500+Math.random()*1800,t:t+i*.03,dur:.02,rel:.25,vol:.04,dest:sfxG}); }),
     ping:sf(t=>{ tone({type:'triangle',f:1760,to:1320,t,dur:.05,rel:.22,vol:.05,dest:sfxG}); }),
     blip:sf(t=>{ tone({type:'triangle',f:520+Math.random()*120,t,dur:.02,rel:.05,vol:.035,dest:sfxG}); }),
-    ui:sf(t=>{ tone({f:mtof(85),t,dur:.015,rel:.12,vol:.05,dest:sfxG}); })
+    ui:sf(t=>{ tone({f:mtof(SUZHOU?86:85),t,dur:.015,rel:.12,vol:.05,dest:sfxG}); })
   };
+  return api;
 })();
 
 /* ================= registries ================= */
@@ -3710,7 +3757,8 @@ const gFlies=(function(){ const n=26, seed=[], a=new Float32Array(n*3); for(let 
 
 /* --- singing flowers: the big flower sings a motif, the hero answers by touching the small ones with the Spark.
    A wrong note costs nothing: the flower giggles and sings again. Three rounds: 3, 4 and 5 notes. --- */
-const FLOWERS=[['Біла квітка',8,41,0xf4f0ff,72],['Жовта квітка',9,43,0xffe070,74],['Рожева квітка',11,44,0xff8fc8,76],['Синя квітка',13,43,0x7fb0ff,79],['Фіалкова квітка',14,41,0xc49bff,81]];
+/* Оранжерея: п'ять нот це й так 宫商角徵羽; у ніч Сучжоу вони від фа, в одному ладу з рештою. */
+const FLOWERS=[['Біла квітка',8,41,0xf4f0ff,72],['Жовта квітка',9,43,0xffe070,74],['Рожева квітка',11,44,0xff8fc8,76],['Синя квітка',13,43,0x7fb0ff,79],['Фіалкова квітка',14,41,0xc49bff,81]]; if(SUZHOU) FLOWERS.forEach(f=>{ f[4]+=5; });
 const SONGS=[[0,2,4],[4,2,3,1],[0,1,2,4,3]];
 const song={round:0,input:[],busy:false,heard:false};
 const flowers=FLOWERS.map(([name,cx,cz,color,note],k)=>{ const p=P(cx,cz); cyl(.04,.05,1.1,5,matLeaf,p.x,.55,p.z);
@@ -4222,6 +4270,7 @@ addPortalDoor(37,20,'E','Музична кімната',()=>warp(P(43,23).x,P(43
 addPortalDoor(42,25,'W','До комори',()=>warp(P(36,20).x,P(36,20).z,-Math.PI/2));
 for(const c of [[42,19,'W'],[48,19,'E'],[45,28,'S']]) addTorch(c[0],c[1],c[2],{y:2.7,power:1.3,dist:9});
 const NOTES=[{n:'До',m:72,h:0},{n:'Ре',m:74,h:30},{n:'Мі',m:76,h:55},{n:'Фа',m:77,h:120},{n:'Соль',m:79,h:190},{n:'Ля',m:81,h:230},{n:'Сі',m:83,h:285}];
+if(SUZHOU) [60,62,65,67,69,72,74].forEach((m,k)=>{ NOTES[k].m=m; });   // звичний стрій гуціня: до, ре, фа, соль, ля, до, ре. Мелодії-загадки йдуть за номерами струн
 const TUNES=[{id:'tune1',seq:[0,2,4,2,0]},{id:'tune2',seq:[4,4,5,4,2,0]},{id:'tune3',seq:[6,5,4,2,4,5,6]}];
 const music={played:[],page:0,match:0};
 const sheetF=wallFace(45,18,'N'), sheetC=document.createElement('canvas'); sheetC.width=512; sheetC.height=256; const sheetT=new T.CanvasTexture(sheetC); sheetT.encoding=T.sRGBEncoding;
@@ -4232,16 +4281,20 @@ function drawSheet(){ const g=sheetC.getContext('2d'), w=512, h=256; g.fillStyle
   g.fillText(tr('Мелодія ')+(music.page+1)+' / '+TUNES.length,w/2,46);
   const seq=TUNES[music.page].seq, step=(w-80)/seq.length;
   seq.forEach((k,i)=>{ const x=40+step*(i+.5), y=168-k*14, on=i<music.match; g.fillStyle='hsl('+NOTES[k].h+','+(on?90:45)+'%,'+(on?60:40)+'%)'; g.beginPath(); g.arc(x,y,on?17:13,0,TAU); g.fill();
-    if(on){ g.strokeStyle='#fff6d0'; g.lineWidth=3; g.stroke(); } g.fillStyle='#4a3420'; g.font=cvFont('18px Georgia, serif'); g.fillText(tr(NOTES[k].n),x,236); });
+    if(on){ g.strokeStyle='#fff6d0'; g.lineWidth=3; g.stroke(); } g.fillStyle='#4a3420'; g.font=cvFont('18px Georgia, serif'); g.fillText(SUZHOU?(LANG==='zh'?'一二三四五六七'[k]:String(k+1)):tr(NOTES[k].n),x,236); });
   sheetT.needsUpdate=true; }
 (function sheet(){ const m=new T.Mesh(new T.PlaneGeometry(4.4,2.2),new T.MeshLambertMaterial({map:sheetT,emissive:0xffffff,emissiveMap:sheetT,emissiveIntensity:.25})); m.position.set(sheetF.x+sheetF.nx*.05,3.1,sheetF.z+sheetF.nz*.05); m.rotation.y=sheetF.rot; scene.add(m);
   box(4.7,.12,.12,matDarkWood,sheetF.x+sheetF.nx*.08,4.25,sheetF.z+sheetF.nz*.08); })();
 const bar=P(45,21); box(14.2,.14,.14,matDarkWood,bar.x,3.3,bar.z); for(const cx of [42,48]){ const p=P(cx,21); cyl(.08,.08,3.3,6,matDarkWood,p.x+(cx===42?-.9:.9),1.65,p.z); }
+if(SUZHOU){ box(14.2,.12,.34,matDarkWood,bar.x,.06,bar.z); }   // дека на підлозі, до якої тягнуться сім струн; через неї переступаєш
+const STRINGS=['Перша струна','Друга струна','Третя струна','Четверта струна','П’ята струна','Шоста струна','Сьома струна'];
 const chimes=NOTES.map((nt,k)=>{ const p=P(42+k,21), len=1.9-k*.17, col=new T.Color().setHSL(nt.h/360,.55,.55);
   const mat=new T.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.15}); const g=new T.Group(); g.position.set(p.x,3.25,p.z); scene.add(g);
-  cyl(.01,.01,.3,4,matIron,0,-.15,0,g); const tube=cyl(.11,.11,len,10,mat,0,-.3-len/2,0,g); circles.push({x:p.x,z:p.z,r:.3});
-  const c={g,mat,swing:0,nt}; updaters.push((t,dt)=>{ if(c.swing>0){ c.swing=Math.max(0,c.swing-dt); g.rotation.x=Math.sin(t*14)*.18*c.swing; mat.emissiveIntensity=.15+c.swing*.9; } });
-  c.it=addIt({name:'Дзвіночок «'+nt.n+'»',pos:new T.Vector3(p.x,2.2,p.z),range:7,cone:.9,cell:idx(42+k,21),onHit(){ playChime(k); }}); return c; });
+  if(SUZHOU){ const r=.05-k*.004; cyl(r,r,3.1,6,mat,0,-1.56,0,g); for(const y of [-.08,-3.06]) cyl(.09,.07,.2,8,matIron,0,y,0,g); }   // сьома струна найтонша
+  else { cyl(.01,.01,.3,4,matIron,0,-.15,0,g); cyl(.11,.11,len,10,mat,0,-.3-len/2,0,g); } circles.push({x:p.x,z:p.z,r:.3});
+  const c={g,mat,swing:0,nt}; updaters.push((t,dt)=>{ if(c.swing>0){ c.swing=Math.max(0,c.swing-dt); if(SUZHOU) g.position.z=p.z+Math.sin(t*70)*.05*c.swing; else g.rotation.x=Math.sin(t*14)*.18*c.swing; mat.emissiveIntensity=.15+c.swing*.9; } });
+  c.it=addIt({name:SUZHOU?STRINGS[k]:'Дзвіночок «'+nt.n+'»',pos:new T.Vector3(p.x,2.2,p.z),range:7,cone:.9,cell:idx(42+k,21),onHit(){ playChime(k); }}); return c; });
+music.chimes=chimes;
 function playChime(k){ const c=chimes[k]; c.swing=1; Snd.note(c.nt.m,.16); burst(c.g.position.x,2.2,c.g.position.z,c.mat.color.getHex(),8,1.2,.4,0);
   music.played.push(k); if(music.played.length>12) music.played.shift(); if(music.page>=TUNES.length) return;
   const seq=TUNES[music.page].seq; let best=0; for(let n=Math.min(seq.length,music.played.length);n>0;n--){ let ok=true; for(let i=0;i<n;i++) if(music.played[music.played.length-n+i]!==seq[i]){ ok=false; break; } if(ok){ best=n; break; } }
@@ -5207,7 +5260,7 @@ function castLev(){ if(state!=='play') return;
   for(const b of lev.boxes){ if(b.cell<0) continue; const st=levStk.get(b.cell); if(st[st.length-1]!==b.i) continue; if(b.cell===hc) continue;
     const dx=b.m.position.x-hero.x, dz=b.m.position.z-hero.z, d=Math.hypot(dx,dz); if(d>4.6||d<.3) continue; const dot=(dx*fx+dz*fz)/d; if(dot<.45) continue; const sc=d*(1.7-dot); if(sc<bs){ bs=sc; best=b; } }
   if(!best){ Snd.deny(); toast('Підійди до ящика й обернись до нього обличчям.',2800); return; }
-  levTake(best); lev.held=best.i; best.gl.material.opacity=.6; Snd.radiance(); burst(best.m.position.x,best.m.position.y,best.m.position.z,0xbfe8ff,18,2,.5,0); }
+  levTake(best); lev.held=best.i; best.gl.material.opacity=.6; Snd.lift(); burst(best.m.position.x,best.m.position.y,best.m.position.z,0xbfe8ff,18,2,.5,0); }
 updaters.push((t,dt)=>{ if(lev.held<0) return; const b=lev.boxes[lev.held];
   if(zone[idx(cellOf(hero.x),cellOf(hero.z))]!==42){ lev.held=-1; b.gl.material.opacity=0; let c=b.home; if((levStk.get(c)||[]).length>=2) c=LEV_HOME.map(([x,z])=>idx(x,z)).find(h=>(levStk.get(h)||[]).length<2); levPut(b,c); return; }
   const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw), k=Math.min(1,dt*8);
@@ -6724,7 +6777,7 @@ const cranes=(function(){ const HUB=P(20,16), TOP=10.6;
     const cp=P(21,17); spawnCard(CRANE_CARD,cp.x,1.25,cp.z,{rise:inst?0:1}); });
   return st; })();
 window.__sutinNight=Object.assign(window.__sutinNight||{},{craneCard:CRANE_CARD,cranes});
-window.__g={WALLITEMS,broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256,bot,BOT};
+window.__g={WALLITEMS,broom,RINGS,lev,Snd,zonesVisited,decor,barrels:BARRELS,get sparkCol(){return SPARK_COLS[(sparkN+SPARK_COLS.length-1)%SPARK_COLS.length];},lang:LANG,suzhou:SUZHOU,get time(){return time;},get runeNext(){ return state==='rune'&&(rune.phase===1||rune.phase===2)?RUNE[rune.i]:null; },orb,lites,baseH,hero,S,cam,trigger,mech,cast,interactables,sparkList,cardEnts,zone,solid,idx,P,heightAt,get state(){return state;},get target(){return target;},setPaused,lightsC,pool,collectCard,takeSpark,seen,OUTFITS,heroParts,stars:starStones,snowOn:()=>snow.visible,fox,beam,boats:BOATS,potion,potJars:jars,ingPick,soap,music,bake,hide,bushes,clk,lampG,ff,foes,foeBolts,shield,club,bunnies,herbs:HERBS,garden:GD,net,netHost,netJoin,netLeave,cleanCode,csName,sha256,bot,BOT};
 const hotApi=window.claude&&window.claude.hot;
 try{ if(hotApi&&hotApi.snapshot) hotApi.snapshot(()=>({save:serialize()})); }catch(e){}
 Object.assign(window.__g,{mouse,pickAt,mouseAimOn,screenOf(p){ const r=canvas.getBoundingClientRect(); _pv.copy(p).project(camera); return {x:r.left+(_pv.x+1)/2*r.width,y:r.top+(1-_pv.y)/2*r.height,front:_pv.z<1}; }});

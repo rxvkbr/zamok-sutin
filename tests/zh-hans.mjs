@@ -55,6 +55,9 @@ async function play() {
   const three = path.join(root, 'node_modules', 'three', 'build', 'three.min.js'), errors = [], fontHits = [];
   const open = async locale => { const p = await browser.newPage({ viewport: { width: 800, height: 450 }, locale });
     await p.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; });
+    // Вимірювач рівня: слухає те, що гра віддає в динаміки. Звучання він не оцінює.
+    await p.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d, ...a) { const r = c.call(this, d, ...a);
+      if (d instanceof AudioDestinationNode) { const an = this.context.createAnalyser(); an.fftSize = 2048; c.call(this, an); window.__level = an; } return r; }; });
     p.on('pageerror', e => errors.push(e.message));
     p.on('request', r => { if (/sutin-kai/.test(r.url())) fontHits.push(locale); });
     if (fs.existsSync(three)) await p.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
@@ -103,12 +106,27 @@ async function play() {
   }
   const wide = await g(() => [...document.querySelectorAll('#menu button, #menu .row')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
   check('пункти меню вміщаються', !wide.length, wide.join(' | '));
+  // Звук: рівні меню, нічної музики й заклять. Мають бути чутні й не впиратися в стелю.
+  const level = async (p, ms, fn) => { if (fn) await p.evaluate(fn); return p.evaluate(ms => new Promise(done => { const an = window.__level, b = new Float32Array(an.fftSize); let peak = 0, sum = 0, n = 0;
+    const id = setInterval(() => { an.getFloatTimeDomainData(b); for (const x of b) { peak = Math.max(peak, Math.abs(x)); sum += x * x; n++; } }, 40); setTimeout(() => { clearInterval(id); done({ peak: +peak.toFixed(3), rms: +Math.sqrt(sum / n).toFixed(4) }); }, ms); }), ms); };
+  const loud = async (p, tag) => { const out = { menu: await level(p, 11000) }; await p.evaluate(() => window.__g.setPaused(false)); await p.waitForTimeout(3000); out.night = await level(p, 20000);
+    for (const s of ['cast', 'radiance', 'lift', 'shield', 'card', 'spark']) { out[s] = await level(p, 1500, `window.__g.Snd.${s}(1)`); await p.waitForTimeout(1500); } const line = tag + ' ' + JSON.stringify(out); console.log(line); if (process.env.GITHUB_ACTIONS) console.log('::notice title=levels::' + line); return out; };
+  const zhLoud = await loud(p, 'рівні zh');
+  check('усі звуки ночі чутні й не перевантажені', Object.values(zhLoud).every(l => l.peak > 0.008 && l.peak < 1), JSON.stringify(zhLoud));
+  // Музична кімната: сім струн, мелодія-загадка за номерами струн.
+  await g(() => { const G = window.__g, q = G.P(43, 24); G.hero.x = q.x; G.hero.z = q.z; });
+  await g(() => { for (const k of [0, 2, 4, 2, 0]) G_hit(k); function G_hit(k) { window.__g.music.chimes[k].it.onHit(); } });
+  await p.waitForFunction(() => window.__g.S.trig.has('tune1'), null, { timeout: 60000 }).catch(() => {});
+  check('перша мелодія зіграна на струнах', await g(() => window.__g.S.trig.has('tune1')) && (await g(() => window.__g.music.chimes[0].it.name)) === 'Перша струна');
   // Збереження спільне для всіх мов, а чернетка не запам'ятовується.
   await p.waitForFunction(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || ''), null, { timeout: 60000 }).catch(() => {});
   check('поступ китайської гри збережено під тим самим ключем', await g(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || '')));
   await p.goto('about:blank'); await p.goto(url); await ready(p);
   check('без #zh повертається збережена мова', (await lang(p)) === 'uk', await lang(p));
   check('українською поступ на місці', await g(() => window.__g.S.trig.has('statue')));
+  check('українська гра звучить по-старому', (await g(() => window.__g.suzhou)) === false);
+  await p.goto('about:blank'); await p.goto(url + '#sad'); await ready(p);
+  check('#sad дає ту саму ніч з українським текстом', (await lang(p)) === 'uk' && (await g(() => window.__g.suzhou)) === true);
   check('китайська версія без помилок', !errors.length, errors.slice(0, 3).join(' | '));
   await browser.close();
 }
