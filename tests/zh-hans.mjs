@@ -53,7 +53,7 @@ async function play() {
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chromium' }),
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   const three = path.join(root, 'node_modules', 'three', 'build', 'three.min.js'), errors = [], fontHits = [];
-  const open = async locale => { const p = await browser.newPage({ viewport: { width: 800, height: 450 }, locale });
+  const open = async locale => { const p = await browser.newPage({ viewport: { width: 800, height: 450 }, locale }); p.setDefaultNavigationTimeout(120000);
     await p.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; });
     // Вимірювач рівня: слухає те, що гра віддає в динаміки. Звучання він не оцінює. Вікно довге (0,7 с), бо на повільній машині кадр може тривати довше за саму ноту.
     await p.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d, ...a) { const r = c.call(this, d, ...a);
@@ -124,12 +124,10 @@ async function play() {
   const look = async (name, cx, cz, yaw) => { await g(([cx, cz, yaw]) => { const G = window.__g, q = G.P(cx, cz); G.hero.x = q.x; G.hero.z = q.z; G.hero.y = 0; G.hero.yaw = yaw; G.cam.yaw = yaw; }, [cx, cz, yaw]); await p.waitForTimeout(1500); await snap(name); };
   await look('9-music', 45, 25, Math.PI); await look('10-garden', 46, 68, Math.PI); await look('11-gate', 46, 61, Math.PI);
   await g(() => { for (const k of [1, 2, 3]) window.__g.trigger('lever' + k); });
-  await p.waitForFunction(() => window.__g.S.trig.has('bridgeAll'), null, { timeout: 60000 }).catch(() => {}); await look('12-lake', 46, 70, 0);
-  check('три містки піднялися й тримають героя', await g(() => window.__g.S.trig.has('bridgeAll') && [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0)));
-  const shape = q => q.evaluate(() => { const G = window.__g, r = v => Math.round(v * 1000) / 1000; return { zone: G.zone.join(''), solid: G.solid.join(''), circles: JSON.stringify(G.circles.map(c => [r(c.x), r(c.z), r(c.r)])), targets: G.interactables.length, sparks: JSON.stringify(G.sparkList.length) }; });
-  const twins = []; for (const hash of ['#zh', '#uk']) { const q = await open('uk-UA'); await q.goto(url + hash); await ready(q); twins.push(await shape(q)); await q.close(); }
-  const differ = Object.keys(twins[0]).filter(k => twins[0][k] !== twins[1][k]);
-  check('сітка, колізії, цілі й іскри однакові в обох виглядах', !differ.length, differ.join());
+  // Містки піднімаються за часом гри, а він на повільній машині тече повільніше за годинник, тож чекаємо самих містків.
+  const bridges = () => window.__g.S.trig.has('bridgeAll') && [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0);
+  await p.waitForFunction(bridges, null, { timeout: 120000 }).catch(() => {}); await look('12-lake', 46, 70, 0);
+  check('три містки піднялися й тримають героя', await g(bridges), await g(() => window.__g.state + ' ' + [72, 73, 74].map(z => window.__g.baseH[window.__g.idx(46, z)]).join()));
   // Збереження спільне для всіх мов, а чернетка не запам'ятовується.
   await p.waitForFunction(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || ''), null, { timeout: 60000 }).catch(() => {});
   check('поступ китайської гри збережено під тим самим ключем', await g(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || '')));
@@ -139,6 +137,11 @@ async function play() {
   check('українська гра звучить по-старому', (await g(() => window.__g.suzhou)) === false);
   await p.goto('about:blank'); await p.goto(url + '#sad'); await ready(p);
   check('#sad дає ту саму ніч з українським текстом', (await lang(p)) === 'uk' && (await g(() => window.__g.suzhou)) === true);
+  await p.close();   // далі порівнюємо дві свіжі гри, і третя не має забирати в них процесор
+  const shape = q => q.evaluate(() => { const G = window.__g, r = v => Math.round(v * 1000) / 1000; return { zone: G.zone.join(''), solid: G.solid.join(''), circles: JSON.stringify(G.circles.map(c => [r(c.x), r(c.z), r(c.r)])), targets: G.interactables.length, sparks: JSON.stringify(G.sparkList.length) }; });
+  const twins = []; for (const hash of ['#zh', '#uk']) { const q = await open('uk-UA'); await q.goto(url + hash); await ready(q); twins.push(await shape(q)); await q.close(); }
+  const differ = Object.keys(twins[0]).filter(k => twins[0][k] !== twins[1][k]);
+  check('сітка, колізії, цілі й іскри однакові в обох виглядах', !differ.length, differ.join());
   check('китайська версія без помилок', !errors.length, errors.slice(0, 3).join(' | '));
   await browser.close();
 }
