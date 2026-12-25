@@ -15,6 +15,11 @@
     "name": "First Card",
     "before": "Find your first wizard card.",
     "after": "The first card is in your collection. The castle is glad to meet you."
+   },
+   "zh": {
+    "name": "第一张卡片",
+    "before": "找到你的第一张法师卡片。",
+    "after": "第一张卡片已经收进收藏。城堡很高兴认识你。"
    }
   },
   {
@@ -32,6 +37,11 @@
     "name": "Six Faces",
     "before": "Collect six wizard cards.",
     "after": "Six wizards already know your face."
+   },
+   "zh": {
+    "name": "六张面孔",
+    "before": "收集六张法师卡片。",
+    "after": "六位法师已经认得你的脸了。"
    }
   },
   {
@@ -49,6 +59,11 @@
     "name": "A Dozen",
     "before": "Collect twelve wizard cards.",
     "after": "A dozen cards. The gallery is already whispering about you."
+   },
+   "zh": {
+    "name": "一打",
+    "before": "收集十二张法师卡片。",
+    "after": "整整一打卡片。楼廊里已经在悄悄谈论你。"
    }
   },
   {
@@ -66,6 +81,11 @@
     "name": "Half the Castle",
     "before": "Collect eighteen wizard cards.",
     "after": "Half the cards are home, and half the castle glows."
+   },
+   "zh": {
+    "name": "半座城堡",
+    "before": "收集十八张法师卡片。",
+    "after": "一半的卡片回了家，半座城堡亮了起来。"
    }
   },
   {
@@ -83,6 +103,11 @@
     "name": "Twenty-Four Candles",
     "before": "Collect twenty-four wizard cards.",
     "after": "Twenty-four cards. The castle has lit a candle for each."
+   },
+   "zh": {
+    "name": "二十四支蜡烛",
+    "before": "收集二十四张法师卡片。",
+    "after": "二十四张卡片。城堡为每一张点了一支蜡烛。"
    }
   },
   {
@@ -100,6 +125,11 @@
     "name": "Thirty Names",
     "before": "Collect thirty wizard cards.",
     "after": "Thirty names. Few know the castle this well."
+   },
+   "zh": {
+    "name": "三十个名字",
+    "before": "收集三十张法师卡片。",
+    "after": "三十个名字。很少有人这么熟悉这座城堡。"
    }
   },
   {
@@ -117,6 +147,11 @@
     "name": "Everyone Is Home",
     "before": "Collect every wizard card in the castle.",
     "after": "Every card is home. The castle celebrates you, and means it."
+   },
+   "zh": {
+    "name": "都到家了",
+    "before": "收集城堡里所有的法师卡片。",
+    "after": "所有卡片都到家了。城堡真心实意地为你庆祝。"
    }
   },
   {
@@ -134,6 +169,11 @@
     "name": "A Brimming Bowl",
     "before": "Gather thirty sparks to fill the Bowl of Sparks.",
     "after": "The Bowl of Sparks overflowed. It has not gone dark since."
+   },
+   "zh": {
+    "name": "满满一盏",
+    "before": "收集三十点星火，装满星火之盏。",
+    "after": "星火之盏满得溢了出来，从此再没熄过。"
    }
   },
   {
@@ -151,6 +191,11 @@
     "name": "Radiance",
     "before": "Learn the Radiance spell in the Spell Class.",
     "after": "Radiance is yours. The castle's dark corners hold no fear now."
+   },
+   "zh": {
+    "name": "清辉",
+    "before": "在咒语教室学会「清辉」。",
+    "after": "「清辉」是你的了。城堡的暗角不再可怕。"
    }
   },
   {
@@ -168,6 +213,11 @@
     "name": "Shield",
     "before": "Learn the Shield spell in the Duelling Club.",
     "after": "Shield learned. Opponents' sparks bounce right off."
+   },
+   "zh": {
+    "name": "护盾",
+    "before": "在对决社学会「护盾」。",
+    "after": "学会了「护盾」。对手的星火会被弹开。"
    }
   },
   {
@@ -185,6 +235,11 @@
     "name": "Ember's Friend",
     "before": "Find Ember the fox and make friends.",
     "after": "Ember follows you everywhere and cheers every spark."
+   },
+   "zh": {
+    "name": "小焰的朋友",
+    "before": "找到小狐狸小焰，和它交朋友。",
+    "after": "小焰一路跟着你，为每一点星火高兴。"
    }
   },
   {
@@ -202,6 +257,11 @@
     "name": "The Silver Sentinel",
     "before": "Win all three duels in the Duelling Club.",
     "after": "All three have bowed. The club cup shines for you."
+   },
+   "zh": {
+    "name": "银卫士",
+    "before": "在对决社赢下全部三位对手。",
+    "after": "三位对手都向你鞠了躬。社里的奖杯为你发光。"
    }
   },
   {
@@ -219,6 +279,11 @@
     "name": "Quiet Masks",
     "before": "Calm all three stone masks.",
     "after": "The masks have fallen quiet and only smile now."
+   },
+   "zh": {
+    "name": "安静的面具",
+    "before": "让三张石面具都安静下来。",
+    "after": "面具不吵了，如今只是静静地微笑。"
    }
   },
   {
@@ -236,6 +301,11 @@
     "name": "The Greenhouse Song",
     "before": "Sing all three verses with the Singing Flower.",
     "after": "The song is sung. The greenhouse blooms for you."
+   },
+   "zh": {
+    "name": "温室之歌",
+    "before": "和会唱歌的花一起唱完三段。",
+    "after": "歌唱完了。温室为你开满了花。"
    }
   },
   {
@@ -253,6 +323,11 @@
     "name": "Starfall",
     "before": "Trace three constellations in the Observatory, then look through the telescope.",
     "after": "A star fell right at your feet."
+   },
+   "zh": {
+    "name": "流星雨",
+    "before": "在观星台拼好三个星座，再看一眼望远镜。",
+    "after": "一颗星正好落在你的脚边。"
    }
   },
   {
@@ -270,6 +345,11 @@
     "name": "Tree Lights",
     "before": "Light the tree in the winter courtyard.",
     "after": "The tree glows, and the castle hums along."
+   },
+   "zh": {
+    "name": "树上的灯火",
+    "before": "点亮冬日庭院里的冷杉。",
+    "after": "冷杉亮了，城堡轻轻哼起歌来。"
    }
   },
   {
@@ -287,6 +367,11 @@
     "name": "Seven Paper Stars",
     "before": "Find all seven paper stars.",
     "after": "Seven paper stars. A gift was waiting under the tree."
+   },
+   "zh": {
+    "name": "七颗纸星星",
+    "before": "找到全部七颗纸星星。",
+    "after": "七颗纸星星。冷杉下面有一份礼物在等你。"
    }
   },
   {
@@ -304,6 +389,11 @@
     "name": "Three Dishes",
     "before": "Cook three dishes in the kitchen.",
     "after": "Three dishes out of three. The kitchen smells like a holiday."
+   },
+   "zh": {
+    "name": "三道菜",
+    "before": "在厨房做好三道菜。",
+    "after": "三道菜全做好了。厨房香得像过节。"
    }
   },
   {
@@ -321,6 +411,11 @@
     "name": "Crystals in Unison",
     "before": "Guide the beam to all three crystals in the Hall of Beams.",
     "after": "Three crystals sing in unison."
+   },
+   "zh": {
+    "name": "水晶齐鸣",
+    "before": "在光束厅把光引到三块水晶上。",
+    "after": "三块水晶一起唱了起来。"
    }
   },
   {
@@ -338,6 +433,11 @@
     "name": "Portraits Awake",
     "before": "Wake all six portraits.",
     "after": "All six portraits are awake and happy to see you."
+   },
+   "zh": {
+    "name": "点睛",
+    "before": "叫醒全部六幅画像。",
+    "after": "六幅画像都醒了，见到你很高兴。"
    }
   },
   {
@@ -355,6 +455,11 @@
     "name": "The Paper Fleet",
     "before": "Bring three paper boats to their buoys.",
     "after": "The fleet is home. The backwater laps contentedly."
+   },
+   "zh": {
+    "name": "纸船队",
+    "before": "把三只纸船送到各自的浮标旁。",
+    "after": "船队到齐了。静水湾满意地拍着水花。"
    }
   },
   {
@@ -372,6 +477,11 @@
     "name": "Thirty Bubbles",
     "before": "Pop thirty soap bubbles.",
     "after": "Thirty bubbles. One of them became a card."
+   },
+   "zh": {
+    "name": "三十个泡泡",
+    "before": "戳破三十个肥皂泡。",
+    "after": "三十个泡泡，其中一个变成了卡片。"
    }
   },
   {
@@ -389,6 +499,11 @@
     "name": "Three Tunes",
     "before": "Play all three tunes on the bells.",
     "after": "All three tunes! The bells ring on their own for joy."
+   },
+   "zh": {
+    "name": "三支曲子",
+    "before": "在音乐室弹完全部三支曲子。",
+    "after": "三支曲子都会了！琴弦高兴得自己响起来。"
    }
   },
   {
@@ -406,6 +521,11 @@
     "name": "Lost and Found",
     "before": "Find every lost thing and bring it to the Lost and Found.",
     "after": "Everything is back. Khoma is very grateful."
+   },
+   "zh": {
+    "name": "失物招领",
+    "before": "找到所有丢失的东西，送到失物招领处。",
+    "after": "东西都回家了。霍马非常感谢你。"
    }
   },
   {
@@ -423,6 +543,11 @@
     "name": "Five Tales",
     "before": "Read all five storybooks.",
     "after": "Five tales of five. Now they whisper to you too."
+   },
+   "zh": {
+    "name": "五个故事",
+    "before": "读完全部五本故事书。",
+    "after": "五个故事都读完了。现在它们也会对你悄悄说话。"
    }
   },
   {
@@ -440,6 +565,11 @@
     "name": "Fresh Bread",
     "before": "Take three loaves out of the oven right on time.",
     "after": "The bakery smells like a holiday."
+   },
+   "zh": {
+    "name": "新鲜面包",
+    "before": "正是时候，从炉里取出三个面包。",
+    "after": "烘焙坊里满是过节的香味。"
    }
   },
   {
@@ -457,6 +587,11 @@
     "name": "Hide and Seek",
     "before": "Find Ember three times at hide and seek.",
     "after": "Ember was found a third time and brought you a gift."
+   },
+   "zh": {
+    "name": "捉迷藏",
+    "before": "捉迷藏时找到小焰三次。",
+    "after": "第三次找到小焰，它给你叼来一份礼物。"
    }
   },
   {
@@ -474,6 +609,11 @@
     "name": "Eight Snowflakes",
     "before": "Gather eight snowflakes on the skating rink.",
     "after": "Eight snowflakes! The ice is glowing."
+   },
+   "zh": {
+    "name": "八片雪花",
+    "before": "在冰场收集八片雪花。",
+    "after": "八片雪花！冰面都亮了。"
    }
   },
   {
@@ -491,6 +631,11 @@
     "name": "Right on Time",
     "before": "Set the tower clock to the three times on the schedule.",
     "after": "The clock gave up a card that had waited a long time."
+   },
+   "zh": {
+    "name": "正是时候",
+    "before": "把钟楼的钟拨到时刻表上的三个时间。",
+    "after": "钟交出了一张等候已久的卡片。"
    }
   },
   {
@@ -508,6 +653,11 @@
     "name": "The Lantern Hall",
     "before": "Solve the three lantern puzzles.",
     "after": "Every lantern glows just as it should."
+   },
+   "zh": {
+    "name": "灯笼厅",
+    "before": "解开三道灯笼谜题。",
+    "after": "每一盏灯笼都亮得恰到好处。"
    }
   },
   {
@@ -525,6 +675,11 @@
     "name": "A Jar of Fireflies",
     "before": "Lead all twelve fireflies into the jar.",
     "after": "The jar glows like a little moon."
+   },
+   "zh": {
+    "name": "一罐萤火",
+    "before": "把十二只萤火虫都引进罐子里。",
+    "after": "罐子亮得像一轮小月亮。"
    }
   },
   {
@@ -542,6 +697,11 @@
     "name": "The Founder's Lantern",
     "before": "Light the lantern of the founder's statue.",
     "after": "The founder's lantern shines again."
+   },
+   "zh": {
+    "name": "创校人的灯",
+    "before": "点亮创校人雕像手里的灯。",
+    "after": "创校人的灯又亮了。"
    }
   },
   {
@@ -559,6 +719,11 @@
     "name": "The Well Bell",
     "before": "Ring the bell by the silent well.",
     "after": "The well answered the bell."
+   },
+   "zh": {
+    "name": "井边的铃",
+    "before": "敲响静默之井旁边的铃。",
+    "after": "井用铃声回答了你。"
    }
   },
   {
@@ -580,6 +745,11 @@
     "name": "Secret Passages",
     "before": "Open three secret passages: a wall, a tapestry and a bookcase.",
     "after": "The wall, the tapestry and the bookcase keep no secrets from you."
+   },
+   "zh": {
+    "name": "秘密通道",
+    "before": "打开三条秘密通道：墙、挂毯和书架。",
+    "after": "墙、挂毯和书架，对你都没有秘密了。"
    }
   },
   {
@@ -597,6 +767,11 @@
     "name": "Four Braziers",
     "before": "Light all four braziers in the dark hall.",
     "after": "All four braziers burn, and the gate is up."
+   },
+   "zh": {
+    "name": "四只火盆",
+    "before": "点燃暗厅里的四只火盆。",
+    "after": "四只火盆都燃起来了，铁栅也升起来了。"
    }
   },
   {
@@ -614,6 +789,11 @@
     "name": "The Storeroom Plate",
     "before": "Push the block onto the plate to open the storeroom.",
     "after": "The plate clicked, and the storeroom is open."
+   },
+   "zh": {
+    "name": "储藏室的石板",
+    "before": "把石块推到石板上，打开储藏室。",
+    "after": "石板咔嗒一响，储藏室开了。"
    }
   },
   {
@@ -631,6 +811,11 @@
     "name": "The Moon Rune",
     "before": "Find the one rune of three on the wall that wakes.",
     "after": "The moon rune is awake."
+   },
+   "zh": {
+    "name": "月亮符文",
+    "before": "在墙上的三个符文里，找到会醒来的那一个。",
+    "after": "月亮符文醒了。"
    }
   },
   {
@@ -648,6 +833,11 @@
     "name": "Passed with Radiance",
     "before": "Light the four star braziers and pass the test.",
     "after": "Record book: passed with radiance."
+   },
+   "zh": {
+    "name": "满室清辉",
+    "before": "点燃四只星辰火盆，通过考试。",
+    "after": "成绩单：通过，满室清辉。"
    }
   },
   {
@@ -666,6 +856,11 @@
     "name": "Staves Everywhere",
     "before": "Break your first barrel with the Spark.",
     "after": "The barrel burst, and there was a spark inside."
+   },
+   "zh": {
+    "name": "木片四散",
+    "before": "用星火打破第一只木桶。",
+    "after": "木桶散了架，里面藏着一点星火。"
    }
   },
   {
@@ -684,6 +879,11 @@
     "name": "Cooper's Nightmare",
     "before": "Break every barrel in the castle.",
     "after": "Not one barrel kept its spark."
+   },
+   "zh": {
+    "name": "箍桶匠",
+    "before": "打破城堡里所有的木桶。",
+    "after": "没有一只木桶守得住自己的星火。"
    }
   },
   {
@@ -702,6 +902,11 @@
     "name": "A New Cloak",
     "before": "Try on another cloak at the wardrobe mirror.",
     "after": "The new cloak suits you."
+   },
+   "zh": {
+    "name": "新斗篷",
+    "before": "在衣装镜前换一件斗篷。",
+    "after": "新斗篷很适合你。"
    }
   },
   {
@@ -720,6 +925,11 @@
     "name": "The Whole Wardrobe",
     "before": "Gather 110 sparks to unlock every cloak.",
     "after": "All six cloaks are yours."
+   },
+   "zh": {
+    "name": "整个衣柜",
+    "before": "收集 110 点星火，解锁所有斗篷。",
+    "after": "六件斗篷都是你的了。"
    }
   },
   {
@@ -738,6 +948,11 @@
     "name": "Map of the Castle",
     "before": "Visit every hall of the castle.",
     "after": "No blank spots left on the map."
+   },
+   "zh": {
+    "name": "城堡地图",
+    "before": "走遍城堡的每一个厅室。",
+    "after": "地图上再没有空白了。"
    }
   },
   {
@@ -756,6 +971,11 @@
     "name": "A Walk for Two",
     "before": "Play together with at least one friend.",
     "after": "The castle is warmer with two. It’s good to have a friend nearby."
+   },
+   "zh": {
+    "name": "两个人的散步",
+    "before": "至少和一位朋友「一起玩」。",
+    "after": "两个人，城堡就暖了些。有朋友在身边真好。"
    }
   },
   {
@@ -774,6 +994,11 @@
     "name": "Four Little Lights",
     "before": "Play together as four.",
     "after": "Four little lights in one castle. The night isn’t scary now."
+   },
+   "zh": {
+    "name": "四点灯火",
+    "before": "四个人「一起玩」。",
+    "after": "一座城堡里的四点灯火。夜晚不可怕了。"
    }
   }
  ],
@@ -790,6 +1015,11 @@
     "name": "Wizard Cards",
     "suffix": " cards",
     "suffixOne": " card"
+   },
+   "zh": {
+    "name": "法师卡片",
+    "suffix": " 张卡片",
+    "suffixOne": " 张卡片"
    }
   },
   {
@@ -804,6 +1034,11 @@
     "name": "Sparks",
     "suffix": " sparks",
     "suffixOne": " spark"
+   },
+   "zh": {
+    "name": "星火",
+    "suffix": " 点星火",
+    "suffixOne": " 点星火"
    }
   }
  ]

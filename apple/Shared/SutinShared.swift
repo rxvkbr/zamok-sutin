@@ -31,8 +31,6 @@ struct CardSnapshot: Codable, Equatable {
     var lastHue: Double?
     var updated: Date
 
-    var uk: Bool { lang != "en" }
-
     static func load() -> CardSnapshot? {
         guard let data = try? Data(contentsOf: Sutin.snapshotURL) else { return nil }
         return try? JSONDecoder().decode(CardSnapshot.self, from: data)
@@ -53,25 +51,33 @@ struct CardSnapshot: Codable, Equatable {
 
 /// Short warm lines for the widgets and the Dynamic Island, in the game's language.
 enum Words {
-    static func cards(_ uk: Bool) -> String { uk ? "Картки" : "Cards" }
-    static func lastCard(_ uk: Bool) -> String { uk ? "Остання картка" : "Latest card" }
-    static func collection(_ uk: Bool) -> String { uk ? "Колекція" : "Collection" }
-    static func noCards(_ uk: Bool) -> String { uk ? "Перша картка чекає в замку" : "Your first card waits in the castle" }
-    static func allFound(_ uk: Bool) -> String { uk ? "Усі картки вдома" : "Every card is home" }
-    static func castleLit(_ uk: Bool) -> String { uk ? "Замок світиться" : "The castle is lit" }
-    static func castleSleeps(_ uk: Bool) -> String { uk ? "Замок дрімає" : "The castle dozes" }
-    static func found(_ uk: Bool) -> String { uk ? "Знайдено" : "Found" }
+    /// The game sends "uk", "en" or "zh". Chinese stays a draft until a native speaker has read it.
+    private static func pick(_ lang: String, _ uk: String, _ en: String, _ zh: String) -> String {
+        switch lang {
+        case "en": return en
+        case "zh": return zh
+        default: return uk
+        }
+    }
+    static func cards(_ lang: String) -> String { pick(lang, "Картки", "Cards", "卡片") }
+    static func lastCard(_ lang: String) -> String { pick(lang, "Остання картка", "Latest card", "最新卡片") }
+    static func collection(_ lang: String) -> String { pick(lang, "Колекція", "Collection", "收藏") }
+    static func noCards(_ lang: String) -> String { pick(lang, "Перша картка чекає в замку", "Your first card waits in the castle", "第一张卡片在城堡里等你") }
+    static func allFound(_ lang: String) -> String { pick(lang, "Усі картки вдома", "Every card is home", "所有卡片都到家了") }
+    static func castleLit(_ lang: String) -> String { pick(lang, "Замок світиться", "The castle is lit", "城堡亮着灯") }
+    static func castleSleeps(_ lang: String) -> String { pick(lang, "Замок дрімає", "The castle dozes", "城堡在打盹") }
+    static func found(_ lang: String) -> String { pick(lang, "Знайдено", "Found", "已找到") }
     /// A gentle line that depends on how far the collection has come. Never asks for anything.
     static func cheer(_ s: CardSnapshot) -> String {
-        let uk = s.uk
-        if s.count == 0 { return noCards(uk) }
-        if s.count >= s.total { return allFound(uk) }
+        let lang = s.lang
+        if s.count == 0 { return noCards(lang) }
+        if s.count >= s.total { return allFound(lang) }
         let part = Double(s.count) / Double(max(s.total, 1))
         switch part {
-        case ..<0.25: return uk ? "Замок знайомиться з тобою" : "The castle is getting to know you"
-        case ..<0.5: return uk ? "Картки повертаються додому" : "The cards are coming home"
-        case ..<0.75: return uk ? "Половина замку вже світиться" : "Half the castle glows now"
-        default: return uk ? "Ще трохи, і всі вдома" : "Nearly everyone is home"
+        case ..<0.25: return pick(lang, "Замок знайомиться з тобою", "The castle is getting to know you", "城堡正在认识你")
+        case ..<0.5: return pick(lang, "Картки повертаються додому", "The cards are coming home", "卡片正一张张回家")
+        case ..<0.75: return pick(lang, "Половина замку вже світиться", "Half the castle glows now", "半座城堡已经亮了")
+        default: return pick(lang, "Ще трохи, і всі вдома", "Nearly everyone is home", "再等一等，就都到家了")
         }
     }
 }
@@ -92,5 +98,8 @@ struct CastleAttributes: ActivityAttributes {
         var casts: Int? = nil
     }
     var uk: Bool
+    /// Optional, so an activity started by an older build still decodes.
+    var lang: String? = nil
+    var language: String { lang ?? (uk ? "uk" : "en") }
 }
 #endif

@@ -153,6 +153,7 @@ final class GameFiles: NSObject, WKURLSchemeHandler {
         case "js": type = "text/javascript"
         case "css": type = "text/css"
         case "png": type = "image/png"
+        case "woff2": type = "font/woff2"
         default: type = "application/octet-stream"
         }
         let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",

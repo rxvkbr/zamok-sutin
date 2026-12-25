@@ -19,7 +19,7 @@ const ids = gc.achievements.map(a => a.id);
 check('досягнення мають різні ідентифікатори', new Set(ids).size === ids.length);
 check('сума балів не більша за 1000', gc.achievements.reduce((s, a) => s + a.points, 0) <= 1000);
 for (const a of gc.achievements) {
-  const ok = ['uk', 'en'].every(l => a[l] && a[l].name.length <= 30 && a[l].before && a[l].after && a[l].after.length <= 200);
+  const ok = ['uk', 'en', 'zh'].every(l => a[l] && a[l].name.length <= 30 && a[l].before && a[l].after && a[l].after.length <= 200);
   if (!ok) check('тексти досягнення ' + a.id, false);
   if (!fs.existsSync(path.join(root, 'apple', 'GameCenter', 'images', a.id + '.png'))) check('значок ' + a.id, false);
 }

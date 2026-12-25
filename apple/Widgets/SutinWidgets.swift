@@ -129,11 +129,11 @@ struct LastCardView: View {
         switch family {
         #if os(iOS)
         case .accessoryInline:
-            if let name = s.lastName { Text("✦ \(name)") } else { Text(Words.noCards(s.uk)) }
+            if let name = s.lastName { Text("✦ \(name)") } else { Text(Words.noCards(s.lang)) }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
-                Text("✦ \(Words.lastCard(s.uk))").font(.caption2).widgetAccentable()
-                Text(s.lastName ?? Words.noCards(s.uk)).font(.headline).lineLimit(1)
+                Text("✦ \(Words.lastCard(s.lang))").font(.caption2).widgetAccentable()
+                Text(s.lastName ?? Words.noCards(s.lang)).font(.headline).lineLimit(1)
                 Text("\(s.count) / \(s.total)").font(.caption.monospacedDigit())
             }
         #endif
@@ -141,9 +141,9 @@ struct LastCardView: View {
             HStack(spacing: 14) {
                 CardImage(image: entry.image, hue: s.lastHue)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(Words.lastCard(s.uk).uppercased()).font(.caption2.weight(.semibold)).kerning(1.2)
+                    Text(Words.lastCard(s.lang).uppercased()).font(.caption2.weight(.semibold)).kerning(1.2)
                         .foregroundStyle(Night.rune)
-                    Text(s.lastName ?? Words.noCards(s.uk)).font(.system(.headline, design: .serif))
+                    Text(s.lastName ?? Words.noCards(s.lang)).font(.system(.headline, design: .serif))
                         .foregroundStyle(Night.moon).lineLimit(2)
                     if let lore = s.lastLore {
                         Text(lore).font(.caption).foregroundStyle(Night.moon.opacity(0.75)).lineLimit(3)
@@ -224,7 +224,7 @@ struct CollectionView: View {
         default:
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(Words.collection(s.uk).uppercased()).font(.caption2.weight(.semibold)).kerning(1.2)
+                    Text(Words.collection(s.lang).uppercased()).font(.caption2.weight(.semibold)).kerning(1.2)
                         .foregroundStyle(Night.rune)
                     Spacer()
                     CountLabel(s: s)
