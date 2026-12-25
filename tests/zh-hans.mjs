@@ -55,9 +55,9 @@ async function play() {
   const three = path.join(root, 'node_modules', 'three', 'build', 'three.min.js'), errors = [], fontHits = [];
   const open = async locale => { const p = await browser.newPage({ viewport: { width: 800, height: 450 }, locale });
     await p.addInitScript(() => { window.__sutinDtMax = 0.1; window.__sutinNoDom = true; });
-    // Вимірювач рівня: слухає те, що гра віддає в динаміки. Звучання він не оцінює.
+    // Вимірювач рівня: слухає те, що гра віддає в динаміки. Звучання він не оцінює. Вікно довге (0,7 с), бо на повільній машині кадр може тривати довше за саму ноту.
     await p.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d, ...a) { const r = c.call(this, d, ...a);
-      if (d instanceof AudioDestinationNode) { const an = this.context.createAnalyser(); an.fftSize = 2048; c.call(this, an); window.__level = an; } return r; }; });
+      if (d instanceof AudioDestinationNode) { const an = this.context.createAnalyser(); an.fftSize = 32768; c.call(this, an); window.__level = an; } return r; }; });
     p.on('pageerror', e => errors.push(e.message));
     p.on('request', r => { if (/sutin-kai/.test(r.url())) fontHits.push(locale); });
     if (fs.existsSync(three)) await p.route('**/three.min.js', r => r.fulfill({ path: three, contentType: 'application/javascript' }));
@@ -107,10 +107,12 @@ async function play() {
   const wide = await g(() => [...document.querySelectorAll('#menu button, #menu .row')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
   check('пункти меню вміщаються', !wide.length, wide.join(' | '));
   // Звук: рівні меню, нічної музики й заклять. Мають бути чутні й не впиратися в стелю.
-  const level = async (p, ms, fn) => { if (fn) await p.evaluate(fn); return p.evaluate(ms => new Promise(done => { const an = window.__level, b = new Float32Array(an.fftSize); let peak = 0, sum = 0, n = 0;
-    const id = setInterval(() => { an.getFloatTimeDomainData(b); for (const x of b) { peak = Math.max(peak, Math.abs(x)); sum += x * x; n++; } }, 40); setTimeout(() => { clearInterval(id); done({ peak: +peak.toFixed(3), rms: +Math.sqrt(sum / n).toFixed(4) }); }, ms); }), ms); };
+  // Звук запускається вже тоді, коли вимірювач слухає: між двома окремими викликами повільний кадр устигав з'їсти цілу ноту.
+  const level = (p, ms, fx) => p.evaluate(([ms, fx]) => new Promise(done => { const an = window.__level, b = new Float32Array(an.fftSize); let peak = 0, sum = 0, n = 0;
+    const read = () => { an.getFloatTimeDomainData(b); for (const x of b) { peak = Math.max(peak, Math.abs(x)); sum += x * x; n++; } };
+    const id = setInterval(read, 200); if (fx) window.__g.Snd[fx](1); setTimeout(() => { clearInterval(id); read(); done({ peak: +peak.toFixed(3), rms: +Math.sqrt(sum / n).toFixed(4) }); }, ms); }), [ms, fx]);
   const loud = async (p, tag) => { const out = { menu: await level(p, 11000) }; await p.evaluate(() => window.__g.setPaused(false)); await p.waitForTimeout(3000); out.night = await level(p, 20000);
-    for (const s of ['cast', 'radiance', 'lift', 'shield', 'card', 'spark']) { out[s] = await level(p, 1500, `window.__g.Snd.${s}(1)`); await p.waitForTimeout(1500); } const line = tag + ' ' + JSON.stringify(out); console.log(line); if (process.env.GITHUB_ACTIONS) console.log('::notice title=levels::' + line); return out; };
+    for (const s of ['cast', 'radiance', 'lift', 'shield', 'card', 'spark']) { out[s] = await level(p, 1500, s); await p.waitForTimeout(1500); } const line = tag + ' ' + JSON.stringify(out); console.log(line); if (process.env.GITHUB_ACTIONS) console.log('::notice title=levels::' + line); return out; };
   const zhLoud = await loud(p, 'рівні zh');
   check('усі звуки ночі чутні й не перевантажені', Object.values(zhLoud).every(l => l.peak > 0.008 && l.peak < 1), JSON.stringify(zhLoud));
   // Музична кімната: сім струн, мелодія-загадка за номерами струн.
