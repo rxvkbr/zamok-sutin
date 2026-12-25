@@ -120,6 +120,16 @@ async function play() {
   await g(() => { for (const k of [0, 2, 4, 2, 0]) G_hit(k); function G_hit(k) { window.__g.music.chimes[k].it.onHit(); } });
   await p.waitForFunction(() => window.__g.S.trig.has('tune1'), null, { timeout: 60000 }).catch(() => {});
   check('перша мелодія зіграна на струнах', await g(() => window.__g.S.trig.has('tune1')) && (await g(() => window.__g.music.chimes[0].it.name)) === 'Перша струна');
+  // Сад Сучжоу: інший вигляд, але та сама сітка й ті самі колізії, що в українській грі.
+  const look = async (name, cx, cz, yaw) => { await g(([cx, cz, yaw]) => { const G = window.__g, q = G.P(cx, cz); G.hero.x = q.x; G.hero.z = q.z; G.hero.y = 0; G.hero.yaw = yaw; G.cam.yaw = yaw; }, [cx, cz, yaw]); await p.waitForTimeout(1500); await snap(name); };
+  await look('9-music', 45, 25, Math.PI); await look('10-garden', 46, 68, Math.PI); await look('11-gate', 46, 61, Math.PI);
+  await g(() => { for (const k of [1, 2, 3]) window.__g.trigger('lever' + k); });
+  await p.waitForFunction(() => window.__g.S.trig.has('bridgeAll'), null, { timeout: 60000 }).catch(() => {}); await look('12-lake', 46, 70, 0);
+  check('три містки піднялися й тримають героя', await g(() => window.__g.S.trig.has('bridgeAll') && [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0)));
+  const shape = q => q.evaluate(() => { const G = window.__g, r = v => Math.round(v * 1000) / 1000; return { zone: G.zone.join(''), solid: G.solid.join(''), circles: JSON.stringify(G.circles.map(c => [r(c.x), r(c.z), r(c.r)])), targets: G.interactables.length, sparks: JSON.stringify(G.sparkList.length) }; });
+  const twins = []; for (const hash of ['#zh', '#uk']) { const q = await open('uk-UA'); await q.goto(url + hash); await ready(q); twins.push(await shape(q)); await q.close(); }
+  const differ = Object.keys(twins[0]).filter(k => twins[0][k] !== twins[1][k]);
+  check('сітка, колізії, цілі й іскри однакові в обох виглядах', !differ.length, differ.join());
   // Збереження спільне для всіх мов, а чернетка не запам'ятовується.
   await p.waitForFunction(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || ''), null, { timeout: 60000 }).catch(() => {});
   check('поступ китайської гри збережено під тим самим ключем', await g(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || '')));
