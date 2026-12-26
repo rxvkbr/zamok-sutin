@@ -128,6 +128,13 @@ async function play() {
   const bridges = () => window.__g.S.trig.has('bridgeAll') && [72, 73, 74].every(z => window.__g.baseH[window.__g.idx(46, z)] === 0);
   await p.waitForFunction(bridges, null, { timeout: 120000 }).catch(() => {}); await look('12-lake', 46, 70, 0);
   check('три містки піднялися й тримають героя', await g(bridges), await g(() => window.__g.state + ' ' + [72, 73, 74].map(z => window.__g.baseH[window.__g.idx(46, z)]).join()));
+  // Обсерваторія, портрети, сніговий лев і ластівки: ті самі механізми, інший вигляд.
+  await g(() => { for (const id of ['snow0', 'snow1', 'snow2', 'star1', 'pt0', 'crane0']) window.__g.trigger(id); });
+  const lion = () => window.__sutinNight.snowman.alive && window.__sutinNight.snowman.parts.length === 3;   // кулі теж котяться за часом гри
+  await p.waitForFunction(lion, null, { timeout: 120000 }).catch(() => {});
+  check('сніговий лев ожив із трьох куль', await g(lion));
+  check('сузір’я, портрет і ластівка спрацювали', await g(() => ['star1', 'pt0', 'crane0'].every(id => window.__g.S.trig.has(id))));
+  await look('13-lion', 6, 21, 0); await look('14-portraits', 80, 6, Math.PI); await look('15-stars', 38, 40, Math.PI); await look('16-swallows', 20, 19, Math.PI); await look('17-owl', 41, 62, Math.PI);
   // Збереження спільне для всіх мов, а чернетка не запам'ятовується.
   await p.waitForFunction(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || ''), null, { timeout: 60000 }).catch(() => {});
   check('поступ китайської гри збережено під тим самим ключем', await g(() => /statue/.test(localStorage.getItem('sutin.castle.v1') || '')));
