@@ -14,6 +14,7 @@ import Foundation
 
 let bundleID = "com.rxvkbr.zamoksutin"
 let locales = ["uk": "uk", "en": "en-US"]   // manifest language → App Store Connect locale
+// The manifest also holds a draft in "zh". Add "zh": "zh-Hans" here only after a native speaker has proofread it.
 let api = URL(string: "https://api.appstoreconnect.apple.com")!
 
 // MARK: arguments

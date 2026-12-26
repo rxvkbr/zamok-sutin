@@ -12,7 +12,7 @@ struct CastleLiveActivity: Widget {
                 .activityBackgroundTint(Night.ink.opacity(0.85))
                 .activitySystemActionForegroundColor(Night.moon)
         } dynamicIsland: { context in
-            let st = context.state, uk = context.attributes.uk
+            let st = context.state, lang = context.attributes.language
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Thumb(hue: st.hue).padding(.leading, 4)
@@ -29,9 +29,9 @@ struct CastleLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 2) {
-                        Text(context.isStale ? Words.castleSleeps(uk) : Words.castleLit(uk))
+                        Text(context.isStale ? Words.castleSleeps(lang) : Words.castleLit(lang))
                             .font(.caption2.weight(.semibold)).kerning(1).foregroundStyle(Night.rune)
-                        Text(st.cardName ?? Words.noCards(uk))
+                        Text(st.cardName ?? Words.noCards(lang))
                             .font(.system(.headline, design: .serif)).foregroundStyle(Night.moon).lineLimit(1)
                     }
                 }
@@ -120,13 +120,13 @@ struct Progress: View {
 struct LockBanner: View {
     let context: ActivityViewContext<CastleAttributes>
     var body: some View {
-        let st = context.state, uk = context.attributes.uk
+        let st = context.state, lang = context.attributes.language
         HStack(spacing: 14) {
             Thumb(hue: st.hue)
             VStack(alignment: .leading, spacing: 4) {
-                Text(context.isStale ? Words.castleSleeps(uk) : Words.castleLit(uk))
+                Text(context.isStale ? Words.castleSleeps(lang) : Words.castleLit(lang))
                     .font(.caption2.weight(.semibold)).kerning(1).foregroundStyle(Night.rune)
-                Text(st.cardName ?? Words.noCards(uk)).font(.system(.headline, design: .serif)).foregroundStyle(Night.moon)
+                Text(st.cardName ?? Words.noCards(lang)).font(.system(.headline, design: .serif)).foregroundStyle(Night.moon)
                 Progress(count: st.count, total: st.total, hue: st.hue)
             }
             Text("\(st.count)/\(st.total)").font(.subheadline.monospacedDigit()).foregroundStyle(Night.ember)

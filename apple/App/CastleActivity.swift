@@ -39,7 +39,7 @@ final class CastleActivity {
         }
         glow = 0; tint = nil; casts = 0; last = s
         activity = try? Activity.request(
-            attributes: CastleAttributes(uk: s.uk),
+            attributes: CastleAttributes(uk: s.lang != "en", lang: s.lang),
             content: ActivityContent(state: state(s), staleDate: .now.addingTimeInterval(4 * 3600)),
             pushType: nil)
     }

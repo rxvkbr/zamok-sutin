@@ -66,6 +66,11 @@ check(icon[25] === 2, 'іконка iOS 1024 без прозорості (PNG RG
 const html = read('index.html');
 check(html.includes('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js') && html.includes('https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js'), 'index.html містить адреси CDN, які підміняє збирання');
 
+check(/mkdir -p \\"\$DEST\/fonts\\"/.test(pbx) && ['sutin-kai.woff2', 'OFL.txt'].every(f => pbx.includes('fonts/' + f + '\\"') && existsSync(join(root, 'fonts', f))), 'збирання кладе в застосунок китайський шрифт разом із ліцензією');
+// Китайські тексти ще не вичитав носій мови: вони лежать у маніфесті, але в App Store Connect не йдуть.
+const zhOpen = /const ZH_OPEN=true/.test(html), zhUploads = /let locales = \[[^\]]*"zh"/.test(read('apple/tools/gamecenter.swift'));
+check(zhOpen || !zhUploads, 'поки китайська чернетка, gamecenter.swift її не вивантажує');
+
 const version = JSON.parse(read('package.json')).version;
 check(/^\d+(\.\d+){0,2}$/.test(version), `версія з package.json годиться для App Store (${version})`);
 
