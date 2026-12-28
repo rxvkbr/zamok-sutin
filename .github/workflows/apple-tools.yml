@@ -1,0 +1,15 @@
+name: apple-tools
+
+on:
+  pull_request:
+    paths: ['apple/tools/**.swift', '.github/workflows/apple-tools.yml']
+  workflow_dispatch:
+
+jobs:
+  typecheck:
+    name: Swift-скрипти компілюються
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: for f in apple/tools/*.swift; do echo "$f"; swiftc -typecheck "$f"; done

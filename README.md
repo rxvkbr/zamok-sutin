@@ -45,6 +45,7 @@ npm test
 | Шлях | Що там |
 | --- | --- |
 | `index.html` | уся гра |
+| `fonts/` | шрифт китайської версії (OFL 1.1), вантажиться лише з `#zh` |
 | `tests/playthrough.mjs` | автотест-проходження |
 | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | правила для агентів |
 | `docs/ARCHITECTURE.md` | карта коду |
